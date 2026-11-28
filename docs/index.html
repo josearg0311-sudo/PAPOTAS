@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#131518">
+<meta name="theme-color" content="#17130f">
 <meta name="description" content="CAJA: tus finanzas en soles y dólares, en un chat.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
@@ -702,6 +702,115 @@ form { background: #1e2126; box-shadow: 0 -12px 30px -22px rgb(0 0 0 / .9), inse
 .logo-mini { width: 26px; height: 26px; border-radius: 8px; display: block; }
 .who .brand { background: linear-gradient(90deg, #ffe58f, #f5b52a); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @media (prefers-reduced-motion: reduce) { .bar .caji.brand-logo, .brand-logo .coin.drop, .brand-logo .coin.pop { animation: none !important; } }
+
+/* =================== warm pass: section by section =================== */
+/* 1 · palette: warm charcoal, cream text, amber light */
+:root {
+  --bg: #17130f;
+  --surface: #221c17;
+  --raise: #2c241e;
+  --raise-2: #362d25;
+  --line: #3b3129;
+  --line-2: #4c4036;
+  --ink: #f8efe3;
+  --muted: #cdbba6;
+  --faint: #9c8b78;
+  --accent: #ffc24a;
+  --accent-ink: #2a1a04;
+  --paper: #f6ecdc;
+  --paper-2: #efe1ca;
+  --paper-ink: #2f2318;
+  --paper-muted: #7c6a56;
+  --c1: #ffc24a; --c2: #8ccfff; --c3: #7fe0b0; --c4: #ffa27f; --c5: #c9b4ff; --c6: #f2d29b;
+}
+body { background:
+  radial-gradient(90% 55% at 88% -10%, rgb(255 178 70 / .20), transparent 62%),
+  radial-gradient(70% 45% at -15% 30%, rgb(255 140 100 / .10), transparent 70%),
+  radial-gradient(80% 50% at 50% 115%, rgb(255 194 74 / .07), transparent 70%),
+  var(--bg); }
+
+/* 2 · header: warm, human */
+.who b { font-size: 18px; letter-spacing: -.01em; }
+.who .brand { letter-spacing: .14em; }
+.icon-btn { background: var(--surface); border-color: var(--line-2); color: var(--muted); }
+.brand-logo { filter: drop-shadow(0 8px 18px rgb(255 170 50 / .35)); }
+
+/* 3 · balance board: glow of the account's color over warm brown */
+.summary {
+  background:
+    radial-gradient(120% 110% at 100% 0%, color-mix(in srgb, var(--acct) 26%, transparent), transparent 58%),
+    radial-gradient(90% 80% at 0% 100%, rgb(255 160 90 / .10), transparent 60%),
+    linear-gradient(165deg, #3a3027, #261f19 80%);
+  border: 1px solid color-mix(in srgb, var(--acct) 45%, #54473b);
+  border-radius: 28px;
+  box-shadow: 0 22px 44px -26px rgb(0 0 0 / .95), inset 0 1px 0 rgb(255 240 210 / .08);
+}
+.book-pill, .tc { background: rgb(20 14 8 / .35); border-color: #5a4b3e; color: var(--ink); }
+.eyebrow { color: var(--muted); }
+.big { color: #fff6e8; }
+.daily, .daily span { color: var(--muted); }
+.daily b { color: var(--ink); }
+.insight { background: rgb(20 14 8 / .3); border: 1px solid color-mix(in srgb, var(--acct) 30%, transparent); color: var(--ink); }
+
+/* 4 · account cards: soft warm tiles */
+.acard { background: linear-gradient(160deg, color-mix(in srgb, var(--cc) 22%, #2a221c), #221c17 80%); border-color: color-mix(in srgb, var(--cc) 40%, transparent); box-shadow: inset 0 1px 0 rgb(255 240 210 / .06); }
+.acard[aria-pressed="true"] { background: linear-gradient(160deg, color-mix(in srgb, var(--cc) 36%, #2a221c), color-mix(in srgb, var(--cc) 14%, #221c17)); box-shadow: 0 10px 22px -14px var(--cc), inset 0 1px 0 rgb(255 240 210 / .1); }
+.goal { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 24%, transparent) var(--p), rgb(20 14 8 / .3) var(--p)); border-color: #5a4b3e; }
+
+/* 5 · chat: warm bubbles, friendly separators */
+.msg.bot { background: linear-gradient(180deg, #2a231d, #231d18); border: 1px solid var(--line); color: var(--ink); }
+.msg.me { background: linear-gradient(155deg, #ffd36b, #f2ad2c); color: #2a1a04; box-shadow: 0 10px 20px -14px rgb(255 180 60 / .8); }
+.msg .meta { color: var(--faint); }
+.day, .chat .day { color: var(--muted); font-weight: 800; font-size: 12px; }
+.chat .day::before { background: linear-gradient(90deg, transparent, #5a4b3e); }
+.chat .day::after { background: linear-gradient(90deg, #5a4b3e, transparent); }
+.welcome-insight { background: rgb(255 194 74 / .1); border: 1px solid rgb(255 194 74 / .28); }
+.opt { background: var(--raise); border-color: var(--line-2); }
+.opt .ic { background: #2e261f; border-color: #54473b; }
+
+/* 6 · receipts: cream paper tickets with punched edges */
+.msg.bot:has(.rc) { background: transparent; border: 0; padding: 0; box-shadow: none; }
+.rc { background: linear-gradient(180deg, var(--paper), var(--paper-2)); color: var(--paper-ink); border-radius: 16px; padding: 14px 16px 12px; box-shadow: 0 12px 26px -18px rgb(0 0 0 / .9);
+  -webkit-mask: radial-gradient(circle 7px at 0 72px, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 7px at 100% 72px, #0000 98%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 7px at 0 72px, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 7px at 100% 72px, #0000 98%, #000) right / 51% 100% no-repeat; }
+.rc::before { display: none; }
+.msg.bot .rc .rc-t b, .msg.bot .rc b { color: var(--paper-ink); }
+.rc .tk-foot span:first-child { flex: none; white-space: nowrap; }
+.rc .tk-foot { align-items: baseline; }
+.rc-t small, .rc .tk-sub, .rc .tk-foot { color: var(--paper-muted); }
+.rc .tk-foot b, .rc-foot .sal b { color: var(--paper-ink); }
+.rc-ic { background: #ead9bd; border: 0; }
+.rc:has(.rc-amt.out) .rc-ic { background: #f6d3cc; }
+.rc:has(.rc-amt.in) .rc-ic { background: #cfeedd; }
+.rc-amt.out { color: #c23a45; } .rc-amt.in { color: #1e8a57; } .rc-amt { color: var(--paper-ink); }
+.rc-foot { border-top: 1.5px dashed #cdb898; color: var(--paper-muted); }
+.rc .stamp { background: transparent; opacity: .9; }
+.rc .stamp[style*="red"] { color: #c23a45; border-color: #c23a45; }
+.rc .stamp[style*="green"] { color: #1e8a57; border-color: #1e8a57; }
+.rc .stamp[style*="c2"] { color: #2a6fb0; border-color: #2a6fb0; }
+.rc .acct-tag { color: var(--paper-ink); background: color-mix(in srgb, var(--cc) 35%, #fff6e6); border-color: color-mix(in srgb, var(--cc) 70%, #8a6b45); }
+.rc .acct-tag::before { background: color-mix(in srgb, var(--cc) 80%, #3a2a1a); }
+.rc-more { color: var(--paper-muted); }
+.rc-more:hover { background: #e7d6ba; color: var(--paper-ink); }
+.rc-more-info { border-top-color: #d9c6a6; }
+.rc-actions .opt { background: #fff7ea; border-color: #d9c6a6; color: var(--paper-ink); }
+.rc-actions .opt.danger { color: #c23a45; border-color: #e5b3b3; }
+.rc .bar-l { background: #e3d2b4; }
+.msg.bot:has(.rc) > .meta { padding: 4px 6px 0; text-align: left; }
+
+/* 7 · quick actions + composer */
+.chip { background: var(--surface); border-color: var(--line-2); color: var(--ink); }
+.chip:hover { background: #2e261f; border-color: rgb(255 194 74 / .55); }
+form { background: #221c17; border-color: #4c4036; box-shadow: 0 -14px 30px -22px rgb(0 0 0 / .9), inset 0 1px 0 rgb(255 240 210 / .05); }
+form .icon-btn { background: #2e261f; }
+#entrada::placeholder { color: var(--faint); }
+.send, .opt.primary, .dl { background: linear-gradient(155deg, #ffd36b, #f2ad2c); color: #2a1a04; }
+
+/* 8 · sheets */
+.sheet { background: linear-gradient(180deg, #2d251f, #221c17); border-color: #4c4036; }
+.lib-row, .cat-pick { background: var(--raise); border-color: var(--line-2); }
+.caji-say { background: linear-gradient(155deg, #ffd36b, #f2ad2c); color: #2a1a04; }
+@media (min-width: 960px) { .chat { background: rgb(34 28 23 / .55); border-color: var(--line); } }
 </style>
 </head>
 <body>
@@ -1159,7 +1268,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function greeting() {
     const h = new Date().getHours();
     const g = h < 6 ? "Buenas noches" : h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
-    $("hello").textContent = userName ? `${g}, ${userName}` : g;
+    const ic = h < 6 || h >= 19 ? "🌙" : h < 12 ? "☀️" : "🌤️";
+    $("hello").textContent = `${g}${userName ? ", " + userName : ""} ${ic}`;
   }
   function confetti() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -2186,7 +2296,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     let lastDay = "", prev = "bot";
     let maxTs = seenTs;
     for (const it of items) {
-      const day = new Date(it.ts).toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "short" });
+      const dd = new Date(it.ts), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+      const diff = Math.round((new Date(dd.getFullYear(), dd.getMonth(), dd.getDate()) - t0) / 864e5);
+      const day = diff === 0 ? "Hoy" : diff === -1 ? "Ayer" : dd.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
       if (day !== lastDay) { html += `<div class="day">${esc(day)}</div>`; lastDay = day; prev = ""; }
       const anim = it.ts > seenTs ? " enter" : "";
       if (it.who === "me") html += `<div class="row me${anim}"><div class="msg me">${it.html}<span class="meta">${esc(hhmm(it.ts))}</span></div></div>`;
