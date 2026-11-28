@@ -1,0 +1,24 @@
+FOCO - cómo publicarla en Netlify e instalarla
+
+1) PUBLICAR EN NETLIFY
+   - Descomprime este .zip. Te queda una carpeta con index.html, manifest.webmanifest, sw.js y los íconos.
+   - Sitio NUEVO: entra a https://app.netlify.com/drop y arrastra la carpeta completa.
+   - Para ACTUALIZAR después: tu sitio -> pestaña "Deploys" -> arrastra la carpeta al recuadro de abajo.
+   - Arrastra la CARPETA con todos los archivos, no solo index.html.
+
+2) CAMBIAR EL LINK
+   - Tu sitio -> "Site configuration" -> "General" -> "Site details" -> "Change site name".
+   - Por ejemplo: foco-jose  ->  https://foco-jose.netlify.app
+
+3) INSTALAR
+   - Android (Chrome): abre el link -> botón "Instalar" arriba en FOCO, o menú (tres puntos) -> "Instalar app".
+   - iPhone (Safari): botón Compartir -> "Agregar a pantalla de inicio".
+   - Laptop (Chrome o Edge): ícono de instalar en la barra de direcciones, o menú -> "Instalar FOCO".
+
+4) SINCRONIZAR CON JSONBIN
+   - Primer dispositivo: botón de tres puntos (Más) -> "Sincronizar con JSONBin" -> pega tu X-Master-Key -> Conectar.
+   - Vuelve a entrar ahí y copia el código de enlace (empieza con FOCO-).
+   - Otro dispositivo: Más -> Sincronizar con JSONBin -> pega el código -> Conectar.
+
+5) RESPALDO
+   - Más -> Respaldo -> "Descargar respaldo". Para recuperar: Más -> Respaldo -> elige el archivo.

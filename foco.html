@@ -32,13 +32,13 @@ button { cursor: pointer; }
 svg { display: block; }
 .app { height: 100%; display: flex; flex-direction: column; max-width: 680px; margin: 0 auto; box-sizing: border-box; }
 .top { display: flex; align-items: center; gap: 11px; padding: 12px max(16px, env(safe-area-inset-right, 0px)) 6px max(16px, env(safe-area-inset-left, 0px)); }
-.logo { width: 40px; height: 40px; flex: none; }
-.hello { display: grid; line-height: 1.2; min-width: 0; }
+.logo { width: 44px; height: 44px; flex: none; border-radius: 12px; filter: drop-shadow(0 8px 16px rgb(255 120 80 / .35)); }
+.hello { display: grid; line-height: 1.2; min-width: 0; margin-right: auto; }
 .hello b { font-size: 19px; font-weight: 900; }
 .hello span { font-size: 12.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sync::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); margin-right: 5px; vertical-align: 1px; }
 .sync.on::before { background: var(--mint); } .sync.local::before { background: var(--amber); } .sync.err::before { background: var(--red); }
-.icon-btn { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--surface); display: grid; place-items: center; color: var(--ink); flex: none; }
+.icon-btn { margin-left: 0; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--surface); display: grid; place-items: center; color: var(--ink); flex: none; }
 .icon-btn svg { width: 19px; height: 19px; }
 main { flex: 1; min-height: 0; overflow-y: auto; padding: 6px max(16px, env(safe-area-inset-right, 0px)) 18px max(16px, env(safe-area-inset-left, 0px)); scroll-behavior: smooth; }
 .view { display: grid; gap: 16px; animation: fade .25s ease-out; }
@@ -259,15 +259,76 @@ textarea.in { min-height: 70px; resize: vertical; }
   .toast { bottom: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .view, .toast, .confetti i, .qa-prev .chip { animation: none; } .ring .val, .tring .val, .sheet, .scrim { transition: none; } }
+
+/* ================= warm pass ================= */
+:root {
+  --bg: #17120f; --surface: #231c18; --raise: #2d2420; --raise-2: #372d27; --line: #3c3129; --line-2: #4e4138;
+  --ink: #f9efe6; --muted: #d0bcad; --faint: #9d8a7c;
+  --accent: #ff8a65; --accent-2: #ff6a45; --accent-ink: #2a0f05;
+}
+body { background: radial-gradient(90% 55% at 90% -10%, rgb(255 138 101 / .20), transparent 62%), radial-gradient(70% 45% at -15% 35%, rgb(255 190 90 / .09), transparent 70%), radial-gradient(70% 45% at 50% 115%, rgb(111 227 181 / .06), transparent 70%), var(--bg); }
+.top { padding-top: 14px; }
+.hello b { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon-btn { background: var(--surface); border-color: var(--line-2); }
+.pill-install { border: 1px solid var(--accent); color: var(--accent); background: rgb(255 138 101 / .1); border-radius: 99px; padding: 7px 12px; font-weight: 900; font-size: 12.5px; flex: none; }
+.sync { cursor: pointer; }
+/* time-of-day hero */
+.dayhead { border: 0; box-shadow: 0 20px 40px -26px rgb(0 0 0 / .9), inset 0 1px 0 rgb(255 240 220 / .1); }
+.dayhead[data-tod="morning"] { background: linear-gradient(150deg, #5a3a2a 0%, #3b2a22 45%, #2a211c 100%); }
+.dayhead[data-tod="morning"]::after { background: radial-gradient(circle, rgb(255 200 120 / .45), transparent 70%); right: -30px; top: -40px; }
+.dayhead[data-tod="afternoon"] { background: linear-gradient(150deg, #5b2f26 0%, #3d2620 45%, #2a1f1b 100%); }
+.dayhead[data-tod="afternoon"]::after { background: radial-gradient(circle, rgb(255 140 90 / .45), transparent 70%); }
+.dayhead[data-tod="night"] { background: linear-gradient(150deg, #2d2440 0%, #261f2f 45%, #1f1a22 100%); }
+.dayhead[data-tod="night"]::after { background: radial-gradient(circle, rgb(190 170 255 / .32), transparent 70%); }
+.dayhead[data-tod="night"]::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(1.5px 1.5px at 70% 25%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 85% 55%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 60% 70%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 92% 18%, #fff 50%, transparent 51%); opacity: .7; }
+.ring .trk { stroke: rgb(0 0 0 / .3); }
+.pill { background: rgb(0 0 0 / .28); border-color: rgb(255 240 220 / .14); }
+/* tasks */
+.task { background: linear-gradient(180deg, #2a221d, #241d19); border-color: var(--line); touch-action: pan-y; position: relative; transition: transform .2s, opacity .25s, background .2s; }
+.task.sw-r { background: linear-gradient(90deg, rgb(111 227 181 / .28), #241d19 70%); }
+.task.sw-l { background: linear-gradient(270deg, rgb(143 208 255 / .26), #241d19 70%); }
+.task.sw-r::before { content: "✓ Hecha"; position: absolute; left: 14px; font-weight: 900; color: var(--mint); font-size: 12px; top: -18px; }
+.task.sw-l::after { content: "Mañana ↷"; position: absolute; right: 14px; font-weight: 900; color: var(--sky); font-size: 12px; top: -18px; }
+.now-line { display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: 12px; font-weight: 900; margin: 2px 0; }
+.now-line::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgb(255 138 101 / .2); }
+.now-line::after { content: ""; flex: 1; height: 2px; border-radius: 99px; background: linear-gradient(90deg, var(--accent), transparent); }
+.card, .hab-row { background: linear-gradient(180deg, #2a221d, #231c18); }
+.focus-card { background: linear-gradient(150deg, rgb(255 201 60 / .16), #231c18 60%); }
+.lcard { box-shadow: inset 0 1px 0 rgb(255 240 220 / .06); }
+.qa form { background: #241d19; border-color: #4e4138; }
+.tabs { background: rgb(23 18 15 / .94); border-top-color: var(--line); }
+.sheet { background: linear-gradient(180deg, #2e2520, #231c18); border-color: var(--line-2); }
+.in { background: var(--raise); border-color: var(--line-2); }
+/* more menu + week */
+.more-row { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; text-align: left; border: 1px solid var(--line-2); background: var(--raise); border-radius: 18px; padding: 12px 13px; margin-bottom: 8px; }
+.more-row .mi { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: rgb(255 138 101 / .14); color: var(--accent); font-weight: 900; }
+.more-row .mi svg { width: 20px; height: 20px; }
+.more-row b { display: block; font-size: 15px; } .more-row small { color: var(--muted); font-weight: 700; font-size: 12.5px; }
+.sheet-sub { margin: 16px 0 8px; font-size: 13px; font-weight: 900; color: var(--muted); }
+.wk-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.wk-kpis div { background: var(--raise); border: 1px solid var(--line-2); border-radius: 16px; padding: 10px; text-align: center; }
+.wk-kpis b { display: block; font-size: 22px; font-weight: 900; } .wk-kpis small { color: var(--muted); font-weight: 700; font-size: 11.5px; }
+.wk-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 110px; align-items: end; }
+.wk-col { display: grid; grid-template-rows: auto 1fr auto; height: 100%; justify-items: center; gap: 4px; }
+.wk-col i { width: 70%; max-width: 28px; align-self: end; border-radius: 8px 8px 4px 4px; background: var(--accent); min-height: 4px; }
+.wk-col i.f { background: var(--amber); } .wk-col i.h { background: var(--mint); }
+.wk-col small { font-size: 11px; color: var(--faint); font-weight: 800; }
+.wk-col.today small { color: var(--ink); }
+.wk-v { font-size: 10.5px; font-weight: 800; color: var(--muted); min-height: 13px; }
+.wk-best { margin-top: 14px; background: rgb(255 201 60 / .1); border: 1px solid rgb(255 201 60 / .3); border-radius: 14px; padding: 10px 12px; font-size: 14px; }
+.code-box { font: 700 12px var(--font); padding: 12px; border-radius: 14px; background: var(--raise); border: 1px dashed var(--accent); color: var(--accent); margin: 10px 0 12px; user-select: all; overflow-wrap: anywhere; max-height: 90px; overflow-y: auto; }
+.sync-in { display: flex; gap: 8px; } .sync-in .in { flex: 1; min-width: 0; } .sync-in .btn { flex: none; padding: 10px 14px; }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08f"/><stop offset="1" stop-color="#ff6b4a"/></linearGradient><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08f"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs></svg>
 
 <div class="app" id="app">
   <header class="top">
-    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="url(#logoG)"/><circle cx="24" cy="24" r="14" fill="none" stroke="#2a0f05" stroke-width="3" opacity=".35"/><circle cx="24" cy="24" r="8.5" fill="none" stroke="#2a0f05" stroke-width="3" opacity=".6"/><path d="M17.5 24.5l4.5 4.5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PGRlZnM+CjxyYWRpYWxHcmFkaWVudCBpZD0iYmciIGN4PSIuNSIgY3k9Ii4zOCIgcj0iLjgiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNhMmEyNCIvPjxzdG9wIG9mZnNldD0iLjYiIHN0b3AtY29sb3I9IiMxYzE1MTIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYzA5MDgiLz48L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9Imdsb3ciIGN4PSIuNSIgY3k9Ii41IiByPSIuNSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY4YTY1IiBzdG9wLW9wYWNpdHk9Ii40NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmOGE2NSIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJkaXNjIiBjeD0iLjM4IiBjeT0iLjMiIHI9Ii44NSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZjMmE4Ii8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNmZjdhNTIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiODM2MWEiLz48L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9ImNyZWFtIiBjeD0iLjQiIGN5PSIuMyIgcj0iLjkiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmFmMyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2YzZDljNiIvPjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iY2hrIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmNmQwIi8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNmZmNmNGQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkOTk0MTAiLz48L2xpbmVhckdyYWRpZW50Pgo8ZmlsdGVyIGlkPSJibHVyIiB4PSItNTAlIiB5PSItNTAlIiB3aWR0aD0iMjAwJSIgaGVpZ2h0PSIyMDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxNCIvPjwvZmlsdGVyPjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTQiIGZpbGw9InVybCgjYmcpIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjYyIiByPSIyMTUiIGZpbGw9InVybCgjZ2xvdykiLz4KPGVsbGlwc2UgY3g9IjI1NiIgY3k9IjQ0MCIgcng9IjE1MCIgcnk9IjE2IiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuNiIgZmlsdGVyPSJ1cmwoI2JsdXIpIi8+CjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI2MiIgcj0iMTYwIiBmaWxsPSJ1cmwoI2Rpc2MpIiBzdHJva2U9IiMzYTE0MDgiIHN0cm9rZS13aWR0aD0iOSIvPgo8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNjIiIHI9IjExNCIgZmlsbD0idXJsKCNjcmVhbSkiIHN0cm9rZT0iIzNhMTQwOCIgc3Ryb2tlLXdpZHRoPSI2Ii8+CjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI2MiIgcj0iNzQiIGZpbGw9InVybCgjZGlzYykiIHN0cm9rZT0iIzNhMTQwOCIgc3Ryb2tlLXdpZHRoPSI2Ii8+CjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI2MiIgcj0iMzQiIGZpbGw9InVybCgjY3JlYW0pIiBzdHJva2U9IiMzYTE0MDgiIHN0cm9rZS13aWR0aD0iNSIvPgo8cGF0aCBkPSJNMTUwIDE3MGExNTAgMTUwIDAgMCAxIDEyMC02MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41Ii8+CjxwYXRoIGQ9Ik0xNjggMjY4IDIzNiAzMzQgMzgyIDE2OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjU4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii40NSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNiAxNCkiIGZpbHRlcj0idXJsKCNibHVyKSIvPgo8cGF0aCBkPSJNMTY4IDI2OCAyMzYgMzM0IDM4MiAxNjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNhMWEwNCIgc3Ryb2tlLXdpZHRoPSI1OCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0xNjggMjY4IDIzNiAzMzQgMzgyIDE2OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2NoaykiIHN0cm9rZS13aWR0aD0iNDAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTc4IDI2MiAyMzIgMzE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNiIvPgo8cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0MDAgMTA4KSBzY2FsZSgxLjUpIiBkPSJNMC0xMEMxLTMgMy0xIDEwIDAgMyAxIDEgMyAwIDEwLTEgMy0zIDEtMTAgMC0zLTEtMS0zIDAtMTB6IiBmaWxsPSIjZmZlMGM4IiBvcGFjaXR5PSIuOSIvPgo8cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDggNDIwKSBzY2FsZSgxKSIgZD0iTTAtMTBDMS0zIDMtMSAxMCAwIDMgMSAxIDMgMCAxMC0xIDMtMyAxLTEwIDAtMy0xLTEtMyAwLTEweiIgZmlsbD0iI2ZmZTBjOCIgb3BhY2l0eT0iLjYiLz4KPC9zdmc+" alt="">
     <div class="hello"><b id="hello">Hola</b><span><span>FOCO</span><span class="sync" id="sync">Conectando…</span></span></div>
+    <button class="pill-install" id="installBtn" type="button" hidden>Instalar</button>
     <button class="icon-btn" id="focusBtn" type="button" aria-label="Modo foco"></button>
+    <button class="icon-btn" id="moreBtn" type="button" aria-label="Más opciones"></button>
   </header>
 
   <main id="main" aria-live="polite"></main>
@@ -321,6 +382,11 @@ textarea.in { min-height: 70px; resize: vertical; }
     send: '<path d="M12 19V5M6 11l6-6 6 6"/>',
     timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5V6"/>',
     left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    menu: '<circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/>',
+    sync: '<path d="M20 11a8 8 0 0 0-14.6-4.4M4 4v3.6h3.6M4 13a8 8 0 0 0 14.6 4.4M20 20v-3.6h-3.6"/>',
+    save: '<path d="M12 3v11M7.5 9.5 12 14l4.5-4.5"/><path d="M4 15v3a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-3"/>',
+    repeat: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
     more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   };
   const svgI = (k, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
@@ -333,12 +399,25 @@ textarea.in { min-height: 70px; resize: vertical; }
   let store = null, userName = "", undoT = null;
 
   // ---------- quick-add parser ----------
+  const REP_LABEL = { diaria: "Cada día", laborables: "Lun a vie", semanal: "Cada semana", mensual: "Cada mes" };
+  function nextDue(d, rep) {
+    const x = parseYmd(d || today());
+    if (rep === "diaria") return ymd(addDays(x, 1));
+    if (rep === "semanal") return ymd(addDays(x, 7));
+    if (rep === "laborables") { let y = addDays(x, 1); while (y.getDay() === 0 || y.getDay() === 6) y = addDays(y, 1); return ymd(y); }
+    if (rep === "mensual") { const day = x.getDate(); const n = new Date(x.getFullYear(), x.getMonth() + 1, 1); const last = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate(); return ymd(new Date(n.getFullYear(), n.getMonth(), Math.min(day, last))); }
+    return null;
+  }
   function parseQuick(text) {
     let t = " " + text + " ";
-    const out = { title: "", due: null, time: null, prio: false, list: null, listNew: null };
+    const out = { title: "", due: null, time: null, prio: false, list: null, listNew: null, rep: "" };
     const now = new Date();
     const take = (re, fn) => { const m = t.match(re); if (m) { fn(m); t = t.replace(re, " "); } };
     take(/\s(!+|importante|urgente)\s/i, () => { out.prio = true; });
+    take(/\s(?:de\s+lunes\s+a\s+viernes|entre\s+semana|d[ií]as\s+laborables)\s/i, () => { out.rep = "laborables"; });
+    if (!out.rep) take(/\s(?:cada\s+d[ií]a|todos\s+los\s+d[ií]as|diari[oa]mente|diari[oa])\s/i, () => { out.rep = "diaria"; });
+    if (!out.rep) take(/\s(?:cada\s+semana|semanal(?:mente)?|todas\s+las\s+semanas)\s/i, () => { out.rep = "semanal"; });
+    if (!out.rep) take(/\s(?:cada\s+mes|mensual(?:mente)?|todos\s+los\s+meses)\s/i, () => { out.rep = "mensual"; });
     take(/\s#([\p{L}\p{N}_-]+)/u, (m) => {
       const q = norm(m[1]);
       const hit = lists.find((l) => norm(l.name) === q) || lists.find((l) => norm(l.name).startsWith(q));
@@ -368,7 +447,7 @@ textarea.in { min-height: 70px; resize: vertical; }
       if (dt < parseYmd(today())) dt = new Date(now.getFullYear(), now.getMonth() + 1, d);
       if (d >= 1 && d <= 31) out.due = ymd(dt);
     });
-    if (out.time && !out.due) out.due = ymd(now);
+    if ((out.time || out.rep) && !out.due) out.due = ymd(now);
     out.title = t.replace(/\s+/g, " ").trim().replace(/^./, (c) => c.toUpperCase());
     return out;
   }
@@ -407,6 +486,7 @@ textarea.in { min-height: 70px; resize: vertical; }
     const meta = [
       x.due ? `<span class="${late ? "late" : ""}">${late ? "⚠ " : ""}${esc(nice(x.due))}${x.time ? " · " + esc(x.time) : ""}</span>` : "",
       L ? `<span class="tag" style="--lc:${L.color}"><i></i>${esc(L.emoji)} ${esc(L.name)}</span>` : "",
+      x.rep ? `<span>🔁 ${esc(REP_LABEL[x.rep])}</span>` : "",
       (x.sub || []).length ? `<span>☑ ${subsDone}/${x.sub.length}</span>` : "",
       x.notes ? `<span>📝</span>` : "",
     ].filter(Boolean).join("");
@@ -418,6 +498,20 @@ textarea.in { min-height: 70px; resize: vertical; }
   function taskBlock(title, arr, cls = "", key = "") {
     if (!arr.length) return "";
     return `<section class="tasks"><h3 class="${cls}">${title}<span class="n">${arr.length}</span></h3>${arr.map(taskRow).join("")}</section>`;
+  }
+  // today's tasks with a "now" marker between what already passed and what's next
+  function todayBlock(arr) {
+    const nowHM = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
+    let html = "", placed = false;
+    const timed = arr.filter((x) => x.time && !x.done).sort((a, b) => a.time.localeCompare(b.time));
+    const rest = arr.filter((x) => !(x.time && !x.done));
+    for (const x of timed) {
+      if (!placed && x.time > nowHM) { html += `<div class="now-line"><span>Ahora · ${nowHM}</span></div>`; placed = true; }
+      html += taskRow(x);
+    }
+    if (timed.length && !placed) html += `<div class="now-line"><span>Ahora · ${nowHM}</span></div>`;
+    html += rest.sort(sortTasks).map(taskRow).join("");
+    return `<section class="tasks"><h3>Para hoy<span class="n">${arr.length}</span></h3>${html}</section>`;
   }
   function habitBubble(h) {
     const t = today(), on = doneOn(h, t), s = streak(h);
@@ -440,14 +534,14 @@ textarea.in { min-height: 70px; resize: vertical; }
     const soon = tasks.filter((x) => !x.done && x.due && x.due > t && x.due <= ymd(addDays(d, 3))).sort(sortTasks);
     const nodate = tasks.filter((x) => !x.done && !x.due && x.prio).sort(sortTasks);
     return `<div class="view">
-      <div class="dayhead"><div class="ring">${ringSvg(S.pct)}<div class="pct">${S.pct}%<small>de hoy</small></div></div>
+      <div class="dayhead" data-tod="${new Date().getHours() < 6 || new Date().getHours() >= 19 ? "night" : new Date().getHours() < 12 ? "morning" : "afternoon"}"><div class="ring">${ringSvg(S.pct)}<div class="pct">${S.pct}%<small>de hoy</small></div></div>
         <div class="dayinfo"><span class="date">${cap1(DAYS[d.getDay()])} ${d.getDate()} de ${MONTHS[d.getMonth()]}</span><span class="msg">${esc(msg)}</span>
         <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div></div></div>
       ${habits.length ? `<section style="display:grid;gap:10px"><h3>Hábitos de hoy</h3>${S.hs.length ? `<div class="hab-strip">${S.hs.map(habitBubble).join("")}</div>` : `<p class="muted" style="margin:0;font-size:13.5px">Hoy no toca ningún hábito. Descansa 😌</p>`}</section>`
         : `<section class="card"><h3>Empieza un hábito</h3><p class="muted" style="margin:8px 0 10px;font-size:14px">Toca uno para agregarlo, o crea el tuyo.</p><div class="seg">${[["💧", "Tomar agua"], ["📖", "Leer 20 min"], ["🏃", "Ejercicio"], ["🧘", "Meditar"], ["📵", "Sin celular antes de dormir"]].map(([e, n]) => `<button type="button" data-quickhab="${esc(e)}|${esc(n)}">${e} ${esc(n)}</button>`).join("")}<button type="button" data-newhab="1">+ Otro</button></div></section>`}
       <button class="focus-card" type="button" data-focus="1"><span class="fi">${svgI("timer")}</span><span><b>Modo foco</b><small>${S.focus ? `Hoy llevas ${S.focus} min concentrado` : "25 minutos sin distracciones"}</small></span><span class="go">Empezar</span></button>
       ${taskBlock("Atrasadas", late, "late")}
-      ${todays.length ? taskBlock("Para hoy", todays) : (!late.length ? `<section class="card empty">No tienes tareas para hoy.<br>Escribe abajo, por ejemplo <b>“comprar pan mañana 8am #compras”</b>.</section>` : "")}
+      ${todays.length ? todayBlock(todays) : (!late.length ? `<section class="card empty">No tienes tareas para hoy.<br>Escribe abajo, por ejemplo <b>“comprar pan mañana 8am #compras”</b>.</section>` : "")}
       ${taskBlock("Próximos días", soon)}
       ${taskBlock("Importantes sin fecha", nodate)}
     </div>`;
@@ -533,6 +627,7 @@ textarea.in { min-height: 70px; resize: vertical; }
     if (L) chips.push(`<span class="chip l" style="--lc:${L.color}">${esc(L.emoji)} ${esc(L.name)}</span>`);
     if (p.listNew) chips.push(`<span class="chip l">＋ lista nueva “${esc(p.listNew)}”</span>`);
     if (p.prio) chips.push(`<span class="chip p">★ Importante</span>`);
+    if (p.rep) chips.push(`<span class="chip d">🔁 ${esc(REP_LABEL[p.rep])}</span>`);
     box.innerHTML = chips.join("");
   }
   async function quickAdd(text) {
@@ -541,7 +636,7 @@ textarea.in { min-height: 70px; resize: vertical; }
     let list = p.list || (view === "listas" && openList ? openList : null);
     if (p.listNew) { const L = { id: uid("l"), name: p.listNew, emoji: "📝", color: COLORS[lists.length % COLORS.length] }; await saveLists([...lists, L]); list = L.id; }
     const due = p.due || (view === "agenda" ? calSel : (view === "hoy" && !list ? today() : null));
-    const x = { id: uid("t"), title: p.title, list, due, time: p.time, prio: p.prio, done: false, created: Date.now(), notes: "", sub: [] };
+    const x = { id: uid("t"), title: p.title, list, due, time: p.time, prio: p.prio, rep: p.rep, done: false, created: Date.now(), notes: "", sub: [] };
     await store.setTask(x); buzz(8);
     toast(`Agregada${due ? " para " + nice(due).toLowerCase() : ""}${list ? " en " + listOf(list).name : ""} ✓`);
   }
@@ -551,8 +646,22 @@ textarea.in { min-height: 70px; resize: vertical; }
     const x = tasks.find((t) => t.id === id); if (!x) return;
     const done = !x.done;
     if (done && el) { const r = el.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2, 14); buzz(15); }
-    await store.setTask({ ...x, done, doneAt: done ? new Date().toISOString() : null });
-    if (done) toast("Tarea completada ✓", () => store.setTask({ ...x, done: false, doneAt: null }));
+    let spawned = null;
+    if (done && x.rep && !x.next) {
+      // repeating task: create the next one right away
+      spawned = { ...x, id: uid("t"), due: nextDue(x.due, x.rep), done: false, doneAt: null, created: Date.now(), sub: (x.sub || []).map((s) => ({ t: s.t, d: false })), next: null };
+      await store.setTask(spawned);
+    }
+    if (!done && x.next) { const n = tasks.find((t) => t.id === x.next || t.id === "t_" + x.next); if (n && !n.done) await store.delTask(n.id); }
+    await store.setTask({ ...x, done, doneAt: done ? new Date().toISOString() : null, next: spawned ? spawned.id : done ? x.next : null });
+    if (done) toast(spawned ? `✓ Hecha · la próxima es ${nice(spawned.due).toLowerCase()}` : "Tarea completada ✓", async () => { if (spawned) { const n = tasks.find((t) => t.id === spawned.id || t.id === "t_" + spawned.id); if (n) await store.delTask(n.id); } await store.setTask({ ...x, done: false, doneAt: null, next: null }); });
+  }
+  async function postpone(id) {
+    const x = tasks.find((t) => t.id === id); if (!x || x.done) return;
+    const from = x.due && x.due > today() ? x.due : today();
+    const due = ymd(addDays(parseYmd(from), 1));
+    buzz(10); await store.setTask({ ...x, due });
+    toast(`Pasada a ${nice(due).toLowerCase()} ↷`, () => store.setTask({ ...x }));
   }
   async function toggleHabit(id, day, el) {
     const h = habits.find((x) => x.id === id); if (!h || day > today()) return;
@@ -610,20 +719,22 @@ textarea.in { min-height: 70px; resize: vertical; }
         <div class="row2" style="margin-top:6px"><input class="in" type="date" id="etDate" value="${esc(x.due || "")}" aria-label="Fecha"><input class="in" type="time" id="etTime" value="${esc(x.time || "")}" aria-label="Hora"></div></div>
       <div class="field"><span class="lbl">Lista</span>${segBtns("list", [["", "Ninguna"], ...lists.map((L) => [L.id, `${L.emoji} ${esc(L.name)}`])], x.list || "")}</div>
       <div class="field"><span class="lbl">Prioridad</span>${segBtns("prio", [["0", "Normal"], ["1", "★ Importante"]], x.prio ? "1" : "0")}</div>
+      <div class="field"><span class="lbl">Repetir</span>${segBtns("rep", [["", "No"], ["diaria", "Cada día"], ["laborables", "Lun a vie"], ["semanal", "Cada semana"], ["mensual", "Cada mes"]], x.rep || "")}</div>
       <div class="field"><span class="lbl">Pasos</span><div class="subs" id="etSubs">${subsHtml()}</div><input class="in" id="etSubIn" placeholder="Agregar un paso y Enter"></div>
       <div class="field"><label for="etNotes">Notas</label><textarea class="in" id="etNotes">${esc(x.notes || "")}</textarea></div>
       <div class="actions"><button class="btn danger" type="button" id="etDel">Eliminar</button><button class="btn primary" type="button" id="etSave">Guardar</button></div>`, () => {
       const root = $("sheetBody");
       bindSeg(root, "when", false, (v) => { if (v === "pick") $("etDate").showPicker?.(); else $("etDate").value = v; });
       $("etDate").addEventListener("change", () => root.querySelectorAll('[data-seg="when"] button').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === "pick"))));
-      bindSeg(root, "list"); bindSeg(root, "prio");
+      bindSeg(root, "list"); bindSeg(root, "prio"); bindSeg(root, "rep");
       const reSub = () => { $("etSubs").innerHTML = subsHtml(); };
       $("etSubs").addEventListener("click", (e) => { const t = e.target.closest("button"); if (!t) return; if (t.dataset.subt) { sub[+t.dataset.subt].d = !sub[+t.dataset.subt].d; buzz(6); } if (t.dataset.subx) sub.splice(+t.dataset.subx, 1); reSub(); });
       $("etSubIn").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.value.trim()) { e.preventDefault(); sub.push({ t: e.target.value.trim(), d: false }); e.target.value = ""; reSub(); } });
       $("etSave").onclick = async () => {
         const title = $("etTitle").value.trim(); if (!title) { $("etTitle").focus(); return; }
         const time = $("etTime").value || null; let due = $("etDate").value || null; if (time && !due) due = today();
-        await store.setTask({ ...x, title, due, time, list: segVal(root, "list") || null, prio: segVal(root, "prio") === "1", notes: $("etNotes").value.trim(), sub });
+        const rep = segVal(root, "rep") || ""; if (rep && !due) due = today();
+        await store.setTask({ ...x, title, due, time, list: segVal(root, "list") || null, prio: segVal(root, "prio") === "1", rep, notes: $("etNotes").value.trim(), sub });
         closeSheet(); toast("Guardado ✓");
       };
       $("etDel").onclick = async () => { const copy = { ...x }; await store.delTask(x.id); closeSheet(); toast("Tarea eliminada", () => store.setTask(copy)); };
@@ -690,6 +801,179 @@ textarea.in { min-height: 70px; resize: vertical; }
     });
   }
 
+  // ---------- "Tu semana" ----------
+  function weekSheet() {
+    const days = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i - 6));
+    const rows = days.map((d) => {
+      const s = ymd(d);
+      const done = tasks.filter((x) => x.done && (x.doneAt || "").slice(0, 10) === s).length;
+      const hs = habits.filter((h) => isScheduled(h, s) && (!h.created || h.created <= s));
+      const hd = hs.filter((h) => doneOn(h, s)).length;
+      return { d, s, done, focus: focusLog[s] || 0, hp: hs.length ? Math.round((hd / hs.length) * 100) : null };
+    });
+    const maxT = Math.max(1, ...rows.map((r) => r.done)), maxF = Math.max(25, ...rows.map((r) => r.focus));
+    const totT = rows.reduce((a, r) => a + r.done, 0), totF = rows.reduce((a, r) => a + r.focus, 0);
+    const hps = rows.filter((r) => r.hp != null), hAvg = hps.length ? Math.round(hps.reduce((a, r) => a + r.hp, 0) / hps.length) : null;
+    const best = habits.map((h) => [h, streak(h)]).sort((a, b) => b[1] - a[1])[0];
+    const bars = (key, max, cls, fmtV) => `<div class="wk-bars">${rows.map((r) => `<div class="wk-col${r.s === today() ? " today" : ""}"><span class="wk-v">${r[key] ? fmtV(r[key]) : ""}</span><i class="${cls}" style="height:${Math.max(4, (r[key] / max) * 100)}%"></i><small>${DAY1[r.d.getDay()]}</small></div>`).join("")}</div>`;
+    openSheet("Tu semana", `
+      <div class="wk-kpis"><div><b>${totT}</b><small>tareas hechas</small></div><div><b>${totF}</b><small>min de foco</small></div><div><b>${hAvg == null ? "—" : hAvg + "%"}</b><small>hábitos cumplidos</small></div></div>
+      <h4 class="sheet-sub">Tareas completadas</h4>${bars("done", maxT, "t", (v) => v)}
+      <h4 class="sheet-sub">Minutos de foco</h4>${bars("focus", maxF, "f", (v) => v)}
+      ${habits.length ? `<h4 class="sheet-sub">Hábitos por día</h4><div class="wk-bars">${rows.map((r) => `<div class="wk-col${r.s === today() ? " today" : ""}"><span class="wk-v">${r.hp == null ? "" : r.hp + "%"}</span><i class="h" style="height:${r.hp == null ? 4 : Math.max(4, r.hp)}%"></i><small>${DAY1[r.d.getDay()]}</small></div>`).join("")}</div>` : ""}
+      ${best && best[1] ? `<div class="wk-best">🔥 Tu mejor racha ahora: <b>${esc(best[0].emoji)} ${esc(best[0].name)} · ${best[1]} día${best[1] === 1 ? "" : "s"}</b></div>` : ""}
+      <p class="muted" style="font-size:13px;margin:12px 0 0">${totT >= 10 ? "Semana muy productiva. ¡Sigue así!" : totT ? "Cada tarea cuenta. Vas avanzando." : "Esta semana recién empieza: completa tu primera tarea."}</p>`);
+  }
+  function moreSheet() {
+    const inst = installEvt ? `<button class="more-row" type="button" data-more="install"><span class="mi">⬇</span><span><b>Instalar FOCO</b><small>Tenla como app en tu pantalla de inicio</small></span></button>` : "";
+    openSheet("Más", `${inst}
+      <button class="more-row" type="button" data-more="week"><span class="mi">${svgI("chart")}</span><span><b>Tu semana</b><small>Tareas, foco y hábitos de los últimos 7 días</small></span></button>
+      <button class="more-row" type="button" data-more="backup"><span class="mi">${svgI("save")}</span><span><b>Respaldo</b><small>Descarga o restaura todos tus datos</small></span></button>
+      <button class="more-row" type="button" data-more="sync"><span class="mi">${svgI("sync")}</span><span><b>Sincronizar con JSONBin</b><small>${window.claude ? "Para la versión instalada" : getJb() ? "Conectado" : "Usa FOCO en varios dispositivos"}</small></span></button>
+      <p class="muted" style="font-size:12.5px;margin:12px 2px 0">Tip: desliza una tarea a la derecha para completarla, o a la izquierda para pasarla a mañana.</p>`);
+  }
+  function backupSheet() {
+    openSheet("Respaldo", `<p class="muted" style="margin-top:0;font-size:14px;color:var(--ink)">Guarda una copia de todo: ${lists.length} listas, ${tasks.length} tareas y ${habits.length} hábitos con sus rachas.</p>
+      <button class="btn primary wide" type="button" id="bkDown" style="width:100%">Descargar respaldo</button>
+      <h4 class="sheet-sub">Restaurar</h4><p class="muted" style="margin:0 0 8px;font-size:13px">Elige un archivo de respaldo de FOCO (.json). Reemplaza todo lo que tienes ahora.</p>
+      <input type="file" id="bkFile" accept=".json,application/json" class="in"><p class="muted" id="bkMsg" style="font-size:13px"></p>`, () => {
+      $("bkDown").onclick = async () => {
+        const blob = new Blob([JSON.stringify({ app: "FOCO", version: 1, fecha: new Date().toISOString(), docs: allDocs() }, null, 1)], { type: "application/json" });
+        const name = `FOCO-respaldo-${today()}.json`;
+        let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) {}
+        try {
+          if (dl) await dl.save({ filename: name, data: blob });
+          else if (!window.claude) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+          else throw { code: "unavailable" };
+          $("bkMsg").textContent = "Respaldo listo. Guárdalo en un lugar seguro.";
+        } catch (e) { if (e && e.code === "declined") return; $("bkMsg").textContent = "No se pudo descargar aquí. Ábrelo en el navegador o en una computadora."; }
+      };
+      $("bkFile").onchange = async () => {
+        const f = $("bkFile").files[0]; if (!f) return;
+        try {
+          const j = JSON.parse(await f.text());
+          if (!j || j.app !== "FOCO" || !j.docs || typeof j.docs !== "object") throw 0;
+          const n = Object.keys(j.docs).filter((k) => k.startsWith("t_")).length;
+          $("bkMsg").innerHTML = `Respaldo del ${esc(new Date(j.fecha).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }))} con ${n} tareas. <button class="btn primary" type="button" id="bkGo" style="width:100%;margin-top:8px">Reemplazar mis datos</button>`;
+          $("bkGo").onclick = async () => { $("bkGo").textContent = "Restaurando…"; await store.replaceAll(j.docs); closeSheet(); toast("Respaldo restaurado ✓"); };
+        } catch (e) { $("bkMsg").textContent = "Ese archivo no es un respaldo de FOCO."; }
+      };
+    });
+  }
+  // every piece of data as the documents the synced stores keep
+  function allDocs() {
+    const out = { lists: { items: lists }, focus: { log: focusLog } };
+    for (const x of tasks) { const { id, ...rest } = x; out[id.startsWith("t_") ? id : "t_" + id] = rest; }
+    for (const h of habits) { const { id, ...rest } = h; out[id.startsWith("h_") ? id : "h_" + id] = rest; }
+    return out;
+  }
+  function parseDocs(entries) {
+    const d = { lists: null, tasks: [], habits: [], focus: {} };
+    for (const [id, v] of entries) {
+      if (id === "lists") d.lists = readLists(v);
+      else if (id === "focus") d.focus = (v && v.log) || {};
+      else if (id.startsWith("t_")) { const t = readTask(id, v); if (t) d.tasks.push(t); }
+      else if (id.startsWith("h_")) { const h = readHabit(id, v); if (h) d.habits.push(h); }
+    }
+    return d;
+  }
+
+  // ---------- JSONBin sync (installed / standalone version) ----------
+  const JB = "https://api.jsonbin.io/v3";
+  const getJb = () => { try { return JSON.parse(localStorage.getItem("foco-jsonbin") || "null"); } catch (e) { return null; } };
+  const setJb = (c) => { try { c ? localStorage.setItem("foco-jsonbin", JSON.stringify(c)) : localStorage.removeItem("foco-jsonbin"); } catch (e) {} };
+  const linkCode = (c) => "FOCO-" + btoa(unescape(encodeURIComponent(JSON.stringify({ k: c.key, b: c.bin, h: c.hdr })))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  function readLink(t) {
+    try { let s = String(t || "").trim().replace(/^FOCO-/i, "").replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "=";
+      const o = JSON.parse(decodeURIComponent(escape(atob(s)))); return o && o.k && o.b ? { key: o.k, bin: o.b, hdr: o.h || "X-Master-Key" } : null; } catch (e) { return null; }
+  }
+  async function jb(method, path, cfg, body, extra = {}) {
+    const headers = { [cfg.hdr || "X-Master-Key"]: cfg.key, ...extra };
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    const r = await fetch(JB + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+    if (!r.ok) { const err = new Error((j && j.message) || "JSONBin " + r.status); err.status = r.status; throw err; }
+    return j;
+  }
+  function remoteDb(cfg) {
+    let docs = {}, version = 0, wtag = "", subs = [], pending = [], flushing = false;
+    try { const c = JSON.parse(localStorage.getItem("foco-sync-cache") || "null"); if (c && c.bin === cfg.bin) { docs = c.docs || {}; version = c.version || 0; wtag = c.w || ""; } } catch (e) {}
+    const cache = () => { try { localStorage.setItem("foco-sync-cache", JSON.stringify({ bin: cfg.bin, docs, version, w: wtag })); } catch (e) {} };
+    const view2 = () => { const d = { ...docs }; for (const o of pending) { if (o.del) delete d[o.id]; else d[o.id] = o.v; } return d; };
+    const emit = () => { const d = view2(); const snap = { docs: Object.entries(d).map(([id, v]) => ({ id, data: () => v })) }; subs.forEach((f) => f(snap)); };
+    const latest = async () => { const rec = await jb("GET", `/b/${cfg.bin}/latest`, cfg, undefined, { "X-Bin-Meta": "false" }); return { docs: (rec && rec.docs) || {}, v: (rec && rec.v) || 0, w: (rec && rec.w) || "" }; };
+    async function pull() {
+      try { const r = await latest(); if (r.w !== wtag || r.v !== version) { docs = r.docs; version = r.v; wtag = r.w; cache(); emit(); } else emit(); setSync("on", "Sincronizado"); }
+      catch (e) { setSync("err", e.status === 401 || e.status === 403 ? "Llave sin permiso" : "Sin conexión"); emit(); }
+    }
+    async function flush() {
+      if (flushing) return; flushing = true;
+      try {
+        while (pending.length) {
+          const ops = pending.slice(), r = await latest(), next = { ...r.docs };
+          for (const o of ops) { if (o.del) delete next[o.id]; else next[o.id] = o.v; }
+          const w = Math.random().toString(36).slice(2) + Date.now().toString(36);
+          await jb("PUT", `/b/${cfg.bin}`, cfg, { app: "FOCO", v: r.v + 1, w, docs: next });
+          await new Promise((ok) => setTimeout(ok, 350 + Math.random() * 400));
+          const chk = await latest();
+          if (chk.w !== w) { docs = chk.docs; version = chk.v; wtag = chk.w; continue; }
+          docs = next; version = r.v + 1; wtag = w; pending.splice(0, ops.length); cache(); emit(); setSync("on", "Sincronizado");
+        }
+      } catch (e) { setSync("err", "Sin conexión · reintentando"); setTimeout(flush, 15000); }
+      finally { flushing = false; }
+    }
+    const queue = (op) => { pending.push(op); emit(); setSync("on", "Guardando…"); flush(); return Promise.resolve(); };
+    setInterval(() => { if (document.visibilityState === "visible" && !pending.length) pull(); }, 60000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !pending.length) pull(); });
+    return { collection: () => ({
+      onSnapshot(fn) { subs.push(fn); setTimeout(() => { if (Object.keys(docs).length) emit(); pull(); }, 0); return () => {}; },
+      doc: (id) => ({ set: (v) => queue({ id, v: JSON.parse(JSON.stringify(v)) }), delete: () => queue({ id, del: true }) }),
+    }) };
+  }
+  async function createBin(key) {
+    let last = null;
+    for (const hdr of ["X-Master-Key", "X-Access-Key"]) {
+      try { const r = await jb("POST", "/b", { key, hdr }, { app: "FOCO", v: 1, docs: allDocs() }, { "X-Bin-Name": "FOCO", "X-Bin-Private": "true" }); return { key, hdr, bin: r.metadata.id }; }
+      catch (e) { last = e; if (e.status !== 401 && e.status !== 403) break; }
+    }
+    throw last;
+  }
+  function syncSheet() {
+    const cfg = getJb();
+    if (window.claude) return openSheet("Sincronizar con JSONBin", `<p class="muted" style="margin-top:0;font-size:14px;color:var(--ink)">Esta versión de FOCO está en claude.ai y ya se sincroniza sola con tu cuenta de Claude: abre este mismo link en tus otros dispositivos.</p><p class="muted" style="font-size:14px;color:var(--ink)">JSONBin funciona en la <b>versión instalada</b> de FOCO (la que publicas en Netlify), porque claude.ai no deja que sus páginas se conecten a otros sitios.</p>`);
+    if (cfg) return openSheet("Sincronizar con JSONBin", `<p class="muted" style="margin-top:0;font-size:14px;color:var(--ink)">Conectado a tu JSONBin (bin <b>${esc(cfg.bin)}</b>). Para otro dispositivo, abre FOCO allí → Más → Sincronizar y pega este código:</p>
+      <div class="code-box" id="codeBox">${esc(linkCode(cfg))}</div>
+      <div class="actions"><button class="btn primary" type="button" id="copyCode">Copiar código</button><button class="btn" type="button" id="unlink">Desconectar</button></div>
+      <p class="muted" style="font-size:12.5px">El código lleva tu llave de JSONBin. No lo compartas.</p>`, () => {
+      $("copyCode").onclick = async () => { try { await navigator.clipboard.writeText(linkCode(cfg)); $("copyCode").textContent = "Copiado ✓"; } catch (e) { const r = document.createRange(); r.selectNodeContents($("codeBox")); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); $("copyCode").textContent = "Selecciónalo y cópialo"; } };
+      $("unlink").onclick = () => { setJb(null); try { localStorage.removeItem("foco-sync-cache"); } catch (e) {} location.reload(); };
+    });
+    openSheet("Sincronizar con JSONBin", `<p class="muted" style="margin-top:0;font-size:14px;color:var(--ink)"><b>Primer dispositivo:</b> pega tu X-Master-Key de jsonbin.io (API Keys). FOCO crea un bin privado con tus datos.</p>
+      <div class="sync-in"><input class="in" id="keyIn" type="password" placeholder="$2a$10$…" autocomplete="off" aria-label="X-Master-Key"><button class="btn primary" type="button" id="mkBin">Conectar</button></div>
+      <p class="muted" style="font-size:14px;color:var(--ink);margin-top:16px"><b>¿Ya lo conectaste en otro?</b> Pega el código de enlace:</p>
+      <div class="sync-in"><input class="in" id="codeIn" placeholder="FOCO-…" autocomplete="off" aria-label="Código de enlace"><button class="btn primary" type="button" id="useCode">Conectar</button></div>
+      <p class="muted" id="codeMsg" style="font-size:13px"></p><p class="muted" style="font-size:12.5px">Tu llave se guarda solo en este dispositivo.</p>`, () => {
+      $("mkBin").onclick = async () => {
+        const key = $("keyIn").value.trim(); if (key.length < 20) { $("codeMsg").textContent = "Esa llave está incompleta."; return; }
+        $("mkBin").textContent = "Creando…";
+        try { const c = await createBin(key); setJb(c); try { localStorage.removeItem("foco-sync-cache"); } catch (e) {} location.reload(); }
+        catch (e) { $("mkBin").textContent = "Conectar"; $("codeMsg").textContent = e.status === 401 || e.status === 403 ? "JSONBin no aceptó esa llave." : "No se pudo conectar con JSONBin (" + (e.message || "error") + ")."; }
+      };
+      $("useCode").onclick = async () => {
+        const c = readLink($("codeIn").value); if (!c) { $("codeMsg").textContent = "Ese código no es válido."; return; }
+        $("useCode").textContent = "Conectando…";
+        try { await jb("GET", `/b/${c.bin}/latest`, c, undefined, { "X-Bin-Meta": "false" }); setJb(c); try { localStorage.removeItem("foco-sync-cache"); } catch (e) {} location.reload(); }
+        catch (e) { $("useCode").textContent = "Conectar"; $("codeMsg").textContent = "No pude abrir tus datos con ese código."; }
+      };
+    });
+  }
+
+  // ---------- install (hosted version) ----------
+  let installEvt = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("installBtn").hidden = false; });
+  window.addEventListener("appinstalled", () => { installEvt = null; $("installBtn").hidden = true; toast("¡FOCO quedó instalada! 🎉"); });
+  async function doInstall() { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; $("installBtn").hidden = true; closeSheet(); }
+
   // ---------- focus timer ----------
   let timer = { mins: 25, end: null, left: 25 * 60, running: false, task: null }, tick = null;
   const fmtT = (s) => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
@@ -727,7 +1011,7 @@ textarea.in { min-height: 70px; resize: vertical; }
   setInterval(() => { if (timer.running && !$("tTime")) { timer.left = Math.max(0, Math.round((timer.end - Date.now()) / 1000)); if (timer.left === 0) finishFocus(); } }, 1000);
 
   // ---------- storage (Claude account sync, or this device) ----------
-  function readTask(id, v) { return v && typeof v.title === "string" ? { id, title: v.title, list: v.list || null, due: v.due || null, time: v.time || null, prio: !!v.prio, done: !!v.done, doneAt: v.doneAt || null, created: v.created || 0, notes: v.notes || "", sub: Array.isArray(v.sub) ? v.sub.filter((s) => s && typeof s.t === "string").map((s) => ({ t: s.t, d: !!s.d })) : [] } : null; }
+  function readTask(id, v) { return v && typeof v.title === "string" ? { id, title: v.title, list: v.list || null, due: v.due || null, time: v.time || null, prio: !!v.prio, rep: ["diaria", "laborables", "semanal", "mensual"].includes(v.rep) ? v.rep : "", next: v.next || null, done: !!v.done, doneAt: v.doneAt || null, created: v.created || 0, notes: v.notes || "", sub: Array.isArray(v.sub) ? v.sub.filter((s) => s && typeof s.t === "string").map((s) => ({ t: s.t, d: !!s.d })) : [] } : null; }
   function readHabit(id, v) { return v && typeof v.name === "string" ? { id, name: v.name, emoji: v.emoji || "⭐", color: v.color || "#6fe3b5", days: Array.isArray(v.days) ? v.days.filter((d) => d >= 0 && d <= 6) : [0, 1, 2, 3, 4, 5, 6], log: v.log && typeof v.log === "object" ? v.log : {}, created: v.created || "", order: v.order || 0 } : null; }
   const readLists = (v) => (v && Array.isArray(v.items) ? v.items.filter((l) => l && l.id && l.name).map((l) => ({ id: String(l.id), name: String(l.name), emoji: String(l.emoji || "📝"), color: String(l.color || "#ff8a65") })) : null);
   const DEFAULT_LISTS = [{ id: "l-personal", name: "Personal", emoji: "🏠", color: "#ff8a65" }, { id: "l-trabajo", name: "Trabajo", emoji: "💼", color: "#8fd0ff" }, { id: "l-compras", name: "Compras", emoji: "🛒", color: "#6fe3b5" }];
@@ -751,14 +1035,16 @@ textarea.in { min-height: 70px; resize: vertical; }
       async setHabit(h) { habits = [...habits.filter((x) => x.id !== h.id), h].sort((a, b) => String(a.created).localeCompare(String(b.created))); save(); render(true); },
       async delHabit(id) { habits = habits.filter((x) => x.id !== id); save(); render(true); },
       async setFocus(f) { focusLog = f; save(); render(true); },
+      async replaceAll(docs) { const d = parseDocs(Object.entries(docs)); lists = d.lists || DEFAULT_LISTS; tasks = d.tasks; habits = d.habits; focusLog = d.focus; save(); render(true); },
     };
   }
   async function connect() {
     let db = null, user = null;
     try { if (window.claude && window.claude.use) [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) {}
     if (user) { try { const me = await user.me(); userName = String((me && me.name) || "").trim().split(/\s+/)[0] || ""; } catch (e) {} }
-    const id = db && user ? await user.id().catch(() => null) : null;
-    if (!db || !id) { store = localStore(); return; }
+    let id = db && user ? await user.id().catch(() => null) : null;
+    if (!db && !window.claude && getJb()) { db = remoteDb(getJb()); id = "sync"; }
+    if (!db || !id) { store = localStore(); if (!window.claude) setSync("local", "Solo este equipo · sincronizar"); return; }
     const col = db.collection("data/users/" + id);
     const timerT = setTimeout(() => setSync("err", "Sin conexión"), 10000);
     col.onSnapshot((snap) => {
@@ -782,6 +1068,11 @@ textarea.in { min-height: 70px; resize: vertical; }
       async setHabit(h) { h = { ...h, id: fix(h.id, "h_") }; habits = [...habits.filter((x) => x.id !== h.id), h]; render(true); await col.doc(h.id).set(tDoc(h)); },
       async delHabit(id) { habits = habits.filter((x) => x.id !== id); render(true); await col.doc(id).delete(); },
       async setFocus(f) { focusLog = f; render(true); await col.doc("focus").set({ log: f }); },
+      async replaceAll(docs) {
+        const now = allDocs();
+        for (const k of Object.keys(now)) if (!(k in docs)) await col.doc(k).delete();
+        for (const [k, v] of Object.entries(docs)) if (/^(lists|focus|[th]_[\w-]+)$/.test(k) && v && typeof v === "object") await col.doc(k).set(v);
+      },
     };
   }
 
@@ -791,6 +1082,28 @@ textarea.in { min-height: 70px; resize: vertical; }
   $("qaIn").addEventListener("input", preview);
   $("qaForm").addEventListener("submit", async (e) => { e.preventDefault(); const v = $("qaIn").value.trim(); if (!v || !store) return; $("qaIn").value = ""; preview(); await quickAdd(v); });
   $("focusBtn").addEventListener("click", focusSheet);
+  $("moreBtn").innerHTML = svgI("menu", 2.4);
+  $("moreBtn").addEventListener("click", moreSheet);
+  $("installBtn").addEventListener("click", doInstall);
+  $("sync").addEventListener("click", syncSheet);
+  document.addEventListener("keydown", (e) => { if (e.key === "n" && !e.target.closest?.("input, textarea") && $("sheet").hidden && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); $("qaIn").focus(); } });
+  // swipe a task: right = done, left = tomorrow
+  let sw = null, swiped = false;
+  $("main").addEventListener("pointerdown", (e) => { const el = e.target.closest(".task"); if (!el || e.pointerType === "mouse") return; sw = { el, id: el.dataset.task, x: e.clientX, y: e.clientY, dx: 0, lock: null }; });
+  $("main").addEventListener("pointermove", (e) => {
+    if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if (sw.lock == null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) sw.lock = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    if (sw.lock !== "x") return;
+    sw.dx = dx; sw.el.style.transform = `translateX(${dx}px)`; sw.el.classList.toggle("sw-r", dx > 40); sw.el.classList.toggle("sw-l", dx < -40);
+  });
+  const swEnd = async () => {
+    if (!sw) return; const { el, id, dx, lock } = sw; sw = null;
+    el.style.transform = ""; el.classList.remove("sw-r", "sw-l");
+    if (lock !== "x") return; swiped = true; setTimeout(() => (swiped = false), 50);
+    if (dx > 80) await toggleTask(id, el); else if (dx < -80) await postpone(id);
+  };
+  $("main").addEventListener("pointerup", swEnd); $("main").addEventListener("pointercancel", swEnd);
+  $("main").addEventListener("click", (e) => { if (swiped) { e.stopPropagation(); e.preventDefault(); } }, true);
   $("scrim").addEventListener("click", closeSheet);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
   function go(v) { view = v; if (v !== "listas") openList = null; try { history.replaceState(null, "", "#" + v); } catch (e) {} render(); $("main").scrollTop = 0; }
@@ -799,6 +1112,7 @@ textarea.in { min-height: 70px; resize: vertical; }
     const t = e.target.closest("button"); if (!t || !$("app").contains(t) || !store) return;
     const d = t.dataset;
     if (d.view) return go(d.view);
+    if (d.more) { const m = d.more; if (m === "week") return weekSheet(); if (m === "backup") return backupSheet(); if (m === "sync") return syncSheet(); if (m === "install") return doInstall(); }
     if (d.toggle) return toggleTask(d.toggle, t);
     if (d.edit) return editTask(d.edit);
     if (d.prio) { const x = tasks.find((y) => y.id === d.prio); if (x) { buzz(6); await store.setTask({ ...x, prio: !x.prio }); } return; }
