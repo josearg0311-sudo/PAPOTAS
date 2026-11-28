@@ -844,6 +844,20 @@ form .icon-btn { background: #2e261f; }
 @keyframes flash { 0%, 40% { box-shadow: 0 0 0 4px var(--accent), 0 12px 26px -18px rgb(0 0 0 / .9); } }
 @media (max-width: 380px) { .st-row { grid-template-columns: 1fr; justify-items: center; } .st-cards { grid-template-columns: 1fr; } }
 .privacy .st-kpis b, .privacy .st-card b, .privacy .st-cat b, .privacy .st-top b, .privacy .fx-amt { filter: blur(7px); }
+/* ===== fixes: corner blob, spark fade, chips fade, accounts sheet ===== */
+.summary::before { display: none !important; }
+.spark .area { fill: url(#spG); }
+.chips { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); padding-right: 30px; }
+.acard.add.manage { border-style: solid; color: var(--muted); }
+.acc-row { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center; border: 1px solid var(--line-2); background: var(--raise); border-radius: 18px; padding: 12px 13px; margin-bottom: 8px; border-left: 4px solid var(--cc); }
+.acc-row b { font-size: 15px; } .acc-row small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 600; margin-top: 2px; }
+.acc-row .acc-btns { display: flex; gap: 6px; }
+.acc-row .acc-btns button { border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 7px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.acc-row .acc-btns button.del { color: #ff8f8f; border-color: rgb(255 120 120 / .4); }
+.acc-row .acc-btns button.del.armed { background: #e5484d; color: #fff; border-color: transparent; }
+.acc-row .acc-edit { grid-column: 1 / -1; display: flex; gap: 6px; }
+.acc-row .acc-edit input { flex: 1; min-width: 0; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); padding: 9px 11px; font: inherit; }
+.acc-row .acc-edit button { border: 0; border-radius: 12px; background: var(--accent); color: #241a00; font: inherit; font-weight: 800; padding: 0 14px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -930,7 +944,7 @@ form .icon-btn { background: #2e261f; }
   try { activo = localStorage.getItem("caja-libro") || "principal"; } catch (e) {}
   let ephemeral = [];
   let store = null;
-  let pendingReset = false, pendingDelete = null, pendingText = null;
+  let pendingReset = false, pendingDelete = null, pendingText = null, pendingDebt = null;
   let sel = "all";
   try { sel = localStorage.getItem("caja-sel") || "all"; } catch (e) {}
 
@@ -1076,7 +1090,10 @@ form .icon-btn { background: #2e261f; }
     if (/^si,? ?reiniciar$/.test(low)) return { cmd: "reset-ok" };
     if (/^si,? ?borrar$/.test(low)) return { cmd: "del-ok" };
     if (/^(reiniciar|borrar todo|empezar de nuevo)$/.test(low)) return { cmd: "reset" };
-    if (/^(deshacer|borra el ultimo|borrar ultimo|undo|me equivoque)$/.test(low)) return { cmd: "undo" };
+    if (/^(deshacer|undo|me equivoque)$/.test(low)) return { cmd: "undo" };
+    if (/^(eliminalo|eliminala|elimina(?:r)?(?: eso| esto)?|borralo|borrala|borra(?:r)?(?: eso| esto)?|quitalo|anulalo|anular|(?:elimina|eliminar|borra|borrar|quita|quitar) (?:el )?ultimo(?: movimiento| gasto| ingreso)?|borra el ultimo|borrar ultimo)$/.test(low)) return { cmd: "delast" };
+    { const dm = t.match(/^(?:yo\s+)?le\s+debo\s+(?:a\s+)?(.+)$/i) || t.match(/^debo\s+(?:a\s+)?(.+)$/i); const cm = t.match(/^(.+?)\s+me\s+debe[n]?\s*(.*)$/i);
+      if (dm || cm) { const a = amountIn(t); if (a) { const raw = dm ? dm[1] : cm[1] + " " + cm[2]; const quien = cap(stripCur(raw.replace(a.raw, " ")).replace(/\b(soles|lucas|dolares|dólares|por|de|el|la)\b/gi, " ").replace(/\s+/g, " ").trim()) || "alguien"; return { cmd: "deuda", tipo: dm ? "debo" : "medeben", monto: a.v, cur: curIn(t), quien }; } } }
     if (/^(resumen|reporte|balance|como voy)\??/.test(low)) return { cmd: "resumen" };
     if (/^(mis )?cuentas\??$/.test(low)) return { cmd: "cuentas" };
     if (/^(mis )?metas\??$/.test(low)) return { cmd: "metas" };
@@ -1134,8 +1151,9 @@ form .icon-btn { background: #2e261f; }
     }
     // accounts
     m = t.match(/^(?:nueva cuenta|crear cuenta|crea cuenta|agregar cuenta|agrega cuenta|abrir cuenta)\s+(.+)$/i);
-    if (m) { const a = amountIn(m[1]); return { cmd: "nueva", nombre: cleanName(m[1], a), moneda: curIn(m[1]) || "PEN", monto: a ? a.v : null }; }
-    m = t.match(/^(?:borrar|eliminar|cerrar) cuenta\s+(.+)$/i);
+    if (m) { const z = m[1].match(/\s(?:s\/\s*)?0+(?:[.,]0+)?\s*(?:soles|dolares|dólares)?\s*$/i), a = amountIn(m[1]); if (!a && z) return { cmd: "nueva", nombre: cleanName(m[1].replace(z[0], " "), null), moneda: curIn(m[1]) || "PEN", monto: 0 }; return { cmd: "nueva", nombre: cleanName(m[1], a), moneda: curIn(m[1]) || "PEN", monto: a ? a.v : null }; }
+    if (/^(?:eliminar|borrar|editar|gestionar|administrar|quitar|cerrar|ver)\s+(?:mis\s+|las\s+)?cuentas(?:\s+que\s+(?:ya\s+)?no\s+uso)?$/.test(low) || /^(?:eliminar|borrar|cerrar|quitar)\s+(?:una\s+)?cuenta$/.test(low)) return { cmd: "pro", what: "gcuentas" };
+    m = t.match(/^(?:borrar|eliminar|cerrar|quitar) (?:la )?cuenta\s+(.+)$/i);
     if (m) return { cmd: "del", ids: accountsIn(m[1]) };
     m = t.match(/^(?:renombrar|cambiar nombre)\s+(.+?)\s+(?:a|por)\s+(.+)$/i);
     if (m) return { cmd: "ren", ids: accountsIn(m[1]), nombre: cap(m[2].trim()) };
@@ -1334,7 +1352,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const ms = monthStart(); const out = {}; let tot = 0;
     for (const m of movs) if (m.tipo === "out" && m.cuenta === sel && m.ts >= ms) { out[m.cat] = (out[m.cat] || 0) + m.monto; tot += m.monto; }
     const g = metas.find((x) => x.ahorrado < x.objetivo);
-    if (T.hoy === 0 && new Date().getHours() >= 12) return `Hoy no has gastado nada desde ${name}. Bien ahí.`;
+    if (T.hoy === 0 && new Date().getHours() >= 12) return `Hoy no has gastado nada desde ${name}. Buen control.`;
     if (tot > 0) { const top = Object.entries(out).sort((a, b) => b[1] - a[1])[0]; return `Este mes van ${fmt(tot, cur)} en gastos desde ${name}; lo que más pesa es ${top[0].toLowerCase()}.`; }
     if (g) return `Te faltan ${fmt(g.objetivo - g.ahorrado)} para tu meta ${g.nombre}.`;
     return `Todo en orden en ${name}. Cuéntame cuando gastes o te entre algo.`;
@@ -1521,6 +1539,20 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         case "ayuda": say(AYUDA); break;
         case "pro": runAction(r.what); break;
         case "hola": say(r.gracias ? "¡De nada! Aquí estoy cuando registres algo." : `¡Hola${userName ? ", " + esc(userName) : ""}! Cuéntame qué gastaste o qué te entró, o toca un botón de abajo.`); setMood("big", 1500); break;
+        case "delast": {
+          const last = movs.filter((m) => sel === "all" || touches(m, sel)).sort((a, b) => b.ts - a.ts)[0];
+          if (!last) { say("No hay movimientos para eliminar en esta cuenta."); break; }
+          startFlow("delmov", { d: { id: last.id } });
+          break;
+        }
+        case "deuda": {
+          pendingDebt = r;
+          const amt = esc(fmt(r.monto, r.cur || accCur(sel)));
+          say(r.tipo === "debo"
+            ? `Le debes <b>${amt}</b> a <b>${esc(r.quien)}</b>. ¿Ya le pagaste?<div class="opts row"><button class="opt primary" type="button" data-debt="pay">Sí, registrar el pago</button><button class="opt" type="button" data-debt="later">Todavía no</button></div>`
+            : `<b>${esc(r.quien)}</b> te debe <b>${amt}</b>. ¿Ya te pagó?<div class="opts row"><button class="opt primary" type="button" data-debt="pay">Sí, registrar el cobro</button><button class="opt" type="button" data-debt="later">Todavía no</button></div>`);
+          break;
+        }
         case "undo": {
           const last = movs.filter((m) => sel === "all" || touches(m, sel)).sort((a, b) => b.ts - a.ts)[0];
           if (!last) { say("No hay nada que deshacer aquí."); break; }
@@ -1541,7 +1573,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           if (!id) { say("No encontré esa cuenta. Escribe <b>cuentas</b> para ver los nombres."); break; }
           pendingDelete = id;
           const n = movs.filter((m) => touches(m, id)).length;
-          say(`¿Borro <b>${esc(accName(id))}</b> y sus ${n} movimiento${n === 1 ? "" : "s"}?\nEscribe <b>sí, borrar</b> para confirmar.`);
+          say(`¿Elimino la cuenta <b>${esc(accName(id))}</b> y sus ${n} movimiento${n === 1 ? "" : "s"}? No se puede deshacer.<div class="opts row"><button class="opt primary" type="button" data-accdelok="${esc(id)}">Sí, eliminar</button><button class="opt" type="button" data-accdelno="1">Cancelar</button></div>`);
           break;
         }
         case "del-ok": {
@@ -1556,11 +1588,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
             break;
           }
           const id = pendingDelete; pendingDelete = null;
-          const name = accName(id);
-          for (const m of movs.filter((m) => touches(m, id))) await store.remove(m.id);
-          await store.save({ cuentas: cuentas.filter((c) => c.id !== id), fijos: fijos.filter((f) => f.cuenta !== id) });
-          if (sel === id) setSel("all");
-          say(`Borré la cuenta <b>${esc(name)}</b>.`);
+          const name = await deleteAccount(id);
+          say(`Eliminé la cuenta <b>${esc(name)}</b>.`);
           break;
         }
         case "reset": pendingReset = true; say(`¿Seguro? En <b>${esc(libro(activo).nombre)}</b> se borran ${cuentas.length} cuentas, ${movs.length} movimientos, tus metas y topes.\nEscribe <b>sí, reiniciar</b> para confirmar.`); break;
@@ -1572,7 +1601,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           ephemeral = []; setSel("all");
           say("Caja vacía. Arranca con <b>nueva cuenta Efectivo 200</b>.");
           break;
-        default: say(`No encontré un monto.\nPrueba <b>pagué 12 de taxi</b> o escribe <b>ayuda</b>.`);
+        default: say(`No entendí <b>${esc(String(text || "").slice(0, 40))}</b>.\nPara registrar algo incluye el monto, por ejemplo <b>pagué 12 de taxi</b>. Para borrar el último movimiento escribe <b>elimínalo</b>, o escribe <b>ayuda</b>.`);
       }
     } catch (e) {
       say(`No pude guardar eso (${esc((e && (e.message || e.code)) || "error")}). Inténtalo otra vez.`);
@@ -1862,6 +1891,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     recuentos: '<rect x="4" y="4" width="16" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.6"/>',
     tc: '<path d="M12 3v18M16.5 7.5C15.9 6 14.1 5 12 5c-2.5 0-4.5 1.4-4.5 3.3 0 4.2 9 2.6 9 6.9 0 1.9-2 3.3-4.5 3.3-2.1 0-3.9-1.1-4.5-2.5"/>',
     nuevacuenta: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M12 9.5v6M9 12.5h6"/>',
+    gcuentas: '<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M9 12.5h6"/>',
     nuevorecuento: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8.5v7M8.5 12h7"/>',
     nuevameta: '<circle cx="12" cy="12" r="8"/><path d="M12 8.5v7M8.5 12h7"/>',
     ayuda: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .9-1 1.6v.5M12 17h.01"/>',
@@ -1887,7 +1917,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const ACTIONS = {
     gasto: "Registrar gasto", ingreso: "Registrar ingreso", transferir: "Transferir", cuentas: "Mis cuentas",
     resumen: "Resumen", estadisticas: "Estadísticas", fijos: "Pagos fijos", buscar: "Buscar", respaldo: "Respaldo", reportes: "PDF y Excel", metas: "Metas", topes: "Topes", recuentos: "Recuentos",
-    tc: "Tipo de cambio", sincronizar: "JSONBin", nuevacuenta: "Nueva cuenta", nuevameta: "Nueva meta", nuevorecuento: "Nuevo recuento", deshacer: "Deshacer", ayuda: "Ayuda",
+    tc: "Tipo de cambio", sincronizar: "JSONBin", nuevacuenta: "Nueva cuenta", gcuentas: "Editar o eliminar cuentas", nuevameta: "Nueva meta", nuevorecuento: "Nuevo recuento", deshacer: "Deshacer", ayuda: "Ayuda",
   };
 
   // ---------- receipts ----------
@@ -2101,6 +2131,26 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     echo(o.label); buzz(o.val === "ok" ? 20 : 8);
     answer(o.val);
   }
+  async function deleteAccount(id) {
+    const name = accName(id);
+    for (const m of movs.filter((m) => touches(m, id))) await store.remove(m.id);
+    await store.save({ cuentas: cuentas.filter((c) => c.id !== id), fijos: fijos.filter((f) => f.cuenta !== id) });
+    if (sel === id) setSel("all");
+    return name;
+  }
+  function accountsSheet() {
+    clearTimeout(sheetT); $("plus").classList.remove("on");
+    $("sheetTitle").textContent = "Tus cuentas";
+    const bal = balances();
+    $("sheetBody").innerHTML = (cuentas.length ? cuentas.map((c, i) => {
+      const n = movs.filter((m) => touches(m, c.id)).length;
+      return `<div class="acc-row" style="--cc:${color(i)}" data-accrow="${esc(c.id)}"><div><b>${esc(c.nombre)}</b><small>${esc(fmt(bal[c.id] || 0, c.moneda))} · ${n} movimiento${n === 1 ? "" : "s"}</small></div>
+        <div class="acc-btns"><button type="button" data-accren="${esc(c.id)}">Renombrar</button><button type="button" class="del" data-accdel="${esc(c.id)}">Eliminar</button></div></div>`;
+    }).join("") : `<p class="sheet-note">Aún no tienes cuentas.</p>`) +
+      `<div class="sheet-note">Al eliminar una cuenta se borran también sus movimientos y pagos fijos. Toca <b>Eliminar</b> dos veces para confirmar.</div>`;
+    $("sheet").hidden = false; $("scrim").hidden = false;
+    requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+  }
   function runAction(a) {
     closeSheet();
     if (!store) return;
@@ -2117,6 +2167,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       case "nuevameta": return startFlow("meta");
       case "tc": return startFlow("tc");
       case "recuentos": return openSheet("libros");
+      case "gcuentas": return accountsSheet();
       case "sincronizar": return syncSheet();
       case "cuentas": return say2("Mis cuentas", { cmd: "cuentas" });
       case "resumen": return say2("Resumen", { cmd: "resumen" });
@@ -2139,7 +2190,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const body = $("sheetBody");
     if (kind === "acciones") {
       $("sheetTitle").textContent = "¿Qué quieres hacer?";
-      body.innerHTML = `<div class="opts grid">${["gasto", "ingreso", "transferir", "estadisticas", "fijos", "buscar", "cuentas", "resumen", "reportes", "metas", "nuevameta", "topes", "recuentos", "nuevacuenta", "tc", "respaldo", "sincronizar"].map((k) =>
+      body.innerHTML = `<div class="opts grid">${["gasto", "ingreso", "transferir", "estadisticas", "fijos", "buscar", "cuentas", "resumen", "reportes", "metas", "nuevameta", "topes", "recuentos", "nuevacuenta", "gcuentas", "tc", "respaldo", "sincronizar"].map((k) =>
         `<button class="opt" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span>${esc(ACTIONS[k])}</span></button>`).join("")}</div>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
@@ -2407,17 +2458,21 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const svg = $("spark");
     if (!cuentas.length) { svg.innerHTML = ""; return; }
     const pts = [], now = new Date();
-    for (let k = 29; k >= 0; k--) {
+    const mine = movs.filter((m) => sel === "all" || touches(m, sel));
+    const first = mine.length ? Math.min(...mine.map((m) => m.ts)) : Date.now();
+    const span0 = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(new Date(first).getFullYear(), new Date(first).getMonth(), new Date(first).getDate())) / 864e5) + 1;
+    const nDays = Math.max(7, Math.min(30, span0 + 1));
+    for (let k = nDays - 1; k >= 0; k--) {
       const end = Math.min(new Date(now.getFullYear(), now.getMonth(), now.getDate() - k, 23, 59, 59, 999).getTime(), Date.now());
       const bb = balances(end);
       pts.push(sel === "all" ? cuentas.reduce((s, c) => s + toPEN(bb[c.id] || 0, c.moneda), 0) : bb[sel] || 0);
     }
     const min = Math.min(...pts), max = Math.max(...pts), span = max - min;
     const W = 104, H = 38, pad = 4;
-    const xy = pts.map((v, i) => [i * (W / 29), span ? H - pad - ((v - min) / span) * (H - 2 * pad) : H / 2]);
-    const line = xy.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    const xy = pts.map((v, i) => [i * (W / (pts.length - 1)), span ? H - pad - ((v - min) / span) * (H - 2 * pad) : H / 2]);
+    const line = xy.map((p, i) => { if (!i) return "M" + p[0].toFixed(1) + " " + p[1].toFixed(1); const q = xy[i - 1], mx = ((q[0] + p[0]) / 2).toFixed(1); return `C${mx} ${q[1].toFixed(1)} ${mx} ${p[1].toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`; }).join(" ");
     const [lx, ly] = xy[xy.length - 1];
-    svg.innerHTML = `<line class="base" x1="0" x2="${W}" y1="${H - .5}" y2="${H - .5}"></line><path class="area" d="${line} L${W} ${H} L0 ${H}Z"></path><path class="lineS" d="${line}"></path><circle class="end" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.6"></circle>`;
+    svg.innerHTML = `<defs><linearGradient id="spG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acct, #ffc83d);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--acct, #ffc83d);stop-opacity:0"/></linearGradient></defs><line class="base" x1="0" x2="${W}" y1="${H - .5}" y2="${H - .5}"></line><path class="area" d="${line} L${W} ${H} L0 ${H}Z"></path><path class="lineS" d="${line}"></path><circle class="end" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.6"></circle>`;
   }
   // balance counts up/down to the new value
   let shown = null, shownCur = null, countRaf = 0;
@@ -2453,7 +2508,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const daily = $("daily"); daily.textContent = "";
     const item = (label, value, cls) => { const s = document.createElement("span"); s.append(label + " "); const b = document.createElement("b"); b.textContent = value; if (cls) b.className = cls; s.append(b); daily.append(s); return s; };
     if (!empty) {
-      item("Por día", fmt(Math.max(0, T.saldo / daysLeft()), T.cur), "pace").append(` · ${daysLeft()} días`);
+      item("Puedes gastar", fmt(Math.max(0, T.saldo / daysLeft()), T.cur) + "/día", "pace").append(` · quedan ${daysLeft()} día${daysLeft() === 1 ? "" : "s"} del mes`);
       item("Hoy", fmt(-T.hoy, T.cur));
       if (rate()) item("≈", T.cur === "PEN" ? fmt(T.saldo / rate(), "USD") : fmt(T.saldo * rate(), "PEN"));
     }
@@ -2479,6 +2534,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     };
     cuentas.forEach((a, i) => mk(a.id, a.nombre, bal[a.id], a.moneda, color(i), (Math.max(0, toPEN(bal[a.id] || 0, a.moneda)) / totalPos) * 100, a.moneda === "USD" ? "US$" : ""));
     const add = document.createElement("button"); add.type = "button"; add.className = "acard add"; add.dataset.action = "nuevacuenta"; add.textContent = "+ Cuenta"; cards.append(add);
+    if (cuentas.length) { const mg = document.createElement("button"); mg.type = "button"; mg.className = "acard add manage"; mg.dataset.action = "gcuentas"; mg.textContent = "Editar o eliminar cuentas"; cards.append(mg); }
     // goals
     const g = $("goals"); g.textContent = ""; g.hidden = !metas.length;
     for (const m of metas) {
@@ -2880,6 +2936,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       if (/^(cancelar|cancela|salir)$/.test(norm(v))) { echo(v); cancelFlow(); return; }
       if (flow.input === "amount") { const a = amountIn(v); if (a) { echo(v); answer({ monto: a.v, cur: curIn(v) }); return; } }
       else if (flow.input === "text") { echo(v); answer(v.trim()); return; }
+      if (flow.opts && flow.opts.length) {
+        const n = norm(v).replace(/[!.¡?¿]/g, "").trim();
+        let i = flow.opts.findIndex((o) => norm(String(o.label)) === n);
+        if (i < 0 && /^(si|ok|okey|dale|confirmo|confirmar|claro|hazlo|listo|ya|correcto|eliminalo|eliminala|elimina|eliminar|borralo|borrala|borrar|guardalo|guardar|registralo|acepto|de acuerdo)$/.test(n)) i = flow.opts.findIndex((o) => o.primary);
+        if (i < 0 && /^(no|nel|mejor no|nop|cancela|cancelar|dejalo)$/.test(n)) i = flow.opts.findIndex((o) => o.val === "no");
+        if (i >= 0) { chooseOpt(i, flow.step); return; }
+      }
       endFlow();
     }
     handle(v);
@@ -2908,6 +2971,32 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       return handle(m.texto, null, { cmd: "mov", tipo: m.tipo, monto: m.monto, cur: null, desc: m.desc, cat: m.cat, ids: [m.cuenta] });
     }
     if (t.dataset.opt != null && t.dataset.step) return chooseOpt(+t.dataset.opt, +t.dataset.step);
+    if (t.dataset.accdelok) { const id = t.dataset.accdelok; if (!acc(id)) return say("Esa cuenta ya no existe."); t.closest(".opts").querySelectorAll("button").forEach((b) => (b.disabled = true)); pendingDelete = null; echo("Sí, eliminar"); const name = await deleteAccount(id); return say(`Eliminé la cuenta <b>${esc(name)}</b>.`); }
+    if (t.dataset.accdelno) { t.closest(".opts").querySelectorAll("button").forEach((b) => (b.disabled = true)); pendingDelete = null; echo("Cancelar"); return say("Listo, no borré nada."); }
+    if (t.dataset.accdel) {
+      const id = t.dataset.accdel; if (!acc(id)) return;
+      if (t.dataset.armed !== "1") { t.dataset.armed = "1"; t.classList.add("armed"); t.textContent = "¿Seguro? Toca otra vez"; buzz(10); setTimeout(() => { if (t.isConnected) { t.dataset.armed = ""; t.classList.remove("armed"); t.textContent = "Eliminar"; } }, 4000); return; }
+      const name = await deleteAccount(id); buzz(25); accountsSheet(); return say(`Eliminé la cuenta <b>${esc(name)}</b>.`);
+    }
+    if (t.dataset.accren) {
+      const row = t.closest(".acc-row"); if (!row || row.querySelector(".acc-edit")) return;
+      const c = acc(t.dataset.accren); const ed = document.createElement("div"); ed.className = "acc-edit";
+      ed.innerHTML = `<input type="text" value="${esc(c.nombre)}" maxlength="40" aria-label="Nuevo nombre"><button type="button" data-accsave="${esc(c.id)}">Guardar</button>`;
+      row.append(ed); const inp = ed.querySelector("input"); inp.focus(); inp.select();
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ed.querySelector("button").click(); } });
+      return;
+    }
+    if (t.dataset.accsave) {
+      const id = t.dataset.accsave, v = t.parentElement.querySelector("input").value.trim(); if (!v) return;
+      await store.save({ cuentas: cuentas.map((c) => (c.id === id ? { ...c, nombre: cap(v) } : c)) }); buzz(10); return accountsSheet();
+    }
+    if (t.dataset.debt) {
+      const d = pendingDebt; t.closest(".opts").querySelectorAll("button").forEach((b) => (b.disabled = true)); pendingDebt = null;
+      if (!d) return;
+      if (t.dataset.debt === "later") { echo("Todavía no"); return say(d.tipo === "debo" ? `Entendido, no lo registro como gasto. Cuando le pagues, escribe <b>le pagué a ${esc(d.quien)} ${esc(String(d.monto))}</b>.` : `Entendido. Cuando te pague, escribe <b>${esc(d.quien)} me pagó ${esc(String(d.monto))}</b>.`); }
+      const debo = d.tipo === "debo";
+      return handle(debo ? "Sí, ya le pagué" : "Sí, ya me pagó", null, { cmd: "mov", tipo: debo ? "out" : "in", monto: d.monto, cur: d.cur, desc: debo ? `Pago a ${d.quien}` : `Cobro a ${d.quien}`, cat: debo ? "Otros" : "Ingreso", ids: sel !== "all" && acc(sel) ? [sel] : [] });
+    }
     if (t.dataset.action) return runAction(t.dataset.action);
     if (t.dataset.cancel) return cancelFlow();
     if (t.dataset.mov) return startFlow("delmov", { d: { id: t.dataset.mov } });
@@ -2944,11 +3033,20 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     installEvt.prompt(); try { await installEvt.userChoice; } catch (er) {} installEvt = null; renderChips();
   });
   window.__cajaInstall = () => installEvt;
+  async function autoTc() {
+    if (window.claude || !store || (tc && tc.fecha === today())) return;
+    try {
+      const r = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" }); if (!r.ok) return;
+      const j = await r.json(), v = j && j.rates && +j.rates.PEN;
+      if (v > 2 && v < 6 && !(tc && tc.fecha === today())) await store.saveTc({ valor: Math.round(v * 1000) / 1000, fecha: today(), fuente: "automático" });
+    } catch (e) {}
+  }
+  setTimeout(autoTc, 2500);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") autoTc(); });
   applyPrefs();
   render();
   connect();
 })();
 </script>
-
 </body>
 </html>
