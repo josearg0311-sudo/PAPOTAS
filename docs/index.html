@@ -844,6 +844,7 @@ form .icon-btn { background: #2e261f; }
 .fx-t small .acct-tag { margin-left: 0; }
 .fx-amt { font-size: 14.5px; font-weight: 900; white-space: nowrap; }
 .srch-out { margin-top: 10px; }
+.bk-file { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; color: var(--muted); background: var(--raise); border: 1px dashed var(--line-2); border-radius: 14px; padding: 12px; }
 .code-in #srchIn { text-transform: none; letter-spacing: 0; }
 .rc.flash { animation: flash 1.4s ease-out; }
 @keyframes flash { 0%, 40% { box-shadow: 0 0 0 4px var(--accent), 0 12px 26px -18px rgb(0 0 0 / .9); } }
@@ -1529,7 +1530,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         case "undo": {
           const last = movs.filter((m) => sel === "all" || touches(m, sel)).sort((a, b) => b.ts - a.ts)[0];
           if (!last) { say("No hay nada que deshacer aquí."); break; }
-          await store.remove(last.id);
+          await store.remove(last.id); await releaseFijo(last);
           say(`Borrado: ${esc(last.texto)}`);
           break;
         }
@@ -1563,7 +1564,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           const id = pendingDelete; pendingDelete = null;
           const name = accName(id);
           for (const m of movs.filter((m) => touches(m, id))) await store.remove(m.id);
-          await store.save({ cuentas: cuentas.filter((c) => c.id !== id) });
+          await store.save({ cuentas: cuentas.filter((c) => c.id !== id), fijos: fijos.filter((f) => f.cuenta !== id) });
           if (sel === id) setSel("all");
           say(`Borré la cuenta <b>${esc(name)}</b>.`);
           break;
@@ -1874,6 +1875,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     estadisticas: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5a8 8 0 0 1 5.5 5.5H15z"/>',
     fijos: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>',
     buscar: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    respaldo: '<path d="M12 3v11M7.5 9.5 12 14l4.5-4.5"/><path d="M4 15v3a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-3"/>',
     deshacer: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
     eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     eyeoff: '<path d="m3 3 18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
@@ -1890,7 +1892,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const LOGO = `<img class="logo-mini" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiZyIgY3g9Ii41IiBjeT0iLjQyIiByPSIuOCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmIyZjM2Ii8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iIzEzMTUxOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA3MDgwYSIvPjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0iZ2xvdyIgY3g9Ii41IiBjeT0iLjUiIHI9Ii41Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmM5M2MiIHN0b3Atb3BhY2l0eT0iLjQyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZjOTNjIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9ImNvaW4iIGN4PSIuMzUiIGN5PSIuMyIgcj0iLjg1Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmZiZTYiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjZmZkNDUzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTg2ZDAyIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnQSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjBiMiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2YyYjUyYSIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iZ0IiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmNGI1MmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiNTc4MDUiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImdDIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYzg4YTBjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2E0ZDAyIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnSW4iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzYjI2MDMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMjBiMDEiLz48L2xpbmVhckdyYWRpZW50Pgo8ZmlsdGVyIGlkPSJibHVyIiB4PSItNTAlIiB5PSItNTAlIiB3aWR0aD0iMjAwJSIgaGVpZ2h0PSIyMDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxNiIvPjwvZmlsdGVyPjwvZGVmcz48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExNCIgZmlsbD0idXJsKCNiZykiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIzMDAiIHI9IjIwMCIgZmlsbD0idXJsKCNnbG93KSIvPgo8ZWxsaXBzZSBjeD0iMjU2IiBjeT0iNDQwIiByeD0iMTUwIiByeT0iMTgiIGZpbGw9IiMwMDAiIG9wYWNpdHk9Ii41NSIgZmlsdGVyPSJ1cmwoI2JsdXIpIi8+CjxwYXRoIGQ9Ik0xNDIgMjU4IDI1NiAyMDAgMjI2IDE1MCAxMDggMjA4eiIgZmlsbD0idXJsKCNnQikiIHN0cm9rZT0iIzJhMWEwMiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0yNTYgMjAwIDM3MCAyNTggNDA0IDIwOCAyODYgMTUweiIgZmlsbD0idXJsKCNnQykiIHN0cm9rZT0iIzJhMWEwMiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0xNDIgMjU4IDI1NiAyMDAgMzcwIDI1OCAyNTYgMzE2eiIgZmlsbD0idXJsKCNnSW4pIiBzdHJva2U9IiMyYTFhMDIiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTQyIDI1OCAyNTYgMjAwIDI1NiAyNjIgMTQyIDMyMHoiIGZpbGw9IiMwMDAiIG9wYWNpdHk9Ii4yNSIvPgo8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNDYiIHI9IjQwIiBmaWxsPSJ1cmwoI2NvaW4pIiBzdHJva2U9IiM1YzNiMDAiIHN0cm9rZS13aWR0aD0iNC44Ii8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjQ2IiByPSIyNy4yIiBmaWxsPSJub25lIiBzdHJva2U9IiNhMDZhMDQiIHN0cm9rZS13aWR0aD0iMi40Ii8+PHRleHQgeD0iMjU2IiB5PSIyNjAuNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLEFyaWFsIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIzOCIgZmlsbD0iIzZiNDUwMCI+Uy88L3RleHQ+CjxwYXRoIGQ9Ik0xNDIgMjU4IDI1NiAzMTZ2MTEyTDE0MiAzNzB6IiBmaWxsPSJ1cmwoI2dCKSIgc3Ryb2tlPSIjMmExYTAyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTM3MCAyNTggMjU2IDMxNnYxMTJsMTE0LTU4eiIgZmlsbD0idXJsKCNnQykiIHN0cm9rZT0iIzJhMWEwMiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0xNDIgMjU4IDI1NiAzMTYgMjEwIDM1MiA5MiAyOTJ6IiBmaWxsPSJ1cmwoI2dBKSIgc3Ryb2tlPSIjMmExYTAyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTM3MCAyNTggMjU2IDMxNiAzMDIgMzUyIDQyMCAyOTJ6IiBmaWxsPSJ1cmwoI2dCKSIgc3Ryb2tlPSIjMmExYTAyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTE1NiAzMDB2NjIiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii40Ii8+CjxwYXRoIGQ9Ik0xMTggMjg2bDcwIDM0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNTUiLz4KPGcgc3Ryb2tlPSIjZmZlMDhhIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjciPjxwYXRoIGQ9Ik0yNTYgMTUwdi0zNE0yMjYgMTYwbC0xNC0yNk0yODYgMTYwbDE0LTI2Ii8+PC9nPjwvc3ZnPg==">`;
   const ACTIONS = {
     gasto: "Registrar gasto", ingreso: "Registrar ingreso", transferir: "Transferir", cuentas: "Mis cuentas",
-    resumen: "Resumen", estadisticas: "Estadísticas", fijos: "Pagos fijos", buscar: "Buscar", reportes: "PDF y Excel", metas: "Metas", topes: "Topes", recuentos: "Recuentos",
+    resumen: "Resumen", estadisticas: "Estadísticas", fijos: "Pagos fijos", buscar: "Buscar", respaldo: "Respaldo", reportes: "PDF y Excel", metas: "Metas", topes: "Topes", recuentos: "Recuentos",
     tc: "Tipo de cambio", sincronizar: "JSONBin", nuevacuenta: "Nueva cuenta", nuevameta: "Nueva meta", nuevorecuento: "Nuevo recuento", deshacer: "Deshacer", ayuda: "Ayuda",
   };
 
@@ -2039,9 +2041,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         const d = f.d; endFlow();
         const cat = d.tipo === "in" ? "Ingreso" : catOf(d.nombre, "out");
         const now = new Date(), ym = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
-        const item = { id: newId("f"), nombre: cap(d.nombre), monto: d.monto, cur: d.cur || null, dia: d.dia, cuenta: d.cuenta, tipo: d.tipo, cat, last: now.getDate() >= d.dia ? "" : "" };
+        const item = { id: newId("f"), nombre: cap(d.nombre), monto: d.monto, cur: d.cur || null, dia: d.dia, cuenta: d.cuenta, tipo: d.tipo, cat, last: "" };
         await store.save({ fijos: [...fijos, item] });
-        say(`Listo, <b>${esc(item.nombre)}</b> quedó como pago fijo el día ${item.dia} de cada mes. Te avisaré cuando toque.`);
+        say(`Listo, <b>${esc(item.nombre)}</b> quedó como pago fijo el día ${item.dia} de cada mes.` + (new Date().getDate() >= item.dia ? ` Como el día ${item.dia} ya pasó este mes, te pregunto ahora si lo registro.` : ` Te avisaré ese día.`));
         void ym;
       },
     },
@@ -2051,7 +2053,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (!m) { endFlow(); return say("Ese movimiento ya no existe."); }
         return ask(`¿Eliminar este movimiento?<div class="tk-sub">${esc(m.texto)} · Op. ${opCode(m.ts)}</div>`, [{ label: "Eliminar", val: "ok", primary: true }, { label: "Cancelar", val: "no" }], "row");
       },
-      async commit(f) { const id = f.d.id; endFlow(); await store.remove(id); say("Movimiento eliminado. El saldo ya se recalculó."); },
+      async commit(f) { const id = f.d.id; const m = movs.find((x) => x.id === id); endFlow(); await store.remove(id); if (m) await releaseFijo(m); say("Movimiento eliminado. El saldo ya se recalculó."); },
     },
   };
   function startFlow(kind, extra = {}) {
@@ -2127,6 +2129,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       case "estadisticas": return statsSheet();
       case "fijos": return fijosSheet();
       case "buscar": return searchSheet();
+      case "respaldo": return backupSheet();
       case "nuevofijo": return startFlow("fijo");
       case "metas": return say2("Metas", { cmd: "metas" });
       case "topes": return say2("Topes", { cmd: "limites" });
@@ -2142,7 +2145,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const body = $("sheetBody");
     if (kind === "acciones") {
       $("sheetTitle").textContent = "¿Qué quieres hacer?";
-      body.innerHTML = `<div class="opts grid">${["gasto", "ingreso", "transferir", "estadisticas", "fijos", "buscar", "cuentas", "resumen", "reportes", "metas", "nuevameta", "topes", "recuentos", "nuevacuenta", "tc", "sincronizar"].map((k) =>
+      body.innerHTML = `<div class="opts grid">${["gasto", "ingreso", "transferir", "estadisticas", "fijos", "buscar", "cuentas", "resumen", "reportes", "metas", "nuevameta", "topes", "recuentos", "nuevacuenta", "tc", "respaldo", "sincronizar"].map((k) =>
         `<button class="opt" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span>${esc(ACTIONS[k])}</span></button>`).join("")}</div>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
@@ -2302,6 +2305,15 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         `<div class="opts row"><button class="opt primary" type="button" data-fijook="${esc(f.id)}">Registrar</button><button class="opt" type="button" data-fijoskip="${esc(f.id)}">Este mes no</button></div></div>`);
     }
   }
+  // a recurring payment's movement was removed: let CAJA ask for it again this month
+  async function releaseFijo(m) {
+    if (!/\(pago fijo\)$/.test(m.texto || "")) return;
+    const ym = ymKey(new Date(m.ts));
+    const f = fijos.find((x) => x.cuenta === m.cuenta && x.last === ym && norm(x.nombre) === norm(m.desc));
+    if (!f) return;
+    prompted.delete(activo + ":" + f.id + ":" + ym);
+    await store.save({ fijos: fijos.map((x) => (x.id === f.id ? { ...x, last: "" } : x)) });
+  }
   async function fijoDone(id, register) {
     const f = fijos.find((x) => x.id === id); if (!f) return;
     ephemeral = ephemeral.filter((e) => !(e.html || "").includes(`data-fijook="${id}"`));
@@ -2318,6 +2330,48 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       `<div class="opts" style="margin-top:12px"><button class="opt primary" type="button" data-action="nuevofijo">+ Nuevo pago fijo</button></div>`;
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+  }
+
+  // ---------- backup: download everything / restore from a file ----------
+  function backupSheet() {
+    clearTimeout(sheetT);
+    $("sheetTitle").textContent = "Respaldo de tus datos";
+    const nMov = libros.reduce((a, l) => a + (l.id === activo ? movs.length : withLibro(l.id, () => movs.length)), 0);
+    $("sheetBody").innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Guarda una copia de todo: ${libros.length} recuento${libros.length === 1 ? "" : "s"}, sus cuentas, ${nMov} movimientos, metas, topes y pagos fijos. Te sirve si cambias de celular o de cuenta.</p>
+      <div class="opts"><button class="opt primary" type="button" id="bkDown">Descargar respaldo</button></div>
+      <h4 class="sheet-h4">Restaurar</h4>
+      <p class="sheet-note" style="margin-top:0">Elige un archivo de respaldo de CAJA (.json). Reemplaza todo lo que tienes ahora.</p>
+      <input type="file" id="bkFile" accept=".json,application/json" class="bk-file">
+      <p class="sheet-note" id="bkMsg"></p>`;
+    $("sheet").hidden = false; $("scrim").hidden = false;
+    requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+    $("bkDown").onclick = async () => {
+      const blob = new Blob([JSON.stringify({ app: "CAJA", version: 1, fecha: new Date().toISOString(), docs: localDocs() }, null, 1)], { type: "application/json" });
+      const name = `CAJA-respaldo-${today()}.json`;
+      let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) {}
+      try {
+        if (dl) await dl.save({ filename: name, data: blob });
+        else if (!window.claude) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+        else throw { code: "unavailable" };
+        $("bkMsg").textContent = "Respaldo listo. Guárdalo en un lugar seguro.";
+      } catch (e) { if (e && e.code === "declined") return; $("bkMsg").textContent = "No se pudo descargar aquí. Ábrelo en el navegador o en una computadora."; }
+    };
+    let pendingDocs = null;
+    $("bkFile").onchange = async () => {
+      const f = $("bkFile").files[0]; if (!f) return;
+      try {
+        const j = JSON.parse(await f.text());
+        if (!j || j.app !== "CAJA" || !j.docs || typeof j.docs !== "object") throw new Error("x");
+        pendingDocs = j.docs;
+        const n = Object.keys(j.docs).filter((k) => k.startsWith("m")).length;
+        $("bkMsg").innerHTML = `Respaldo del ${esc(new Date(j.fecha).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }))} con ${n} movimientos. <button class="opt primary" type="button" id="bkGo" style="margin-top:8px;width:100%">Reemplazar mis datos con este respaldo</button>`;
+        $("bkGo").onclick = async () => {
+          $("bkGo").textContent = "Restaurando…";
+          await store.replaceAll(pendingDocs);
+          closeSheet(); say("Restauré tu respaldo. ✅"); buzz(20);
+        };
+      } catch (e) { $("bkMsg").textContent = "Ese archivo no es un respaldo de CAJA."; }
+    };
   }
 
   // ---------- pro: search ----------
@@ -2562,6 +2616,19 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     setSync("local", "Solo este equipo");
     return {
       async save(p) { apply({ cuentas, metas, limites, fijos, ...p }); persist(); render(); },
+      async replaceAll(docs) {
+        const d = {}; let ls = null;
+        const book = (id) => (d[id] = d[id] || emptyBook());
+        for (const [id, v] of Object.entries(docs)) {
+          if (id === "tc") tc = readTc(v);
+          else if (id === "libros") ls = readLibros(v);
+          else if (id === "ajustes") Object.assign(book("principal"), readAjustes(v));
+          else if (id.startsWith("ajustes-")) Object.assign(book(id.slice(8)), readAjustes(v));
+          else { const m = readMov(id, v); if (m) book(typeof v.libro === "string" ? v.libro : "principal").movs.push(m); }
+        }
+        if (ls && ls.length) libros = ls;
+        data = d; loadActive(); persist(); render();
+      },
       async saveTc(t) { tc = t; persist(); render(); },
       async saveLibros(l) { libros = l; persist(); render(); },
       async deleteLibro(id) { delete data[id]; libros = libros.filter((x) => x.id !== id); persist(); render(); },
@@ -2745,6 +2812,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     }, (e) => { clearTimeout(timer); setSync("err", "Sin conexión (" + ((e && e.code) || "error") + ")"); });
     store = {
       async save(p) { apply({ cuentas, metas, limites, fijos, ...p }); render(); await col.doc(ajId(activo)).set({ cuentas, metas, limites, fijos }); },
+      async replaceAll(docs) {
+        const now = localDocs();
+        for (const id of Object.keys(now)) if (!(id in docs)) await col.doc(id).delete();
+        for (const [id, v] of Object.entries(docs)) if (/^(tc|libros|ajustes(-[\w-]+)?|m[\w-]+)$/.test(id) && v && typeof v === "object") await col.doc(id).set(v);
+      },
       async saveTc(t) { tc = t; render(); await col.doc("tc").set(t); },
       async saveLibros(l) { libros = l; render(); await col.doc("libros").set({ lista: l }); },
       async deleteLibro(id) {
