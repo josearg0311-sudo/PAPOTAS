@@ -1,0 +1,24 @@
+CAJA - cómo publicarla en Netlify e instalarla
+
+1) PUBLICAR (o actualizar) EN NETLIFY
+   - Descomprime este .zip. Te queda una carpeta con index.html, manifest.webmanifest, sw.js y los íconos.
+   - Sitio NUEVO: entra a https://app.netlify.com/drop y arrastra la carpeta completa.
+   - Sitio que YA tienes: app.netlify.com -> tu sitio -> pestaña "Deploys" -> arrastra la carpeta
+     al recuadro "Need to update your site? Drag and drop your site output folder here".
+   - Importante: arrastra la CARPETA con todos los archivos, no solo index.html.
+
+2) CAMBIAR EL LINK
+   - Tu sitio -> "Site configuration" -> "General" -> "Site details" -> "Change site name".
+   - Escribe por ejemplo: caja-jose  ->  tu link será https://caja-jose.netlify.app
+
+3) INSTALAR
+   - Android (Chrome): abre el link -> en CAJA aparece el botón "Instalar app" abajo,
+     o menú de Chrome (tres puntos) -> "Instalar app" / "Agregar a pantalla principal".
+   - iPhone (Safari): abre el link -> botón Compartir (cuadrado con flecha) -> "Agregar a pantalla de inicio".
+   - Laptop (Chrome o Edge): abre el link -> ícono de instalar en la barra de direcciones,
+     o menú -> "Instalar CAJA".
+
+4) SINCRONIZAR ENTRE DISPOSITIVOS (JSONBin)
+   - En el primer dispositivo: toca "Solo este equipo · sincronizar" -> pega tu X-Master-Key de jsonbin.io -> Conectar.
+   - Toca de nuevo "Sincronizar" y copia el código de enlace (empieza con CAJA-).
+   - En el otro dispositivo: abre la app instalada -> "sincronizar" -> pega el código de enlace -> Conectar.
