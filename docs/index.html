@@ -900,7 +900,7 @@ form .icon-btn { background: #2e261f; }
   <section class="summary" id="summary" aria-label="Saldo">
     <div class="sum-top">
       <button class="book-pill" id="bookPill" type="button" aria-label="Cambiar de recuento"><span id="bookName">Personal</span></button>
-      <button class="tc" id="tc" type="button" title="Tipo de cambio del dólar">TC —</button>
+      <button class="tc" id="tc" type="button" title="Tipo de cambio del dólar">Poner TC</button>
       <button class="icon-btn collapse-btn" id="collapse" type="button" aria-label="Contraer resumen"></button>
     </div>
     <div class="sum-main">
@@ -1015,6 +1015,8 @@ form .icon-btn { background: #2e261f; }
   function catOf(desc, tipo) {
     if (tipo === "in") return "Ingreso";
     const ws = norm(desc).split(/[^a-z0-9ñ]+/);
+    for (const k of Object.keys(limites || {})) if (ws.includes(norm(k))) return k;
+    for (const c of CATS) if (ws.includes(norm(c.n))) return c.n;
     for (const c of CATS) if (c.w.some((w) => ws.includes(w))) return c.n;
     return "Otros";
   }
@@ -1168,6 +1170,12 @@ form .icon-btn { background: #2e261f; }
     if (!a) return { cmd: "nada" };
     const ids = accountsIn(t);
     const cur = curIn(t);
+    { const who = (s0) => cap(stripCur(stripNames(s0.replace(a.raw, " "), cuentas)).replace(/\b(soles|lucas|dolares|dólares|con|de|el|la|los|por)\b/gi, " ").replace(/\s+/g, " ").trim());
+      let pm = t.match(/^(?:yo\s+)?(?:le\s+)?(?:pagu[eé]|devolv[ií]|di)\s+a\s+(.+)$/i);
+      if (pm && who(pm[1])) return { cmd: "mov", tipo: "out", monto: a.v, cur, desc: "Pago a " + who(pm[1]), cat: "Otros", ids };
+      pm = t.match(/^(.+?)\s+me\s+(?:pag[oó]|devolvi[oó]|yape[oó]|plin[eó])(?=\s|$)(.*)$/i);
+      if (pm && who(pm[1]) && !/^(ya|hoy|ayer)$/i.test(who(pm[1]))) return { cmd: "mov", tipo: "in", monto: a.v, cur, desc: "Pago de " + who(pm[1]), cat: "Ingreso", ids }; }
+    if (/^(transfer\w*|pas[ée]|pasar|pasa|mov[ií]|mover|mueve|traspas\w*)\b/i.test(low) && ids.length < 2 && cuentas.length >= 2 && /\s(a|al|hacia|de|desde)\s/i.test(" " + t + " ")) { const toIt = !!ids[0] && new RegExp("(?:^|\\s)(?:a|al|hacia)\\s+(?:la\\s+cuenta\\s+)?" + norm(accName(ids[0])).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(low); return { cmd: "tr-ask", monto: a.v, cur, desde: toIt ? null : ids[0] || null, hacia: toIt ? ids[0] : null }; }
     if (TR_WORDS.test(low) && ids.length >= 2) return { cmd: "tr", monto: a.v, cur, desde: ids[0], hacia: ids[1] };
     if (TR_WORDS.test(low) && ids.length === 1 && words(t).split(words(accName(ids[0]))).length > 2) return { cmd: "tr", monto: a.v, cur, desde: ids[0], hacia: ids[0] };
     if (INI_WORDS.test(low) && !IN_WORDS.test(low)) return { cmd: "inicial", monto: a.v, ids };
@@ -1524,6 +1532,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           await store.add({ ts: ts0, tipo: r.tipo, monto, orig, desc: r.desc, cat: r.cat || catOf(r.desc, r.tipo), texto: text.trim(), cuenta: id });
           coin(r.tipo === "in" ? "drop" : "pop");
           if (r.tipo === "in") confetti();
+          else { const nb = balances()[id]; if (nb < 0) say(`Ojo: <b>${esc(accName(id))}</b> quedó en negativo (${esc(fmt(nb, ac))}). Si fue un error, escribe <b>elimínalo</b>.`); }
           break;
         }
         case "tr": {
@@ -1545,6 +1554,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         case "ayuda": say(AYUDA); break;
         case "pro": runAction(r.what); break;
         case "hola": say(r.gracias ? "¡De nada! Aquí estoy cuando registres algo." : `¡Hola${userName ? ", " + esc(userName) : ""}! Cuéntame qué gastaste o qué te entró, o toca un botón de abajo.`); setMood("big", 1500); break;
+        case "tr-ask": {
+          echo(text);
+          startFlow("transferir", { d: { monto: r.monto, cur: r.cur, desde: r.desde, hacia: r.hacia } });
+          break;
+        }
         case "delast": {
           const last = movs.filter((m) => sel === "all" || touches(m, sel)).sort((a, b) => b.ts - a.ts)[0];
           if (!last) { say("No hay movimientos para eliminar en esta cuenta."); break; }
@@ -1607,7 +1621,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           ephemeral = []; setSel("all");
           say("Caja vacía. Arranca con <b>nueva cuenta Efectivo 200</b>.");
           break;
-        default: say(`No entendí <b>${esc(String(text || "").slice(0, 40))}</b>.\nPara registrar algo incluye el monto, por ejemplo <b>pagué 12 de taxi</b>. Para borrar el último movimiento escribe <b>elimínalo</b>, o escribe <b>ayuda</b>.`);
+        default: if (/(^|\s)0+([.,]0+)?(\s|$)/.test(String(text || ""))) { say("El monto tiene que ser mayor que 0."); break; }
+          say(`No entendí <b>${esc(String(text || "").slice(0, 40))}</b>.\nPara registrar algo incluye el monto, por ejemplo <b>pagué 12 de taxi</b>. Para borrar el último movimiento escribe <b>elimínalo</b>, o escribe <b>ayuda</b>.`);
       }
     } catch (e) {
       say(`No pude guardar eso (${esc((e && (e.message || e.code)) || "error")}). Inténtalo otra vez.`);
@@ -2002,7 +2017,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       next(f) {
         const d = f.d;
         if (d.monto == null) return ask("¿Cuánto quieres transferir?", amountOpts([50, 100, 200, 500, 1000]), "amounts", "amount");
-        if (!d.desde) return ask("¿Desde qué cuenta?", accountOpts(), "cards");
+        if (!d.desde) return ask("¿Desde qué cuenta?", accountOpts(d.hacia), "cards");
         if (!d.hacia) return ask("¿A qué cuenta?", accountOpts(d.desde), "cards");
         const cd = accCur(d.desde), ch = accCur(d.hacia);
         const src = d.cur && d.cur !== cd ? convert(d.monto, d.cur, cd) : d.monto;
@@ -2522,7 +2537,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     greeting(); paintMood();
     const tcb = $("tc"), stale = !tc || tc.fecha !== today();
     tcb.classList.toggle("stale", stale && hasUSD());
-    tcb.textContent = rate() ? `$ ${rate().toFixed(3)}${stale ? " · " + shortDate(tc.fecha) : " · hoy"}` : "TC —";
+    tcb.textContent = rate() ? `$ ${rate().toFixed(3)}${stale ? " · " + shortDate(tc.fecha) : " · hoy"}` : "Poner TC";
     // account cards
     const bal = balances();
     const totalPos = cuentas.reduce((s, a) => s + Math.max(0, toPEN(bal[a.id] || 0, a.moneda)), 0) || 1;
@@ -2538,7 +2553,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const sub = document.createElement("span"); sub.className = "ac-sub"; sub.textContent = cur === "USD" ? "Dólares" : "Soles";
       el.append(top, v, sub); cards.append(el);
     };
-    cuentas.forEach((a, i) => mk(a.id, a.nombre, bal[a.id], a.moneda, color(i), (Math.max(0, toPEN(bal[a.id] || 0, a.moneda)) / totalPos) * 100, a.moneda === "USD" ? "US$" : ""));
+    cuentas.forEach((a, i) => mk(a.id, a.nombre, bal[a.id], a.moneda, color(i), (Math.max(0, toPEN(bal[a.id] || 0, a.moneda)) / totalPos) * 100, ""));
     const add = document.createElement("button"); add.type = "button"; add.className = "acard add"; add.dataset.action = "nuevacuenta"; add.textContent = "+ Cuenta"; cards.append(add);
     if (cuentas.length) { const mg = document.createElement("button"); mg.type = "button"; mg.className = "acard add manage"; mg.dataset.action = "gcuentas"; mg.textContent = "Editar o eliminar cuentas"; cards.append(mg); }
     // goals
