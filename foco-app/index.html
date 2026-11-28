@@ -133,8 +133,8 @@ h3.late { color: var(--red); }
 .wd:active i { transform: scale(.88); }
 .heat { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
 .heat .col { display: grid; gap: 4px; }
-.heat i { aspect-ratio: 1; border-radius: 4px; background: var(--raise); max-width: 100%; }
-.heat i.on { background: var(--hc); }
+.heat i { aspect-ratio: 1; border-radius: 4px; background: rgb(var(--hl, 255 255 255) / .09); border: 1px solid rgb(var(--hl, 255 255 255) / .06); max-width: 100%; box-sizing: border-box; }
+.heat i.on { background: var(--hc); border-color: transparent; box-shadow: 0 0 8px color-mix(in srgb, var(--hc) 45%, transparent); }
 .heat i.off { background: transparent; border: 1px dashed var(--line); }
 .heat i.fut { opacity: .25; }
 
@@ -265,7 +265,11 @@ textarea.in { min-height: 70px; resize: vertical; }
   .tab { grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; font-size: 15px; }
   .tab[aria-current="page"] { background: var(--surface); }
   .tab[aria-current="page"]::before { left: 0; top: 12px; width: 3px; height: 24px; }
+  .tab { grid-template-columns: auto 1fr auto; }
   .tab .badge { position: static; margin-left: auto; }
+  .app { grid-template-columns: 280px minmax(0, 1fr); }
+  .top #focusBtn { display: none; }
+  .hello b { font-size: 17px; }
   .list-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .view { max-width: 760px; }
   .sheet { top: 50%; bottom: auto; border-radius: 28px; border: 1px solid var(--line-2); transform: translate(-50%, -46%) scale(.97); opacity: 0; transition: transform .22s, opacity .22s; width: min(560px, 92vw); }
@@ -596,10 +600,11 @@ body { background: radial-gradient(90% 55% at 90% -10%, rgb(var(--acc) / .22), t
       if (h < 24 && mi < 60) out.time = `${pad(h)}:${pad(mi)}`;
     });
     if (!out.time) take(/\s(?:a las\s+)?(\d{1,2}):(\d{2})(?=\s)/i, (m) => { if (+m[1] < 24 && +m[2] < 60) out.time = `${pad(+m[1])}:${m[2]}`; });
-    if (!out.time) take(/\sa las\s+(\d{1,2})(?=\s)/i, (m) => { let h = +m[1]; if (h >= 1 && h <= 7) h += 12; if (h < 24) out.time = `${pad(h)}:00`; });
+    if (!out.time) take(/\sa las\s+(\d{1,2})(?:\s+(?:de la|en la|por la)\s+(mañana|tarde|noche))?(?=\s)/i, (m) => { let h = +m[1]; const part = (m[2] || "").toLowerCase(); if (part === "mañana") { if (h === 12) h = 0; } else if (part) { if (h < 12) h += 12; } else { if (h >= 1 && h <= 7) h += 12; else if (h >= 8 && h <= 11) out.ambig = true; } if (h < 24) out.time = `${pad(h)}:00`; });
     take(/\spasado\s+mañana\s/i, () => { out.due = ymd(addDays(now, 2)); });
     if (!out.due) take(/\smañana\s/i, () => { out.due = ymd(addDays(now, 1)); });
     if (!out.due) take(/\shoy\s/i, () => { out.due = ymd(now); });
+    if (!out.due) take(/\sayer\s/i, () => { out.due = ymd(addDays(now, -1)); });
     if (!out.due) take(/\s(?:el\s+|este\s+|próximo\s+|proximo\s+)?(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\s/i, (m) => {
       const want = DAYS.findIndex((d) => norm(d) === norm(m[1]));
       let diff = (want - now.getDay() + 7) % 7; out.due = ymd(addDays(now, diff));
@@ -614,7 +619,18 @@ body { background: radial-gradient(90% 55% at 90% -10%, rgb(var(--acc) / .22), t
       if (dt < parseYmd(today())) dt = new Date(now.getFullYear(), now.getMonth() + 1, d);
       if (d >= 1 && d <= 31) out.due = ymd(dt);
     });
-    if ((out.time || out.rep) && !out.due) out.due = ymd(now);
+    let auto = false;
+    if ((out.time || out.rep) && !out.due) { out.due = ymd(now); auto = true; }
+    const nowHM = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    // "a las 8" said in the evening means 8pm when 8am already passed today
+    if (out.ambig && out.time && out.due === ymd(now) && out.time <= nowHM) { const h = +out.time.slice(0, 2) + 12; if (h < 24) out.time = `${pad(h)}:${out.time.slice(3)}`; }
+    delete out.ambig;
+    if (out.rep && out.due) {
+      // a repeating task created after its time today starts on the next occurrence
+      if (auto && out.time && out.due === ymd(now) && out.time <= nowHM) out.due = nextDue(out.due, out.rep === "mensual" || out.rep === "semanal" ? "diaria" : out.rep);
+      // weekdays-only never starts on a weekend
+      if (out.rep === "laborables") { let d = parseYmd(out.due); while (d.getDay() === 0 || d.getDay() === 6) d = addDays(d, 1); out.due = ymd(d); }
+    }
     out.title = t.replace(/\s+/g, " ").trim().replace(/^./, (c) => c.toUpperCase());
     return out;
   }
@@ -1093,7 +1109,7 @@ body { background: radial-gradient(90% 55% at 90% -10%, rgb(var(--acc) / .22), t
     const days = h.days && h.days.length ? h.days : [0, 1, 2, 3, 4, 5, 6];
     let heat = "";
     if (id) {
-      const end = new Date(), start = addDays(end, -(7 * 12 - 1) - ((end.getDay() + 6) % 7 === 6 ? 0 : 6 - ((end.getDay() + 6) % 7)));
+      const end = new Date(), monday = addDays(parseYmd(today()), -((end.getDay() + 6) % 7)), start = addDays(monday, -7 * 11);
       const cols = []; for (let w = 0; w < 12; w++) { const c = []; for (let d = 0; d < 7; d++) { const dt = addDays(start, w * 7 + d), s = ymd(dt); c.push(`<i class="${dt > end ? "fut" : doneOn(h, s) ? "on" : !isScheduled(h, s) ? "off" : ""}" title="${s}"></i>`); } cols.push(`<div class="col">${c.join("")}</div>`); }
       heat = `<div class="field" style="--hc:${h.color}"><span class="lbl">Últimas 12 semanas · racha actual ${streak(h)} 🔥</span><div class="heat">${cols.join("")}</div></div>`;
     }
