@@ -2731,10 +2731,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return j;
   }
   // a tiny document store with the same shape CAJA already uses (collection.onSnapshot, doc.set, doc.delete)
+  const syncInfo = { last: 0, pend: 0, now: null };
   function remoteDb(cfg) {
     let docs = {}, version = 0, wtag = "", subs = [], pending = [], flushing = false;
-    try { const c = JSON.parse(localStorage.getItem("caja-sync-cache") || "null"); if (c && c.bin === cfg.bin) { docs = c.docs || {}; version = c.version || 0; wtag = c.w || ""; } } catch (e) {}
-    const cache = () => { try { localStorage.setItem("caja-sync-cache", JSON.stringify({ bin: cfg.bin, docs, version, w: wtag })); } catch (e) {} };
+    try { const c = JSON.parse(localStorage.getItem("caja-sync-cache") || "null"); if (c && c.bin === cfg.bin) { docs = c.docs || {}; version = c.version || 0; wtag = c.w || ""; pending = Array.isArray(c.pending) ? c.pending.filter((o) => o && typeof o.id === "string") : []; } } catch (e) {}
+    const cache = () => { try { localStorage.setItem("caja-sync-cache", JSON.stringify({ bin: cfg.bin, docs, version, w: wtag, pending })); syncInfo.pend = pending.length; } catch (e) {} };
     const view = () => { const d = { ...docs }; for (const o of pending) { if (o.del) delete d[o.id]; else d[o.id] = o.v; } return d; };
     const emit = () => { const d = view(); const snap = { docs: Object.entries(d).map(([id, v]) => ({ id, data: () => v })), metadata: { hasPendingWrites: pending.length > 0 } }; subs.forEach((f) => f(snap)); };
     const latest = async () => { const rec = await jb("GET", `/b/${cfg.bin}/latest`, cfg, undefined, { "X-Bin-Meta": "false" }); return { docs: (rec && rec.docs) || {}, v: (rec && rec.v) || 0, w: (rec && rec.w) || "" }; };
@@ -2742,7 +2743,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       try {
         const s = await latest();
         if (s.w !== wtag || s.v !== version) { docs = s.docs; version = s.v; wtag = s.w; cache(); emit(); } else if (!subs.length || !Object.keys(docs).length) emit();
-        setSync("on", "Sincronizado");
+        setSync("on", "Sincronizado"); syncInfo.last = Date.now();
       } catch (e) { setSync("err", e.status === 401 || e.status === 403 ? "Llave sin permiso" : "Sin conexión"); emit(); }
     }
     async function flush() {
@@ -2759,17 +2760,19 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           await new Promise((ok) => setTimeout(ok, 350 + Math.random() * 400));
           const chk = await latest();
           if (chk.w !== w) { docs = chk.docs; version = chk.v; wtag = chk.w; continue; }
-          docs = next; version = s.v + 1; wtag = w; pending.splice(0, ops.length); cache(); emit(); setSync("on", "Sincronizado");
+          docs = next; version = s.v + 1; wtag = w; pending.splice(0, ops.length); cache(); emit(); setSync("on", "Sincronizado"); syncInfo.last = Date.now();
         }
       } catch (e) { setSync("err", "Sin conexión · reintentando"); setTimeout(flush, 15000); }
       finally { flushing = false; }
     }
-    const queue = (op) => { pending.push(op); emit(); setSync("on", "Guardando…"); flush(); return Promise.resolve(); };
+    const queue = (op) => { pending.push(op); cache(); emit(); setSync("on", navigator.onLine === false ? "Sin internet · se guardará al volver" : "Guardando…"); flush(); return Promise.resolve(); };
+    syncInfo.now = () => (pending.length ? flush() : pull());
+    window.addEventListener("online", () => { if (pending.length) flush(); else pull(); });
     setInterval(() => { if (document.visibilityState === "visible" && !pending.length) pull(); }, 60000);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !pending.length) pull(); });
     return {
       collection: () => ({
-        onSnapshot(fn) { subs.push(fn); setTimeout(() => { if (Object.keys(docs).length) emit(); pull(); }, 0); return () => {}; },
+        onSnapshot(fn) { subs.push(fn); setTimeout(() => { if (Object.keys(docs).length || pending.length) emit(); if (pending.length) flush(); else pull(); }, 0); return () => {}; },
         doc: (id) => ({ set: (v) => queue({ id, v: JSON.parse(JSON.stringify(v)) }), delete: () => queue({ id, del: true }) }),
       }),
     };
@@ -2878,7 +2881,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       }
       if (ls && ls.length) libros = ls;
       data = d; tc = t; loadActive();
-      setSync("on", "Sincronizado");
+      setSync("on", "Sincronizado"); syncInfo.last = Date.now();
       render();
     }, (e) => { clearTimeout(timer); setSync("err", "Sin conexión (" + ((e && e.code) || "error") + ")"); });
     store = {

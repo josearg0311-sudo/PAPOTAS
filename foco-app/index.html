@@ -335,6 +335,10 @@ body { background: radial-gradient(90% 55% at 90% -10%, rgb(var(--acc) / .20), t
 .wk-col.today small { color: var(--ink); }
 .wk-v { font-size: 10.5px; font-weight: 800; color: var(--muted); min-height: 13px; }
 .wk-best { margin-top: 14px; background: rgb(255 201 60 / .1); border: 1px solid rgb(255 201 60 / .3); border-radius: 14px; padding: 10px 12px; font-size: 14px; }
+.sync-stat { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; background: var(--raise); border: 1px solid var(--line-2); border-radius: 16px; padding: 11px 13px; margin: 4px 0 10px; }
+.sync-stat .dot { grid-row: span 2; width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
+.sync-stat .dot.on { background: var(--mint); box-shadow: 0 0 0 4px rgb(111 227 181 / .18); } .sync-stat .dot.err { background: var(--red); } .sync-stat .dot.local { background: var(--amber); }
+.sync-stat b { font-size: 14px; } .sync-stat small { color: var(--muted); font-weight: 700; font-size: 12.5px; }
 .code-box { font: 700 12px var(--font); padding: 12px; border-radius: 14px; background: var(--raise); border: 1px dashed var(--accent); color: var(--accent); margin: 10px 0 12px; user-select: all; overflow-wrap: anywhere; max-height: 90px; overflow-y: auto; }
 .sync-in { display: flex; gap: 8px; } .sync-in .in { flex: 1; min-width: 0; } .sync-in .btn { flex: none; padding: 10px 14px; }
 
@@ -1312,15 +1316,16 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     if (!r.ok) { const err = new Error((j && j.message) || "JSONBin " + r.status); err.status = r.status; throw err; }
     return j;
   }
+  const syncInfo = { last: 0, pend: 0, now: null };
   function remoteDb(cfg) {
     let docs = {}, version = 0, wtag = "", subs = [], pending = [], flushing = false;
-    try { const c = JSON.parse(localStorage.getItem("foco-sync-cache") || "null"); if (c && c.bin === cfg.bin) { docs = c.docs || {}; version = c.version || 0; wtag = c.w || ""; } } catch (e) {}
-    const cache = () => { try { localStorage.setItem("foco-sync-cache", JSON.stringify({ bin: cfg.bin, docs, version, w: wtag })); } catch (e) {} };
+    try { const c = JSON.parse(localStorage.getItem("foco-sync-cache") || "null"); if (c && c.bin === cfg.bin) { docs = c.docs || {}; version = c.version || 0; wtag = c.w || ""; pending = Array.isArray(c.pending) ? c.pending.filter((o) => o && typeof o.id === "string") : []; } } catch (e) {}
+    const cache = () => { try { localStorage.setItem("foco-sync-cache", JSON.stringify({ bin: cfg.bin, docs, version, w: wtag, pending })); syncInfo.pend = pending.length; } catch (e) {} };
     const view2 = () => { const d = { ...docs }; for (const o of pending) { if (o.del) delete d[o.id]; else d[o.id] = o.v; } return d; };
     const emit = () => { const d = view2(); const snap = { docs: Object.entries(d).map(([id, v]) => ({ id, data: () => v })) }; subs.forEach((f) => f(snap)); };
     const latest = async () => { const rec = await jb("GET", `/b/${cfg.bin}/latest`, cfg, undefined, { "X-Bin-Meta": "false" }); return { docs: (rec && rec.docs) || {}, v: (rec && rec.v) || 0, w: (rec && rec.w) || "" }; };
     async function pull() {
-      try { const r = await latest(); if (r.w !== wtag || r.v !== version) { docs = r.docs; version = r.v; wtag = r.w; cache(); emit(); } else emit(); setSync("on", "Sincronizado"); }
+      try { const r = await latest(); if (r.w !== wtag || r.v !== version) { docs = r.docs; version = r.v; wtag = r.w; cache(); emit(); } else emit(); setSync("on", "Sincronizado"); syncInfo.last = Date.now(); }
       catch (e) { setSync("err", e.status === 401 || e.status === 403 ? "Llave sin permiso" : "Sin conexión"); emit(); }
     }
     async function flush() {
@@ -1334,16 +1339,18 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
           await new Promise((ok) => setTimeout(ok, 350 + Math.random() * 400));
           const chk = await latest();
           if (chk.w !== w) { docs = chk.docs; version = chk.v; wtag = chk.w; continue; }
-          docs = next; version = r.v + 1; wtag = w; pending.splice(0, ops.length); cache(); emit(); setSync("on", "Sincronizado");
+          docs = next; version = r.v + 1; wtag = w; pending.splice(0, ops.length); cache(); emit(); setSync("on", "Sincronizado"); syncInfo.last = Date.now();
         }
       } catch (e) { setSync("err", "Sin conexión · reintentando"); setTimeout(flush, 15000); }
       finally { flushing = false; }
     }
-    const queue = (op) => { pending.push(op); emit(); setSync("on", "Guardando…"); flush(); return Promise.resolve(); };
+    const queue = (op) => { pending.push(op); cache(); emit(); setSync("on", navigator.onLine === false ? "Sin internet · se guardará al volver" : "Guardando…"); flush(); return Promise.resolve(); };
+    syncInfo.now = () => (pending.length ? flush() : pull());
+    window.addEventListener("online", () => { if (pending.length) flush(); else pull(); });
     setInterval(() => { if (document.visibilityState === "visible" && !pending.length) pull(); }, 60000);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !pending.length) pull(); });
     return { collection: () => ({
-      onSnapshot(fn) { subs.push(fn); setTimeout(() => { if (Object.keys(docs).length) emit(); pull(); }, 0); return () => {}; },
+      onSnapshot(fn) { subs.push(fn); setTimeout(() => { if (Object.keys(docs).length || pending.length) emit(); if (pending.length) flush(); else pull(); }, 0); return () => {}; },
       doc: (id) => ({ set: (v) => queue({ id, v: JSON.parse(JSON.stringify(v)) }), delete: () => queue({ id, del: true }) }),
     }) };
   }
@@ -1359,11 +1366,17 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     const cfg = getJb();
     if (window.claude) return openSheet("Sincronizar con JSONBin", `<p class="muted" style="margin-top:0;font-size:14px;color:var(--ink)">Esta versión de FOCO está en claude.ai y ya se sincroniza sola con tu cuenta de Claude: abre este mismo link en tus otros dispositivos.</p><p class="muted" style="font-size:14px;color:var(--ink)">JSONBin funciona en la <b>versión instalada</b> de FOCO (la que publicas en Netlify), porque claude.ai no deja que sus páginas se conecten a otros sitios.</p>`);
     if (cfg) return openSheet("Sincronizar con JSONBin", `<p class="muted" style="margin-top:0;font-size:14px;color:var(--ink)">Conectado a tu JSONBin (bin <b>${esc(cfg.bin)}</b>). Para otro dispositivo, abre FOCO allí → Más → Sincronizar y pega este código:</p>
+      <div class="sync-stat" id="syncStat"></div>
+      <button class="btn wide" type="button" id="syncNow" style="width:100%;margin-bottom:12px">↻ Sincronizar ahora</button>
       <div class="code-box" id="codeBox">${esc(linkCode(cfg))}</div>
       <div class="actions"><button class="btn primary" type="button" id="copyCode">Copiar código</button><button class="btn" type="button" id="unlink">Desconectar</button></div>
       <p class="muted" style="font-size:12.5px">El código lleva tu llave de JSONBin. No lo compartas.</p>`, () => {
       $("copyCode").onclick = async () => { try { await navigator.clipboard.writeText(linkCode(cfg)); $("copyCode").textContent = "Copiado ✓"; } catch (e) { const r = document.createRange(); r.selectNodeContents($("codeBox")); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); $("copyCode").textContent = "Selecciónalo y cópialo"; } };
-      $("unlink").onclick = () => { setJb(null); try { localStorage.removeItem("foco-sync-cache"); } catch (e) {} location.reload(); };
+      const ago = (t) => { if (!t) return "todavía no"; const s2 = Math.round((Date.now() - t) / 1000); return s2 < 10 ? "justo ahora" : s2 < 60 ? `hace ${s2} s` : s2 < 3600 ? `hace ${Math.round(s2 / 60)} min` : `hace ${Math.round(s2 / 3600)} h`; };
+      const paint2 = () => { const el = $("syncStat"); if (!el) return clearInterval(iv); const st = $("sync").textContent; el.innerHTML = `<span class="dot ${$("sync").className.replace("sync", "").trim()}"></span><b>${esc(st)}</b><small>Última sincronización: ${ago(syncInfo.last)}${syncInfo.pend ? ` · ${syncInfo.pend} cambio${syncInfo.pend === 1 ? "" : "s"} por subir` : ""}</small>`; };
+      const iv = setInterval(paint2, 1000); paint2();
+      $("syncNow").onclick = async () => { $("syncNow").textContent = "Sincronizando…"; buzz(8); try { if (syncInfo.now) await syncInfo.now(); } catch (e) {} setTimeout(() => { if ($("syncNow")) $("syncNow").textContent = "↻ Sincronizar ahora"; paint2(); }, 600); };
+      $("unlink").onclick = () => { if ($("unlink").dataset.armed !== "1") { $("unlink").dataset.armed = "1"; $("unlink").textContent = "¿Seguro? Toca otra vez"; return; } setJb(null); try { localStorage.removeItem("foco-sync-cache"); } catch (e) {} location.reload(); };
     });
     openSheet("Sincronizar con JSONBin", `<p class="muted" style="margin-top:0;font-size:14px;color:var(--ink)"><b>Primer dispositivo:</b> pega tu X-Master-Key de jsonbin.io (API Keys). FOCO crea un bin privado con tus datos.</p>
       <div class="sync-in"><input class="in" id="keyIn" type="password" placeholder="$2a$10$…" autocomplete="off" aria-label="X-Master-Key"><button class="btn primary" type="button" id="mkBin">Conectar</button></div>
@@ -1379,7 +1392,18 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
       $("useCode").onclick = async () => {
         const c = readLink($("codeIn").value); if (!c) { $("codeMsg").textContent = "Ese código no es válido."; return; }
         $("useCode").textContent = "Conectando…";
-        try { await jb("GET", `/b/${c.bin}/latest`, c, undefined, { "X-Bin-Meta": "false" }); setJb(c); try { localStorage.removeItem("foco-sync-cache"); } catch (e) {} location.reload(); }
+        try {
+          const rec = (await jb("GET", `/b/${c.bin}/latest`, c, undefined, { "X-Bin-Meta": "false" })) || {};
+          if (rec.app && rec.app !== "FOCO") throw new Error("not foco");
+          // keep what this device already had: add local tasks/habits the bin doesn't have yet
+          const remote = rec.docs || {}, local = allDocs(); let added = 0;
+          const next = { ...remote };
+          for (const [k, v] of Object.entries(local)) if (/^[th]_/.test(k) && !(k in next)) { next[k] = v; added++; }
+          if (local.lists && local.lists.items) { const have = new Set(((next.lists || {}).items || []).map((l) => l.id)); const extra = local.lists.items.filter((l) => !have.has(l.id) && !String(l.id).startsWith("l-")); if (extra.length || !next.lists) { next.lists = { items: [...((next.lists || {}).items || []), ...extra] }; added += extra.length; } }
+          for (const k of ["focus", "mood"]) { const a = (local[k] || {}).log || {}, b = (next[k] || {}).log || {}; const m = { ...a, ...b }; for (const d of Object.keys(a)) if (k === "focus" && b[d] != null) m[d] = Math.max(a[d], b[d]); if (Object.keys(m).length !== Object.keys(b).length) { next[k] = { log: m }; added++; } }
+          if (added) await jb("PUT", `/b/${c.bin}`, c, { app: "FOCO", v: (rec.v || 0) + 1, w: Math.random().toString(36).slice(2), docs: next });
+          setJb(c); try { localStorage.removeItem("foco-sync-cache"); } catch (e) {} location.reload();
+        }
         catch (e) { $("useCode").textContent = "Conectar"; $("codeMsg").textContent = "No pude abrir tus datos con ese código."; }
       };
     });
@@ -1616,7 +1640,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
         else if (doc.id.startsWith("t_")) { const t = readTask(doc.id, v); if (t) d.tasks.push(t); }
         else if (doc.id.startsWith("h_")) { const h = readHabit(doc.id, v); if (h) d.habits.push(h); }
       }
-      setSync("on", "Sincronizado");
+      setSync("on", "Sincronizado"); syncInfo.last = Date.now();
       applyAll(d);
     }, (e) => { clearTimeout(timerT); setSync("err", "Sin conexión (" + ((e && e.code) || "error") + ")"); });
     const fix = (id, p) => (id.startsWith(p) ? id : p + id);
