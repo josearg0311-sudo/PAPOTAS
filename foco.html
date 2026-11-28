@@ -409,6 +409,33 @@ body { background: radial-gradient(90% 55% at 90% -10%, rgb(var(--acc) / .22), t
 ::view-transition-new(root) { animation: reveal .7s cubic-bezier(.4, 0, .2, 1); }
 @keyframes reveal { from { clip-path: circle(0 at var(--vx, 50%) var(--vy, 0)); } to { clip-path: circle(160vmax at var(--vx, 50%) var(--vy, 0)); } }
 @media (prefers-reduced-motion: reduce) { .party, .party .pc, .party .big, .ctx, .slot b.roll, .slot.win b { animation: none; } .lvl .lv-bar i { transition: none; } }
+.qa-go { background: linear-gradient(150deg, var(--accent-hi), var(--accent-2)); box-shadow: 0 8px 18px -8px rgb(var(--acc) / .8); }
+.qa-mic { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--raise); color: var(--muted); display: grid; place-items: center; flex: none; padding: 0; }
+.qa-mic svg { width: 18px; height: 18px; }
+.qa-mic[hidden], .pill-install[hidden] { display: none; }
+.pill-install { display: inline-flex; align-items: center; gap: 6px; }
+.pill-install svg { width: 16px; height: 16px; }
+.hello > span > span:first-child { flex: none; } .hello .sync { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 440px) { .pill-install { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; } .pill-install span { display: none; } }
+.qa-mic.on { background: var(--red); color: #fff; border-color: transparent; animation: micPulse 1.2s ease-in-out infinite; }
+@keyframes micPulse { 50% { box-shadow: 0 0 0 8px rgb(255 123 134 / .25); } }
+.qa form input { flex: 1; min-width: 0; }
+.srch { position: relative; }
+.srch .in { width: 100%; box-sizing: border-box; padding-left: 40px; font-size: 16px; }
+.srch svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--faint); }
+.sres { display: grid; gap: 7px; margin-top: 12px; max-height: 52vh; overflow-y: auto; }
+.sres mark { background: rgb(var(--acc) / .3); color: var(--ink); border-radius: 4px; padding: 0 2px; }
+.sr-h { display: flex; gap: 10px; align-items: center; background: var(--raise); border: 1px solid var(--line-2); border-radius: 16px; padding: 10px 12px; text-align: left; width: 100%; color: var(--ink); }
+.sr-h small { color: var(--muted); font-weight: 700; display: block; font-size: 12px; }
+.inst-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; counter-reset: st; }
+.inst-steps li { counter-increment: st; display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; background: var(--raise); border: 1px solid var(--line-2); border-radius: 16px; padding: 10px 12px; font-weight: 700; font-size: 14.5px; line-height: 1.35; }
+.inst-steps li::before { content: counter(st); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent-hi), var(--accent-2)); color: var(--accent-ink); font-weight: 900; }
+.inst-steps b { color: var(--accent-hi); }
+.diag { display: grid; gap: 6px; margin-top: 8px; }
+.diag div { display: flex; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--muted); line-height: 1.35; }
+.diag div.ok::before { content: "✓"; color: var(--mint); font-weight: 900; }
+.diag div.bad { color: var(--ink); } .diag div.bad::before { content: "✗"; color: var(--red); font-weight: 900; }
+.inst-note { background: rgb(var(--acc) / .1); border: 1px solid rgb(var(--acc) / .35); border-radius: 14px; padding: 10px 12px; font-size: 13.5px; font-weight: 700; line-height: 1.4; margin: 0 0 12px; }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent-hi)"/><stop offset="1" style="stop-color:var(--accent-2)"/></linearGradient><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08f"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs></svg>
@@ -428,6 +455,7 @@ body { background: radial-gradient(90% 55% at 90% -10%, rgb(var(--acc) / .22), t
     <div class="qa-prev" id="qaPrev"></div>
     <form id="qaForm" autocomplete="off">
       <input id="qaIn" placeholder="Nueva tarea: “pagar luz mañana 6pm #casa !”" aria-label="Agregar tarea">
+      <button class="qa-mic" id="qaMic" type="button" aria-label="Dictar tarea" hidden></button>
       <button class="qa-go" type="submit" aria-label="Agregar"></button>
     </form>
   </div>
@@ -505,6 +533,9 @@ body { background: radial-gradient(90% 55% at 90% -10%, rgb(var(--acc) / .22), t
     sync: '<path d="M20 11a8 8 0 0 0-14.6-4.4M4 4v3.6h3.6M4 13a8 8 0 0 0 14.6 4.4M20 20v-3.6h-3.6"/>',
     save: '<path d="M12 3v11M7.5 9.5 12 14l4.5-4.5"/><path d="M4 15v3a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-3"/>',
     repeat: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   };
   const svgI = (k, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
@@ -1095,8 +1126,10 @@ body { background: radial-gradient(90% 55% at 90% -10%, rgb(var(--acc) / .22), t
       <p class="muted" style="font-size:13px;margin:12px 0 0">${totT >= 10 ? "Semana muy productiva. ¡Sigue así!" : totT ? "Cada tarea cuenta. Vas avanzando." : "Esta semana recién empieza: completa tu primera tarea."}</p>`);
   }
   function moreSheet() {
-    const inst = installEvt ? `<button class="more-row" type="button" data-more="install"><span class="mi">⬇</span><span><b>Instalar FOCO</b><small>Tenla como app en tu pantalla de inicio</small></span></button>` : "";
+    const inst = !standalone() ? `<button class="more-row" type="button" data-more="install"><span class="mi">⬇</span><span><b>Instalar FOCO</b><small>Tenla como app en tu pantalla de inicio</small></span></button>` : "";
     openSheet("Más", `${inst}
+      <button class="more-row" type="button" data-more="search"><span class="mi">${svgI("search")}</span><span><b>Buscar</b><small>Encuentra cualquier tarea, nota o hábito</small></span></button>
+      <button class="more-row" type="button" data-more="notif"><span class="mi">${svgI("bell")}</span><span><b>Recordatorios ${notifOn ? "· activados" : ""}</b><small>${notifOn ? "Toca para apagarlos" : "Aviso 10 min antes y a la hora de tus tareas"}</small></span></button>
       <button class="more-row" type="button" data-more="theme"><span class="mi">🎨</span><span><b>Apariencia</b><small>Cambia el tema de colores y los sonidos</small></span></button>
       <button class="more-row" type="button" data-more="progress"><span class="mi">🏅</span><span><b>Tu progreso</b><small>Nivel ${xpInfo().lvl} · logros desbloqueados</small></span></button>
       <button class="more-row" type="button" data-more="week"><span class="mi">${svgI("chart")}</span><span><b>Tu semana</b><small>Tareas, foco y hábitos de los últimos 7 días</small></span></button>
@@ -1243,9 +1276,132 @@ body { background: radial-gradient(90% 55% at 90% -10%, rgb(var(--acc) / .22), t
 
   // ---------- install (hosted version) ----------
   let installEvt = null;
+  const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (!standalone() && !window.claude) $("installBtn").hidden = false;
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("installBtn").hidden = false; });
-  window.addEventListener("appinstalled", () => { installEvt = null; $("installBtn").hidden = true; toast("¡FOCO quedó instalada! 🎉"); });
-  async function doInstall() { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; $("installBtn").hidden = true; closeSheet(); }
+  window.addEventListener("appinstalled", () => { installEvt = null; $("installBtn").hidden = true; closeSheet(); toast("¡FOCO quedó instalada! 🎉"); });
+  async function doInstall() {
+    if (!installEvt) return installSheet();
+    installEvt.prompt(); let ok = false; try { ok = (await installEvt.userChoice).outcome === "accepted"; } catch (e) {}
+    installEvt = null; if (ok) { $("installBtn").hidden = true; closeSheet(); } else installSheet();
+  }
+  function platform() {
+    const ua = navigator.userAgent;
+    if (window.claude) return "claude";
+    if (/FBAN|FBAV|Instagram|WhatsApp|Line\/|TikTok|; wv\)/i.test(ua)) return "inapp";
+    if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return /CriOS|FxiOS|EdgiOS/.test(ua) ? "ios-other" : "ios";
+    if (/SamsungBrowser/.test(ua)) return "samsung";
+    if (/Android/.test(ua)) return /Firefox/.test(ua) ? "android-ff" : "android";
+    if (/Firefox/.test(ua)) return "desk-ff";
+    if (/Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua)) return "mac-safari";
+    return "desk";
+  }
+  const INSTALL_STEPS = {
+    claude: ["Aquí dentro de Claude no se puede instalar. Abre tu link de <b>Netlify</b> (por ejemplo foco-jose.netlify.app) en el navegador de tu celular.", "Ahí toca el botón <b>Instalar</b> de arriba."],
+    inapp: ["Estás viendo FOCO dentro de otra app (WhatsApp, Instagram…), y ahí no se puede instalar.", "Toca el menú <b>⋮</b> o <b>⋯</b> de arriba y elige <b>Abrir en Chrome</b> (o en Safari en iPhone).", "Ya en el navegador, toca <b>Instalar</b>."],
+    ios: ["Toca el botón <b>Compartir</b> (el cuadrado con la flecha ⬆) abajo o arriba en Safari.", "Baja y elige <b>Agregar a pantalla de inicio</b>.", "Toca <b>Agregar</b>. FOCO aparece con su ícono como una app."],
+    "ios-other": ["Toca el botón <b>Compartir</b> (⬆) de tu navegador.", "Elige <b>Agregar a pantalla de inicio</b>. Si no aparece, abre el link en <b>Safari</b> y hazlo desde ahí."],
+    android: ["Toca el menú <b>⋮</b> arriba a la derecha de Chrome.", "Elige <b>Instalar app</b> (o <b>Agregar a pantalla principal</b> → <b>Instalar</b>).", "Si no aparece la opción, recarga la página una vez y espera unos segundos."],
+    samsung: ["Toca el menú <b>☰</b> abajo a la derecha.", "Elige <b>Agregar página a</b> → <b>Pantalla de inicio</b>."],
+    "android-ff": ["Toca el menú <b>⋮</b> de Firefox.", "Elige <b>Instalar</b> o <b>Agregar a pantalla de inicio</b>. Funciona mejor en <b>Chrome</b>."],
+    desk: ["En Chrome o Edge, busca el ícono de <b>instalar</b> (una pantallita con flecha) al final de la barra de direcciones.", "O abre el menú <b>⋮</b> → <b>Transmitir, guardar y compartir</b> → <b>Instalar FOCO</b> (en Edge: <b>Aplicaciones → Instalar este sitio como aplicación</b>)."],
+    "desk-ff": ["Firefox en computadora no instala apps web.", "Abre el mismo link en <b>Chrome</b> o <b>Edge</b> y toca <b>Instalar</b>."],
+    "mac-safari": ["En Safari, menú <b>Archivo</b> → <b>Agregar al Dock</b>.", "O ábrelo en Chrome y toca el ícono de instalar en la barra de direcciones."],
+  };
+  async function installChecks() {
+    const out = [];
+    out.push([location.protocol === "https:" || location.hostname === "localhost", location.protocol === "https:" || location.hostname === "localhost" ? "Conexión segura (https)" : "Se necesita un link https (el de Netlify lo es); abriste el archivo directamente"]);
+    let man = null;
+    try { const l = document.querySelector('link[rel="manifest"]'); const r = await fetch(l.href, { cache: "no-store" }); man = r.ok ? await r.json() : null; } catch (e) {}
+    out.push([!!man, man ? "Archivo de app (manifest) encontrado" : "No encuentro manifest.webmanifest: sube a Netlify la CARPETA completa, no solo index.html"]);
+    let icon = false; try { const r = await fetch("icon-192.png", { cache: "no-store" }); icon = r.ok && (r.headers.get("content-type") || "").includes("image"); } catch (e) {}
+    out.push([icon, icon ? "Ícono de la app encontrado" : "No encuentro los íconos (icon-192.png): sube la carpeta completa"]);
+    let swOk = false; try { swOk = !!(navigator.serviceWorker && (await navigator.serviceWorker.getRegistration())); } catch (e) {}
+    out.push([swOk, swOk ? "Modo sin conexión activo" : "El modo sin conexión aún no se activa (recarga la página una vez)"]);
+    return out;
+  }
+  function installSheet() {
+    if (standalone()) return toast("Ya estás usando FOCO instalada ✓");
+    const pf = platform();
+    openSheet("Instalar FOCO", `${installEvt ? `<button class="btn primary" type="button" id="instNow" style="width:100%;margin-bottom:14px">⬇ Instalar ahora</button><p class="muted" style="font-size:13px;margin:-6px 0 12px">¿No funciona el botón? Hazlo a mano:</p>` : `<p class="inst-note">Tu navegador no muestra el botón automático, pero puedes instalarla en 2 o 3 toques:</p>`}
+      <ol class="inst-steps">${INSTALL_STEPS[pf].map((t) => `<li><span>${t}</span></li>`).join("")}</ol>
+      ${pf === "claude" ? "" : `<h4 class="sheet-sub">Revisión de este sitio</h4><div class="diag" id="diag"><div>Revisando…</div></div>`}`, async () => {
+      if ($("instNow")) $("instNow").onclick = doInstall;
+      if (pf === "claude") return;
+      const res = await installChecks(); const d = $("diag"); if (!d) return;
+      d.innerHTML = res.map(([ok, t]) => `<div class="${ok ? "ok" : "bad"}">${esc(t)}</div>`).join("") + (res.every((r) => r[0]) && !installEvt ? `<div class="ok">Todo está en orden: sigue los pasos de arriba</div>` : "");
+    });
+  }
+
+  // ---------- search ----------
+  function searchSheet(q0 = "") {
+    openSheet("Buscar", `<div class="srch">${svgI("search")}<input class="in" id="sIn" placeholder="Tareas, notas, pasos, hábitos…" value="${esc(q0)}" autocomplete="off" aria-label="Buscar"></div><div class="sres" id="sRes"></div>`, () => {
+      const run = () => {
+        const q = norm($("sIn").value); const box = $("sRes"); if (!box) return;
+        if (!q) { box.innerHTML = `<p class="muted" style="font-size:13.5px;margin:4px 2px">Escribe para buscar en todo FOCO.</p>`; return; }
+        const hl = (t) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length)); };
+        const ts = tasks.filter((x) => norm(x.title).includes(q) || norm(x.notes).includes(q) || (x.sub || []).some((s2) => norm(s2.t).includes(q)) || norm((listOf(x.list) || {}).name).includes(q)).sort(sortTasks).slice(0, 30);
+        const hs = habits.filter((h) => norm(h.name).includes(q));
+        box.innerHTML = (ts.length || hs.length) ? hs.map((h) => `<button class="sr-h" type="button" data-habdetail="${esc(h.id)}"><span style="font-size:22px">${esc(h.emoji)}</span><span><b>${hl(h.name)}</b><small>Hábito · 🔥 ${streak(h)}</small></span></button>`).join("") + ts.map((x) => taskRow(x).replace(`<span class="t-title">${esc(x.title)}</span>`, `<span class="t-title">${hl(x.title)}</span>`)).join("")
+          : `<p class="muted" style="font-size:13.5px;margin:4px 2px">Nada con “${esc($("sIn").value)}”.</p>`;
+      };
+      $("sIn").addEventListener("input", run); run(); setTimeout(() => $("sIn") && $("sIn").focus(), 250);
+      $("sheetBody").addEventListener("click", (e) => { const b = e.target.closest("[data-toggle]"); if (b) setTimeout(run, 60); });
+    });
+  }
+
+  // ---------- reminders (tasks with a time) ----------
+  let notifOn = ls.get("foco-notif", "0") === "1";
+  async function setReminders(on) {
+    if (on && "Notification" in window && Notification.permission !== "granted") { try { await Notification.requestPermission(); } catch (e) {} }
+    notifOn = on; ls.set("foco-notif", on ? "1" : "0");
+    if (on) toast("Recordatorios activados 🔔"); else toast("Recordatorios apagados");
+  }
+  async function notify(title, body, tag) {
+    let shown = false;
+    if ("Notification" in window && Notification.permission === "granted") {
+      try { const reg = navigator.serviceWorker && (await navigator.serviceWorker.getRegistration()); if (reg) { await reg.showNotification(title, { body, tag, icon: "icon-192.png", badge: "favicon-48.png", vibrate: [120, 60, 120] }); shown = true; } } catch (e) {}
+      if (!shown) { try { new Notification(title, { body, tag, icon: "icon-192.png" }); shown = true; } catch (e) {} }
+    }
+    return shown;
+  }
+  function checkReminders() {
+    if (!notifOn || !store) return;
+    const t = today(), now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
+    let sent = {}; try { sent = JSON.parse(ls.get("foco-sent", "{}")) || {}; } catch (e) {}
+    let changed = false;
+    for (const x of tasks) {
+      if (x.done || x.due !== t || !x.time) continue;
+      const [hh, mm] = x.time.split(":").map(Number), m = hh * 60 + mm;
+      for (const [lead, label] of [[10, "en 10 minutos"], [0, "ahora"]]) {
+        const key = `${x.id}|${t}|${x.time}|${lead}`;
+        if (sent[key] || nowM < m - lead || nowM > m - lead + 5) continue;
+        sent[key] = 1; changed = true;
+        notify(lead ? `⏰ En 10 min: ${x.title}` : `🔔 ${x.title}`, lead ? `A las ${x.time}` : `Es la hora (${x.time}). Toca para abrir FOCO.`, key);
+        if (document.visibilityState === "visible") { toast(lead ? `⏰ En 10 min: ${x.title}` : `🔔 Ahora: ${x.title}`); buzz([80, 60, 80]); blip("soft"); }
+      }
+    }
+    if (changed) { const keep = {}; for (const k of Object.keys(sent)) if (k.includes("|" + t + "|")) keep[k] = 1; ls.set("foco-sent", JSON.stringify(keep)); }
+  }
+  setInterval(checkReminders, 20000);
+
+  // ---------- voice (where the browser supports it) ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  if (SR && !window.claude) {
+    $("qaMic").hidden = false; $("qaMic").innerHTML = svgI("mic", 2);
+    $("qaMic").addEventListener("click", () => {
+      if (rec) { rec.stop(); return; }
+      try { rec = new SR(); } catch (e) { rec = null; return; }
+      rec.lang = "es-PE"; rec.interimResults = true; rec.maxAlternatives = 1;
+      const base = $("qaIn").value.trim();
+      rec.onresult = (ev) => { let txt = ""; for (const r of ev.results) txt += r[0].transcript; $("qaIn").value = (base ? base + " " : "") + txt.trim(); preview(); };
+      rec.onend = () => { rec = null; $("qaMic").classList.remove("on"); $("qaIn").focus(); };
+      rec.onerror = (ev) => { if (ev.error === "not-allowed") toast("Permite el micrófono para dictar."); };
+      $("qaMic").classList.add("on"); buzz(10);
+      try { rec.start(); } catch (e) { rec = null; $("qaMic").classList.remove("on"); }
+    });
+  }
 
   // ---------- focus timer ----------
   let timer = { mins: 25, end: null, left: 25 * 60, running: false, task: null, sound: ls.get("foco-amb", "") }, tick = null;
@@ -1377,8 +1533,10 @@ body { background: radial-gradient(90% 55% at 90% -10%, rgb(var(--acc) / .22), t
   $("focusBtn").addEventListener("click", focusSheet);
   $("moreBtn").innerHTML = svgI("menu", 2.4);
   $("moreBtn").addEventListener("click", moreSheet);
+  $("installBtn").innerHTML = svgI("save", 2.2) + "<span>Instalar</span>"; $("installBtn").setAttribute("aria-label", "Instalar FOCO");
   $("installBtn").addEventListener("click", doInstall);
   $("sync").addEventListener("click", syncSheet);
+  document.addEventListener("keydown", (e) => { if (e.key === "/" && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement) && $("sheet").hidden) { e.preventDefault(); searchSheet(); } });
   document.addEventListener("keydown", (e) => { if (e.key === "n" && !e.target.closest?.("input, textarea") && $("sheet").hidden && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); $("qaIn").focus(); } });
   // swipe a task: right = done, left = tomorrow
   let sw = null, swiped = false;
@@ -1431,7 +1589,7 @@ body { background: radial-gradient(90% 55% at 90% -10%, rgb(var(--acc) / .22), t
     if (d.progress) return progressSheet();
     if (d.pick) return pickSheet();
     if (d.mood) { const v = +d.mood, log = { ...moodLog }; if (log[today()] === v) delete log[today()]; else log[today()] = v; buzz(8); blip("tick"); return store.setMood(log); }
-    if (d.more) { const m = d.more; if (m === "week") return weekSheet(); if (m === "theme") return themeSheet(); if (m === "progress") return progressSheet(); if (m === "backup") return backupSheet(); if (m === "sync") return syncSheet(); if (m === "install") return doInstall(); }
+    if (d.more) { const m = d.more; if (m === "week") return weekSheet(); if (m === "theme") return themeSheet(); if (m === "search") return searchSheet(); if (m === "notif") { await setReminders(!notifOn); return moreSheet(); } if (m === "progress") return progressSheet(); if (m === "backup") return backupSheet(); if (m === "sync") return syncSheet(); if (m === "install") return installEvt ? doInstall() : installSheet(); }
     if (d.toggle) return toggleTask(d.toggle, t);
     if (d.edit) return editTask(d.edit);
     if (d.prio) { const x = tasks.find((y) => y.id === d.prio); if (x) { buzz(6); await store.setTask({ ...x, prio: !x.prio }); } return; }
