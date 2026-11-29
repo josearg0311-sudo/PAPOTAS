@@ -921,6 +921,13 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     if (group.length) flush();
     return ev;
   }
+  function clashWith(x) {
+    if (!x || !x.due || !x.time) return null;
+    const s0 = toMin(x.time), e0 = x.end ? toMin(x.end) : s0 + 30;
+    const bare = (id) => String(id).replace(/^t_/, "");
+    return eventsOn(x.due).find((e) => !(e.kind === "t" && bare(e.id) === bare(x.id)) && !e.done && e.s < e0 && e.e > s0) || null;
+  }
+  const clashTxt = (x) => { const c = clashWith(x); return c ? ` · ⚠ choca con ${c.title} (${fromMin(c.s)}${c.open ? "" : "–" + fromMin(c.e)})` : ""; };
   function busyInfo(dstr) {
     const ev = eventsOn(dstr).filter((e) => !e.done), lo = 8 * 60, hi = 22 * 60; let busy = 0, cur = lo; const gaps = [];
     for (const e of [...ev].sort((a, b) => a.s - b.s)) { const s0 = Math.max(e.s, lo), e0 = Math.min(e.e, hi); if (e0 <= s0) continue; if (s0 > cur) gaps.push([cur, s0]); if (e0 > cur) { busy += e0 - Math.max(s0, cur); cur = e0; } }
@@ -965,6 +972,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     return `<div class="view agenda tlv">${agToolbar()}
       <div class="ag-stats"><span><b>${B.busy ? durTxt(B.busy) : "0 h"}</b> ocupado</span><span><b>${durTxt(B.free)}</b> libre</span>${nextGap ? `<span>Libre: <b>${fromMin(Math.max(nextGap[0], calSel === today() ? Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 15) * 15 : 0))}–${fromMin(nextGap[1])}</b></span>` : ""}</div>
       ${untimed.length ? `<section class="tasks"><h3>Sin hora<span class="n">${untimed.length}</span></h3>${untimed.map(taskRow).join("")}</section>` : ""}
+      ${!eventsOn(calSel).length ? `<div class="card empty" style="padding:14px">No hay nada con hora este día.<br>Toca una hora abajo para agregar algo, o arma tu <button class="lnk" type="button" data-horario="1" style="margin:0">horario fijo →</button></div>` : ""}
       ${timeline([calSel])}
       <p class="ag-sub">Toca una hora vacía para agregar algo ahí${innerWidth >= 960 ? " · arrastra un evento para cambiarle la hora" : ""}.</p></div>`;
   }
@@ -976,11 +984,45 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
       ${!rest.length ? `<div class="card empty" style="padding:12px">Terminaste tu horario de hoy 🎉</div>` : ""}
       <div class="sch-list">${show.map((e, i) => { const now = e.s <= nowM && e.e > nowM, past = e.e <= nowM; return `<button type="button" class="sch${now ? " now" : ""}${past ? " past" : ""}${i === nextI && !now ? " next" : ""}${e.done ? " done" : ""}" ${e.kind === "b" ? `data-blk="${esc(e.id)}"` : `data-ev="${esc(e.id)}"`} style="--ec:${e.color}"><span class="sch-t"><b>${fromMin(e.s)}</b>${e.open ? "" : `<small>${fromMin(e.e)}</small>`}</span><span class="sch-b"><b>${e.done ? "✓ " : ""}${esc(e.title)}</b><small>${now ? `Ahora · termina ${fromMin(e.e)}` : past ? "Terminó" : i === nextI ? `En ${durTxt(e.s - nowM)}` : e.kind === "b" ? "Horario fijo" : "Tarea"}${e.place ? " · " + esc(e.place) : ""}</small></span></button>`; }).join("")}</div>${doneN || rest.length > 4 ? `<p class="sch-more">${doneN ? `${doneN} ya terminaron` : ""}${doneN && rest.length > 4 ? " · " : ""}${rest.length > 4 ? `${rest.length - 4} más después` : ""}</p>` : ""}</section>`;
   }
+  function icsExport() {
+    const z = (d, hm) => d.replace(/-/g, "") + "T" + hm.replace(":", "") + "00";
+    const escI = (v) => String(v || "").replace(/[\\,;]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    const BYDAY = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"], L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FOCO//ES", "CALSCALE:GREGORIAN", "X-WR-CALNAME:FOCO"];
+    for (const b of blocks) {
+      if (!b.days.length) continue;
+      let d = new Date(); while (!b.days.includes(d.getDay())) d = addDays(d, 1);
+      const day = ymd(d);
+      L.push("BEGIN:VEVENT", `UID:${b.id}@foco`, `DTSTAMP:${stamp}`, `DTSTART:${z(day, b.start)}`, `DTEND:${z(day, b.end)}`, `RRULE:FREQ=WEEKLY;BYDAY=${b.days.map((x) => BYDAY[x]).join(",")}`, `SUMMARY:${escI(b.title)}`, ...(b.place ? [`LOCATION:${escI(b.place)}`] : []), "END:VEVENT");
+    }
+    let n = blocks.length;
+    for (const x of tasks) {
+      if (x.done || !x.due || x.due < today()) continue; n++;
+      if (x.time) L.push("BEGIN:VEVENT", `UID:${x.id}@foco`, `DTSTAMP:${stamp}`, `DTSTART:${z(x.due, x.time)}`, `DTEND:${z(x.due, x.end || fromMin(toMin(x.time) + 30))}`, `SUMMARY:${escI(x.title)}`, ...(x.notes ? [`DESCRIPTION:${escI(x.notes)}`] : []), "END:VEVENT");
+      else L.push("BEGIN:VEVENT", `UID:${x.id}@foco`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${x.due.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${ymd(addDays(parseYmd(x.due), 1)).replace(/-/g, "")}`, `SUMMARY:${escI(x.title)}`, "END:VEVENT");
+    }
+    L.push("END:VCALENDAR");
+    return { text: L.join("\r\n") + "\r\n", n };
+  }
+  async function exportCalendar() {
+    const { text, n } = icsExport();
+    if (!n) return toast("Aún no tienes horario ni tareas con fecha para exportar.");
+    const blob = new Blob([text], { type: "text/calendar" }), name = `FOCO-agenda-${today()}.ics`;
+    let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) {}
+    try {
+      if (dl) await dl.save({ filename: name, data: blob });
+      else if (!window.claude) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+      else throw { code: "unavailable" };
+      toast(`Agenda exportada (${n} elemento${n === 1 ? "" : "s"}) 📅`);
+    } catch (e) { if (e && e.code === "declined") return; toast("No se pudo descargar aquí. Prueba en la versión instalada."); }
+  }
   function horarioSheet() {
     const rows = WEEK_ORDER.map((d) => [d, blocks.filter((b) => b.days.includes(d)).sort((a, b) => a.start.localeCompare(b.start))]).filter(([, l]) => l.length);
     openSheet("Mi horario", `<p class="muted" style="margin:0 0 12px;font-size:13.5px">Tus actividades fijas de cada semana (clases, trabajo, gym…). Aparecen solas en tu agenda y te aviso 10 min antes si activas los recordatorios.</p>
       ${rows.length ? rows.map(([d, l]) => `<div class="hz-day"><b>${cap1(DAYS[d])}</b>${l.map((b) => `<button type="button" class="hz-row" data-blk="${esc(b.id)}" style="--ec:${b.color}"><span>${b.start}–${b.end}</span><b>${esc(b.title)}</b>${b.place ? `<small>${esc(b.place)}</small>` : ""}</button>`).join("")}</div>`).join("") : `<div class="card empty">Aún no tienes bloques fijos.<br>Agrega tus clases, tu horario de trabajo o tu gym.</div>`}
-      <button class="btn primary" type="button" data-newblk="1" style="width:100%;margin-top:12px">+ Agregar actividad fija</button>`);
+      <button class="btn primary" type="button" data-newblk="1" style="width:100%;margin-top:12px">+ Agregar actividad fija</button>
+      <button class="btn" type="button" data-ics="1" style="width:100%;margin-top:8px">📅 Exportar a Google Calendar / iPhone</button>
+      <p class="muted" style="font-size:12px;margin:8px 2px 0">Descarga un archivo .ics con tu horario fijo y tus tareas con fecha. Ábrelo y tu calendario lo importa.</p>`);
   }
   function blockSheet(id) {
     const b = id ? blocks.find((x) => x.id === id) : { title: "", days: [1, 3, 5], start: "08:00", end: "10:00", place: "", color: COLORS[blocks.length % COLORS.length] };
@@ -1038,12 +1080,15 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
   function sideCard() {
     const S = todayStats(), L = xpInfo(), t = today(), nowHM = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
     const pend = tasks.filter((x) => !x.done && x.due && x.due <= t).sort((a, b) => (a.time ? (a.time >= nowHM ? 0 : 1) : 2) - (b.time ? (b.time >= nowHM ? 0 : 1) : 2) || sortTasks(a, b));
+    const nowM2 = new Date().getHours() * 60 + new Date().getMinutes();
+    const nb = blocksOn(t).filter((b) => toMin(b.end) > nowM2).sort((a, b) => a.start.localeCompare(b.start))[0];
+    const nbFirst = nb && (!pend[0] || !pend[0].time || pend[0].due < t ? toMin(nb.start) - nowM2 < 120 : nb.start <= pend[0].time);
     const nx = pend[0], best = habits.map((h) => [h, streak(h)]).sort((a, b) => b[1] - a[1])[0];
     const c = 2 * Math.PI * 22;
     return `<div class="side-card" aria-label="Resumen de tu día">
       <div class="sc-top"><svg viewBox="0 0 54 54" class="sc-ring"><circle cx="27" cy="27" r="22" class="trk"/><circle cx="27" cy="27" r="22" class="val" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - S.pct / 100)).toFixed(1)}"/></svg><span class="sc-pct">${S.pct}%</span>
         <div><b>Tu día</b><small>${S.done}/${S.total} listo${S.focus ? ` · ⏱ ${S.focus} min` : ""}</small></div></div>
-      ${nx ? `<button class="sc-next" type="button" data-edit="${esc(nx.id)}"><small>Siguiente</small><b>${esc(nx.title)}</b><span>${nx.due < t ? "⚠ Atrasada" : nx.time ? "🕒 " + esc(nx.time) : "Hoy"}</span></button>` : `<div class="sc-next done"><small>Siguiente</small><b>Todo al día ✓</b></div>`}
+      ${nbFirst ? `<button class="sc-next" type="button" data-blk="${esc(nb.id)}"><small>${toMin(nb.start) <= nowM2 ? "Ahora" : "Siguiente"}</small><b>${esc(nb.title)}</b><span>🗓 ${nb.start}–${nb.end}${nb.place ? " · " + esc(nb.place) : ""}</span></button>` : nx ? `<button class="sc-next" type="button" data-edit="${esc(nx.id)}"><small>Siguiente</small><b>${esc(nx.title)}</b><span>${nx.due < t ? "⚠ Atrasada" : nx.time ? "🕒 " + esc(nx.time) : "Hoy"}</span></button>` : `<div class="sc-next done"><small>Siguiente</small><b>Todo al día ✓</b></div>`}
       <div class="sc-row">${best && best[1] ? `<span>🔥 ${best[1]} · ${esc(best[0].name)}</span>` : `<span>🔥 Sin racha aún</span>`}</div>
       <button class="lvl" type="button" data-progress="1"><span class="lv-b">Nv ${L.lvl}</span><span class="lv-bar"><i style="width:${L.pct}%"></i></span></button>
       <button class="btn primary sc-focus" type="button" data-focus="1">⏱ Modo foco</button>
@@ -1096,7 +1141,8 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     const x = { id: uid("t"), title: p.title, list, due: sl ? sl.due : due, time: sl ? sl.time : p.time, end: sl ? sl.end : p.end || null, prio: p.prio, rep: p.rep, done: false, created: Date.now(), notes: "", sub: [] };
     agSlot = null;
     await store.setTask(x); buzz(8);
-    toast(`Agregada${x.due ? " para " + nice(x.due).toLowerCase() : ""}${x.time ? " a las " + x.time : ""}${list ? " en " + listOf(list).name : ""} ✓`);
+    const cl = clashTxt(x);
+    toast(cl ? `Agregada${cl}` : `Agregada${x.due ? " para " + nice(x.due).toLowerCase() : ""}${x.time ? " a las " + x.time : ""}${list ? " en " + listOf(list).name : ""} ✓`);
   }
 
   // ---------- actions ----------
@@ -1341,7 +1387,8 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
       $("etSave").onclick = async () => {
         const title = $("etTitle").value.trim(); if (!title) { $("etTitle").focus(); return; }
         const time = $("etTime").value || null; let due = $("etDate").value || null; if (time && !due) due = today();
-        let end = time && $("etEnd").value && $("etEnd").value > time ? $("etEnd").value : null;
+        if (time && $("etEnd").value && $("etEnd").value <= time) { $("etEnd").focus(); toast("La hora de fin tiene que ser después del inicio"); return; }
+        let end = time && $("etEnd").value ? $("etEnd").value : null;
         const rep = segVal(root, "rep") || ""; if (rep && !due) due = today();
         await store.setTask({ ...x, title, due, time, end, list: segVal(root, "list") || null, prio: segVal(root, "prio") === "1", rep, notes: $("etNotes").value.trim(), sub });
         closeSheet(); toast("Guardado ✓");
@@ -1918,6 +1965,8 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
   };
   $("main").addEventListener("pointerup", swEnd); $("main").addEventListener("pointercancel", swEnd);
   $("main").addEventListener("click", (e) => { if (swiped) { e.stopPropagation(); e.preventDefault(); } }, true);
+  let rzT = null, lastW = innerWidth;
+  window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { if ((lastW >= 960) !== (innerWidth >= 960) && $("sheet").hidden) render(true); lastW = innerWidth; }, 250); });
   // tap an empty hour on the timeline = add something there
   $("main").addEventListener("click", (e) => {
     const col = e.target.classList && e.target.classList.contains("tl-col") ? e.target : null; if (!col) return;
@@ -1947,7 +1996,8 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     if (ns === s0 && due === x.due) return render(true);
     buzz(10); blip("soft");
     await store.setTask({ ...x, due, time: fromMin(ns), end: len ? fromMin(Math.min(24 * 60 - 1, ns + len)) : x.end });
-    toast(`Movida a ${nice(due).toLowerCase()} ${fromMin(ns)}`, () => store.setTask({ ...x }));
+    const moved = { ...x, due, time: fromMin(ns), end: len ? fromMin(Math.min(24 * 60 - 1, ns + len)) : x.end };
+    toast(`Movida a ${nice(due).toLowerCase()} ${fromMin(ns)}${clashTxt(moved)}`, () => store.setTask({ ...x }));
   });
   // long-press (or right click) on a task = quick actions menu
   let lp = null, lpFired = false;
@@ -1986,6 +2036,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     if (d.dayview) { calSel = d.dayview; agView = "dia"; agSlot = null; try { localStorage.setItem("foco-agview", "dia"); } catch (e) {} if (view !== "agenda") return go("agenda"); return render(); }
     if (d.goag) { calSel = today(); agView = d.goag; return go("agenda"); }
     if (d.horario) return horarioSheet();
+    if (d.ics) return exportCalendar();
     if (d.newblk) return blockSheet(null);
     if (d.blk) return blockSheet(d.blk);
     if (d.ev) { if (evMoved) { evMoved = false; return; } return editTask(d.ev); }
