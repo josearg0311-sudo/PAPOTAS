@@ -1,21 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs>
-<radialGradient id="bg" cx=".5" cy=".38" r=".8"><stop offset="0" stop-color="#3a2a24"/><stop offset=".6" stop-color="#1c1512"/><stop offset="1" stop-color="#0c0908"/></radialGradient>
-<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff8a65" stop-opacity=".45"/><stop offset="1" stop-color="#ff8a65" stop-opacity="0"/></radialGradient>
-<radialGradient id="disc" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#ffc2a8"/><stop offset=".45" stop-color="#ff7a52"/><stop offset="1" stop-color="#b8361a"/></radialGradient>
-<radialGradient id="cream" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#fffaf3"/><stop offset="1" stop-color="#f3d9c6"/></radialGradient>
-<linearGradient id="chk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".45" stop-color="#ffcf4d"/><stop offset="1" stop-color="#d99410"/></linearGradient>
-<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter></defs>
-<rect width="512" height="512" rx="114" fill="url(#bg)"/><circle cx="256" cy="262" r="215" fill="url(#glow)"/>
-<ellipse cx="256" cy="440" rx="150" ry="16" fill="#000" opacity=".6" filter="url(#blur)"/>
-<circle cx="256" cy="262" r="160" fill="url(#disc)" stroke="#3a1408" stroke-width="9"/>
-<circle cx="256" cy="262" r="114" fill="url(#cream)" stroke="#3a1408" stroke-width="6"/>
-<circle cx="256" cy="262" r="74" fill="url(#disc)" stroke="#3a1408" stroke-width="6"/>
-<circle cx="256" cy="262" r="34" fill="url(#cream)" stroke="#3a1408" stroke-width="5"/>
-<path d="M150 170a150 150 0 0 1 120-62" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".5"/>
-<path d="M168 268 236 334 382 168" fill="none" stroke="#000" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" opacity=".45" transform="translate(6 14)" filter="url(#blur)"/>
-<path d="M168 268 236 334 382 168" fill="none" stroke="#3a1a04" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+<radialGradient id="bg" cx=".5" cy=".35" r=".85"><stop offset="0" stop-color="#14254a"/><stop offset=".55" stop-color="#0a1226"/><stop offset="1" stop-color="#03060d"/></radialGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d8dff" stop-opacity=".55"/><stop offset=".5" stop-color="#5d8dff" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3b7bff" stop-opacity=".55"/><stop offset="1" stop-color="#3b7bff" stop-opacity="0"/></radialGradient>
+<radialGradient id="disc" cx=".36" cy=".28" r=".9"><stop offset="0" stop-color="#a9c8ff"/><stop offset=".42" stop-color="#3f7dff"/><stop offset="1" stop-color="#0f2f9e"/></radialGradient>
+<radialGradient id="ring" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#16244a"/><stop offset="1" stop-color="#070d1f"/></radialGradient>
+<linearGradient id="chk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#d9ecff"/><stop offset="1" stop-color="#7fd3ff"/></linearGradient>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+<filter id="glw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+<rect width="512" height="512" rx="114" fill="url(#bg)"/><rect x="3" y="3" width="506" height="506" rx="111" fill="none" stroke="url(#rim)" stroke-width="4"/><circle cx="256" cy="262" r="222" fill="url(#glow)"/>
+<ellipse cx="256" cy="442" rx="150" ry="16" fill="#000" opacity=".7" filter="url(#blur)"/>
+<circle cx="256" cy="262" r="162" fill="url(#disc)" stroke="#06102e" stroke-width="9"/>
+<circle cx="256" cy="262" r="116" fill="url(#ring)" stroke="#06102e" stroke-width="6"/>
+<circle cx="256" cy="262" r="76" fill="url(#disc)" stroke="#06102e" stroke-width="6"/>
+<circle cx="256" cy="262" r="36" fill="url(#ring)" stroke="#06102e" stroke-width="5"/>
+<path d="M146 172a152 152 0 0 1 124-64" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".55"/>
+<path d="M188 214a80 80 0 0 1 56-30" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".35"/>
+<path d="M168 268 236 334 382 168" fill="none" stroke="#7fd3ff" stroke-width="64" stroke-linecap="round" stroke-linejoin="round" opacity=".55" filter="url(#glw)"/>
+<path d="M168 268 236 334 382 168" fill="none" stroke="#000" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" opacity=".5" transform="translate(6 14)" filter="url(#blur)"/>
+<path d="M168 268 236 334 382 168" fill="none" stroke="#06102e" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M168 268 236 334 382 168" fill="none" stroke="url(#chk)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M178 262 232 314" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6"/>
-<path transform="translate(400 108) scale(1.5)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10z" fill="#ffe0c8" opacity=".9"/>
-<path transform="translate(108 420) scale(1)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10z" fill="#ffe0c8" opacity=".6"/>
+<path d="M178 262 232 314" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+<path transform="translate(402 110) scale(1.5)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10z" fill="#cfe2ff" opacity=".95"/>
+<path transform="translate(110 418) scale(1)" d="M0-10C1-3 3-1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10z" fill="#cfe2ff" opacity=".6"/>
 </svg>

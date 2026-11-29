@@ -1,32 +1,38 @@
-FOCO - cómo publicarla en Netlify e instalarla
+FOCO - publicar en Netlify, instalar y sincronizar con JSONBin
 
 1) PUBLICAR EN NETLIFY
-   - Descomprime este .zip. Te queda una carpeta con index.html, manifest.webmanifest, sw.js y los íconos.
-   - Sitio NUEVO: entra a https://app.netlify.com/drop y arrastra la carpeta completa.
-   - Para ACTUALIZAR después: tu sitio -> pestaña "Deploys" -> arrastra la carpeta al recuadro de abajo.
-   - Arrastra la CARPETA con todos los archivos, no solo index.html.
+   - Descomprime el .zip. Te queda una carpeta con index.html, manifest.webmanifest, sw.js, iconos y capturas.
+   - Sitio NUEVO: entra a https://app.netlify.com/drop y arrastra la CARPETA completa.
+   - ACTUALIZAR: tu sitio -> pestana "Deploys" -> arrastra la carpeta al recuadro de abajo.
+   - Importante: arrastra la carpeta con TODOS los archivos, no solo index.html ni el .zip cerrado.
 
-2) CAMBIAR EL LINK
-   - Tu sitio -> "Site configuration" -> "General" -> "Site details" -> "Change site name".
-   - Por ejemplo: foco-jose  ->  https://foco-jose.netlify.app
+2) CAMBIAR EL LINK (opcional)
+   - Tu sitio -> "Site configuration" -> "Change site name". Ej: foco-jose -> https://foco-jose.netlify.app
 
 3) INSTALAR
-   - Android (Chrome): abre el link -> botón "Instalar" arriba en FOCO, o menú (tres puntos) -> "Instalar app".
-   - iPhone (Safari): botón Compartir -> "Agregar a pantalla de inicio".
-   - Laptop (Chrome o Edge): ícono de instalar en la barra de direcciones, o menú -> "Instalar FOCO".
+   - Android (Chrome): abre el link -> boton de instalar (flecha) arriba en FOCO, o menu (tres puntos) -> "Instalar app".
+   - Samsung Internet: menu -> "Agregar pagina a" -> "Pantalla de inicio".
+   - iPhone / iPad: abre el link en SAFARI -> Compartir (cuadrado con flecha) -> "Agregar a pantalla de inicio".
+   - Laptop (Chrome o Edge): icono de instalar en la barra de direcciones, o menu -> "Instalar FOCO".
+   - Mac con Safari: Archivo -> "Agregar al Dock".
 
-4) SINCRONIZAR CON JSONBIN
-   - Primer dispositivo: botón de tres puntos (Más) -> "Sincronizar con JSONBin" -> pega tu X-Master-Key -> Conectar.
-   - Vuelve a entrar ahí y copia el código de enlace (empieza con FOCO-).
-   - Otro dispositivo: Más -> Sincronizar con JSONBin -> pega el código -> Conectar.
+4) SI NO APARECE LA OPCION DE INSTALAR
+   - Dentro de FOCO toca el boton de instalar: te muestra los pasos de TU dispositivo y una revision con checks.
+   - Si abriste el link desde WhatsApp/Instagram, toca el menu y elige "Abrir en Chrome" (o Safari).
+   - Si ya la tenias instalada con el logo anterior: desinstalala, recarga la pagina y vuelve a instalar para ver el logo nuevo.
+   - Recarga la pagina una vez y espera unos segundos.
 
-5) RESPALDO
-   - Más -> Respaldo -> "Descargar respaldo". Para recuperar: Más -> Respaldo -> elige el archivo.
+5) SINCRONIZAR CON JSONBIN (varios dispositivos)
+   - Primer dispositivo: Mas (tres puntos) -> "Sincronizar con JSONBin" -> pega tu X-Master-Key -> Conectar.
+   - Vuelve a entrar ahi y copia el codigo de enlace (empieza con FOCO-).
+   - Otro dispositivo: Mas -> Sincronizar con JSONBin -> pega el codigo -> Conectar. Lo que ya tenia se junta, no se pierde.
+   - Sincroniza tareas, listas, habitos, tu horario fijo, foco y animo. Si no hay internet, guarda y sube al volver.
+   - El codigo lleva tu llave: no lo compartas.
 
-6) TU HORARIO Y LA AGENDA
-   - Agenda -> Dia / Semana / Mes. En Dia y Semana ves tus horas como linea de tiempo.
-   - "Mi horario" (en Agenda o en Mas): agrega clases, trabajo o gym con dias, horas y lugar. Se repiten solos cada semana.
-   - Escribe horarios asi: "reunion 10am a 12pm manana", "clase de 8 a 10 el lunes", "gym 7pm por 1 hora".
-   - Toca una hora vacia para agregar algo ahi. En laptop puedes arrastrar un evento para cambiarle la hora.
-   - EXPORTAR: Agenda -> Mi horario -> "Exportar a Google Calendar / iPhone". Descarga un .ics; abrelo y tu calendario lo importa.
-   - Si algo choca con otra actividad, FOCO te avisa al agregarlo o moverlo.
+6) RESPALDO
+   - Mas -> Respaldo -> "Descargar respaldo". Para recuperar: Mas -> Respaldo -> elige el archivo.
+
+7) TU HORARIO Y LA AGENDA
+   - Agenda -> Dia / Semana / Mes. "Mi horario": clases, trabajo o gym que se repiten cada semana.
+   - Escribe: "reunion 10am a 12pm manana", "clase de 8 a 10 el lunes", "gym 7pm por 1 hora".
+   - Exportar: Agenda -> Mi horario -> "Exportar a Google Calendar / iPhone" (.ics).
