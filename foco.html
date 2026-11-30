@@ -697,7 +697,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     if (rep === "mensual") { const day = x.getDate(); const n = new Date(x.getFullYear(), x.getMonth() + 1, 1); const last = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate(); return ymd(new Date(n.getFullYear(), n.getMonth(), Math.min(day, last))); }
     return null;
   }
-  function parseQuick(text) {
+  function parseQuick(text, baseDay) {
     let t = " " + text + " ";
     const out = { title: "", due: null, time: null, prio: false, list: null, listNew: null, rep: "" };
     const now = new Date();
@@ -752,7 +752,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
       if (d >= 1 && d <= 31) out.due = ymd(dt);
     });
     let auto = false;
-    if ((out.time || out.rep) && !out.due) { out.due = ymd(now); auto = true; }
+    if ((out.time || out.rep) && !out.due) { out.due = baseDay || ymd(now); auto = true; }
     const nowHM = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
     // "a las 8" said in the evening means 8pm when 8am already passed today
     if (out.ambig && out.time && out.due === ymd(now) && out.time <= nowHM) { const h = +out.time.slice(0, 2) + 12; if (h < 24) out.time = `${pad(h)}:${out.time.slice(3)}`; }
@@ -1174,7 +1174,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
   function preview() {
     const v = $("qaIn").value.trim(), box = $("qaPrev");
     if (!v) { box.innerHTML = ""; return; }
-    const p = parseQuick(v), chips = [];
+    const p = parseQuick(v, view === "agenda" ? calSel : null), chips = [];
     const due = p.due || (view === "agenda" ? calSel : null);
     const sl = !p.time && agSlot && view === "agenda" ? agSlot : null;
     if (due || sl) chips.push(`<span class="chip d">📅 ${esc(nice((sl && sl.due) || due))}${p.time ? " · " + esc(timeTxt(p)) : sl ? " · " + esc(sl.time) + "–" + esc(sl.end) : ""}</span>`);
@@ -1186,7 +1186,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     box.innerHTML = chips.join("");
   }
   async function quickAdd(text) {
-    const p = parseQuick(text);
+    const p = parseQuick(text, view === "agenda" ? calSel : null);
     if (!p.title) return toast("Escribe qué tienes que hacer.");
     let list = p.list || (view === "listas" && openList ? openList : null);
     if (p.listNew) { const L = { id: uid("l"), name: p.listNew, emoji: "📝", color: COLORS[lists.length % COLORS.length] }; await saveLists([...lists, L]); list = L.id; }
