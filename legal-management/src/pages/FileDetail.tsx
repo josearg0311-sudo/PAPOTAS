@@ -246,9 +246,9 @@ export function FileDetail({ kind }: { kind: RefKind }) {
           sort={(a, b) => String(b.date).localeCompare(String(a.date))}
         />
       )}
-      {tab === 'notificaciones' && <EntityList def={ENTITIES.notifications} columns={without(notificationCols, ['Expediente'])} compact filter={(r) => r.ref === ref} initial={initial} formProps={notificationFormProps(data)} />}
-      {tab === 'plazos' && <EntityList def={ENTITIES.deadlines} columns={without(deadlineCols(extra), ['Expediente'])} compact filter={(r) => r.ref === ref} initial={initial} formProps={deadlineFormProps(data)} />}
-      {tab === 'audiencias' && <EntityList def={ENTITIES.events} columns={without(eventCols, ['Expediente'])} compact filter={(r) => r.ref === ref} initial={initial} sort={(a, b) => String(b.date).localeCompare(String(a.date))} />}
+      {tab === 'notificaciones' && <EntityList def={ENTITIES.notifications} columns={without(notificationCols, ['Cliente', 'Expediente'])} compact filter={(r) => r.ref === ref} initial={initial} formProps={notificationFormProps(data)} />}
+      {tab === 'plazos' && <EntityList def={ENTITIES.deadlines} columns={without(deadlineCols(extra), ['Cliente', 'Expediente'])} compact filter={(r) => r.ref === ref} initial={initial} formProps={deadlineFormProps(data)} />}
+      {tab === 'audiencias' && <EntityList def={ENTITIES.events} columns={without(eventCols, ['Cliente', 'Expediente'])} compact filter={(r) => r.ref === ref} initial={initial} sort={(a, b) => String(b.date).localeCompare(String(a.date))} />}
       {tab === 'documentos' && <EntityList def={ENTITIES.documents} columns={without(documentCols, ['Expediente', 'Cliente'])} compact filter={(r) => r.ref === ref} initial={initial} />}
       {tab === 'honorarios' && (
         <div className="stack">
@@ -260,7 +260,7 @@ export function FileDetail({ kind }: { kind: RefKind }) {
           <EntityList def={ENTITIES.expenses} columns={without(expenseCols, ['Expediente', 'Cliente'])} compact filter={(r) => r.ref === ref} initial={{ ...initial, currency: data.settings.currency }} />
         </div>
       )}
-      {tab === 'tareas' && <EntityList def={ENTITIES.tasks} columns={without(taskCols, ['Expediente / asunto'])} compact filter={(r) => r.ref === ref} initial={initial} />}
+      {tab === 'tareas' && <EntityList def={ENTITIES.tasks} columns={without(taskCols, ['Cliente', 'Expediente / asunto'])} compact filter={(r) => r.ref === ref} initial={initial} />}
 
       {editing && <RecordForm def={def} record={rec} onClose={() => setEditing(false)} />}
       {deleting && (

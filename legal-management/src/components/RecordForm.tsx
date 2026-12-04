@@ -1,32 +1,33 @@
 import { type ReactNode, useMemo, useState } from 'react';
 import type { BaseRecord, Dataset } from '../../shared/model.ts';
-import { type EntityDef, type FieldDef, art, feeBalance, findById, nuevo } from '../lib/entities.ts';
+import { type EntityDef, type FieldDef, art, clientOf, feeBalance, findById, nuevo, refRecord } from '../lib/entities.ts';
 import { liveOf, store, useData } from '../lib/store.ts';
 import { money } from '../lib/format.ts';
 import { Modal, toast } from './ui.tsx';
 
-export function refOptions(data: Dataset): { group: string; items: { value: string; label: string }[] }[] {
+export function refOptions(data: Dataset, clientId?: unknown): { group: string; items: { value: string; label: string }[] }[] {
   const client = (id: unknown) => findById(data, 'clients', id)?.name ?? '';
+  const mine = (r: BaseRecord) => !clientId || r.clientId === clientId;
   const sortBy = (a: BaseRecord, b: BaseRecord) => String(b.updatedAt).localeCompare(String(a.updatedAt));
   return [
     {
       group: 'Expedientes judiciales',
-      items: [...liveOf(data, 'cases')].sort(sortBy).map((c) => ({ value: `case:${c.id}`, label: `${c.number} — ${client(c.clientId)}` })),
+      items: [...liveOf(data, 'cases')].filter(mine).sort(sortBy).map((c) => ({ value: `case:${c.id}`, label: `${c.number} — ${client(c.clientId)}` })),
     },
     {
       group: 'Procedimientos administrativos',
-      items: [...liveOf(data, 'procedures')].sort(sortBy).map((p) => ({ value: `procedure:${p.id}`, label: `${p.number} (${p.entity}) — ${client(p.clientId)}` })),
+      items: [...liveOf(data, 'procedures')].filter(mine).sort(sortBy).map((p) => ({ value: `procedure:${p.id}`, label: `${p.number} (${p.entity}) — ${client(p.clientId)}` })),
     },
     {
       group: 'Asuntos',
-      items: [...liveOf(data, 'matters')].sort(sortBy).map((m) => ({ value: `matter:${m.id}`, label: `${m.title} — ${client(m.clientId)}` })),
+      items: [...liveOf(data, 'matters')].filter(mine).sort(sortBy).map((m) => ({ value: `matter:${m.id}`, label: `${m.title} — ${client(m.clientId)}` })),
     },
   ];
 }
 
 const MODE_LABEL: Record<string, string> = { habiles: 'Días hábiles', calendario: 'Días calendario' };
 
-export function FieldInput({ field, value, onChange, data }: { field: FieldDef; value: unknown; onChange: (v: unknown) => void; data: Dataset }) {
+export function FieldInput({ field, value, onChange, data, values = {} }: { field: FieldDef; value: unknown; onChange: (v: unknown) => void; data: Dataset; values?: Record<string, unknown> }) {
   const v = value ?? '';
   const id = `f-${field.key}`;
   switch (field.type) {
@@ -84,7 +85,7 @@ export function FieldInput({ field, value, onChange, data }: { field: FieldDef; 
       return (
         <select id={id} value={String(v)} onChange={(e) => onChange(e.target.value)}>
           <option value="">— Ninguno —</option>
-          {liveOf(data, 'matters').map((m) => (
+          {liveOf(data, 'matters').filter((m) => !values.clientId || m.clientId === values.clientId).map((m) => (
             <option key={m.id} value={m.id}>
               {String(m.title)}
             </option>
@@ -94,8 +95,8 @@ export function FieldInput({ field, value, onChange, data }: { field: FieldDef; 
     case 'ref':
       return (
         <select id={id} value={String(v)} onChange={(e) => onChange(e.target.value)}>
-          <option value="">— Ninguno —</option>
-          {refOptions(data).map((g) =>
+          <option value="">{values.clientId ? '— Ninguno (asunto general del cliente) —' : '— Elige primero el cliente o un expediente —'}</option>
+          {refOptions(data, values.clientId).map((g) =>
             g.items.length ? (
               <optgroup key={g.group} label={g.group}>
                 {g.items.map((i) => (
@@ -112,7 +113,7 @@ export function FieldInput({ field, value, onChange, data }: { field: FieldDef; 
       return (
         <select id={id} value={String(v)} onChange={(e) => onChange(e.target.value)}>
           <option value="">— Seleccionar honorario —</option>
-          {liveOf(data, 'fees').map((f) => {
+          {liveOf(data, 'fees').filter((f) => !values.clientId || f.clientId === values.clientId).map((f) => {
             const b = feeBalance(data, f);
             return (
               <option key={f.id} value={f.id}>
@@ -164,7 +165,14 @@ export interface RecordFormProps {
 
 export function RecordForm({ def, record, initial, onClose, onSaved, transform, extra, validate }: RecordFormProps) {
   const data = useData();
-  const [values, setValues] = useState<Record<string, unknown>>(() => ({ ...(def.defaults?.() ?? {}), ...(initial ?? {}), ...(record ?? {}) }));
+  const [values, setValues] = useState<Record<string, unknown>>(() => {
+    const v: Record<string, unknown> = { ...(def.defaults?.() ?? {}), ...(initial ?? {}), ...(record ?? {}) };
+    if (!v.clientId && def.fields.some((f) => f.key === 'clientId')) {
+      const c = clientOf(data, v as BaseRecord);
+      if (c) v.clientId = c.id;
+    }
+    return v;
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (k: string, val: unknown) => setValues((s) => ({ ...s, [k]: val }));
 
@@ -173,6 +181,19 @@ export function RecordForm({ def, record, initial, onClose, onSaved, transform, 
   // Al elegir expediente, completa el cliente si el formulario lo tiene vacío.
   const onFieldChange = (f: FieldDef, val: unknown) => {
     set(f.key, val);
+    if (f.type === 'client') {
+      // Al cambiar de cliente, se sueltan los vínculos que eran de otro cliente.
+      const r = refRecord(data, values.ref);
+      if (r && r.clientId !== val) set('ref', '');
+      const fee = findById(data, 'fees', values.feeId);
+      if (fee && fee.clientId !== val) set('feeId', '');
+      const m = findById(data, 'matters', values.matterId);
+      if (m && m.clientId !== val && f.key === 'clientId') set('matterId', '');
+    }
+    if (f.type === 'fee' && typeof val === 'string' && !values.clientId) {
+      const fee = findById(data, 'fees', val);
+      if (fee?.clientId) set('clientId', fee.clientId);
+    }
     if (f.type === 'ref' && typeof val === 'string' && def.fields.some((x) => x.key === 'clientId') && !values.clientId) {
       const [kind, id] = val.split(':');
       const col = kind === 'case' ? 'cases' : kind === 'procedure' ? 'procedures' : 'matters';
@@ -231,7 +252,7 @@ export function RecordForm({ def, record, initial, onClose, onSaved, transform, 
                   {f.label} {f.required && <span className="req">*</span>}
                 </label>
               )}
-              <FieldInput field={f} value={values[f.key]} onChange={(v) => onFieldChange(f, v)} data={data} />
+              <FieldInput field={f} value={values[f.key]} onChange={(v) => onFieldChange(f, v)} data={data} values={values} />
               {errors[f.key] ? <span className="err">{errors[f.key]}</span> : f.help ? <span className="help">{f.help}</span> : null}
             </div>
           ))}

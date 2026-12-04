@@ -7,7 +7,8 @@ import {
 import { liveOf, store, useCurrentUser, useData } from '../lib/store.ts';
 import { useSync } from '../lib/sync.ts';
 import { can, type Permission } from '../lib/auth.ts';
-import { normalize } from '../lib/format.ts';
+import { initials, normalize } from '../lib/format.ts';
+import type { Dataset } from '../../shared/model.ts';
 import { deadlineState } from '../lib/deadlines.ts';
 import { findById } from '../lib/entities.ts';
 import { Avatar, Modal, Toasts } from './ui.tsx';
@@ -36,12 +37,21 @@ export function Layout({ children, onLock }: { children: ReactNode; onLock: () =
     return d.status === 'Pendiente' && (s.overdue || s.left <= 2);
   }).length;
 
+  const recent = recentClients(data, loc.pathname);
   const groups: { title: string; items: NavItem[] }[] = [
-    { title: 'General', items: [{ to: '/', label: 'Dashboard', icon: <LayoutDashboard size={18} /> }] },
     {
-      title: 'Gestión jurídica',
+      title: 'General',
       items: [
-        { to: '/clientes', label: 'Clientes', icon: <Users size={18} /> },
+        { to: '/', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
+        { to: '/clientes', label: 'Clientes', icon: <Users size={18} />, count: liveOf(data, 'clients').filter((c) => c.status === 'Activo').length },
+      ],
+    },
+    ...(recent.length
+      ? [{ title: 'Clientes recientes', items: recent.map((c) => ({ to: `/clientes/${c.id}`, label: String(c.name), icon: <span className="mini-av">{initials(String(c.name))}</span> })) }]
+      : []),
+    {
+      title: 'Por módulo (todos los clientes)',
+      items: [
         { to: '/asuntos', label: 'Asuntos jurídicos', icon: <Briefcase size={18} /> },
         { to: '/expedientes', label: 'Expedientes judiciales', icon: <Scale size={18} /> },
         { to: '/procedimientos', label: 'Proced. administrativos', icon: <Landmark size={18} /> },
@@ -93,7 +103,7 @@ export function Layout({ children, onLock }: { children: ReactNode; onLock: () =
                 .map((i) => (
                   <NavLink key={i.to} to={i.to} end={i.to === '/'}>
                     {i.icon}
-                    <span>{i.label}</span>
+                    <span className="nav-label">{i.label}</span>
                     {!!i.count && <span className={`count ${i.danger ? 'danger' : ''}`}>{i.count}</span>}
                   </NavLink>
                 ))}
@@ -274,4 +284,17 @@ function GlobalSearch() {
       )}
     </div>
   );
+}
+
+// Clientes vistos hace poco (por dispositivo) para volver a ellos en un toque.
+const RECENT_KEY = 'lm:recent-clients';
+function recentClients(data: Dataset, path: string) {
+  let ids: string[] = [];
+  try { ids = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]'); } catch { ids = []; }
+  const m = path.match(/^\/clientes\/([^/]+)/);
+  if (m && ids[0] !== m[1]) {
+    ids = [m[1], ...ids.filter((x) => x !== m[1])].slice(0, 5);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(ids)); } catch { /* sin almacenamiento */ }
+  }
+  return ids.map((id) => findById(data, 'clients', id)).filter((c): c is NonNullable<typeof c> => !!c).slice(0, 5);
 }

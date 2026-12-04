@@ -58,6 +58,7 @@ export const actionCols: Column[] = [
 export const notificationCols: Column[] = [
   col.date('Notificado', 'notifiedAt'),
   { label: 'Contenido', render: (r) => <div><div className="primary-cell">{String(r.title)}</div><div className="sub">{String(r.channel ?? '')}{r.resolutionNumber ? ` · ${r.resolutionNumber}` : ''}</div></div>, text: (r) => `${r.title} ${r.resolutionNumber ?? ''}` },
+  col.client(),
   col.ref(),
   col.member(),
   col.status(),
@@ -82,6 +83,7 @@ export function deadlineCols(extra: string[]): Column[] {
       text: (r) => dueOf(r, extra),
     },
     { label: 'Acto a realizar', render: (r) => <div><div className="primary-cell">{String(r.title)}</div><div className="sub">{String(r.days)} días {r.mode === 'calendario' ? 'calendario' : 'hábiles'} desde {fmtDate(String(r.startDate))}</div></div>, text: (r) => String(r.title) },
+    col.client(),
     col.ref(),
     col.member(),
     col.status('Prioridad', 'priority'),
@@ -92,6 +94,7 @@ export function deadlineCols(extra: string[]): Column[] {
 export const eventCols: Column[] = [
   { label: 'Fecha', render: (r) => <div><div className="nowrap" style={{ fontWeight: 600 }}>{fmtDate(String(r.date))}</div><div className="sub">{String(r.startTime ?? '')}{r.endTime ? `–${r.endTime}` : ''}</div></div>, text: (r) => `${r.date} ${r.startTime ?? ''}` },
   { label: 'Evento', render: (r) => <div><div className="primary-cell">{String(r.title)}</div><div className="sub">{String(r.kind ?? '')}{r.location ? ` · ${r.location}` : ''}</div></div>, text: (r) => `${r.title} ${r.kind} ${r.location ?? ''}` },
+  col.client(),
   col.ref(),
   col.member(),
   col.status(),
@@ -145,6 +148,7 @@ export const expenseCols: Column[] = [
 
 export const taskCols: Column[] = [
   col.title('Tarea', 'title', (r) => String(r.description ?? '').slice(0, 80)),
+  col.client(),
   col.ref('Expediente / asunto'),
   col.member(),
   col.date('Fecha límite', 'dueDate'),

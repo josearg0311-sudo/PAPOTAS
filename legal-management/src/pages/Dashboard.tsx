@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router';
 import { AlertTriangle, Bell, CalendarDays, Hourglass, Scale, Wallet, Landmark, ListChecks, Plus } from 'lucide-react';
 import { liveOf, useCurrentUser, useData } from '../lib/store.ts';
-import { ACTIVE_CASE, ACTIVE_PROC, feeBalance, findById, refLabel, refUrl } from '../lib/entities.ts';
+import { ACTIVE_CASE, ACTIVE_PROC, clientOf, feeBalance, findById, refLabel, refUrl } from '../lib/entities.ts';
 import { addDays, fmtDate, holidayName, parseISODate, today, monthName } from '../lib/dates.ts';
 import { deadlineState, dueOf } from '../lib/deadlines.ts';
 import { money } from '../lib/format.ts';
@@ -63,7 +63,7 @@ export function Dashboard() {
         actions={
           <>
             <Link className="btn" to="/notificaciones"><Plus size={16} /> Notificación</Link>
-            <Link className="btn primary" to="/expedientes"><Scale size={16} /> Expedientes</Link>
+            <Link className="btn primary" to="/clientes"><Scale size={16} /> Clientes</Link>
           </>
         }
       />
@@ -115,12 +115,12 @@ export function Dashboard() {
           ) : (
             <ul className="list">
               {pendingDl.slice(0, 7).map(({ d, s, due }) => (
-                <li key={d.id} className="click" onClick={() => nav(refUrl(d.ref) ?? '/plazos')}>
+                <li key={d.id} className="click" onClick={() => { const c = clientOf(data, d); nav(c ? `/clientes/${c.id}` : refUrl(d.ref) ?? '/plazos'); }}>
                   <DateChip iso={due} />
                   <div className="grow">
                     <div className="title">{String(d.title)}</div>
                     <div className="meta">
-                      <span className="mono">{refLabel(data, d.ref)}</span> · {String(findById(data, 'team', d.responsibleId)?.name ?? 'Sin responsable')}
+                      <b>{String(clientOf(data, d)?.name ?? 'Sin cliente')}</b> · <span className="mono">{refLabel(data, d.ref)}</span> · {String(findById(data, 'team', d.responsibleId)?.name ?? 'Sin responsable')}
                     </div>
                   </div>
                   <span className={`badge ${s.tone}`}>{s.label}</span>
@@ -140,11 +140,11 @@ export function Dashboard() {
           ) : (
             <ul className="list">
               {upcoming.slice(0, 6).map((e) => (
-                <li key={e.id} className="click" onClick={() => nav(refUrl(e.ref) ?? '/calendario')}>
+                <li key={e.id} className="click" onClick={() => { const c = clientOf(data, e); nav(c ? `/clientes/${c.id}` : '/calendario'); }}>
                   <DateChip iso={String(e.date)} />
                   <div className="grow">
                     <div className="title">{String(e.title)}</div>
-                    <div className="meta">{String(e.startTime ?? '')} · {String(e.kind)}{e.location ? ` · ${e.location}` : ''}</div>
+                    <div className="meta">{String(e.startTime ?? '')} · <b>{String(clientOf(data, e)?.name ?? String(e.kind))}</b>{e.location ? ` · ${e.location}` : ''}</div>
                   </div>
                 </li>
               ))}
@@ -162,11 +162,11 @@ export function Dashboard() {
           ) : (
             <ul className="list">
               {notifs.slice(0, 5).map((n) => (
-                <li key={n.id} className="click" onClick={() => nav(refUrl(n.ref) ?? '/notificaciones')}>
+                <li key={n.id} className="click" onClick={() => { const c = clientOf(data, n); nav(c ? `/clientes/${c.id}` : '/notificaciones'); }}>
                   <Bell size={17} color="var(--danger)" />
                   <div className="grow">
                     <div className="title">{String(n.title)}</div>
-                    <div className="meta">{fmtDate(String(n.notifiedAt))} · <span className="mono">{refLabel(data, n.ref)}</span></div>
+                    <div className="meta">{fmtDate(String(n.notifiedAt))} · <b>{String(clientOf(data, n)?.name ?? '')}</b> · <span className="mono">{refLabel(data, n.ref)}</span></div>
                   </div>
                 </li>
               ))}

@@ -1,18 +1,28 @@
-import { useState } from 'react';
-import type { BaseRecord } from '../../shared/model.ts';
+// Ficha del cliente: el centro de trabajo. Todo lo del cliente se ve y se registra desde aquí.
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { ArrowLeft, Mail, MessageCircle, Pencil, Phone, Printer, Trash2 } from 'lucide-react';
-import { ENTITIES, feeBalance, findById } from '../lib/entities.ts';
+import {
+  ArrowLeft, Bell, Briefcase, CalendarDays, FileText, Hourglass, Landmark, ListChecks, Mail, MessageCircle, Pencil, Phone, Plus, Printer,
+  Receipt, Scale, ScrollText, Trash2, Wallet, AlertTriangle,
+} from 'lucide-react';
+import type { BaseRecord } from '../../shared/model.ts';
+import { ACTIVE_CASE, ACTIVE_PROC, ENTITIES, type EntityDef, feeBalance, findById, refLabel, refUrl } from '../lib/entities.ts';
 import { liveOf, store, useCurrentUser, useData } from '../lib/store.ts';
-import { fmtDate, today } from '../lib/dates.ts';
+import { fmtDate, parseISODate, monthName, today } from '../lib/dates.ts';
+import { deadlineState, dueOf } from '../lib/deadlines.ts';
 import { money } from '../lib/format.ts';
 import { can } from '../lib/auth.ts';
 import { EntityList } from '../components/EntityList.tsx';
-import { RecordForm } from '../components/RecordForm.tsx';
-import { Confirm, Empty, StatusBadge, Tabs } from '../components/ui.tsx';
-import { caseCols, documentCols, eventCols, expenseCols, feeCols, matterCols, paymentCols, paymentValidate, procedureCols, taskCols, without } from '../components/modules.tsx';
+import { RecordForm, type RecordFormProps } from '../components/RecordForm.tsx';
+import { Confirm, Empty, Modal, StatusBadge, Tabs } from '../components/ui.tsx';
+import {
+  actionCols, caseCols, deadlineCols, deadlineFormProps, documentCols, eventCols, expenseCols, feeCols, matterCols, notificationCols,
+  notificationFormProps, paymentCols, paymentValidate, procedureCols, taskCols, without,
+} from '../components/modules.tsx';
 
-type TabId = 'resumen' | 'asuntos' | 'expedientes' | 'procedimientos' | 'agenda' | 'documentos' | 'cuenta' | 'tareas';
+type TabId = 'resumen' | 'casos' | 'plazos' | 'agenda' | 'notificaciones' | 'actuaciones' | 'cuenta' | 'documentos' | 'tareas' | 'ficha';
+
+interface QuickItem { key: string; label: string; hint: string; icon: React.ReactNode; def: EntityDef; perm?: 'finance'; props?: Partial<RecordFormProps> }
 
 export function ClientDetail() {
   const { id } = useParams();
@@ -23,33 +33,121 @@ export function ClientDetail() {
   const [tab, setTab] = useState<TabId>('resumen');
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [adding, setAdding] = useState<QuickItem | null>(null);
+  const extra = data.settings.extraHolidays;
+  const t = today();
+
+  const files = useMemo(() => {
+    if (!c) return new Set<string>();
+    return new Set([
+      ...liveOf(data, 'cases').filter((r) => r.clientId === c.id).map((r) => `case:${r.id}`),
+      ...liveOf(data, 'procedures').filter((r) => r.clientId === c.id).map((r) => `procedure:${r.id}`),
+      ...liveOf(data, 'matters').filter((r) => r.clientId === c.id).map((r) => `matter:${r.id}`),
+    ]);
+  }, [data, c]);
+
   if (!c) return <div className="card"><Empty title="Cliente no encontrado" action={<Link to="/clientes" className="btn">Volver</Link>} /></div>;
 
-  const mine = <T extends 'matters' | 'cases' | 'procedures' | 'fees' | 'expenses'>(n: T) => liveOf(data, n).filter((r) => r.clientId === c.id);
-  const files = new Set([...mine('cases').map((r) => `case:${r.id}`), ...mine('procedures').map((r) => `procedure:${r.id}`), ...mine('matters').map((r) => `matter:${r.id}`)]);
   const related = (r: BaseRecord) => r.clientId === c.id || files.has(String(r.ref));
-  const fees = mine('fees');
-  const feeIds = new Set(fees.map((f) => f.id));
+  const fin = can(user, 'finance');
   const cur = data.settings.currency;
+  const initial = { clientId: c.id };
+
+  const matters = liveOf(data, 'matters').filter((r) => r.clientId === c.id);
+  const cases = liveOf(data, 'cases').filter((r) => r.clientId === c.id);
+  const procs = liveOf(data, 'procedures').filter((r) => r.clientId === c.id);
+  const deadlines = liveOf(data, 'deadlines').filter(related);
+  const events = liveOf(data, 'events').filter(related);
+  const notifs = liveOf(data, 'notifications').filter(related);
+  const actions = liveOf(data, 'actions').filter(related);
+  const docs = liveOf(data, 'documents').filter(related);
+  const tasks = liveOf(data, 'tasks').filter(related);
+  const fees = liveOf(data, 'fees').filter((f) => f.clientId === c.id);
+  const feeIds = new Set(fees.map((f) => f.id));
+  const expenses = liveOf(data, 'expenses').filter(related);
   const tot = fees.reduce((a, f) => {
     const b = feeBalance(data, f);
     return { amount: a.amount + b.amount, paid: a.paid + b.paid, balance: a.balance + b.balance };
   }, { amount: 0, paid: 0, balance: 0 });
-  const pendingExp = liveOf(data, 'expenses').filter(related).filter((e) => e.reimbursable && !e.reimbursed).reduce((s, e) => s + (Number(e.amount) || 0), 0);
-  const fin = can(user, 'finance');
-  const initial = { clientId: c.id };
+  const pendingExp = expenses.filter((e) => e.reimbursable && !e.reimbursed).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const activeFiles = cases.filter((x) => ACTIVE_CASE.has(String(x.status))).length + procs.filter((x) => ACTIVE_PROC.has(String(x.status))).length;
+  const pendingDl = deadlines.filter((d) => d.status === 'Pendiente');
+  const overdue = pendingDl.filter((d) => deadlineState(d, extra).overdue);
   const phone = String(c.phone ?? '').replace(/\D/g, '');
+
+  // ---- «Lo que viene»: plazos, audiencias, cobros y tareas del cliente en una sola línea de tiempo ----
+  type Item = { date: string; kind: string; title: string; sub: string; icon: React.ReactNode; tone: string; url?: string | null };
+  const upcoming: Item[] = [
+    ...pendingDl.map((d) => {
+      const s = deadlineState(d, extra);
+      return { date: dueOf(d, extra), kind: 'Plazo', title: String(d.title), sub: `${refLabel(data, d.ref)} · ${s.label}`, icon: <Hourglass size={16} />, tone: s.tone || 'info', url: refUrl(d.ref) };
+    }),
+    ...events.filter((e) => String(e.date) >= t && e.status !== 'Cancelada' && e.status !== 'Realizada').map((e) => ({
+      date: String(e.date), kind: String(e.kind), title: String(e.title), sub: `${e.startTime ?? ''} ${e.location ? '· ' + e.location : ''}`.trim(), icon: <CalendarDays size={16} />, tone: 'info', url: refUrl(e.ref),
+    })),
+    ...(fin
+      ? fees.filter((f) => feeBalance(data, f).balance > 0 && f.dueAt).map((f) => ({
+          date: String(f.dueAt), kind: 'Cobro', title: String(f.concept), sub: `Saldo ${money(feeBalance(data, f).balance, String(f.currency))}`, icon: <Wallet size={16} />, tone: String(f.dueAt) < t ? 'danger' : 'gold', url: null,
+        }))
+      : []),
+    ...tasks.filter((x) => x.status !== 'Completada' && x.dueDate).map((x) => ({
+      date: String(x.dueDate), kind: 'Tarea', title: String(x.title), sub: String(findById(data, 'team', x.responsibleId)?.name ?? 'Sin responsable'), icon: <ListChecks size={16} />, tone: String(x.dueDate) < t ? 'danger' : '', url: null,
+    })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+
+  const quick = ([
+    { key: 'case', label: 'Expediente judicial', hint: 'Proceso ante el Poder Judicial', icon: <Scale size={18} />, def: ENTITIES.cases },
+    { key: 'proc', label: 'Procedimiento administrativo', hint: 'SUNAT, INDECOPI, municipalidad…', icon: <Landmark size={18} />, def: ENTITIES.procedures },
+    { key: 'matter', label: 'Asunto / encargo', hint: 'Consultoría, contrato, gestión', icon: <Briefcase size={18} />, def: ENTITIES.matters },
+    { key: 'notif', label: 'Notificación', hint: 'Y genera su plazo de una vez', icon: <Bell size={18} />, def: ENTITIES.notifications, props: notificationFormProps(data) },
+    { key: 'dl', label: 'Plazo', hint: 'Cálculo automático en días hábiles', icon: <Hourglass size={18} />, def: ENTITIES.deadlines, props: deadlineFormProps(data) },
+    { key: 'ev', label: 'Audiencia o cita', hint: 'Va al calendario', icon: <CalendarDays size={18} />, def: ENTITIES.events },
+    { key: 'act', label: 'Actuación / resolución', hint: 'Escritos, resoluciones, diligencias', icon: <ScrollText size={18} />, def: ENTITIES.actions },
+    { key: 'fee', label: 'Honorario', hint: 'Lo pactado con el cliente', icon: <Receipt size={18} />, def: ENTITIES.fees, perm: 'finance' },
+    { key: 'pay', label: 'Pago recibido', hint: 'Abono a un honorario', icon: <Wallet size={18} />, def: ENTITIES.payments, perm: 'finance', props: { validate: paymentValidate } },
+    { key: 'exp', label: 'Gasto del caso', hint: 'Tasas, cédulas, copias', icon: <Receipt size={18} />, def: ENTITIES.expenses, perm: 'finance' },
+    { key: 'task', label: 'Tarea', hint: 'Para alguien del equipo', icon: <ListChecks size={18} />, def: ENTITIES.tasks },
+    { key: 'doc', label: 'Documento', hint: 'Registro del escrito', icon: <FileText size={18} />, def: ENTITIES.documents },
+  ] as QuickItem[]).filter((q) => !q.perm || can(user, q.perm));
 
   const tabs: { id: TabId; label: string; count?: number }[] = [
     { id: 'resumen', label: 'Resumen' },
-    { id: 'asuntos', label: 'Asuntos', count: mine('matters').length },
-    { id: 'expedientes', label: 'Expedientes', count: mine('cases').length },
-    { id: 'procedimientos', label: 'Procedimientos', count: mine('procedures').length },
-    { id: 'agenda', label: 'Agenda', count: liveOf(data, 'events').filter(related).length },
-    { id: 'documentos', label: 'Documentos', count: liveOf(data, 'documents').filter(related).length },
-    ...(fin ? [{ id: 'cuenta' as TabId, label: 'Estado de cuenta' }] : []),
-    { id: 'tareas', label: 'Tareas', count: liveOf(data, 'tasks').filter(related).length },
+    { id: 'casos', label: 'Casos', count: matters.length + cases.length + procs.length },
+    { id: 'plazos', label: 'Plazos', count: pendingDl.length },
+    { id: 'agenda', label: 'Agenda', count: events.length },
+    { id: 'notificaciones', label: 'Notificaciones', count: notifs.length },
+    { id: 'actuaciones', label: 'Actuaciones', count: actions.length },
+    ...(fin ? [{ id: 'cuenta' as TabId, label: 'Pagos y cuenta' }] : []),
+    { id: 'tareas', label: 'Tareas', count: tasks.filter((x) => x.status !== 'Completada').length },
+    { id: 'documentos', label: 'Documentos', count: docs.length },
+    { id: 'ficha', label: 'Datos del cliente' },
   ];
+
+  const fileCard = (r: BaseRecord, kind: 'case' | 'procedure' | 'matter') => {
+    const ref = `${kind}:${r.id}`;
+    const next = deadlines.filter((d) => d.ref === ref && d.status === 'Pendiente').sort((a, b) => dueOf(a, extra).localeCompare(dueOf(b, extra)))[0];
+    const ev = events.filter((e) => e.ref === ref && String(e.date) >= t && e.status === 'Programada').sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
+    const url = kind === 'case' ? `/expedientes/${r.id}` : kind === 'procedure' ? `/procedimientos/${r.id}` : `/asuntos/${r.id}`;
+    return (
+      <div key={r.id} className="card file-card" onClick={() => nav(url)}>
+        <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+          <div style={{ minWidth: 0 }}>
+            <div className="small" style={{ color: 'var(--gold)', fontWeight: 700, letterSpacing: '.04em' }}>
+              {kind === 'case' ? 'EXPEDIENTE JUDICIAL' : kind === 'procedure' ? `PROCEDIMIENTO · ${String(r.entity ?? '')}` : `ASUNTO · ${String(r.kind ?? '')}`}
+            </div>
+            <div className={kind === 'matter' ? 'title' : 'title mono'}>{String(kind === 'matter' ? r.title : r.number)}</div>
+            <div className="small muted">{String(kind === 'case' ? r.court ?? '' : kind === 'procedure' ? r.procedureType ?? '' : r.area ?? '')}{r.counterparty ? ` · vs. ${r.counterparty}` : ''}</div>
+          </div>
+          <StatusBadge value={r.status} />
+        </div>
+        <div className="file-facts">
+          <span><Hourglass size={13} /> {next ? `${fmtDate(dueOf(next, extra))} · ${String(next.title)}` : 'Sin plazos pendientes'}</span>
+          <span><CalendarDays size={13} /> {ev ? `${fmtDate(String(ev.date))} · ${String(ev.title)}` : 'Sin audiencias programadas'}</span>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <>
@@ -57,77 +155,152 @@ export function ClientDetail() {
         <button className="btn ghost sm" onClick={() => nav('/clientes')}><ArrowLeft size={15} /> Clientes</button>
       </div>
       <div className="detail-hero">
-        <div className="eyebrow">{String(c.kind ?? 'Cliente')}</div>
+        <div className="eyebrow">{String(c.kind ?? 'Cliente')} · {String(c.docType ?? 'Doc.')} {String(c.docNumber || '—')}</div>
         <h1 style={{ paddingRight: 120 }}>{String(c.name)}</h1>
         <div className="facts">
-          <span>{String(c.docType ?? 'Doc.')}: <b>{String(c.docNumber || '—')}</b></span>
           {c.contactPerson ? <span>Contacto: <b>{String(c.contactPerson)}</b></span> : null}
           <span>Teléfono: <b>{String(c.phone || '—')}</b></span>
           <span>Correo: <b>{String(c.email || '—')}</b></span>
           <span>Estado: <StatusBadge value={c.status} /></span>
         </div>
+        <div className="hero-stats">
+          <div><b>{activeFiles}</b><span>casos activos</span></div>
+          <div><b style={{ color: overdue.length ? '#ffb4b4' : undefined }}>{pendingDl.length}</b><span>plazos pendientes{overdue.length ? ` · ${overdue.length} vencido${overdue.length === 1 ? '' : 's'}` : ''}</span></div>
+          <div><b>{events.filter((e) => String(e.date) >= t && e.status === 'Programada').length}</b><span>audiencias y citas</span></div>
+          {fin && <div><b>{money(tot.balance, cur)}</b><span>saldo por cobrar</span></div>}
+        </div>
         <div className="actions no-print">
           {phone && <a className="btn sm icon" title="WhatsApp" href={`https://wa.me/${phone.length === 9 ? '51' + phone : phone}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={15} /></a>}
-          {phone && <a className="btn sm icon" title="Llamar" href={`tel:${phone}`}><Phone size={15} /></a>}
-          {c.email ? <a className="btn sm icon" title="Correo" href={`mailto:${c.email}`}><Mail size={15} /></a> : null}
+          {phone && <a className="btn sm icon" title={`Llamar al ${c.phone}`} href={`tel:${phone}`}><Phone size={15} /></a>}
+          {c.email ? <a className="btn sm icon" title={String(c.email)} href={`mailto:${c.email}`}><Mail size={15} /></a> : null}
           <button className="btn sm" onClick={() => setEditing(true)}><Pencil size={15} /> Editar</button>
           {can(user, 'delete') && <button className="btn sm icon" title="Eliminar" onClick={() => setDeleting(true)}><Trash2 size={15} /></button>}
         </div>
       </div>
+
+      <div className="row no-print" style={{ marginBottom: 14 }}>
+        <button className="btn gold" onClick={() => setMenu(true)} data-testid="client-add"><Plus size={16} /> Registrar para este cliente</button>
+        <button className="btn" onClick={() => setAdding(quick.find((q) => q.key === 'notif')!)}><Bell size={16} /> Notificación</button>
+        <button className="btn" onClick={() => setAdding(quick.find((q) => q.key === 'dl')!)}><Hourglass size={16} /> Plazo</button>
+        <button className="btn" onClick={() => setAdding(quick.find((q) => q.key === 'ev')!)}><CalendarDays size={16} /> Audiencia</button>
+        {fin && <button className="btn" onClick={() => setAdding(quick.find((q) => q.key === 'pay')!)}><Wallet size={16} /> Pago</button>}
+      </div>
+
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
 
       {tab === 'resumen' && (
         <div className="grid cols-3">
           <div className="card span-2">
-            <div className="card-head"><h3>Ficha del cliente</h3></div>
-            <div className="card-body">
-              <dl className="kv">
-                {ENTITIES.clients.fields.filter((f) => f.key !== 'notes' && (!f.show || f.show(c))).map((f) => (
-                  <div key={f.key} style={{ display: 'contents' }}>
-                    <dt>{f.label}</dt>
-                    <dd>{f.key === 'status' ? <StatusBadge value={c.status} /> : String(c[f.key] || '—')}</dd>
-                  </div>
-                ))}
-                <dt>Cliente desde</dt>
-                <dd>{fmtDate(String(c.createdAt))}</dd>
-              </dl>
-              {c.notes ? <><div className="divider" /><div style={{ whiteSpace: 'pre-wrap' }}>{String(c.notes)}</div></> : null}
-            </div>
+            <div className="card-head"><h3>Lo que viene</h3><span className="small muted">Plazos, audiencias, cobros y tareas</span></div>
+            {upcoming.length === 0 ? (
+              <div className="card-body muted">Nada pendiente para este cliente. Usa «Registrar para este cliente» para agregar plazos, audiencias o cobros.</div>
+            ) : (
+              <ul className="list">
+                {upcoming.slice(0, 12).map((x, i) => {
+                  const d = parseISODate(x.date);
+                  return (
+                    <li key={i} className={x.url ? 'click' : ''} onClick={() => x.url && nav(x.url)}>
+                      <div className="date-chip"><div className="d">{d.getDate()}</div><div className="m">{monthName(d.getMonth()).slice(0, 3)}</div></div>
+                      <span style={{ color: 'var(--navy-3)' }}>{x.icon}</span>
+                      <div className="grow">
+                        <div className="title">{x.title}</div>
+                        <div className="meta">{x.sub}</div>
+                      </div>
+                      <span className={`badge ${x.tone}`}>{x.date < t ? `${x.kind} · vencido` : x.kind}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
           <div className="stack">
-            <div className="card">
-              <div className="card-head"><h3>Actividad</h3></div>
-              <div className="card-body">
-                <dl className="kv" style={{ gridTemplateColumns: '1fr auto' }}>
-                  <dt>Asuntos</dt><dd className="num">{mine('matters').length}</dd>
-                  <dt>Expedientes judiciales</dt><dd className="num">{mine('cases').length}</dd>
-                  <dt>Procedimientos</dt><dd className="num">{mine('procedures').length}</dd>
-                  <dt>Próximas citas</dt><dd className="num">{liveOf(data, 'events').filter((e) => related(e) && String(e.date) >= today()).length}</dd>
-                </dl>
-              </div>
-            </div>
+            {overdue.length > 0 && (
+              <div className="callout danger"><AlertTriangle size={18} /><div><b>{overdue.length} plazo{overdue.length === 1 ? '' : 's'} vencido{overdue.length === 1 ? '' : 's'}</b> sin marcar como cumplido.</div></div>
+            )}
+            {notifs.filter((n) => n.status === 'Pendiente de revisión').length > 0 && (
+              <div className="callout warn"><Bell size={18} /><div><b>{notifs.filter((n) => n.status === 'Pendiente de revisión').length} notificación(es)</b> por revisar.</div></div>
+            )}
             {fin && (
               <div className="card">
-                <div className="card-head"><h3>Cuenta</h3></div>
+                <div className="card-head"><h3>Cuenta del cliente</h3><button className="btn ghost sm" onClick={() => setTab('cuenta')}>Ver</button></div>
                 <div className="card-body">
                   <dl className="kv" style={{ gridTemplateColumns: '1fr auto' }}>
-                    <dt>Facturado</dt><dd className="num">{money(tot.amount, cur)}</dd>
-                    <dt>Cobrado</dt><dd className="num" style={{ color: 'var(--ok)' }}>{money(tot.paid, cur)}</dd>
-                    <dt>Saldo honorarios</dt><dd className="num"><b>{money(tot.balance, cur)}</b></dd>
+                    <dt>Honorarios</dt><dd className="num">{money(tot.amount, cur)}</dd>
+                    <dt>Pagado</dt><dd className="num" style={{ color: 'var(--ok)' }}>{money(tot.paid, cur)}</dd>
+                    <dt>Saldo</dt><dd className="num"><b>{money(tot.balance, cur)}</b></dd>
                     <dt>Gastos por reembolsar</dt><dd className="num">{money(pendingExp, cur)}</dd>
                   </dl>
+                  {tot.amount > 0 && <div className="progress" style={{ marginTop: 12 }}><div style={{ width: `${Math.min(100, (tot.paid / tot.amount) * 100)}%` }} /></div>}
                 </div>
+              </div>
+            )}
+            <div className="card">
+              <div className="card-head"><h3>Últimas actuaciones</h3></div>
+              {actions.length === 0 ? <div className="card-body small muted">Sin actuaciones registradas.</div> : (
+                <div className="card-body">
+                  <ul className="timeline">
+                    {[...actions].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 5).map((a) => (
+                      <li key={a.id} className={a.kind === 'Resolución' ? 'res' : ''}>
+                        <div className="small muted">{fmtDate(String(a.date))} · <span className="mono">{refLabel(data, a.ref)}</span></div>
+                        <div style={{ fontWeight: 600 }}>{String(a.title)}</div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="span-2" style={{ gridColumn: '1 / -1' }}>
+            <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+              <h3>Casos del cliente</h3>
+              <button className="btn sm" onClick={() => setMenu(true)}><Plus size={15} /> Nuevo caso</button>
+            </div>
+            {cases.length + procs.length + matters.length === 0 ? (
+              <div className="card"><Empty title="Este cliente aún no tiene casos" text="Registra su expediente judicial, procedimiento administrativo o encargo." /></div>
+            ) : (
+              <div className="grid cols-3">
+                {cases.map((r) => fileCard(r, 'case'))}
+                {procs.map((r) => fileCard(r, 'procedure'))}
+                {matters.filter((m) => ![...cases, ...procs].some((f) => f.matterId === m.id)).map((r) => fileCard(r, 'matter'))}
               </div>
             )}
           </div>
         </div>
       )}
-      {tab === 'asuntos' && <EntityList def={ENTITIES.matters} columns={without(matterCols, ['Cliente'])} compact filter={(r) => r.clientId === c.id} initial={initial} onOpen={(r) => nav(`/asuntos/${r.id}`)} />}
-      {tab === 'expedientes' && <EntityList def={ENTITIES.cases} columns={without(caseCols, ['Cliente'])} compact filter={(r) => r.clientId === c.id} initial={initial} onOpen={(r) => nav(`/expedientes/${r.id}`)} />}
-      {tab === 'procedimientos' && <EntityList def={ENTITIES.procedures} columns={without(procedureCols, ['Cliente'])} compact filter={(r) => r.clientId === c.id} initial={initial} onOpen={(r) => nav(`/procedimientos/${r.id}`)} />}
-      {tab === 'agenda' && <EntityList def={ENTITIES.events} columns={eventCols} compact filter={related} initial={initial} sort={(a, b) => String(b.date).localeCompare(String(a.date))} />}
+
+      {tab === 'casos' && (
+        <div className="stack">
+          <h3>Expedientes judiciales</h3>
+          <EntityList def={ENTITIES.cases} columns={without(caseCols, ['Cliente'])} compact filter={(r) => r.clientId === c.id} initial={initial} onOpen={(r) => nav(`/expedientes/${r.id}`)} />
+          <h3>Procedimientos administrativos</h3>
+          <EntityList def={ENTITIES.procedures} columns={without(procedureCols, ['Cliente'])} compact filter={(r) => r.clientId === c.id} initial={initial} onOpen={(r) => nav(`/procedimientos/${r.id}`)} />
+          <h3>Asuntos y encargos</h3>
+          <EntityList def={ENTITIES.matters} columns={without(matterCols, ['Cliente'])} compact filter={(r) => r.clientId === c.id} initial={initial} onOpen={(r) => nav(`/asuntos/${r.id}`)} />
+        </div>
+      )}
+      {tab === 'plazos' && <EntityList def={ENTITIES.deadlines} columns={without(deadlineCols(extra), ['Cliente'])} compact filter={related} initial={initial} formProps={deadlineFormProps(data)} sort={(a, b) => dueOf(a, extra).localeCompare(dueOf(b, extra))} />}
+      {tab === 'agenda' && <EntityList def={ENTITIES.events} columns={without(eventCols, ['Cliente'])} compact filter={related} initial={initial} sort={(a, b) => `${b.date}${b.startTime}`.localeCompare(`${a.date}${a.startTime}`)} />}
+      {tab === 'notificaciones' && <EntityList def={ENTITIES.notifications} columns={without(notificationCols, ['Cliente'])} compact filter={related} initial={initial} formProps={notificationFormProps(data)} sort={(a, b) => String(b.notifiedAt).localeCompare(String(a.notifiedAt))} />}
+      {tab === 'actuaciones' && <EntityList def={ENTITIES.actions} columns={without(actionCols, ['Cliente'])} compact filter={related} initial={initial} sort={(a, b) => String(b.date).localeCompare(String(a.date))} />}
+      {tab === 'tareas' && <EntityList def={ENTITIES.tasks} columns={without(taskCols, ['Cliente'])} compact filter={related} initial={initial} />}
       {tab === 'documentos' && <EntityList def={ENTITIES.documents} columns={without(documentCols, ['Cliente'])} compact filter={related} initial={initial} />}
-      {tab === 'tareas' && <EntityList def={ENTITIES.tasks} columns={taskCols} compact filter={related} initial={initial} />}
+      {tab === 'ficha' && (
+        <div className="card">
+          <div className="card-head"><h3>Datos del cliente</h3><button className="btn sm" onClick={() => setEditing(true)}><Pencil size={15} /> Editar</button></div>
+          <div className="card-body">
+            <dl className="kv">
+              {ENTITIES.clients.fields.filter((f) => !f.show || f.show(c)).map((f) => (
+                <div key={f.key} style={{ display: 'contents' }}>
+                  <dt>{f.label}</dt>
+                  <dd style={{ whiteSpace: 'pre-wrap' }}>{f.key === 'status' ? <StatusBadge value={c.status} /> : String(c[f.key] || '—')}</dd>
+                </div>
+              ))}
+              <dt>Cliente desde</dt>
+              <dd>{fmtDate(String(c.createdAt))}</dd>
+            </dl>
+          </div>
+        </div>
+      )}
       {tab === 'cuenta' && (
         <div className="stack">
           <div className="row no-print">
@@ -141,7 +314,7 @@ export function ClientDetail() {
                   <h2 style={{ fontSize: 20 }}>Estado de cuenta</h2>
                   <div className="muted small">{data.settings.firmName}{data.settings.firmRuc ? ` · RUC ${data.settings.firmRuc}` : ''}</div>
                 </div>
-                <div className="small muted" style={{ textAlign: 'right' }}>Emitido el {fmtDate(today(), { long: true })}<br />{String(c.name)} · {String(c.docType ?? '')} {String(c.docNumber ?? '')}</div>
+                <div className="small muted" style={{ textAlign: 'right' }}>Al {fmtDate(t, { long: true })}<br />{String(c.name)} · {String(c.docType ?? '')} {String(c.docNumber ?? '')}</div>
               </div>
               <div className="grid cols-4 keep-2" style={{ marginTop: 16 }}>
                 <div><div className="small muted">Honorarios</div><b>{money(tot.amount, cur)}</b></div>
@@ -151,13 +324,38 @@ export function ClientDetail() {
               </div>
             </div>
           </div>
-          <h3>Honorarios</h3>
+          <h3>Honorarios pactados</h3>
           <EntityList def={ENTITIES.fees} columns={without(feeCols, ['Cliente'])} compact filter={(r) => r.clientId === c.id} initial={{ ...initial, currency: cur }} />
-          <h3>Pagos</h3>
-          <EntityList def={ENTITIES.payments} columns={without(paymentCols, ['Cliente'])} compact filter={(r) => feeIds.has(String(r.feeId))} formProps={{ validate: paymentValidate }} />
+          <h3>Pagos recibidos</h3>
+          <EntityList def={ENTITIES.payments} columns={without(paymentCols, ['Cliente'])} compact filter={(r) => feeIds.has(String(r.feeId)) || r.clientId === c.id} initial={initial} formProps={{ validate: paymentValidate }} sort={(a, b) => String(b.date).localeCompare(String(a.date))} />
           <h3>Gastos del caso</h3>
           <EntityList def={ENTITIES.expenses} columns={without(expenseCols, ['Cliente'])} compact filter={related} initial={{ ...initial, currency: cur }} />
         </div>
+      )}
+
+      {menu && (
+        <Modal title={`Registrar para ${String(c.name)}`} onClose={() => setMenu(false)}>
+          <div className="quick-grid">
+            {quick.map((q) => (
+              <button key={q.key} className="choice" onClick={() => { setMenu(false); setAdding(q); }}>
+                <span className="ico">{q.icon}</span>
+                <span><b>{q.label}</b><span>{q.hint}</span></span>
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
+      {adding && (
+        <RecordForm
+          def={adding.def}
+          initial={{ ...initial, ...(adding.def.collection === 'fees' || adding.def.collection === 'expenses' ? { currency: cur } : {}) }}
+          onClose={() => setAdding(null)}
+          {...adding.props}
+          onSaved={(r) => {
+            if (adding.def.collection === 'cases') nav(`/expedientes/${r.id}`);
+            if (adding.def.collection === 'procedures') nav(`/procedimientos/${r.id}`);
+          }}
+        />
       )}
       {editing && <RecordForm def={ENTITIES.clients} record={c} onClose={() => setEditing(false)} />}
       {deleting && (
