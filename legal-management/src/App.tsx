@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BrowserRouter, Route, Routes, Navigate } from 'react-router';
+import { BrowserRouter, MemoryRouter, Route, Routes, Navigate } from 'react-router';
+import { PREVIEW } from './lib/storage-polyfill.ts';
+
+const Router = PREVIEW ? MemoryRouter : BrowserRouter;
 import { liveOf, store, useCurrentUser, useData } from './lib/store.ts';
 import { can } from './lib/auth.ts';
 import { Layout } from './components/Layout.tsx';
@@ -81,7 +84,7 @@ export function App() {
     can(user, perm) ? el : <div className="card"><Empty title="Sin permiso" text="Tu rol no tiene acceso a este módulo. Pide a un administrador que lo habilite." /></div>;
 
   return (
-    <BrowserRouter>
+    <Router>
       <Layout onLock={lock}>
         <Routes>
           <Route path="/" element={<Dashboard />} />
@@ -107,6 +110,6 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>
-    </BrowserRouter>
+    </Router>
   );
 }

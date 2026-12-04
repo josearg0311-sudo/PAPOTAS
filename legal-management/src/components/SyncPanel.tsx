@@ -4,6 +4,7 @@ import { sync, useSync, type SyncStatus } from '../lib/sync.ts';
 import { store, useData } from '../lib/store.ts';
 import { relativeTime } from '../lib/dates.ts';
 import { Confirm, toast, useNow } from './ui.tsx';
+import { PREVIEW } from '../lib/storage-polyfill.ts';
 
 export const STATUS_TEXT: Record<SyncStatus, { label: string; dot: string }> = {
   disconnected: { label: 'Sin vincular', dot: 'st-off' },
@@ -27,7 +28,7 @@ export function SyncPanel() {
   const [setupPin, setSetupPin] = useState('');
 
   useEffect(() => {
-    if (s.code) return;
+    if (s.code || PREVIEW) return;
     sync
       .status()
       .then((r) => {
@@ -61,6 +62,26 @@ export function SyncPanel() {
 
   const st = STATUS_TEXT[s.status];
   const connection = !s.online ? 'Sin internet' : s.status === 'error' || s.status === 'unauthorized' ? 'Con incidencias' : s.code ? 'Conectado' : 'Disponible';
+
+  if (PREVIEW) {
+    return (
+      <div className="stack">
+        <div className="callout warn">
+          <ShieldCheck size={18} />
+          <div>
+            <b>Prototipo de vista previa.</b> Aquí la sincronización está desactivada porque no hay servidor. Al publicarlo en Netlify con tus variables de JSONBin, este panel muestra el estado de conexión, «Sincronizar ahora», la última sincronización, el código de vinculación con «Copiar código» y «Desconectar».
+          </div>
+        </div>
+        <div className="code-box">XXXX-XXXX-XXXX-XXXX</div>
+        <div className="row">
+          <button className="btn primary" disabled><RefreshCw size={16} /> Sincronizar ahora</button>
+          <button className="btn" disabled><Copy size={16} /> Copiar código</button>
+          <div className="spacer" />
+          <button className="btn danger" disabled><LogOut size={16} /> Desconectar</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="stack">
