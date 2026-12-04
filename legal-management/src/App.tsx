@@ -19,6 +19,8 @@ import { SettingsPage } from './pages/Settings.tsx';
 import { SecurityPage } from './pages/Security.tsx';
 import { Onboarding, PinScreen, UserSelect, isOnboarded } from './pages/Gate.tsx';
 import { Empty } from './components/ui.tsx';
+import { useSync } from './lib/sync.ts';
+import { Gavel } from 'lucide-react';
 
 const UNLOCK_KEY = 'lm:unlocked';
 
@@ -26,6 +28,7 @@ export function App() {
   const data = useData();
   const user = useCurrentUser();
   const team = liveOf(data, 'team');
+  const syncState = useSync();
   const [onboarded, setOnboarded] = useState(isOnboarded() || team.length > 0);
   const [unlocked, setUnlocked] = useState(() => sessionStorage.getItem(UNLOCK_KEY) === store.currentUserId);
 
@@ -52,6 +55,16 @@ export function App() {
     };
   }, [user?.pinHash, data.settings.lockMinutes, unlocked, lock]);
 
+  if (!syncState.ready && team.length === 0) {
+    return (
+      <div className="splash">
+        <div style={{ textAlign: 'center', color: '#dde4ea' }}>
+          <div className="brand-mark" style={{ margin: '0 auto 14px', width: 52, height: 52, color: 'var(--gold-2)' }}><Gavel size={26} /></div>
+          Cargando los datos del estudio…
+        </div>
+      </div>
+    );
+  }
   if (!onboarded && team.length === 0) return <Onboarding onDone={() => setOnboarded(true)} />;
   if (team.length > 0 && !user) {
     return (

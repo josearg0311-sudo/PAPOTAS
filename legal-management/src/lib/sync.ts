@@ -18,6 +18,9 @@ export interface SyncState {
   pending: number;
   online: boolean;
   revision: number;
+  /** Ya se cargaron los datos compartidos (o no hay nube que esperar). */
+  ready?: boolean;
+  backend?: 'jsonbin' | 'artifact' | 'local';
 }
 
 class SyncError extends Error {
@@ -92,6 +95,16 @@ class SyncEngine {
     if (this.state.code) void this.syncNow();
   }
 
+  /** Permite que otro backend (la base del artefacto) maneje la sincronización. */
+  private external: (() => Promise<void>) | null = null;
+  useBackend(run: () => Promise<void>, patch: Partial<SyncState>) {
+    this.external = run;
+    this.set(patch);
+  }
+  report(patch: Partial<SyncState>) {
+    this.set(patch);
+  }
+
   stop() {
     window.clearInterval(this.timer);
   }
@@ -157,6 +170,7 @@ class SyncEngine {
 
   /** Sube lo pendiente y baja lo nuevo. Seguro de llamar muchas veces. */
   syncNow(): Promise<void> {
+    if (this.external) return this.external();
     if (!this.state.code) return Promise.resolve();
     if (this.running) {
       this.again = true;

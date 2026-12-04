@@ -12,7 +12,6 @@ import { deadlineState } from '../lib/deadlines.ts';
 import { findById } from '../lib/entities.ts';
 import { Avatar, Modal, Toasts } from './ui.tsx';
 import { STATUS_TEXT, SyncPanel } from './SyncPanel.tsx';
-import { PREVIEW } from '../lib/storage-polyfill.ts';
 
 interface NavItem {
   to: string;
@@ -131,8 +130,8 @@ function SyncPill() {
     <>
       <button className="sync-pill" onClick={() => setOpen(true)} title="Sincronización entre dispositivos" data-testid="sync-pill">
         {s.status === 'syncing' ? <RefreshCw size={14} className="spin" /> : <span className={`dot ${st.dot}`} />}
-        <span className="txt">{PREVIEW ? 'Prototipo' : st.label}</span>
-        {s.pending > 0 && s.code && <span className="badge gold">{s.pending}</span>}
+        <span className="txt">{s.backend === 'local' ? 'Solo en este equipo' : st.label}</span>
+        {s.pending > 0 && (s.code || s.backend === 'artifact') && <span className="badge gold">{s.pending}</span>}
       </button>
       {open && (
         <Modal title="Sincronización entre dispositivos" onClose={() => setOpen(false)}>

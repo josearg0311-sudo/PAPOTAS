@@ -273,6 +273,54 @@ class Store {
     this.flush();
   }
 
+  // ---- Backend por registro (base de datos del artefacto) ----
+
+  /** Incorpora registros llegados de otro dispositivo; lo local más nuevo se conserva. */
+  mergeRemote(name: CollectionName, incoming: BaseRecord[]) {
+    if (!incoming.length) return;
+    const list = this.data.collections[name];
+    const map = new Map(list.map((r) => [r.id, r]));
+    let changed = false;
+    for (const r of incoming) {
+      const cur = map.get(r.id);
+      if (!cur || isNewer(r, cur)) {
+        map.set(r.id, r);
+        changed = true;
+        const box = this.outbox.records[name];
+        if (box && box[r.id] && box[r.id] <= r.updatedAt) delete box[r.id];
+      } else if (cur && !isNewer(cur, r)) {
+        const box = this.outbox.records[name];
+        if (box) delete box[r.id];
+      }
+    }
+    if (changed) {
+      this.data.collections = { ...this.data.collections, [name]: [...map.values()] };
+      this.emit();
+    }
+    this.persist();
+  }
+
+  mergeRemoteSettings(remote: Settings) {
+    if (isNewer(remote, this.data.settings)) {
+      this.data.settings = mergeSettings(this.data.settings, remote);
+      if (this.outbox.settings && this.outbox.settings <= remote.updatedAt) delete this.outbox.settings;
+      this.emit();
+      this.persist();
+    } else if (!isNewer(this.data.settings, remote)) delete this.outbox.settings;
+  }
+
+  /** Confirma que un registro llegó a la nube (si no cambió mientras tanto). */
+  ack(name: CollectionName, id: string, updatedAt: string) {
+    const box = this.outbox.records[name];
+    if (box && box[id] === updatedAt) delete box[id];
+    this.persist();
+  }
+
+  ackSettings(updatedAt: string) {
+    if (this.outbox.settings === updatedAt) delete this.outbox.settings;
+    this.persist();
+  }
+
   /** Reemplaza todo (restaurar copia de seguridad): se fusiona, nunca se pisa a ciegas. */
   importDataset(input: unknown) {
     const incoming = normalizeDataset(input);

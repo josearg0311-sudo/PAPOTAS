@@ -7,6 +7,7 @@ import { sync } from '../lib/sync.ts';
 import { loadDemo } from '../lib/demo.ts';
 import { Avatar, Toasts, toast } from '../components/ui.tsx';
 import { pinHash } from './Security.tsx';
+import { PREVIEW } from '../lib/storage-polyfill.ts';
 
 const ONBOARD_KEY = 'lm:onboarded:v1';
 export const isOnboarded = () => localStorage.getItem(ONBOARD_KEY) === '1';
@@ -97,10 +98,14 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
     <Shell>
       <h1>Legal Management</h1>
       <p className="muted" style={{ marginBottom: 20 }}>Sistema integral de gestión para estudios jurídicos.</p>
+      {PREVIEW ? (
+        <div className="callout" style={{ marginBottom: 12 }}>Los datos se guardan en la nube de este enlace: ábrelo en tu celular, tablet o computadora y verás lo mismo.</div>
+      ) : (
       <button className="choice" onClick={() => setMode('link')}>
         <span className="ico"><Link2 size={19} /></span>
         <span><b>Ya uso Legal Management en otro dispositivo</b><span>Vincula este equipo con el código del estudio y trabaja con los mismos datos.</span></span>
       </button>
+      )}
       <button className="choice" onClick={() => setMode('new')}>
         <span className="ico"><Building2 size={19} /></span>
         <span><b>Empezar un estudio nuevo</b><span>Crea tu usuario administrador. Luego podrás activar la sincronización.</span></span>

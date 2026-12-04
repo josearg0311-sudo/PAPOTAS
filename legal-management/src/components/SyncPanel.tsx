@@ -61,27 +61,7 @@ export function SyncPanel() {
   };
 
   const st = STATUS_TEXT[s.status];
-  const connection = !s.online ? 'Sin internet' : s.status === 'error' || s.status === 'unauthorized' ? 'Con incidencias' : s.code ? 'Conectado' : 'Disponible';
-
-  if (PREVIEW) {
-    return (
-      <div className="stack">
-        <div className="callout warn">
-          <ShieldCheck size={18} />
-          <div>
-            <b>Prototipo de vista previa.</b> Aquí la sincronización está desactivada porque no hay servidor. Al publicarlo en Netlify con tus variables de JSONBin, este panel muestra el estado de conexión, «Sincronizar ahora», la última sincronización, el código de vinculación con «Copiar código» y «Desconectar».
-          </div>
-        </div>
-        <div className="code-box">XXXX-XXXX-XXXX-XXXX</div>
-        <div className="row">
-          <button className="btn primary" disabled><RefreshCw size={16} /> Sincronizar ahora</button>
-          <button className="btn" disabled><Copy size={16} /> Copiar código</button>
-          <div className="spacer" />
-          <button className="btn danger" disabled><LogOut size={16} /> Desconectar</button>
-        </div>
-      </div>
-    );
-  }
+  const connection = !s.online ? 'Sin internet' : s.status === 'error' || s.status === 'unauthorized' ? 'Con incidencias' : s.code || s.backend === 'artifact' ? 'Conectado' : 'Disponible';
 
   return (
     <div className="stack">
@@ -110,7 +90,22 @@ export function SyncPanel() {
 
       {s.lastError && s.status !== 'idle' && <div className="callout danger">{s.lastError}</div>}
 
-      {s.code ? (
+      {s.backend === 'artifact' ? (
+        <>
+          <div className="callout ok">
+            <ShieldCheck size={18} />
+            <div>Los datos del estudio se guardan en la base de datos de este enlace y se comparten automáticamente: abre el mismo enlace en tu celular, tablet o computadora. Cada cambio se sube solo; este dispositivo también guarda una copia para trabajar sin conexión.</div>
+          </div>
+          <div className="row">
+            <button className="btn primary" disabled={busy || s.status === 'syncing'} onClick={() => run(() => sync.syncNow(), 'Sincronización completada.')}>
+              <RefreshCw size={16} className={s.status === 'syncing' ? 'spin' : ''} /> Sincronizar ahora
+            </button>
+          </div>
+          <div className="small muted">Este dispositivo: <b>{store.device.name}</b></div>
+        </>
+      ) : s.backend === 'local' ? (
+        <div className="callout warn">Este navegador no pudo conectarse a la nube del enlace: los datos se guardan solo en este dispositivo.</div>
+      ) : s.code ? (
         <>
           <div>
             <div className="small muted" style={{ marginBottom: 6 }}>
