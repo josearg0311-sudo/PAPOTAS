@@ -1084,6 +1084,26 @@ form:focus-within { border-color: rgb(var(--acc) / .6) !important; }
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 959px) { .summary, .summary > *, .face, .sum-main, .sum-top, .cards { min-width: 0 !important; max-width: 100%; } .summary { overflow-x: hidden !important; } .summary .tc { display: none; } .summary .big { font-size: 28px !important; } .summary .daily { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; } .summary .daily .stat.pace { grid-column: 1 / -1; } }
 /* tablets: use the extra room */
 @media (min-width: 600px) and (max-width: 959px) and (min-height: 700px) { .app { max-width: 720px; } .summary .big { font-size: 40px; } .acard { min-width: 170px; } }
+.chips { overflow-x: auto !important; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x; scroll-snap-type: x proximity; scroll-padding-left: 2px; }
+.chips .chip { scroll-snap-align: start; }
+.chip.more { border-style: dashed !important; color: var(--accent) !important; }
+.chip .sh { display: none; }
+/* phones: a fixed bar of 4 buttons, nothing to swipe */
+@media (max-width: 640px) {
+  .chips { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px !important; overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; padding: 0 !important; scroll-snap-type: none; touch-action: auto; }
+  .chips .chip { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; padding: 7px 4px !important; border-radius: 14px !important; font-size: 12px !important; line-height: 1.1; }
+  .chips .chip svg { width: 17px; height: 17px; margin: 0 !important; }
+  .chips .chip .lg { display: none; } .chips .chip .sh { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .chips .chip.extra { display: none !important; }
+  .chips .chip.cancel, .chips .chip.filter, .chips .chip.install { grid-column: 1 / -1; flex-direction: row; gap: 8px; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 959px) {
+  .chips { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px !important; overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; padding: 0 !important; }
+  .chips .chip { display: flex !important; flex-direction: row; justify-content: center; gap: 6px; min-width: 0; padding: 6px !important; font-size: 12px !important; }
+  .chips .chip .lg { display: none; } .chips .chip .sh { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chips .chip.extra { display: none !important; }
+  .chips .chip.cancel, .chips .chip.filter, .chips .chip.install { grid-column: 1 / -1; }
+}
 </style>
 </head>
 <body>
@@ -2228,7 +2248,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const LOGO = `<img class="logo-mini" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiZyIgY3g9Ii41IiBjeT0iLjQyIiByPSIuOCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmIyZjM2Ii8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iIzEzMTUxOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA3MDgwYSIvPjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0iZ2xvdyIgY3g9Ii41IiBjeT0iLjUiIHI9Ii41Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmM5M2MiIHN0b3Atb3BhY2l0eT0iLjQyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZjOTNjIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9ImNvaW4iIGN4PSIuMzUiIGN5PSIuMyIgcj0iLjg1Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmZiZTYiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjZmZkNDUzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTg2ZDAyIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnQSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjBiMiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2YyYjUyYSIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iZ0IiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmNGI1MmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiNTc4MDUiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImdDIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYzg4YTBjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2E0ZDAyIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnSW4iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzYjI2MDMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMjBiMDEiLz48L2xpbmVhckdyYWRpZW50Pgo8ZmlsdGVyIGlkPSJibHVyIiB4PSItNTAlIiB5PSItNTAlIiB3aWR0aD0iMjAwJSIgaGVpZ2h0PSIyMDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxNiIvPjwvZmlsdGVyPjwvZGVmcz48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExNCIgZmlsbD0idXJsKCNiZykiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIzMDAiIHI9IjIwMCIgZmlsbD0idXJsKCNnbG93KSIvPgo8ZWxsaXBzZSBjeD0iMjU2IiBjeT0iNDQwIiByeD0iMTUwIiByeT0iMTgiIGZpbGw9IiMwMDAiIG9wYWNpdHk9Ii41NSIgZmlsdGVyPSJ1cmwoI2JsdXIpIi8+CjxwYXRoIGQ9Ik0xNDIgMjU4IDI1NiAyMDAgMjI2IDE1MCAxMDggMjA4eiIgZmlsbD0idXJsKCNnQikiIHN0cm9rZT0iIzJhMWEwMiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0yNTYgMjAwIDM3MCAyNTggNDA0IDIwOCAyODYgMTUweiIgZmlsbD0idXJsKCNnQykiIHN0cm9rZT0iIzJhMWEwMiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0xNDIgMjU4IDI1NiAyMDAgMzcwIDI1OCAyNTYgMzE2eiIgZmlsbD0idXJsKCNnSW4pIiBzdHJva2U9IiMyYTFhMDIiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTQyIDI1OCAyNTYgMjAwIDI1NiAyNjIgMTQyIDMyMHoiIGZpbGw9IiMwMDAiIG9wYWNpdHk9Ii4yNSIvPgo8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNDYiIHI9IjQwIiBmaWxsPSJ1cmwoI2NvaW4pIiBzdHJva2U9IiM1YzNiMDAiIHN0cm9rZS13aWR0aD0iNC44Ii8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjQ2IiByPSIyNy4yIiBmaWxsPSJub25lIiBzdHJva2U9IiNhMDZhMDQiIHN0cm9rZS13aWR0aD0iMi40Ii8+PHRleHQgeD0iMjU2IiB5PSIyNjAuNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLEFyaWFsIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIzOCIgZmlsbD0iIzZiNDUwMCI+Uy88L3RleHQ+CjxwYXRoIGQ9Ik0xNDIgMjU4IDI1NiAzMTZ2MTEyTDE0MiAzNzB6IiBmaWxsPSJ1cmwoI2dCKSIgc3Ryb2tlPSIjMmExYTAyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTM3MCAyNTggMjU2IDMxNnYxMTJsMTE0LTU4eiIgZmlsbD0idXJsKCNnQykiIHN0cm9rZT0iIzJhMWEwMiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0xNDIgMjU4IDI1NiAzMTYgMjEwIDM1MiA5MiAyOTJ6IiBmaWxsPSJ1cmwoI2dBKSIgc3Ryb2tlPSIjMmExYTAyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTM3MCAyNTggMjU2IDMxNiAzMDIgMzUyIDQyMCAyOTJ6IiBmaWxsPSJ1cmwoI2dCKSIgc3Ryb2tlPSIjMmExYTAyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTE1NiAzMDB2NjIiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii40Ii8+CjxwYXRoIGQ9Ik0xMTggMjg2bDcwIDM0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNTUiLz4KPGcgc3Ryb2tlPSIjZmZlMDhhIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjciPjxwYXRoIGQ9Ik0yNTYgMTUwdi0zNE0yMjYgMTYwbC0xNC0yNk0yODYgMTYwbDE0LTI2Ii8+PC9nPjwvc3ZnPg==">`;
   const ACTIONS = {
     gasto: "Registrar gasto", ingreso: "Registrar ingreso", transferir: "Transferir", cuentas: "Mis cuentas",
-    resumen: "Resumen", estadisticas: "Estadísticas", fijos: "Pagos fijos", buscar: "Buscar", respaldo: "Respaldo", tema: "Colores", aprende: "Aprende", logros: "Logros", tour: "Tour guiado", reportes: "PDF y Excel", metas: "Metas", topes: "Topes", recuentos: "Recuentos",
+    resumen: "Resumen", estadisticas: "Estadísticas", fijos: "Pagos fijos", buscar: "Buscar", respaldo: "Respaldo", tema: "Colores", mas: "Más", aprende: "Aprende", logros: "Logros", tour: "Tour guiado", reportes: "PDF y Excel", metas: "Metas", topes: "Topes", recuentos: "Recuentos",
     tc: "Tipo de cambio", sincronizar: "JSONBin", nuevacuenta: "Nueva cuenta", gcuentas: "Editar o eliminar cuentas", nuevameta: "Nueva meta", nuevorecuento: "Nuevo recuento", deshacer: "Deshacer", ayuda: "Ayuda",
   };
 
@@ -2488,6 +2508,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       case "buscar": return searchSheet();
       case "respaldo": return backupSheet();
       case "tema": return themeSheet();
+      case "mas": return openSheet("acciones");
       case "aprende": return learnSheet();
       case "logros": return logrosSheet();
       case "tour": return startTour();
@@ -2922,13 +2943,21 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   function renderChips() {
     $("summary").classList.toggle("collapsed", collapsedPref() || !!flow);
-    const chips = $("chips"); chips.textContent = "";
-    const add = (html, attrs, cls = "") => { const b = document.createElement("button"); b.type = "button"; b.className = "chip " + cls; b.innerHTML = html; for (const [k, v] of Object.entries(attrs)) b.dataset[k] = v; chips.append(b); };
-    if (flow) { add(svgI("x") + "Cancelar", { cancel: "1" }, "cancel"); return; }
+    const chips = $("chips"), keep = chips.scrollLeft, frag = document.createDocumentFragment();
+    const add = (html, attrs, cls = "") => { const b = document.createElement("button"); b.type = "button"; b.className = "chip " + cls; b.innerHTML = html; for (const [k, v] of Object.entries(attrs)) b.dataset[k] = v; frag.append(b); };
+    const commit = () => {
+      const sig = [...frag.children].map((b) => b.className + "|" + b.textContent + "|" + JSON.stringify(b.dataset)).join("¦");
+      if (chips.dataset.sig === sig) return;           // nothing changed: keep the row (and where you scrolled) as it is
+      chips.dataset.sig = sig; chips.textContent = ""; chips.append(frag); chips.scrollLeft = keep;
+    };
+    if (flow) { add(svgI("x") + "Cancelar", { cancel: "1" }, "cancel"); return commit(); }
     if (window.__cajaInstall && window.__cajaInstall()) add(svgI("down", 2) + "Instalar app", { install: "1" }, "install");
     if (filterCat) add(`${catEmoji(filterCat)} Solo ${esc(filterCat.toLowerCase())} · ver todo ✕`, { clearfilter: "1" }, "filter");
     const list = cuentas.length ? ["gasto", "ingreso", "transferir", "estadisticas", "fijos", "buscar", "reportes", "deshacer"] : ["nuevacuenta", "recuentos", "ayuda"];
-    for (const k of list) add(svgI(k) + esc(ACTIONS[k]), { action: k });
+    const SHORT = { gasto: "Gasto", ingreso: "Ingreso", transferir: "Transferir", nuevacuenta: "Cuenta", recuentos: "Recuentos", ayuda: "Ayuda" };
+    list.forEach((k, i) => add(svgI(k) + `<span class="lg">${esc(ACTIONS[k])}</span><span class="sh">${esc(SHORT[k] || ACTIONS[k])}</span>`, { action: k }, i >= 3 ? "extra" : "main"));
+    add(svgI("more", 2.4) + `<span class="lg">Más</span><span class="sh">Más</span>`, { action: "mas" }, "more");
+    commit();
   }
   function optsHtml(it) {
     if (!it.opts || !it.opts.length) return "";
@@ -3582,6 +3611,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   window.addEventListener("resize", () => { if (tourI >= 0) showTour(); });
   window.__cajaInstall = () => installEvt;
+  // laptop: the mouse wheel scrolls the shortcut row sideways
+  $("chips").addEventListener("wheel", (e) => { const c = $("chips"); if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && c.scrollWidth > c.clientWidth) { c.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   const CTHEMES = [
     ["grafito", "Grafito", "Gris neutro y plata", "#121418", "#1b1e24", "#dfe5ee", "#8fb4ff", "#6fd6bd", "#f2f4f8"],
     ["medianoche", "Medianoche", "Negro azulado y azul", "#070b14", "#0e1525", "#4f8cff", "#38bdf8", "#a78bfa", "#eef3ff"],
