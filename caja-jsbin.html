@@ -2017,33 +2017,44 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     section(ws, "Resultado del periodo");
     head(ws.addRow(["Concepto", "Monto"]));
     const lines = [["Saldo al inicio", R.open], ["(+) Ingresos", R.inn], ["(−) Gastos", -R.out], ["(+) Transferencias recibidas", R.trIn], ["(−) Transferencias enviadas", -R.trOut], ["Saldo al final", R.close]];
-    lines.forEach(([k, v], i) => { const r = ws.addRow([k, v]); r.getCell(2).numFmt = MONEY; if (i === 1) r.getCell(2).font = { color: { argb: GREEN } }; if (i === 2) r.getCell(2).font = { color: { argb: RED } }; if (i === 0 || i === 5) { r.font = { bold: true }; band(r, 2); } if (i === 5) r.getCell(1).border = r.getCell(2).border = { top: { style: "thin", color: { argb: GOLD } } }; });
+    const firstLine = ws.rowCount + 1;
+    lines.forEach(([k, v], i) => { const r = ws.addRow([k, v]); r.getCell(2).numFmt = MONEY;
+      if (i === 5) r.getCell(2).value = { formula: `B${firstLine}+B${firstLine + 1}+B${firstLine + 2}+B${firstLine + 3}+B${firstLine + 4}`, result: Math.round(R.close * 100) / 100 }; if (i === 1) r.getCell(2).font = { color: { argb: GREEN } }; if (i === 2) r.getCell(2).font = { color: { argb: RED } }; if (i === 0 || i === 5) { r.font = { bold: true }; band(r, 2); } if (i === 5) r.getCell(1).border = r.getCell(2).border = { top: { style: "thin", color: { argb: GOLD } } }; });
     const nr = ws.addRow(["Ahorro del periodo (ingresos − gastos)", R.inn - R.out]); nr.getCell(2).numFmt = MONEY; nr.font = { bold: true };
     section(ws, "Gastos por categoría");
     head(ws.addRow(["Categoría", "Monto", "% del gasto", "Movimientos", "Tope mensual"]));
-    R.catRows.forEach((c, i) => { const r = ws.addRow([c.cat, c.v, c.pct, c.n, c.tope]); r.getCell(2).numFmt = MONEY; r.getCell(3).numFmt = "0.0%"; r.getCell(5).numFmt = MONEY; if (i % 2) band(r, 5); });
+    const catFirst = ws.rowCount + 1;
+    R.catRows.forEach((c, i) => { const r = ws.addRow([c.cat, c.v, c.pct, c.n, c.tope]); r.getCell(2).numFmt = MONEY; r.getCell(3).numFmt = "0.0%"; r.getCell(5).numFmt = MONEY; if (i % 2) band(r, 5); if (c.tope && c.v > c.tope) r.getCell(5).font = { color: { argb: RED }, bold: true }; });
+    if (R.catRows.length) ws.addConditionalFormatting({ ref: `C${catFirst}:C${catFirst + R.catRows.length - 1}`, rules: [{ type: "dataBar", minLength: 0, maxLength: 100, cfvo: [{ type: "num", value: 0 }, { type: "num", value: 1 }], color: { argb: "FFE0A526" }, gradient: true }] });
     if (!R.catRows.length) ws.addRow(["Sin gastos en este periodo"]).font = { italic: true, color: { argb: MUTED } };
     if (R.months.length > 1) {
       section(ws, "Mes a mes");
       head(ws.addRow(["Mes", "Ingresos", "Gastos", "Neto", "Movimientos"]));
       R.months.forEach((m, i) => { const r = ws.addRow([m.label, m.inn, -m.out, m.inn - m.out, m.n]); [2, 3, 4].forEach((k) => (r.getCell(k).numFmt = MONEY)); if (i % 2) band(r, 5); });
     }
+    ws.pageSetup = { orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: .5, right: .5, top: .6, bottom: .6, header: .3, footer: .3 } };
+    ws.headerFooter = { oddFooter: `&LCAJA · ${R.cuenta} · ${R.per.label}&RPágina &P de &N` };
     // Movimientos
-    const wm = wb.addWorksheet("Movimientos", { views: [{ state: "frozen", ySplit: 1 }] });
+    const wm = wb.addWorksheet("Movimientos", { views: [{ state: "frozen", ySplit: 2 }] });
     wm.columns = [{ header: "Fecha", key: "fecha", width: 17 }, { header: "Tipo", key: "tipo", width: 22 }, { header: "Categoría", key: "cat", width: 16 }, { header: "Descripción", key: "desc", width: 34 },
       { header: "Entrada", key: "entra", width: 14 }, { header: "Salida", key: "sale", width: 14 }, { header: "Saldo", key: "saldo", width: 16 }, { header: "Nota", key: "nota", width: 26 }];
     head(wm.getRow(1));
+    // opening balance row, then every balance is a live formula: change an amount and everything recalculates
+    const op = wm.addRow({ desc: "Saldo al inicio del periodo", saldo: Math.round(R.open * 100) / 100 }); op.font = { bold: true, color: { argb: MUTED } }; op.getCell("saldo").numFmt = MONEY; band(op, 8);
     R.rows.forEach((r, i) => {
       const row = wm.addRow({ ...r, fecha: new Date(r.fecha.getTime() - r.fecha.getTimezoneOffset() * 60000), entra: r.entra || null, sale: r.sale || null });
+      const n = row.number; row.getCell("saldo").value = { formula: `G${n - 1}+N(E${n})-N(F${n})`, result: Math.round(r.saldo * 100) / 100 };
       row.getCell("fecha").numFmt = "dd/mm/yyyy hh:mm"; ["entra", "sale", "saldo"].forEach((k) => (row.getCell(k).numFmt = MONEY));
       row.getCell("entra").font = { color: { argb: GREEN } }; row.getCell("sale").font = { color: { argb: RED } }; if (i % 2) band(row, 8);
     });
+    wm.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: "1:1", margins: { left: .4, right: .4, top: .5, bottom: .5, header: .3, footer: .3 } };
+    wm.headerFooter = { oddFooter: `&LCAJA · ${R.cuenta} · Movimientos&RPágina &P de &N` };
     if (R.rows.length) {
       wm.autoFilter = { from: "A1", to: "H1" };
-      const n = R.rows.length + 1, t = wm.addRow({ desc: "Totales del periodo" });
-      t.getCell("entra").value = { formula: `SUM(E2:E${n})`, result: Math.round((R.inn + R.trIn) * 100) / 100 };
-      t.getCell("sale").value = { formula: `SUM(F2:F${n})`, result: Math.round((R.out + R.trOut) * 100) / 100 };
-      t.getCell("saldo").value = R.close; ["entra", "sale", "saldo"].forEach((k) => (t.getCell(k).numFmt = MONEY)); t.font = { bold: true };
+      const n = R.rows.length + 2, t = wm.addRow({ desc: "Totales del periodo (incluye transferencias)" });
+      t.getCell("entra").value = { formula: `SUM(E3:E${n})`, result: Math.round((R.inn + R.trIn) * 100) / 100 };
+      t.getCell("sale").value = { formula: `SUM(F3:F${n})`, result: Math.round((R.out + R.trOut) * 100) / 100 };
+      t.getCell("saldo").value = { formula: `G${n}`, result: Math.round(R.close * 100) / 100 }; ["entra", "sale", "saldo"].forEach((k) => (t.getCell(k).numFmt = MONEY)); t.font = { bold: true };
       t.eachCell((c) => (c.border = { top: { style: "medium", color: { argb: GOLD } } }));
     } else wm.addRow({ desc: "Sin movimientos en este periodo" }).font = { italic: true, color: { argb: MUTED } };
     const buf = await wb.xlsx.writeBuffer();
@@ -2151,15 +2162,23 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     // movements, bank-statement style
     y = room(y + 4, 90); y = h2(`Detalle de movimientos (${R.rows.length})`, y);
     const body = [[{ content: "Saldo al inicio del periodo", colSpan: 5, styles: { fontStyle: "bold", textColor: MUTED } }, { content: money(R.open), styles: { halign: "right", fontStyle: "bold" } }]];
-    for (const r of R.rows) body.push([
-      r.fecha.toLocaleDateString("es-PE", { day: "2-digit", month: "short" }).replace(".", "") + "\n" + r.fecha.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false }),
-      clean(r.desc) + (r.nota ? "\n" + clean(r.nota) : ""), clean(r.cat),
-      r.entra ? "+" + money(r.entra) : "", r.sale ? "-" + money(r.sale) : "", money(r.saldo)]);
+    const DIAS_L = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"], byDay = {};
+    for (const r of R.rows) { const k = r.fecha.toDateString(); (byDay[k] = byDay[k] || { n: 0, in: 0, out: 0 }); byDay[k].n++; byDay[k].in += r.entra; byDay[k].out += r.sale; }
+    const rowMov = [null]; let lastDay = "";   // rowMov[i] = movement shown in body row i (null for headers)
+    for (const r of R.rows) {
+      const k = r.fecha.toDateString();
+      if (k !== lastDay) { lastDay = k; const g = byDay[k];
+        body.push([{ content: clean(`${DIAS_L[r.fecha.getDay()]} ${r.fecha.getDate()} de ${MESES[r.fecha.getMonth()]}   ·   ${g.n} movimiento${g.n === 1 ? "" : "s"}${g.in ? `   ·   +${money(g.in)}` : ""}${g.out ? `   ·   -${money(g.out)}` : ""}`), colSpan: 6, styles: { fontStyle: "bold", fontSize: 8.2, textColor: [120, 84, 10], fillColor: [251, 241, 214], cellPadding: { top: 4, bottom: 4, left: 6, right: 6 } } }]); rowMov.push(null); }
+      body.push([r.fecha.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false }),
+        clean(r.desc) + (r.nota ? "\n" + clean(r.nota) : ""), clean(r.cat),
+        r.entra ? "+" + money(r.entra) : "", r.sale ? "-" + money(r.sale) : "", money(r.saldo)]);
+      rowMov.push(r);
+    }
     if (!R.rows.length) body.push([{ content: "Sin movimientos en este periodo", colSpan: 6, styles: { fontStyle: "italic", textColor: MUTED, halign: "center" } }]);
     // running balance carried across pages, and the totals printed only once at the end
     const carry = []; let pageRows = {};
-    doc.autoTable({ ...base, startY: y + 4, head: [["Fecha", "Descripción", "Categoría", "Entrada", "Salida", "Saldo"]], body, showFoot: "lastPage", showHead: "everyPage",
-      willDrawCell: (d) => { if (d.section === "body") { const pg = doc.getCurrentPageInfo().pageNumber; const r = R.rows[d.row.index - 1]; if (r) pageRows[pg] = r.saldo; } },
+    doc.autoTable({ ...base, startY: y + 4, head: [["Hora", "Descripción", "Categoría", "Entrada", "Salida", "Saldo"]], body, showFoot: "lastPage", showHead: "everyPage",
+      willDrawCell: (d) => { if (d.section === "body") { const pg = doc.getCurrentPageInfo().pageNumber; const r = rowMov[d.row.index]; if (r) pageRows[pg] = r.saldo; } },
       didDrawPage: (d) => { base.didDrawPage && base.didDrawPage(d); const pg = doc.getCurrentPageInfo().pageNumber; if (pg > 1 && pageRows[pg - 1] != null && !carry.includes(pg)) { carry.push(pg); doc.setFont("helvetica", "italic"); doc.setFontSize(8); doc.setTextColor(...MUTED); doc.text(clean(`Viene de la página anterior: ${money(pageRows[pg - 1])}`), W - M, 76, { align: "right" }); } },
       foot: [[{ content: "Totales del periodo (incluye transferencias)", colSpan: 3, styles: { fontStyle: "bold" } }, { content: "+" + money(R.inn + R.trIn), styles: { halign: "right", textColor: GREEN } }, { content: "-" + money(R.out + R.trOut), styles: { halign: "right", textColor: RED } }, { content: money(R.close), styles: { halign: "right", fontStyle: "bold" } }]],
       footStyles: { fillColor: GOLDL, textColor: INK, fontStyle: "bold", lineWidth: { top: 1 }, lineColor: GOLD },
