@@ -2086,15 +2086,22 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     header(true);
     // KPI cards
     let y = 140;
-    const cards = [["Saldo inicial", money(R.open), INK], ["Ingresos", money(R.inn), GREEN], ["Gastos", money(-R.out), RED], ["Saldo final", money(R.close), INK]];
-    const gap = 10, cw = (W - 2 * M - gap * 3) / 4;
-    cards.forEach(([k, v, col], i) => {
-      const x = M + i * (cw + gap), last = i === 3;
-      doc.setFillColor(...(last ? GOLDL : PAPER)); doc.setDrawColor(...(last ? GOLD : LINE)); doc.setLineWidth(last ? 1.2 : .7); doc.roundedRect(x, y, cw, 58, 8, 8, "FD");
-      label(k, x + 12, y + 20);
-      doc.setFont("helvetica", "bold"); doc.setFontSize(v.length > 14 ? 11.5 : 13.5); doc.setTextColor(...col); doc.text(v, x + 12, y + 42);
+    // the statement adds up on its face: inicial + ingresos − gastos ± transferencias = final
+    const trNet = R.trIn - R.trOut;
+    const cards = [["Saldo inicial", money(R.open), INK, ""], ["Ingresos", "+" + money(R.inn), GREEN, "+"], ["Gastos", "-" + money(R.out), RED, "-"], ["Transferencias", (trNet >= 0 ? "+" : "-") + money(Math.abs(trNet)), [70, 110, 190], trNet >= 0 ? "+" : "-"], ["Saldo final", money(R.close), INK, "="]];
+    const gap = 14, cw = (W - 2 * M - gap * 4) / 5;
+    cards.forEach(([k, v, col, op], i) => {
+      const x = M + i * (cw + gap), last = i === 4;
+      doc.setFillColor(...(last ? GOLDL : PAPER)); doc.setDrawColor(...(last ? GOLD : LINE)); doc.setLineWidth(last ? 1.2 : .7); doc.roundedRect(x, y, cw, 56, 8, 8, "FD");
+      label(k, x + 9, y + 19);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(v.length > 13 ? 9.6 : v.length > 11 ? 10.8 : 12); doc.setTextColor(...col); doc.text(v, x + 9, y + 40);
+      if (op && i > 0) { doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(...MUTED); doc.text(op === "=" ? "=" : op === "+" ? "+" : "-", x - gap / 2, y + 33, { align: "center" }); }
     });
-    y += 74;
+    y += 66;
+    const sum = Math.round((R.open + R.inn - R.out + trNet) * 100) / 100, ok = Math.abs(sum - R.close) < 0.01;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8.6); doc.setTextColor(...(ok ? GREEN : RED));
+    doc.text(clean(`Cuadre: ${money(R.open)} + ${money(R.inn)} - ${money(R.out)} ${trNet >= 0 ? "+" : "-"} ${money(Math.abs(trNet))} = ${money(sum)} ${ok ? "(cuadra con el saldo final)" : "(revisar)"}`), M, y);
+    y += 14;
     // result line + secondary facts
     const ahorro = R.inn - R.out, pctA = R.inn ? Math.round((ahorro / R.inn) * 100) : null;
     doc.setFont("helvetica", "normal"); doc.setFontSize(8.8);
@@ -2150,7 +2157,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       r.entra ? "+" + money(r.entra) : "", r.sale ? "-" + money(r.sale) : "", money(r.saldo)]);
     if (!R.rows.length) body.push([{ content: "Sin movimientos en este periodo", colSpan: 6, styles: { fontStyle: "italic", textColor: MUTED, halign: "center" } }]);
     doc.autoTable({ ...base, startY: y + 4, head: [["Fecha", "Descripción", "Categoría", "Entrada", "Salida", "Saldo"]], body,
-      foot: [[{ content: "Totales del periodo", colSpan: 3, styles: { fontStyle: "bold" } }, { content: "+" + money(R.inn + R.trIn), styles: { halign: "right", textColor: GREEN } }, { content: "-" + money(R.out + R.trOut), styles: { halign: "right", textColor: RED } }, { content: money(R.close), styles: { halign: "right", fontStyle: "bold" } }]],
+      foot: [[{ content: "Totales del periodo (incluye transferencias)", colSpan: 3, styles: { fontStyle: "bold" } }, { content: "+" + money(R.inn + R.trIn), styles: { halign: "right", textColor: GREEN } }, { content: "-" + money(R.out + R.trOut), styles: { halign: "right", textColor: RED } }, { content: money(R.close), styles: { halign: "right", fontStyle: "bold" } }]],
       footStyles: { fillColor: GOLDL, textColor: INK, fontStyle: "bold", lineWidth: { top: 1 }, lineColor: GOLD },
       columnStyles: { 0: { cellWidth: 50, textColor: MUTED, fontSize: 8 }, 2: { cellWidth: 74, textColor: MUTED, fontSize: 8 }, 3: { halign: "right", cellWidth: 72, textColor: GREEN }, 4: { halign: "right", cellWidth: 72, textColor: RED }, 5: { halign: "right", cellWidth: 78, fontStyle: "bold" } },
       didParseCell: (d) => { base.didParseCell(d); if (d.section === "body" && d.column.index === 1 && typeof d.cell.raw === "string") { d.cell.styles.fontSize = 8.8; } },
