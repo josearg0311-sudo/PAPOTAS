@@ -1262,9 +1262,9 @@ form:focus-within { border-color: rgb(var(--acc) / .6) !important; }
     ["Comida", "🍔", "menu almuerzo cena desayuno pizza pollo polleria chifa comida restaurante cafe rappi pedidosya ceviche hamburguesa lonche salchipapa delivery sanguche anticuchos kfc bembos"],
     ["Mercado", "🛒", "super supermercado mercado plaza vea tottus wong metro bodega abarrotes viveres makro mass"],
     ["Casa", "🏠", "alquiler renta depa departamento cuarto mantenimiento jato"],
-    ["Suscripciones", "📺", "netflix spotify disney hbo max prime youtube icloud chatgpt claude xbox playstation psn gamepass"],
+    ["Suscripciones", "📺", "netflix spotify disney hbo max prime youtube icloud chatgpt claude xbox playstation psn gamepass gpt openai claude canva office"],
     ["Salud", "💊", "farmacia inkafarma mifarma doctor clinica medicina medicinas dentista seguro gimnasio gym smartfit proteina"],
-    ["Salidas", "🍻", "cine chelas cerveza chela salida concierto juerga tono bar discoteca previa trago tragos karaoke"],
+    ["Salidas", "🍻", "cine chelas cerveza chela salida concierto juerga tono bar discoteca previa trago tragos karaoke teatro entrada entradas obra show"],
     ["Compras", "👟", "ropa zapatillas polo regalo amazon falabella ripley oechsle saga aliexpress temu"],
     ["Gaming", "🎮", "juego juegos steam ps5 nintendo skins pase fortnite valorant"],
     ["Educación", "📚", "curso universidad libro libros pension matricula udemy platzi certificacion"],
@@ -2163,12 +2163,17 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       clean(r.desc) + (r.nota ? "\n" + clean(r.nota) : ""), clean(r.cat),
       r.entra ? "+" + money(r.entra) : "", r.sale ? "-" + money(r.sale) : "", money(r.saldo)]);
     if (!R.rows.length) body.push([{ content: "Sin movimientos en este periodo", colSpan: 6, styles: { fontStyle: "italic", textColor: MUTED, halign: "center" } }]);
-    doc.autoTable({ ...base, startY: y + 4, head: [["Fecha", "Descripción", "Categoría", "Entrada", "Salida", "Saldo"]], body,
+    // running balance carried across pages, and the totals printed only once at the end
+    const carry = []; let pageRows = {};
+    doc.autoTable({ ...base, startY: y + 4, head: [["Fecha", "Descripción", "Categoría", "Entrada", "Salida", "Saldo"]], body, showFoot: "lastPage", showHead: "everyPage",
+      willDrawCell: (d) => { if (d.section === "body") { const pg = doc.getCurrentPageInfo().pageNumber; const r = R.rows[d.row.index - 1]; if (r) pageRows[pg] = r.saldo; } },
+      didDrawPage: (d) => { base.didDrawPage && base.didDrawPage(d); const pg = doc.getCurrentPageInfo().pageNumber; if (pg > 1 && pageRows[pg - 1] != null && !carry.includes(pg)) { carry.push(pg); doc.setFont("helvetica", "italic"); doc.setFontSize(8); doc.setTextColor(...MUTED); doc.text(clean(`Viene de la página anterior: ${money(pageRows[pg - 1])}`), W - M, 76, { align: "right" }); } },
       foot: [[{ content: "Totales del periodo (incluye transferencias)", colSpan: 3, styles: { fontStyle: "bold" } }, { content: "+" + money(R.inn + R.trIn), styles: { halign: "right", textColor: GREEN } }, { content: "-" + money(R.out + R.trOut), styles: { halign: "right", textColor: RED } }, { content: money(R.close), styles: { halign: "right", fontStyle: "bold" } }]],
       footStyles: { fillColor: GOLDL, textColor: INK, fontStyle: "bold", lineWidth: { top: 1 }, lineColor: GOLD },
       columnStyles: { 0: { cellWidth: 50, textColor: MUTED, fontSize: 8 }, 2: { cellWidth: 74, textColor: MUTED, fontSize: 8 }, 3: { halign: "right", cellWidth: 72, textColor: GREEN }, 4: { halign: "right", cellWidth: 72, textColor: RED }, 5: { halign: "right", cellWidth: 78, fontStyle: "bold" } },
       didParseCell: (d) => { base.didParseCell(d); if (d.section === "body" && d.column.index === 1 && typeof d.cell.raw === "string") { d.cell.styles.fontSize = 8.8; } },
       didDrawCell: (d) => { if (d.section === "body" && d.column.index === 1 && typeof d.cell.raw === "string" && d.cell.raw.includes("\n")) { /* keep default */ } } });
+    for (const pg of carry) { doc.setPage(pg - 1); doc.setFont("helvetica", "italic"); doc.setFontSize(8); doc.setTextColor(...MUTED); doc.text(clean(`Pasa a la siguiente página: ${money(pageRows[pg - 1])}`), W - M, H - 42, { align: "right" }); }
     // footer
     const pages = doc.getNumberOfPages();
     for (let i = 1; i <= pages; i++) {
