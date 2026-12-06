@@ -978,6 +978,103 @@ form:focus-within { border-color: rgb(var(--acc) / .6) !important; }
   .mb-empty { margin: 0; color: var(--faint); font-size: 13px; }
   .chat { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 70%, transparent), color-mix(in srgb, var(--bg) 55%, transparent)) !important; border-color: var(--line) !important; }
 }
+
+/* ===== didáctico ===== */
+.streak-pill { border: 1px solid rgb(255 255 255 / .2); background: rgb(0 0 0 / .25); color: #fff; border-radius: 99px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 900; cursor: pointer; margin-left: auto; }
+.sum-top { gap: 6px; }
+.learn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.learn-chip { border: 1px solid rgb(var(--acc) / .45); background: rgb(var(--acc) / .12); color: var(--ink); border-radius: 99px; padding: 7px 12px; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.tip { border-left: 3px solid var(--accent); padding-left: 10px; line-height: 1.45; }
+.tip .learn-chip { margin-top: 8px; display: inline-block; }
+.badge-win { display: flex; gap: 12px; align-items: center; } .bw-e { font-size: 34px; animation: bwPop .6s cubic-bezier(.3,1.6,.5,1); } @keyframes bwPop { from { transform: scale(.3) rotate(-30deg); } }
+.streak-hero { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 18px; background: linear-gradient(135deg, rgb(255 120 60 / .22), var(--raise)); border: 1px solid rgb(255 140 80 / .35); margin-bottom: 10px; }
+.sh-fire { font-size: 38px; animation: flick 1.6s ease-in-out infinite; } @keyframes flick { 50% { transform: scale(1.08) rotate(-4deg); } }
+.streak-hero b { display: block; font-size: 17px; } .streak-hero small { color: var(--muted); font-weight: 700; }
+.challenge { display: grid; gap: 4px; padding: 12px 14px; border-radius: 16px; background: var(--raise); border: 1px solid var(--line-2); }
+.ch-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--muted); } .ch-top b { color: var(--ink); }
+.ch-t { font-size: 15px; } .challenge small { color: var(--muted); font-size: 12.5px; }
+.ch-bar { height: 9px; border-radius: 99px; background: rgb(255 255 255 / .08); overflow: hidden; margin-top: 6px; } .ch-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #53d39a, #9ff0c9); }
+.ch-bar.inv i { background: linear-gradient(90deg, #53d39a, #f7c35c); } .ch-bar.over i { background: #ff7a7a; }
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+.bdg { display: grid; gap: 2px; justify-items: center; text-align: center; padding: 10px 6px; border-radius: 16px; background: linear-gradient(180deg, rgb(var(--acc) / .14), var(--raise)); border: 1px solid rgb(var(--acc) / .4); }
+.bdg span { font-size: 28px; } .bdg b { font-size: 12.5px; } .bdg small { font-size: 10.5px; color: var(--muted); font-weight: 700; line-height: 1.25; }
+.bdg.lock { background: var(--raise); border-color: var(--line); opacity: .45; } .bdg.lock span { filter: grayscale(1); }
+.lesson { display: grid; gap: 12px; }
+.ls-dots { display: flex; gap: 6px; justify-content: center; } .ls-dots button { width: 9px; height: 9px; border-radius: 99px; border: 0; padding: 0; background: var(--line-2); cursor: pointer; transition: width .25s; } .ls-dots button.ok { background: #53d39a; } .ls-dots button.on { width: 26px; background: var(--accent); }
+.ls-head { display: flex; gap: 12px; align-items: center; } .ls-head > span { font-size: 40px; } .ls-head small { color: var(--faint); font-weight: 800; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; } .ls-head b { display: block; font-size: 19px; }
+.ls-body p { margin: 0 0 8px; line-height: 1.5; font-size: 14.5px; } .ls-body .lx { background: rgb(var(--acc) / .1); border: 1px solid rgb(var(--acc) / .3); border-radius: 14px; padding: 10px 12px; }
+.lb { display: grid; gap: 3px; margin: 8px 0; } .lb-top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 800; } .lb-top small { color: var(--faint); font-weight: 700; }
+.lb-bar { position: relative; height: 10px; border-radius: 99px; background: rgb(255 255 255 / .08); } .lb-bar i { display: block; height: 100%; border-radius: inherit; transition: width .8s cubic-bezier(.3,.8,.3,1); } .lb-bar em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); opacity: .7; border-radius: 2px; }
+.lb > small { color: var(--muted); font-size: 12px; font-weight: 700; }
+.quiz { display: grid; gap: 7px; padding: 12px; border-radius: 16px; background: var(--raise); border: 1px dashed var(--line-2); } .quiz > b { font-size: 14.5px; line-height: 1.4; }
+.qz { text-align: left; font: inherit; font-size: 14px; font-weight: 700; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); cursor: pointer; transition: transform .15s; }
+.qz:active { transform: scale(.98); } .qz.right { border-color: #53d39a; background: rgb(83 211 154 / .18); } .qz.wrong { border-color: #ff7a7a; background: rgb(255 122 122 / .15); animation: shake .35s; } .qz.dim { opacity: .5; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.qz-why { margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; }
+.ls-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ls-nav .opt[disabled] { opacity: .4; }
+.mburst { position: fixed; z-index: 70; pointer-events: none; } .mburst i { position: absolute; width: 7px; height: 7px; border-radius: 2px; animation: mb .8s cubic-bezier(.15,.7,.3,1) forwards; } @keyframes mb { to { transform: translate(var(--x), var(--y)) rotate(320deg); opacity: 0; } }
+.tour { position: fixed; inset: 0; z-index: 80; }
+.tour-hole { position: fixed; border-radius: 22px; box-shadow: 0 0 0 9999px rgb(0 0 0 / .72); transition: all .35s cubic-bezier(.3,.8,.3,1); pointer-events: none; outline: 2px solid var(--accent); outline-offset: 2px; }
+.tour-pop { position: fixed; width: min(330px, calc(100vw - 24px)); background: var(--raise); border: 1px solid var(--line-2); border-radius: 20px; padding: 14px; box-shadow: 0 24px 50px -16px #000; display: grid; grid-template-columns: auto 1fr; gap: 10px; transition: top .35s, left .35s; animation: bwPop .4s ease-out; }
+.tour-pop p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink); } .tp-mini img { width: 34px; height: 34px; }
+.tp-nav { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; } .tp-nav small { margin-right: auto; color: var(--faint); font-weight: 800; }
+.tp-nav button { font: inherit; font-weight: 800; border-radius: 99px; padding: 8px 14px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); cursor: pointer; } .tp-nav .tp-next { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .sh-fire, .bw-e, .qz.wrong, .tour-pop { animation: none; } }
+
+/* ===== adaptable a cualquier pantalla ===== */
+@supports (height: 100dvh) { html, body, .app { height: 100dvh; } }
+.app { min-height: 0; }
+.chat { flex: 1 1 auto; min-height: 0; }
+.chips, form, .bar { flex-shrink: 0; }
+.chips .chip { flex-shrink: 0; white-space: nowrap; }
+.summary { flex-shrink: 0; }
+.streak-pill, .tc, .book-pill { white-space: nowrap; flex-shrink: 0; }
+.book-pill { min-width: 0; max-width: 46%; overflow: hidden; text-overflow: ellipsis; }
+.daily .stat b { font-size: clamp(12px, 3.4vw, 14px); }
+/* narrow phones */
+@media (max-width: 380px) {
+  .app { padding-left: max(10px, env(safe-area-inset-left, 0px)); padding-right: max(10px, env(safe-area-inset-right, 0px)); gap: 8px; }
+  .bar .who b { font-size: 16px; }
+  .bar .who .sub { font-size: 11px; }
+  .bar .icon-btn, .inst-btn { width: 36px; height: 36px; border-radius: 12px; }
+  .summary { padding: 12px !important; }
+  .sum-top { gap: 4px; } .tc { font-size: 10px !important; padding: 2px 6px !important; } .streak-pill { font-size: 11px; padding: 2px 7px; } .book-pill { font-size: 11.5px; }
+  .summary .big { font-size: 26px !important; }
+  .daily { gap: 4px !important; } .daily .stat { padding: 6px 7px; border-radius: 12px; } .daily .stat small { font-size: 9.5px; }
+  .acard { min-width: 128px; }
+  .chip { padding: 7px 10px !important; font-size: 12.5px !important; }
+  form { padding: 5px !important; } #entrada { font-size: 15px; }
+}
+@media (max-width: 340px) { .bar .who .sync { display: none; } .summary .spark { display: none; } }
+/* short screens (browser bars, small phones): give the chat room */
+@media (max-height: 760px) and (max-width: 959px) {
+  .summary { gap: 8px !important; padding-block: 10px !important; }
+  .summary .spark { height: 22px !important; width: 64px !important; }
+  .summary .big { font-size: 26px !important; line-height: 1.05; }
+  .acard { min-height: 0 !important; padding: 7px 12px !important; border-radius: 99px !important; display: flex !important; align-items: center; gap: 8px; }
+  .acard .ac-sub { display: none !important; }
+  .acard.add, .acard.add.manage { min-height: 0 !important; padding: 7px 12px !important; }
+}
+@media (max-height: 640px) and (max-width: 959px) {
+  .summary .daily { display: none !important; }
+  .summary .spark { display: none !important; }
+  .bar .who .sub { display: none; }
+}
+/* phone sideways: card on the left, chat on the right */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 959px) {
+  .app { max-width: none; display: grid; grid-template-columns: minmax(250px, 38%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: "bar chat" "sum chat" "sum chips" "sum form"; column-gap: 14px; row-gap: 6px; padding-block: 6px; }
+  .bar { grid-area: bar; } .chat { grid-area: chat; } .chips { grid-area: chips; } form { grid-area: form; }
+  .summary { grid-area: sum; overflow-y: auto !important; align-self: stretch; scrollbar-width: none; }
+  .summary .daily { display: grid !important; }
+  .cards { flex-wrap: wrap; overflow: visible !important; }
+  .bar .who .sub { display: none; }
+  .msg { max-width: 80%; }
+}
+.bar .who b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.bar .who { min-width: 0; }
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 959px) { .summary, .summary > *, .face, .sum-main, .sum-top, .cards { min-width: 0 !important; max-width: 100%; } .summary { overflow-x: hidden !important; } .summary .tc { display: none; } .summary .big { font-size: 28px !important; } .summary .daily { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; } .summary .daily .stat.pace { grid-column: 1 / -1; } }
+/* tablets: use the extra room */
+@media (min-width: 600px) and (max-width: 959px) and (min-height: 700px) { .app { max-width: 720px; } .summary .big { font-size: 40px; } .acard { min-width: 170px; } }
 </style>
 
 
@@ -1014,6 +1111,7 @@ form:focus-within { border-color: rgb(var(--acc) / .6) !important; }
     <div class="face">
     <div class="sum-top">
       <button class="book-pill" id="bookPill" type="button" aria-label="Cambiar de recuento"><span id="bookName">Personal</span></button>
+      <button class="streak-pill" id="streakPill" type="button" data-action="logros" aria-label="Tus logros">🏅</button>
       <button class="tc" id="tc" type="button" title="Tipo de cambio del dólar">Poner TC</button>
       <button class="icon-btn collapse-btn" id="collapse" type="button" aria-label="Contraer resumen"></button>
     </div>
@@ -1481,6 +1579,7 @@ form:focus-within { border-color: rgb(var(--acc) / .6) !important; }
 • <b>renombrar BCP a Sueldo</b> · <b>borrar cuenta BCP</b>
 • <b>ayer pagué 20 de taxi</b> · <b>el 3 luz 120</b> → con fecha pasada
 • Toca un comprobante → <b>Editar</b> para cambiar monto, cuenta, categoría o fecha
+• <b>+ → Aprende</b> (lecciones con tus números) · <b>+ → Logros</b> · <b>+ → Tour guiado</b>
 • <b>estadísticas</b> · <b>pagos fijos</b> · <b>buscar</b> (también en el botón +)
 
 También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, la gráfica para ver cada día, y cualquier comprobante para repetirlo o borrarlo. Desliza el resumen para cambiar de cuenta.`;
@@ -1699,6 +1798,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           await store.add({ ts: ts0, tipo: r.tipo, monto, orig, desc: r.desc, cat: r.cat || catOf(r.desc, r.tipo), texto: text.trim(), cuenta: id });
           coin(r.tipo === "in" ? "drop" : "pop");
           if (r.tipo === "in") confetti();
+          setTimeout(() => maybeTip(r.tipo), 900);
           if (r.when) say(`Registrado con fecha de <b>${esc(new Date(ts0).toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" }))}</b>. Lo verás en ese día del historial.`);
           else { const nb = balances()[id]; if (nb < 0) say(`Ojo: <b>${esc(accName(id))}</b> quedó en negativo (${esc(fmt(nb, ac))}). Si fue un error, escribe <b>elimínalo</b>.`); }
           break;
@@ -2032,6 +2132,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const files = {};
   const slugify = (s) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cuenta";
   async function exportar(kind, low, accIds) {
+    lss("caja-exported", "1");
     if (!cuentas.length) return say("Primero crea una cuenta para poder exportar.");
     const per = parsePeriod(low);
     let ids = accIds && accIds.length ? accIds : /(todas|cada cuenta|todas las cuentas|general|por separado|consolidado|todo junto)/.test(low) ? cuentas.map((c) => c.id) : accountsIn(low);
@@ -2095,6 +2196,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     estadisticas: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5a8 8 0 0 1 5.5 5.5H15z"/>',
     fijos: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>',
     buscar: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    aprende: '<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3V11M21.5 9v5"/>',
+    logros: '<circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/>',
+    tour: '<circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5 3.5-5 3.5z"/>',
     tema: '<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1.3"/><circle cx="14.5" cy="8.5" r="1.3"/><circle cx="16" cy="13" r="1.3"/><path d="M12 20.5c-1.5 0-2-1.4-1.2-2.5.9-1.2.2-2.5-1.3-2.5H8"/>',
     respaldo: '<path d="M12 3v11M7.5 9.5 12 14l4.5-4.5"/><path d="M4 15v3a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-3"/>',
     deshacer: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
@@ -2113,7 +2217,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const LOGO = `<img class="logo-mini" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiZyIgY3g9Ii41IiBjeT0iLjQyIiByPSIuOCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMmIyZjM2Ii8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iIzEzMTUxOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA3MDgwYSIvPjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0iZ2xvdyIgY3g9Ii41IiBjeT0iLjUiIHI9Ii41Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmM5M2MiIHN0b3Atb3BhY2l0eT0iLjQyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZjOTNjIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9ImNvaW4iIGN4PSIuMzUiIGN5PSIuMyIgcj0iLjg1Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmZiZTYiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjZmZkNDUzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTg2ZDAyIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnQSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjBiMiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2YyYjUyYSIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iZ0IiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmNGI1MmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiNTc4MDUiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImdDIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYzg4YTBjIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN2E0ZDAyIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnSW4iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzYjI2MDMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMjBiMDEiLz48L2xpbmVhckdyYWRpZW50Pgo8ZmlsdGVyIGlkPSJibHVyIiB4PSItNTAlIiB5PSItNTAlIiB3aWR0aD0iMjAwJSIgaGVpZ2h0PSIyMDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxNiIvPjwvZmlsdGVyPjwvZGVmcz48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExNCIgZmlsbD0idXJsKCNiZykiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIzMDAiIHI9IjIwMCIgZmlsbD0idXJsKCNnbG93KSIvPgo8ZWxsaXBzZSBjeD0iMjU2IiBjeT0iNDQwIiByeD0iMTUwIiByeT0iMTgiIGZpbGw9IiMwMDAiIG9wYWNpdHk9Ii41NSIgZmlsdGVyPSJ1cmwoI2JsdXIpIi8+CjxwYXRoIGQ9Ik0xNDIgMjU4IDI1NiAyMDAgMjI2IDE1MCAxMDggMjA4eiIgZmlsbD0idXJsKCNnQikiIHN0cm9rZT0iIzJhMWEwMiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0yNTYgMjAwIDM3MCAyNTggNDA0IDIwOCAyODYgMTUweiIgZmlsbD0idXJsKCNnQykiIHN0cm9rZT0iIzJhMWEwMiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0xNDIgMjU4IDI1NiAyMDAgMzcwIDI1OCAyNTYgMzE2eiIgZmlsbD0idXJsKCNnSW4pIiBzdHJva2U9IiMyYTFhMDIiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTQyIDI1OCAyNTYgMjAwIDI1NiAyNjIgMTQyIDMyMHoiIGZpbGw9IiMwMDAiIG9wYWNpdHk9Ii4yNSIvPgo8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNDYiIHI9IjQwIiBmaWxsPSJ1cmwoI2NvaW4pIiBzdHJva2U9IiM1YzNiMDAiIHN0cm9rZS13aWR0aD0iNC44Ii8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjQ2IiByPSIyNy4yIiBmaWxsPSJub25lIiBzdHJva2U9IiNhMDZhMDQiIHN0cm9rZS13aWR0aD0iMi40Ii8+PHRleHQgeD0iMjU2IiB5PSIyNjAuNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkRlamFWdSBTYW5zLEFyaWFsIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIzOCIgZmlsbD0iIzZiNDUwMCI+Uy88L3RleHQ+CjxwYXRoIGQ9Ik0xNDIgMjU4IDI1NiAzMTZ2MTEyTDE0MiAzNzB6IiBmaWxsPSJ1cmwoI2dCKSIgc3Ryb2tlPSIjMmExYTAyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTM3MCAyNTggMjU2IDMxNnYxMTJsMTE0LTU4eiIgZmlsbD0idXJsKCNnQykiIHN0cm9rZT0iIzJhMWEwMiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0xNDIgMjU4IDI1NiAzMTYgMjEwIDM1MiA5MiAyOTJ6IiBmaWxsPSJ1cmwoI2dBKSIgc3Ryb2tlPSIjMmExYTAyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTM3MCAyNTggMjU2IDMxNiAzMDIgMzUyIDQyMCAyOTJ6IiBmaWxsPSJ1cmwoI2dCKSIgc3Ryb2tlPSIjMmExYTAyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTE1NiAzMDB2NjIiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii40Ii8+CjxwYXRoIGQ9Ik0xMTggMjg2bDcwIDM0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNTUiLz4KPGcgc3Ryb2tlPSIjZmZlMDhhIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjciPjxwYXRoIGQ9Ik0yNTYgMTUwdi0zNE0yMjYgMTYwbC0xNC0yNk0yODYgMTYwbDE0LTI2Ii8+PC9nPjwvc3ZnPg==">`;
   const ACTIONS = {
     gasto: "Registrar gasto", ingreso: "Registrar ingreso", transferir: "Transferir", cuentas: "Mis cuentas",
-    resumen: "Resumen", estadisticas: "Estadísticas", fijos: "Pagos fijos", buscar: "Buscar", respaldo: "Respaldo", tema: "Colores", reportes: "PDF y Excel", metas: "Metas", topes: "Topes", recuentos: "Recuentos",
+    resumen: "Resumen", estadisticas: "Estadísticas", fijos: "Pagos fijos", buscar: "Buscar", respaldo: "Respaldo", tema: "Colores", aprende: "Aprende", logros: "Logros", tour: "Tour guiado", reportes: "PDF y Excel", metas: "Metas", topes: "Topes", recuentos: "Recuentos",
     tc: "Tipo de cambio", sincronizar: "JSONBin", nuevacuenta: "Nueva cuenta", gcuentas: "Editar o eliminar cuentas", nuevameta: "Nueva meta", nuevorecuento: "Nuevo recuento", deshacer: "Deshacer", ayuda: "Ayuda",
   };
 
@@ -2373,6 +2477,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       case "buscar": return searchSheet();
       case "respaldo": return backupSheet();
       case "tema": return themeSheet();
+      case "aprende": return learnSheet();
+      case "logros": return logrosSheet();
+      case "tour": return startTour();
       case "nuevofijo": return startFlow("fijo");
       case "metas": return say2("Metas", { cmd: "metas" });
       case "topes": return say2("Topes", { cmd: "limites" });
@@ -2388,7 +2495,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const body = $("sheetBody");
     if (kind === "acciones") {
       $("sheetTitle").textContent = "¿Qué quieres hacer?";
-      body.innerHTML = `<div class="opts grid">${["gasto", "ingreso", "transferir", "estadisticas", "fijos", "buscar", "cuentas", "resumen", "reportes", "metas", "nuevameta", "topes", "recuentos", "nuevacuenta", "gcuentas", "tc", "tema", "respaldo", "sincronizar"].map((k) =>
+      body.innerHTML = `<div class="opts grid">${["gasto", "ingreso", "transferir", "estadisticas", "fijos", "buscar", "cuentas", "resumen", "reportes", "metas", "nuevameta", "topes", "recuentos", "nuevacuenta", "gcuentas", "aprende", "logros", "tour", "tc", "tema", "respaldo", "sincronizar"].map((k) =>
         `<button class="opt" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span>${esc(ACTIONS[k])}</span></button>`).join("")}</div>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
@@ -2764,7 +2871,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const ms = monthStart(); let mi = 0, mo = 0;
       for (const m of movs) { if (m.ts < ms) continue; if (m.tipo === "in" && m.cuenta === sel) mi += m.monto; else if (m.tipo === "out" && m.cuenta === sel) mo += m.monto; }
       const st = (cls, lab, val) => { const s2 = document.createElement("span"); s2.className = "stat " + cls; const l = document.createElement("small"); l.textContent = lab; const b = document.createElement("b"); b.textContent = val; s2.append(l, b); daily.append(s2); };
-      st("in", "Entró este mes", "+" + fmt(mi, T.cur)); st("out", "Salió este mes", "−" + fmt(mo, T.cur)); st("pace", `Por día · ${daysLeft()} días`, fmt(Math.max(0, T.saldo / daysLeft()), T.cur));
+      // whole amounts when large, so they always fit on small phones
+      const fs = (v) => (Math.abs(v) >= 100 ? SYM[T.cur] + " " + Math.round(Math.abs(v)).toLocaleString("en-US") : fmt(Math.abs(v), T.cur));
+      st("in", "Entró este mes", "+" + fs(mi)); st("out", "Salió este mes", "−" + fs(mo)); st("pace", `Por día · ${daysLeft()} d`, fs(Math.max(0, T.saldo / daysLeft())));
     }
     renderMonthBox(T, empty);
     $("insight").textContent = insight();
@@ -2820,6 +2929,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (sel !== "all" && !acc(sel)) sel = "all";
     if (sel === "all" && cuentas.length) sel = cuentas[0].id;
     renderSummary(); renderChips();
+    { const st = streakDays(), sp = $("streakPill"); if (sp) { sp.textContent = st ? `🔥 ${st}` : "🏅"; sp.title = st ? `${st} día${st === 1 ? "" : "s"} seguido${st === 1 ? "" : "s"} registrando` : "Tus logros"; } }
+    setTimeout(checkBadges, 0);
     const items = [];
     const mine = movs.filter((m) => (sel === "all" || touches(m, sel)) && (!filterCat || m.cat === filterCat)).sort((a, b) => a.ts - b.ts);
     const older = Math.max(0, mine.length - chatLimit);
@@ -2832,7 +2943,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const L = libro(activo);
     const menu = `<div class="opts grid menu">${["gasto", "ingreso", "transferir", "cuentas", "resumen", "reportes"].map((k) =>
       `<button class="opt" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span>${esc(ACTIONS[k])}</span></button>`).join("")}</div>`;
-    let html = `<div class="row"><span class="mini">${LOGO}</span><div class="msg bot">Hola, aquí CAJA. Te ayudo a llevar tus cuentas de <b>${esc(L ? L.nombre : "")}</b>. ¿Qué anotamos hoy?${menu}<div class="welcome-insight">💬 ${esc(insight())}</div><div class="tk-sub" style="margin-top:8px">También puedes escribirme normal: “pagué 18 de menú con BCP”.</div></div></div>`;
+    let html = `<div class="row"><span class="mini">${LOGO}</span><div class="msg bot">Hola, aquí CAJA. Te ayudo a llevar tus cuentas de <b>${esc(L ? L.nombre : "")}</b>. ¿Qué anotamos hoy?${menu}<div class="welcome-insight">💬 ${esc(insight())}</div><div class="tk-sub" style="margin-top:8px">También puedes escribirme normal: “pagué 18 de menú con BCP”.</div><div class="learn-row"><button class="learn-chip" type="button" data-action="tour">▶ Tour de 30 s</button><button class="learn-chip" type="button" data-action="aprende">🎓 Aprende con tus números</button><button class="learn-chip" type="button" data-action="logros">🏅 Logros</button></div></div></div>`;
     if (older) html += `<div class="older"><button class="older-btn" type="button" data-older="1">Ver ${Math.min(older, 100)} movimientos anteriores <small>(${older} en total)</small></button></div>`;
     let lastDay = "", prev = "bot";
     let maxTs = seenTs;
@@ -3226,6 +3337,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     }
     if (t.dataset.filtercat) { filterCat = t.dataset.filtercat; closeSheet(); return render(); }
     if (t.dataset.editmov) return editMovSheet(t.dataset.editmov);
+    if (t.dataset.mkmeta) { closeSheet(); return handle(`meta Emergencias ${t.dataset.mkmeta}`); }
     if (t.dataset.dup) {
       const m = movs.find((x) => x.id === t.dataset.dup); if (!m || !store) return;
       expanded.delete(m.id); buzz(15);
@@ -3294,6 +3406,170 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const t = e.target.closest("[data-install]"); if (!t || !installEvt) return;
     installEvt.prompt(); try { await installEvt.userChoice; } catch (er) {} installEvt = null; renderChips();
   });
+
+  // ======================= didáctico y entretenido =======================
+  const NEEDS = ["Servicios", "Transporte", "Mercado", "Casa", "Salud", "Educación", "Deudas"];
+  const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+  function streakDays() {
+    if (!movs.length) return 0;
+    const days = new Set(movs.map((m) => dayKey(m.ts)));
+    let d = new Date(), n = 0;
+    if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+    while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function monthAcc(id, from = monthStart(), to = Infinity) {
+    let inn = 0, out = 0; const cats = {}; const small = [];
+    for (const m of movs) { if (m.ts < from || m.ts >= to) continue; if (m.tipo === "in" && m.cuenta === id) inn += m.monto; if (m.tipo === "out" && m.cuenta === id) { out += m.monto; cats[m.cat] = (cats[m.cat] || 0) + m.monto; if (m.monto <= (accCur(id) === "USD" ? 5 : 15)) small.push(m); } }
+    return { inn, out, cats, small };
+  }
+  function badges() {
+    const st = streakDays(), ms = monthStart();
+    const greenMonth = cuentas.some((c) => { const M = monthAcc(c.id); return M.inn > 0 && M.inn > M.out; });
+    const limitsOk = Object.keys(limites).length > 0 && movs.some((m) => m.tipo === "out" && m.ts >= ms) && cuentas.every((c) => Object.keys(limites).every((k) => spentInCat(k, Infinity, c.id) <= limites[k]));
+    const learned = (() => { try { return JSON.parse(lsg("caja-learn", "[]")).length; } catch (e) { return 0; } })();
+    return [
+      ["🧾", "Primer registro", "Anota tu primer movimiento", movs.length >= 1],
+      ["🔥", "Constante", "3 días seguidos registrando", st >= 3],
+      ["🏆", "Imparable", "7 días seguidos registrando", st >= 7],
+      ["💚", "Mes en verde", "Una cuenta con más ingresos que gastos este mes", greenMonth],
+      ["🛡️", "Bajo control", "Tener topes y no pasarte de ninguno este mes", limitsOk],
+      ["🎯", "Meta cumplida", "Completa una meta de ahorro", metas.some((g) => g.objetivo && g.ahorrado >= g.objetivo)],
+      ["🗂️", "Organizado", "Lleva 3 cuentas o más", cuentas.length >= 3],
+      ["📊", "Analista", "Descarga tu primer PDF o Excel", lsg("caja-exported", "") === "1"],
+      ["🎓", "Aprendiz", "Responde las 5 lecciones de Aprende", learned >= 5],
+      ["💯", "Cien", "Llega a 100 movimientos", movs.length >= 100],
+    ];
+  }
+  let badgesReady = false; setTimeout(() => { badgesReady = true; }, 1800);
+  function checkBadges() {
+    if (!store) return;
+    const got = badges().filter((b) => b[3]).map((b) => b[1]);
+    let seen = []; try { seen = JSON.parse(lsg("caja-badges", "[]")) || []; } catch (e) {}
+    const fresh = got.filter((n) => !seen.includes(n));
+    if (!fresh.length) return;
+    lss("caja-badges", JSON.stringify([...new Set([...seen, ...got])]));
+    if (!badgesReady) return;
+    const b = badges().find((x) => x[1] === fresh[0]);
+    setTimeout(() => { say(`<div class="badge-win"><span class="bw-e">${b[0]}</span><div><b>¡Logro desbloqueado!</b><br>${esc(b[1])} · <small>${esc(b[2])}</small>${fresh.length > 1 ? `<br><small>…y ${fresh.length - 1} más</small>` : ""}</div></div><div class="learn-row"><button class="learn-chip" type="button" data-action="logros">Ver mis logros</button></div>`); confetti(); buzz([20, 40, 60]); }, 500);
+  }
+  function weeklyChallenge() {
+    const now = new Date(), mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7)).getTime(), prev = mon - 7 * 864e5;
+    const wk = Math.floor(mon / (7 * 864e5)) % 2;
+    const days = new Set(movs.filter((m) => m.ts >= mon).map((m) => dayKey(m.ts))).size;
+    const reg = { t: "Registra algo 5 días esta semana", sub: days >= 5 ? "¡Reto cumplido! 🎉" : "Anotar todo es el primer paso para controlar tu plata.", p: Math.min(1, days / 5), txt: `${Math.min(days, 5)}/5 días` };
+    if (wk === 0 || sel === "all" || !acc(sel)) return reg;
+    const top = Object.entries(monthAcc(sel, prev, mon).cats).sort((a, b) => b[1] - a[1])[0];
+    if (!top) return reg;
+    const now$ = monthAcc(sel, mon).cats[top[0]] || 0, cur = accCur(sel);
+    return { t: `Gasta menos en ${top[0]} que la semana pasada`, sub: `En ${accName(sel)} la semana pasada fueron ${fmt(top[1], cur)}.`, p: Math.min(1, now$ / top[1]), txt: `${fmt(now$, cur)} de ${fmt(top[1], cur)}`, inverse: true };
+  }
+  function openGen(title, html) { clearTimeout(sheetT); $("sheetTitle").textContent = title; $("sheetBody").innerHTML = html; $("sheet").hidden = false; $("scrim").hidden = false; requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); }); }
+  function logrosSheet() {
+    const B = badges(), got = B.filter((b) => b[3]).length, st = streakDays(), ch = weeklyChallenge();
+    openGen("Tus logros", `<div class="streak-hero"><span class="sh-fire">${st ? "🔥" : "🌱"}</span><div><b>${st ? `${st} día${st === 1 ? "" : "s"} seguido${st === 1 ? "" : "s"}` : "Empieza tu racha hoy"}</b><small>${st ? "registrando tus movimientos. ¡No la rompas!" : "Anota algo cada día para encender tu racha."}</small></div></div>
+      <div class="challenge"><div class="ch-top"><span>🎲 Reto de la semana</span><b>${esc(ch.txt)}</b></div><b class="ch-t">${esc(ch.t)}</b><small>${esc(ch.sub)}</small><div class="ch-bar${ch.inverse ? " inv" : ""}${ch.inverse && ch.p >= 1 ? " over" : ""}"><i style="width:${Math.max(3, ch.p * 100).toFixed(1)}%"></i></div></div>
+      <h4 class="sheet-h4">Insignias · ${got} de ${B.length}</h4>
+      <div class="badge-grid">${B.map(([e, n, d, ok]) => `<div class="bdg${ok ? "" : " lock"}"><span>${e}</span><b>${esc(n)}</b><small>${esc(d)}</small></div>`).join("")}</div>`);
+  }
+  // ---------- Aprende: mini lecciones con tus números ----------
+  function lessons() {
+    const id = sel !== "all" && acc(sel) ? sel : cuentas[0] && cuentas[0].id, cur = id ? accCur(id) : "PEN", name = id ? accName(id) : "tu cuenta", F = (v) => fmt(v, cur);
+    const M = id ? monthAcc(id) : { inn: 0, out: 0, cats: {}, small: [] };
+    let needs = 0, wants = 0; for (const [k, v] of Object.entries(M.cats)) (NEEDS.includes(k) ? (needs += v) : (wants += v));
+    const base = M.inn || M.out || 0, save = Math.max(0, M.inn - M.out);
+    const bar = (lab, v, ideal, col) => `<div class="lb"><div class="lb-top"><span>${lab}</span><b>${base ? Math.round((v / base) * 100) : 0}% <small>(ideal ${ideal}%)</small></b></div><div class="lb-bar"><i style="width:${base ? Math.min(100, (v / base) * 100) : 0}%;background:${col}"></i><em style="left:${ideal}%"></em></div><small>${esc(F(v))}</small></div>`;
+    let avg = 0; if (id) { let tot = 0, months = 0; for (let k = 0; k < 3; k++) { const d = new Date(); const f = new Date(d.getFullYear(), d.getMonth() - k, 1).getTime(), t = new Date(d.getFullYear(), d.getMonth() - k + 1, 1).getTime(); const o = monthAcc(id, f, t).out; if (o > 0) { tot += o; months++; } } avg = months ? tot / months : 0; }
+    const dayN = Math.max(1, new Date().getDate()), hormigaTot = M.small.reduce((a, m) => a + m.monto, 0), hormigaYear = (hormigaTot / dayN) * 365;
+    const topCat = Object.entries(M.cats).sort((a, b) => b[1] - a[1])[0];
+    return [
+      { id: "503020", e: "🥧", t: "La regla 50/30/20", body: `<p>Una forma simple de repartir lo que ganas: <b>50% necesidades</b> (casa, servicios, transporte, mercado), <b>30% gustos</b> (salidas, comida fuera, suscripciones) y <b>20% ahorro</b>.</p><p class="lx">Así va <b>${esc(name)}</b> este mes${M.inn ? "" : " (aún sin ingresos, comparo con tus gastos)"}:</p>${bar("🏠 Necesidades", needs, 50, "#6fb3ff")}${bar("🎉 Gustos", wants, 30, "#f7a35c")}${M.inn ? bar("🐷 Ahorro", save, 20, "#53d39a") : ""}`,
+        quiz: { q: "Si ganas S/ 2,000, ¿cuánto deberías ahorrar según la regla?", o: ["S/ 200", "S/ 400", "S/ 1,000"], ok: 1, why: "El 20% de 2,000 es 400." } },
+      { id: "emergencia", e: "🛟", t: "Fondo de emergencia", body: `<p>Es plata guardada <b>solo para imprevistos</b>: una enfermedad, quedarte sin trabajo, un celular roto. Lo ideal es tener entre <b>3 y 6 meses</b> de tus gastos.</p>${avg ? `<p class="lx">En ${esc(name)} gastas en promedio <b>${esc(F(avg))}</b> al mes, así que tu fondo ideal estaría entre <b>${esc(F(avg * 3))}</b> y <b>${esc(F(avg * 6))}</b>.</p><div class="learn-row"><button class="learn-chip" type="button" data-mkmeta="${Math.round(avg * 3)}">🎯 Crear meta “Emergencias” de ${esc(F(Math.round(avg * 3)))}</button></div>` : `<p class="lx">Cuando registres gastos te calculo cuánto necesitas.</p>`}`,
+        quiz: { q: "¿Para qué NO deberías usar el fondo de emergencia?", o: ["Una emergencia médica", "Unas zapatillas en oferta", "Si pierdes el trabajo"], ok: 1, why: "Una oferta no es una emergencia: para eso ahorras aparte." } },
+      { id: "hormiga", e: "🐜", t: "Gastos hormiga", body: `<p>Son gastos chiquitos que parecen nada (un café, una gaseosa, un delivery) pero que juntos se comen tu sueldo.</p><p class="lx">${M.small.length ? `Este mes en ${esc(name)} tienes <b>${M.small.length}</b> gastos pequeños que suman <b>${esc(F(hormigaTot))}</b>. A ese ritmo serían <b>${esc(F(hormigaYear))}</b> en un año. 😮` : `Este mes no tienes gastos hormiga en ${esc(name)}. ¡Bien!`}</p>`,
+        quiz: { q: "Un café de S/ 8 todos los días laborables, ¿cuánto es al año aprox.?", o: ["S/ 400", "S/ 2,000", "S/ 8,000"], ok: 1, why: "8 × 5 días × 52 semanas ≈ S/ 2,080." } },
+      { id: "pagate", e: "🐷", t: "Págate primero", body: `<p>El truco de la gente que ahorra: <b>apartar el ahorro apenas cobras</b>, no “lo que sobre” a fin de mes (casi nunca sobra).</p><p class="lx">${M.inn ? `Este mes entraron <b>${esc(F(M.inn))}</b> a ${esc(name)}. Si apartas el 10% (<b>${esc(F(M.inn * 0.1))}</b>) cada mes, en un año tendrías <b>${esc(F(M.inn * 0.1 * 12))}</b>.` : `Cuando registres tu sueldo te digo cuánto sería tu 10%.`}</p>`,
+        quiz: { q: "¿Cuándo conviene separar el ahorro?", o: ["A fin de mes, con lo que sobre", "Apenas cobras", "Solo cuando hay bono"], ok: 1, why: "Si esperas a que sobre, normalmente no sobra nada." } },
+      { id: "topes", e: "🛡️", t: "Pon topes a tus gustos", body: `<p>Un <b>tope</b> es un límite mensual para una categoría. CAJA te avisa cuando vas por el 80% y cuando te pasas.</p><p class="lx">${topCat ? `Lo que más pesa en ${esc(name)} es <b>${esc(topCat[0])}</b> (${esc(F(topCat[1]))}). Prueba escribir <b>tope ${esc(topCat[0].toLowerCase())} ${Math.max(10, Math.round((topCat[1] * 0.9) / 10) * 10)}</b> para gastar un 10% menos.` : `Ejemplo: escribe <b>tope salidas 300</b>.`}</p>`,
+        quiz: { q: "Pusiste tope de S/ 300 en salidas y vas S/ 250. ¿Qué haces?", o: ["Sigo igual, aún no me paso", "Bajo el ritmo: ya voy 83%", "Subo el tope"], ok: 1, why: "Al 80% es momento de frenar para no pasarte." } },
+    ];
+  }
+  let learnI = 0;
+  function learnSheet(i) {
+    const L = lessons(); learnI = i == null ? learnI : Math.max(0, Math.min(L.length - 1, i));
+    let done = []; try { done = JSON.parse(lsg("caja-learn", "[]")) || []; } catch (e) {}
+    const x = L[learnI];
+    openGen("Aprende con tus números", `<div class="lesson">
+      <div class="ls-dots">${L.map((l, k) => `<button type="button" class="${k === learnI ? "on" : ""}${done.includes(l.id) ? " ok" : ""}" data-lesson="${k}" aria-label="Lección ${k + 1}"></button>`).join("")}</div>
+      <div class="ls-head"><span>${x.e}</span><div><small>Lección ${learnI + 1} de ${L.length}</small><b>${esc(x.t)}</b></div></div>
+      <div class="ls-body">${x.body}</div>
+      <div class="quiz" id="quiz"><b>🧠 ${esc(x.quiz.q)}</b>${x.quiz.o.map((o, k) => `<button type="button" class="qz" data-qz="${k}">${esc(o)}</button>`).join("")}<p class="qz-why" id="qzWhy" hidden></p></div>
+      <div class="ls-nav"><button class="opt" type="button" data-lesson="${learnI - 1}" ${learnI === 0 ? "disabled" : ""}>← Anterior</button><button class="opt primary" type="button" data-lesson="${learnI + 1}" ${learnI === L.length - 1 ? "disabled" : ""}>Siguiente →</button></div></div>`);
+    $("quiz").onclick = (e) => {
+      const b = e.target.closest("[data-qz]"); if (!b || $("quiz").dataset.done) return;
+      const ok = +b.dataset.qz === x.quiz.ok; $("quiz").dataset.done = "1";
+      $("quiz").querySelectorAll("[data-qz]").forEach((q) => q.classList.add(+q.dataset.qz === x.quiz.ok ? "right" : q === b ? "wrong" : "dim"));
+      $("qzWhy").hidden = false; $("qzWhy").innerHTML = (ok ? "✅ <b>¡Correcto!</b> " : "🤔 <b>Casi.</b> ") + esc(x.quiz.why);
+      if (ok) { buzz([15, 30, 15]); if (!done.includes(x.id)) { done.push(x.id); lss("caja-learn", JSON.stringify(done)); } const r = b.getBoundingClientRect(); miniBurst(r.left + r.width / 2, r.top); checkBadges(); }
+    };
+    $("sheetBody").querySelectorAll("[data-lesson]").forEach((b) => b.addEventListener("click", () => { buzz(6); learnSheet(+b.dataset.lesson); }));
+  }
+  function miniBurst(x, y) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const L = document.createElement("div"); L.className = "mburst"; L.style.left = x + "px"; L.style.top = y + "px";
+    for (let i = 0; i < 14; i++) { const b = document.createElement("i"); const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 50; b.style.setProperty("--x", Math.cos(a) * d + "px"); b.style.setProperty("--y", Math.sin(a) * d + "px"); b.style.background = `var(--c${(i % 6) + 1})`; L.append(b); }
+    document.body.append(L); setTimeout(() => L.remove(), 900);
+  }
+  // ---------- tips (each one shows only once) ----------
+  function maybeTip(tipo) {
+    let shown = []; try { shown = JSON.parse(lsg("caja-tips", "[]")) || []; } catch (e) {}
+    const outs = movs.filter((m) => m.tipo === "out").length;
+    const pool = [
+      ["fecha", tipo === "out" && outs >= 1, "💡 <b>Tip:</b> si olvidaste anotar algo, escribe <b>ayer pagué 20 de taxi</b> y queda con la fecha correcta."],
+      ["aprende", movs.length >= 2, "🎓 ¿Sabías que hay <b>mini lecciones con tus propios números</b>? <button class=\"learn-chip\" type=\"button\" data-action=\"aprende\">Abrir Aprende</button>"],
+      ["meta", tipo === "in", "🐷 <b>Tip:</b> págate primero. Escribe <b>meta viaje 1500</b> y luego <b>ahorré 100 para viaje</b> apenas cobres."],
+      ["editar", movs.length >= 3, "✏️ <b>Tip:</b> toca cualquier comprobante para <b>editarlo</b>, repetirlo o borrarlo."],
+      ["tope", outs >= 5 && !Object.keys(limites).length, "🛡️ <b>Tip:</b> ponle un límite a tus gustos: <b>tope salidas 300</b>. Te aviso al 80%."],
+      ["racha", streakDays() >= 2, "🔥 ¡Llevas una racha! Anota algo cada día para no perderla. <button class=\"learn-chip\" type=\"button\" data-action=\"logros\">Ver logros</button>"],
+      ["pdf", movs.length >= 10, "📄 <b>Tip:</b> escribe <b>pdf de este mes</b> y te armo el estado de cuenta de esta cuenta."],
+    ];
+    const lastAt = +lsg("caja-tip-at", "-99"); if (movs.length - lastAt < 3) return;
+    const t = pool.find(([k, ok]) => ok && !shown.includes(k)); if (!t) return;
+    shown.push(t[0]); lss("caja-tips", JSON.stringify(shown)); lss("caja-tip-at", String(movs.length));
+    say(`<div class="tip">${t[2]}</div>`);
+  }
+  // ---------- guided tour ----------
+  let tourI = -1;
+  const TOUR = [
+    ["#summary .face, #summary", "💳 Esta es la cuenta que estás viendo, como una tarjeta: su saldo, lo que entró y salió este mes y cuánto puedes gastar por día."],
+    ["#tabs", "🗂️ Aquí están todas tus cuentas. Toca otra para cambiar: cada una lleva sus propios números, nunca se mezclan."],
+    ["#form", "💬 Escríbeme como hablas: “pagué 18 de menú”, “me pagaron 1800”, “ayer taxi 12”. Yo lo ordeno."],
+    ["#chips", "⚡ Atajos rápidos para registrar, transferir o ver tus estadísticas."],
+    ["#plus", "➕ Aquí está todo lo demás: PDF y Excel por cuenta, metas, topes, colores, Aprende y logros."],
+    ["#streakPill", "🔥 Tu racha y tus logros. ¡Registra algo cada día y desbloquea insignias!"],
+  ];
+  function startTour() { closeSheet(); tourI = 0; setTimeout(showTour, 260); }
+  function endTour() { tourI = -1; const t = document.querySelector(".tour"); if (t) t.remove(); lss("caja-tour", "1"); }
+  function showTour() {
+    const vis = (x) => x && x.getClientRects().length && x.getBoundingClientRect().height > 0 && getComputedStyle(x).display !== "contents";
+    const pick = (sels) => { for (const q of sels.split(",")) { const f = [...document.querySelectorAll(q.trim())].find(vis); if (f) return f; } return null; };
+    let el = null; while (tourI < TOUR.length && !(el = pick(TOUR[tourI][0]))) tourI++;
+    if (tourI >= TOUR.length || !el) { endTour(); say(movs.length ? "🎉 ¡Listo! Ya conoces CAJA. Sigue anotando y mira tus <b>logros</b> crecer." : "🎉 ¡Listo! Ya conoces CAJA. Empieza escribiendo tu primer gasto o ingreso, por ejemplo <b>pagué 18 de menú</b>."); return; }
+    el.scrollIntoView({ block: "nearest" });
+    let t = document.querySelector(".tour"); if (!t) { t = document.createElement("div"); t.className = "tour"; t.innerHTML = `<div class="tour-hole"></div><div class="tour-pop" role="dialog" aria-live="polite"><span class="tp-mini">${LOGO}</span><p></p><div class="tp-nav"><small></small><button type="button" class="tp-skip">Saltar</button><button type="button" class="tp-next">Siguiente</button></div></div>`; document.body.append(t);
+      t.querySelector(".tp-skip").onclick = endTour; t.querySelector(".tp-next").onclick = () => { tourI++; buzz(6); showTour(); }; t.addEventListener("click", (e) => { if (e.target === t) { tourI++; showTour(); } }); }
+    const r = el.getBoundingClientRect(), pad = 6, hole = t.querySelector(".tour-hole"), pop = t.querySelector(".tour-pop");
+    Object.assign(hole.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+    pop.querySelector("p").textContent = TOUR[tourI][1]; pop.querySelector("small").textContent = `${tourI + 1} de ${TOUR.length}`;
+    pop.querySelector(".tp-next").textContent = tourI === TOUR.length - 1 ? "¡Entendido!" : "Siguiente";
+    const ph = pop.offsetHeight, pw = pop.offsetWidth;
+    if (r.bottom + ph + 20 < innerHeight) { pop.style.top = r.bottom + 14 + "px"; pop.style.left = Math.max(12, Math.min(innerWidth - pw - 12, r.left + r.width / 2 - pw / 2)) + "px"; }
+    else if (r.top - ph - 20 > 0) { pop.style.top = r.top - 14 - ph + "px"; pop.style.left = Math.max(12, Math.min(innerWidth - pw - 12, r.left + r.width / 2 - pw / 2)) + "px"; }
+    else if (r.right + pw + 24 < innerWidth) { pop.style.left = r.right + 16 + "px"; pop.style.top = Math.max(12, Math.min(innerHeight - ph - 12, r.top + 10)) + "px"; }
+    else { pop.style.left = Math.max(12, (innerWidth - pw) / 2) + "px"; pop.style.top = Math.max(12, innerHeight - ph - 20) + "px"; }
+  }
+  window.addEventListener("resize", () => { if (tourI >= 0) showTour(); });
   window.__cajaInstall = () => installEvt;
   const CTHEMES = [
     ["grafito", "Grafito", "Gris neutro y plata", "#121418", "#1b1e24", "#dfe5ee", "#8fb4ff", "#6fd6bd", "#f2f4f8"],
