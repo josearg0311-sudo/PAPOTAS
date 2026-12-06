@@ -1095,6 +1095,12 @@ form:focus-within { border-color: rgb(var(--acc) / .6) !important; }
 .chips .chip { scroll-snap-align: start; }
 .chip.more { border-style: dashed !important; color: var(--accent) !important; }
 .chip .sh { display: none; }
+/* laptop / big screens: every shortcut visible, wrapping into rows — never a hidden scroll */
+@media (min-width: 960px) and (hover: hover) and (pointer: fine) {
+  .chips { display: flex !important; flex-wrap: wrap; overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; padding: 0 !important; gap: 6px !important; }
+  .chips .chip { flex: 0 1 auto; }
+  .chips .chip.more { display: none !important; }
+}
 /* phones, tablets and any touch screen: a fixed bar of 4 buttons, nothing to swipe */
 @media (max-width: 959px), (pointer: coarse), (hover: none) {
   .chips { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px !important; overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; padding: 0 !important; scroll-snap-type: none; touch-action: auto; }
