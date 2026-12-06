@@ -1088,8 +1088,8 @@ form:focus-within { border-color: rgb(var(--acc) / .6) !important; }
 .chips .chip { scroll-snap-align: start; }
 .chip.more { border-style: dashed !important; color: var(--accent) !important; }
 .chip .sh { display: none; }
-/* phones: a fixed bar of 4 buttons, nothing to swipe */
-@media (max-width: 640px) {
+/* phones, tablets and any touch screen: a fixed bar of 4 buttons, nothing to swipe */
+@media (max-width: 959px), (pointer: coarse), (hover: none) {
   .chips { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px !important; overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; padding: 0 !important; scroll-snap-type: none; touch-action: auto; }
   .chips .chip { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; padding: 7px 4px !important; border-radius: 14px !important; font-size: 12px !important; line-height: 1.1; }
   .chips .chip svg { width: 17px; height: 17px; margin: 0 !important; }
