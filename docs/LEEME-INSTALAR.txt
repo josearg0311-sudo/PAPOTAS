@@ -1,24 +1,25 @@
-CAJA - cómo publicarla en Netlify e instalarla
+CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
 
-1) PUBLICAR (o actualizar) EN NETLIFY
-   - Descomprime este .zip. Te queda una carpeta con index.html, manifest.webmanifest, sw.js y los íconos.
-   - Sitio NUEVO: entra a https://app.netlify.com/drop y arrastra la carpeta completa.
-   - Sitio que YA tienes: app.netlify.com -> tu sitio -> pestaña "Deploys" -> arrastra la carpeta
-     al recuadro "Need to update your site? Drag and drop your site output folder here".
-   - Importante: arrastra la CARPETA con todos los archivos, no solo index.html.
+1) ACTUALIZAR EN NETLIFY
+   - Descomprime el .zip. Tu sitio de CAJA -> "Deploys" -> arrastra la CARPETA completa (no el .zip cerrado).
+   - Abre la app y cierrala 2 veces para que cargue la version nueva. Tus datos y tu JSONBin se mantienen.
 
-2) CAMBIAR EL LINK
-   - Tu sitio -> "Site configuration" -> "General" -> "Site details" -> "Change site name".
-   - Escribe por ejemplo: caja-jose  ->  tu link será https://caja-jose.netlify.app
+2) INSTALAR
+   - Toca el boton de instalar (flecha hacia abajo) arriba a la derecha en CAJA: te muestra los pasos de tu dispositivo.
+   - Android (Chrome): menu (tres puntos) -> "Instalar app".
+   - iPhone: abre el link en SAFARI -> Compartir -> "Agregar a pantalla de inicio".
+   - Laptop (Chrome o Edge): icono de instalar en la barra de direcciones.
 
-3) INSTALAR
-   - Android (Chrome): abre el link -> en CAJA aparece el botón "Instalar app" abajo,
-     o menú de Chrome (tres puntos) -> "Instalar app" / "Agregar a pantalla principal".
-   - iPhone (Safari): abre el link -> botón Compartir (cuadrado con flecha) -> "Agregar a pantalla de inicio".
-   - Laptop (Chrome o Edge): abre el link -> ícono de instalar en la barra de direcciones,
-     o menú -> "Instalar CAJA".
+3) PDF Y EXCEL (una cuenta por archivo, nunca mezcladas)
+   - "exportar pdf" -> estado de cuenta de la cuenta que estas viendo.
+   - "pdf de BCP", "excel de Efectivo" -> de esa cuenta.
+   - "pdf de cada cuenta" o "excel de cada cuenta" -> un archivo por cada cuenta.
+   - Periodo: "pdf de noviembre", "excel mes pasado", "pdf todo".
 
-4) SINCRONIZAR ENTRE DISPOSITIVOS (JSONBin)
-   - En el primer dispositivo: toca "Solo este equipo · sincronizar" -> pega tu X-Master-Key de jsonbin.io -> Conectar.
-   - Toca de nuevo "Sincronizar" y copia el código de enlace (empieza con CAJA-).
-   - En el otro dispositivo: abre la app instalada -> "sincronizar" -> pega el código de enlace -> Conectar.
+4) NUEVO
+   - Fechas pasadas: "ayer pague 20 de taxi", "el 3 luz 120", "el lunes almuerzo 18".
+   - Editar: toca un comprobante -> "Editar" (monto, cuenta, categoria, fecha).
+   - Los topes y "me alcanza" se calculan por cuenta, en su propia moneda.
+
+5) JSONBIN
+   - Sigue igual: Mas -> JSONBin. Tus dispositivos siguen enlazados con el mismo codigo CAJA-.
