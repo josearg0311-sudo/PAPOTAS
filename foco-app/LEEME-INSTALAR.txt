@@ -5,6 +5,8 @@ FOCO - publicar en Netlify, instalar y sincronizar con JSONBin
    - Sitio NUEVO: entra a https://app.netlify.com/drop y arrastra la CARPETA completa.
    - ACTUALIZAR: tu sitio -> pestana "Deploys" -> arrastra la carpeta al recuadro de abajo.
    - Importante: arrastra la carpeta con TODOS los archivos, no solo index.html ni el .zip cerrado.
+   - Al abrir FOCO despues de actualizar aparece "Hay una version nueva de FOCO - Actualizar". Tocalo.
+     Tus datos (foco-v1) y tu JSONBin se mantienen: nunca se borran al actualizar.
 
 2) CAMBIAR EL LINK (opcional)
    - Tu sitio -> "Site configuration" -> "Change site name". Ej: foco-jose -> https://foco-jose.netlify.app
@@ -24,18 +26,28 @@ FOCO - publicar en Netlify, instalar y sincronizar con JSONBin
 
 5) SINCRONIZAR CON JSONBIN (varios dispositivos)
    - Primer dispositivo: Mas (tres puntos) -> "Sincronizar con JSONBin" -> pega tu X-Master-Key -> Conectar.
-   - Vuelve a entrar ahi y copia el codigo de enlace (empieza con FOCO-).
-   - Otro dispositivo: Mas -> Sincronizar con JSONBin -> pega el codigo -> Conectar. Lo que ya tenia se junta, no se pierde.
-   - Sincroniza tareas, listas, habitos, tu horario fijo, foco y animo. Si no hay internet, guarda y sube al volver.
-   - El codigo lleva tu llave: no lo compartas.
+   - Vuelve a entrar ahi: veras un codigo (empieza con FOCO2-) y un PIN de 6 digitos.
+   - Otro dispositivo: Mas -> Sincronizar con JSONBin -> pega el codigo, escribe el PIN -> Conectar.
+     Lo que ya tenia ese dispositivo se junta, no se pierde.
+   - El codigo va CIFRADO con el PIN (AES-GCM): sin el PIN no sirve. Envia el codigo por un lado y dicta el PIN.
+     Los codigos antiguos FOCO- siguen funcionando ("Usar codigo clasico").
+   - Dos dispositivos editando a la vez: se combinan los cambios (habitos marcados, horario, listas, minutos de foco).
+     Sin internet, todo queda guardado y se sube al volver la conexion.
+   - Recomendado: en jsonbin.io crea una "Access Key" solo con permiso de leer/actualizar bins y usala en vez de la Master Key.
+   - Limite honesto: la llave queda guardada en ESTE dispositivo (almacenamiento del navegador). Esconderla del todo
+     requiere un servidor intermedio (Netlify Function con la llave como variable de entorno). No se instalo porque
+     cambia como se publica FOCO; se puede agregar despues.
 
 6) RESPALDO
    - Mas -> Respaldo -> "Descargar respaldo". Para recuperar: Mas -> Respaldo -> elige el archivo.
+   - Antes de restaurar, FOCO guarda una copia automatica. Si te equivocaste: "Volver a mis datos de antes de restaurar".
+   - Los respaldos antiguos se siguen pudiendo restaurar.
 
 7) TU HORARIO Y LA AGENDA
    - Agenda -> Dia / Semana / Mes. "Mi horario": clases, trabajo o gym que se repiten cada semana.
    - Escribe: "reunion 10am a 12pm manana", "clase de 8 a 10 el lunes", "gym 7pm por 1 hora".
-   - Exportar: Agenda -> Mi horario -> "Exportar a Google Calendar / iPhone" (.ics).
+   - Exportar: Agenda -> Mi horario -> "Exportar a Google Calendar / iPhone" (.ics). Ahora incluye repeticiones,
+     dias importantes (cada anio), pagos y actividades que terminan despues de medianoche.
 
 8) NUEVO
    - ESCRIBIR MI SEMANA (Hoy -> Atajos, o Agenda -> ✍️): una actividad por linea.
@@ -44,3 +56,32 @@ FOCO - publicar en Netlify, instalar y sincronizar con JSONBin
        20/12 10am a 11am dentista @ Clinica  -> evento
    - DIAS IMPORTANTES: cumpleanos, aniversarios, entregas y feriados de Peru, con cuenta regresiva y aviso un dia antes.
    - PAGOS: escribe "pagar luz 120 soles el 15 cada mes". Mas -> Pagos y vencimientos: por pagar, pagado y vencidos.
+
+9) NOVEDADES DE ESTA VERSION
+   - Hoy de un vistazo: atrasadas, lo que pasa ahora, lo siguiente, choques de horario, habitos pendientes,
+     pagos de los proximos 7 dias y cumpleanos. Las tareas del dia aparecen arriba, sin tanto desplazamiento.
+   - Escritura inteligente con vista previa antes de guardar:
+       "gimnasio de 7 a 8 de la manana", "fiesta de 10 pm a 2 am" (termina al dia siguiente),
+       "estudiar durante dos horas el sabado", "pagar alquiler 800 soles el 31 de cada mes" (en meses cortos: ultimo dia),
+       "dentista el 20/12 de 10 a 11", "revisar correo el 5 de enero".
+   - Fechas que no existen (30/02, "el 31" en noviembre, 29/02 en anio no bisiesto) NO se guardan: FOCO te avisa
+     y te devuelve el texto para corregirlo. Horas invalidas ("a las 25", "13 pm") tambien.
+   - Horas ambiguas ("a las 8") se muestran como "¿20:00? escribe am o pm".
+   - Prioridad: Normal, Importante o Urgente ("urgente" o "!!" al escribir).
+   - Repeticiones sin duplicados: al completar se crea UNA sola siguiente, aunque la completes en dos dispositivos.
+     En el mes se ven las proximas repeticiones (sin crear registros).
+   - Choques de horario: se avisan al escribir y en el formulario; FOCO nunca mueve tus horarios solo.
+   - Modo foco: 15, 25, 50, 90 o los minutos que quieras; la pantalla no se apaga mientras corre (si tu equipo lo permite)
+     y se libera al pausar. Si cierras FOCO durante una sesion, al volver sigue o se registra UNA sola vez.
+     Los minutos se suman a la tarea elegida.
+   - Estadisticas (Mas -> Estadisticas): 7 o 30 dias, cumplimiento, pendientes y atrasadas, actividad de 5 semanas,
+     completadas por lista, cada habito con su % y racha, minutos de foco.
+
+10) RECORDATORIOS: LO QUE SI Y LO QUE NO
+   - Funcionan mientras FOCO esta abierta o recien minimizada. Si abres FOCO tarde, te muestra solo el aviso vigente,
+     una sola vez. Si bloqueaste las notificaciones, FOCO te lo dice y te avisa dentro de la app.
+   - Con FOCO totalmente cerrada NO hay avisos: ningun navegador lo permite solo con la pagina.
+     Para avisos reales con la app cerrada haria falta Web Push: un servidor que envie las notificaciones
+     (por ejemplo Netlify Functions programadas + claves VAPID + guardar tu suscripcion), y en iPhone instalar FOCO
+     en la pantalla de inicio (iOS 16.4 o superior). No se instalo porque requiere ese servidor.
+   - Alternativa sin servidor: exporta la agenda .ics a Google Calendar o al calendario del iPhone; ellos si avisan.

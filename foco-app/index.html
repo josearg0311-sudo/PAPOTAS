@@ -169,6 +169,11 @@ h3.late { color: var(--red); }
 .day .dots { display: flex; gap: 2px; height: 5px; }
 .day .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--sky); }
 .day .dots i.h { background: var(--mint); }
+.day .dots i.e { background: var(--violet, #c3b2ff); } .day .dots i.m { background: var(--amber); } .day .dots i.r { background: transparent; box-shadow: inset 0 0 0 1.5px var(--sky); } .day .dots i.r.m { box-shadow: inset 0 0 0 1.5px var(--amber); }
+.cal-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; font-size: 11.5px; color: var(--muted); }
+.cal-key span { display: inline-flex; align-items: center; gap: 5px; } .cal-key i { width: 7px; height: 7px; border-radius: 50%; background: var(--sky); }
+.cal-key i.e { background: var(--violet, #c3b2ff); } .cal-key i.m { background: var(--amber); } .cal-key i.r { background: transparent; box-shadow: inset 0 0 0 1.5px var(--sky); } .cal-key i.h { background: var(--mint); }
+.day .pv.pay { color: var(--amber); } .day .pv.proj { opacity: .6; font-style: italic; }
 .day.sel .dots i { background: var(--accent-ink); }
 
 /* quick add */
@@ -342,6 +347,41 @@ body { background: radial-gradient(90% 55% at 90% -10%, rgb(var(--acc) / .20), t
 .sync-stat .dot.on { background: var(--mint); box-shadow: 0 0 0 4px rgb(111 227 181 / .18); } .sync-stat .dot.err { background: var(--red); } .sync-stat .dot.local { background: var(--amber); }
 .sync-stat b { font-size: 14px; } .sync-stat small { color: var(--muted); font-weight: 700; font-size: 12.5px; }
 .code-box { font: 700 12px var(--font); padding: 12px; border-radius: 14px; background: var(--raise); border: 1px dashed var(--accent); color: var(--accent); margin: 10px 0 12px; user-select: all; overflow-wrap: anywhere; max-height: 90px; overflow-y: auto; }
+.glance { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -2px -16px 0; padding: 2px 16px 4px; scroll-snap-type: x proximity; }
+.glance::-webkit-scrollbar { display: none; }
+.gl { flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--line); background: var(--raise); color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; max-width: 78vw; }
+.gl b { color: var(--ink); font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
+.gl.bad { border-color: color-mix(in srgb, var(--red) 55%, transparent); background: color-mix(in srgb, var(--red) 12%, transparent); } .gl.bad b { color: var(--red); }
+.gl.warn { border-color: color-mix(in srgb, var(--amber) 55%, transparent); color: var(--amber); }
+.gl.money b { color: var(--amber); }
+.gl.live i { width: 8px; height: 8px; border-radius: 50%; background: #ff4d6d; box-shadow: 0 0 0 0 #ff4d6d88; animation: glPulse 1.8s infinite; }
+@keyframes glPulse { 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .gl.live i { animation: none; } }
+@media (min-width: 960px) { .glance { margin: 0; padding: 0; flex-wrap: wrap; overflow: visible; } }
+.task.urg { border-color: color-mix(in srgb, var(--red) 55%, var(--line)); }
+.task.urg .check { border-color: var(--red); }
+.urg-tag { color: var(--red); font-weight: 800; }
+.task.late .t-title { color: var(--ink); }
+.qa-prev .chip.warn { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
+.qa-prev .chip.bad { color: #ffd1d8; background: color-mix(in srgb, var(--red) 22%, transparent); border-color: color-mix(in srgb, var(--red) 60%, transparent); }
+.qa-prev .chip.urg { color: var(--red); }
+.toast.remind { bottom: auto; top: calc(14px + env(safe-area-inset-top, 0px)); max-width: calc(100vw - 32px); cursor: pointer; }
+.t-mins { display: flex; gap: 8px; align-items: center; width: 100%; } .t-mins .seg { flex: 1; min-width: 0; }
+.t-custom { display: flex; align-items: center; gap: 4px; flex: none; font-size: 13px; color: var(--muted); } .t-custom .in { width: 72px; padding: 9px 8px; text-align: center; }
+.wk-kpis.four { margin-top: 12px; }
+.wk-bars.dense { gap: 2px; } .wk-bars.dense small { font-size: 10px; }
+.heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 250px; }
+.heat small { text-align: center; font-size: 10.5px; font-weight: 800; color: var(--faint); }
+.heat i { aspect-ratio: 1; border-radius: 4px; background: rgb(255 255 255 / .05); }
+.heat i.lv1 { background: color-mix(in srgb, var(--mint) 30%, transparent); } .heat i.lv2 { background: color-mix(in srgb, var(--mint) 52%, transparent); }
+.heat i.lv3 { background: color-mix(in srgb, var(--mint) 75%, transparent); } .heat i.lv4 { background: var(--mint); }
+.heat i.today { outline: 2px solid var(--ink); outline-offset: 1px; }
+.pin-box { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--raise); border: 1px solid var(--line); }
+.pin-box[hidden] { display: none; } .pin-box span { font-size: 12px; font-weight: 800; letter-spacing: .12em; color: var(--muted); }
+.pin-box b { font-size: 26px; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.pin-box small { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+.sync-in .pin-in { flex: 0 0 84px; width: 84px; text-align: center; letter-spacing: .18em; font-variant-numeric: tabular-nums; }
+.linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 .sync-in { display: flex; gap: 8px; } .sync-in .in { flex: 1; min-width: 0; } .sync-in .btn { flex: none; padding: 10px 14px; }
 
 /* ================= themes ================= */
@@ -803,6 +843,16 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
 :root[data-theme="eclipse"] .t3-n, :root[data-theme="eclipse"] .lv-b { background: #16244f; color: #dfe7ff; box-shadow: inset 0 0 0 1px rgb(150 175 240 / .3); }
 :root[data-theme="eclipse"] .load i, :root[data-theme="eclipse"] .lv-bar i { background: linear-gradient(90deg, #2c4aa8, #5b7fd8); }
 :root[data-theme="eclipse"] .gap { border-color: rgb(120 150 230 / .4); background: rgb(40 60 130 / .14); }
+/* phones: the day card stops taking the whole first screen */
+@media (max-width: 479px) {
+  .dayhead.orbit { gap: 4px 14px !important; padding: 14px 16px !important; border-radius: 26px !important; }
+  .dayhead.orbit .ring { width: 76px !important; height: 76px !important; }
+  .or-clock { font-size: 32px !important; margin: 0 0 2px; }
+  .dayhead.orbit .pills { flex-wrap: wrap; gap: 4px; } .dayhead.orbit .pill { font-size: 11.5px; padding: 3px 8px; }
+  .dayhead.orbit .rib-wrap { margin-top: 6px; }
+  .ribbon { height: 46px !important; }
+  .hello span { gap: 6px; }
+}
 </style>
 </head>
 <body>
@@ -892,7 +942,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const t = today(), d = parseYmd(dateStr), diff = Math.round((d - parseYmd(t)) / 864e5);
     if (diff === 0) return "Hoy"; if (diff === 1) return "Mañana"; if (diff === -1) return "Ayer";
     if (diff > 1 && diff < 7) return DAYS[d.getDay()].replace(/^./, (c) => c.toUpperCase());
-    return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
+    return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}${d.getFullYear() !== new Date().getFullYear() ? " " + d.getFullYear() : ""}`;
   }
   const ICON = {
     pagos: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18M16 15h2"/><path d="M7 6V4.5h10V6"/>',
@@ -936,24 +986,31 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   const timeTxt = (x) => x.time ? (x.end ? `${x.time}–${x.end}` : x.time) : "";
   // ---------- quick-add parser ----------
   const REP_LABEL = { diaria: "Cada día", laborables: "Lun a vie", semanal: "Cada semana", mensual: "Cada mes" };
-  function nextDue(d, rep) {
+  const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
+  const validYmd = (y, m, d) => m >= 0 && m < 12 && d >= 1 && d <= daysIn(y, m);
+  function nextDue(d, rep, rday) {
     const x = parseYmd(d || today());
     if (rep === "diaria") return ymd(addDays(x, 1));
     if (rep === "semanal") return ymd(addDays(x, 7));
     if (rep === "laborables") { let y = addDays(x, 1); while (y.getDay() === 0 || y.getDay() === 6) y = addDays(y, 1); return ymd(y); }
-    if (rep === "mensual") { const day = x.getDate(); const n = new Date(x.getFullYear(), x.getMonth() + 1, 1); const last = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate(); return ymd(new Date(n.getFullYear(), n.getMonth(), Math.min(day, last))); }
+    if (rep === "mensual") { const day = rday || x.getDate(); const n = new Date(x.getFullYear(), x.getMonth() + 1, 1); return ymd(new Date(n.getFullYear(), n.getMonth(), Math.min(day, daysIn(n.getFullYear(), n.getMonth())))); }
     return null;
   }
   function parseQuick(text, baseDay) {
     let t = " " + text + " ";
     const out = { title: "", due: null, time: null, prio: false, list: null, listNew: null, rep: "" };
+    const MES = { enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5, julio: 6, agosto: 7, septiembre: 8, setiembre: 8, octubre: 9, noviembre: 10, diciembre: 11 };
+    const bad = (m) => { if (!out.bad) out.bad = m; };
     const now = new Date();
     const take = (re, fn) => { const m = t.match(re); if (m) { fn(m); t = t.replace(re, " "); } };
-    take(/\s(!+|importante|urgente)\s/i, () => { out.prio = true; });
+    take(/\s(!!+|urgente)\s/i, () => { out.prio = true; out.urg = true; });
+    take(/\s(!|importante)\s/i, () => { out.prio = true; });
     take(/\s(?:de\s+lunes\s+a\s+viernes|entre\s+semana|d[ií]as\s+laborables)\s/i, () => { out.rep = "laborables"; });
     if (!out.rep) take(/\s(?:cada\s+d[ií]a|todos\s+los\s+d[ií]as|diari[oa]mente|diari[oa])\s/i, () => { out.rep = "diaria"; });
     if (!out.rep) take(/\s(?:cada\s+semana|semanal(?:mente)?|todas\s+las\s+semanas)\s/i, () => { out.rep = "semanal"; });
-    if (!out.rep) take(/\s(?:cada\s+mes|mensual(?:mente)?|todos\s+los\s+meses)\s/i, () => { out.rep = "mensual"; });
+    if (!out.rep) take(/\s(?:de\s+)?(?:cada\s+mes|mensual(?:mente)?|todos\s+los\s+meses)\s/i, () => { out.rep = "mensual"; });
+    // "de la mañana", "por la tarde", "en la noche": the part of the day decides am/pm (and is never the date "mañana")
+    take(/\s(?:de|en|por)\s+la\s+(mañana|manana|tarde|noche|madrugada)(?=\s)/i, (m) => { out.part = /^ma|madr/i.test(m[1]) ? "am" : "pm"; });
     take(/\s#([\p{L}\p{N}_-]+)/u, (m) => {
       const q = norm(m[1]);
       const hit = lists.find((l) => norm(l.name) === q) || lists.find((l) => norm(l.name).startsWith(q));
@@ -967,23 +1024,28 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     { const re = /\s(de\s+|desde\s+las\s+|desde\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|h|hrs)?\s*(?:a|-|–|hasta)\s*(?:las\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|h|hrs)?(?=\s)/i, mm = t.match(re);
       if (mm && (mm[1] || mm[3] || mm[4] || mm[6] || mm[7]) && !/^\s*(kilos?|kg|veces|personas|horas|dias|días|litros|unidades)\b/i.test(t.slice(mm.index + mm[0].length))) take(re, (m) => {
       let h1 = +m[2], h2 = +m[5]; const mi1 = m[3] ? +m[3] : 0, mi2 = m[6] ? +m[6] : 0;
-      const a1 = (m[4] || "").toLowerCase(), a2 = (m[7] || "").toLowerCase();
+      let a1 = (m[4] || "").toLowerCase(), a2 = (m[7] || "").toLowerCase();
+      if (out.part && !/^[ap]/.test(a1) && !/^[ap]/.test(a2)) { a2 = out.part; if (!(out.part === "pm" && h1 > h2 && h1 < 12)) a1 = out.part; }
       const fix = (h, a) => { if (a.startsWith("p") && h < 12) return h + 12; if (a.startsWith("a") && h === 12) return 0; return h; };
       h2 = fix(h2, a2); h1 = fix(h1, a1);
       if (!a1 && !a1.length && a2.startsWith("p") && h1 + 12 < h2 + (mi2 ? 1 : 0)) h1 += 12;
-      if (!a1 && !a2 && !/h/.test((m[4] || "") + (m[7] || ""))) { if (h1 >= 1 && h1 <= 7) h1 += 12; if (h2 <= h1 && h2 + 12 < 24) h2 += 12; }
-      if (h2 * 60 + mi2 <= h1 * 60 + mi1 && h2 + 12 < 24) h2 += 12;
-      if (h1 < 24 && h2 < 24 && mi1 < 60 && mi2 < 60 && h2 * 60 + mi2 > h1 * 60 + mi1) { out.time = `${pad(h1)}:${pad(mi1)}`; out.end = `${pad(h2)}:${pad(mi2)}`; }
+      if (!a1 && !a2 && !/h/.test((m[4] || "") + (m[7] || ""))) { if (h1 >= 1 && h1 <= 7) h1 += 12; if (h2 <= h1 && h2 + 12 < 24 && h2 + 12 > h1) h2 += 12; }
+      if (h2 * 60 + mi2 <= h1 * 60 + mi1 && !a2 && h2 < 12 && (h2 + 12) * 60 + mi2 > h1 * 60 + mi1) h2 += 12;
+      if (h1 > 23 || h2 > 23 || mi1 > 59 || mi2 > 59) bad(`${m[0].trim()} no es un horario válido`);
+      else if (h2 * 60 + mi2 === h1 * 60 + mi1) bad("La hora de inicio y fin son iguales");
+      else { out.time = `${pad(h1)}:${pad(mi1)}`; out.end = `${pad(h2)}:${pad(mi2)}`; if (h2 * 60 + mi2 < h1 * 60 + mi1) out.night = true; }
     }); }
     take(/\s(?:por|durante)\s+(\d+(?:[.,]5)?)\s*(h|hr|hrs|hora|horas|min|mins|minutos)(?=\s)/i, (m) => { const n = parseFloat(m[1].replace(",", ".")); out.dur = /^m/i.test(m[2]) ? Math.round(n) : Math.round(n * 60); });
-    if (!out.dur) take(/\s(?:por|durante)\s+(media\s+hora|una\s+hora|1h30|1\s*h\s*30)(?=\s)/i, (m) => { const v = norm(m[1]); out.dur = v.startsWith("media") ? 30 : v.startsWith("una") ? 60 : 90; });
+    if (!out.dur) take(/\s(?:por|durante)\s+(media\s+hora|una\s+hora\s+y\s+media|una\s+hora|1h30|1\s*h\s*30)(?=\s)/i, (m) => { const v = norm(m[1]); out.dur = v.startsWith("media") ? 30 : /y media/.test(v) ? 90 : v.startsWith("una") ? 60 : 90; });
+    if (!out.dur) take(/\s(?:por|durante)\s+(un|una|dos|tres|cuatro|cinco|seis|siete|ocho)\s+(horas?|minutos?)(\s+y\s+media)?(?=\s)/i, (m) => { const N = { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8 }[norm(m[1])]; out.dur = /^h/i.test(m[2]) ? N * 60 + (m[3] ? 30 : 0) : N; });
     if (!out.time) take(/\s(?:a las\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|hrs?|h)(?=\s)/i, (m) => {
       let h = +m[1]; const mi = m[2] ? +m[2] : 0; const ap = (m[3] || "").toLowerCase();
+      if (/^[ap]/.test(ap) && (h < 1 || h > 12)) return bad(`${m[0].trim()} no es una hora válida`);
       if (ap.startsWith("p") && h < 12) h += 12; if (ap.startsWith("a") && h === 12) h = 0;
-      if (h < 24 && mi < 60) out.time = `${pad(h)}:${pad(mi)}`;
+      if (h < 24 && mi < 60) out.time = `${pad(h)}:${pad(mi)}`; else bad(`${m[0].trim()} no es una hora válida`);
     });
-    if (!out.time) take(/\s(?:a las\s+)?(\d{1,2}):(\d{2})(?=\s)/i, (m) => { if (+m[1] < 24 && +m[2] < 60) out.time = `${pad(+m[1])}:${m[2]}`; });
-    if (!out.time) take(/\sa las\s+(\d{1,2})(?:\s+(?:de la|en la|por la)\s+(mañana|tarde|noche))?(?=\s)/i, (m) => { let h = +m[1]; const part = (m[2] || "").toLowerCase(); if (part === "mañana") { if (h === 12) h = 0; } else if (part) { if (h < 12) h += 12; } else { if (h >= 1 && h <= 7) h += 12; else if (h >= 8 && h <= 11) out.ambig = true; } if (h < 24) out.time = `${pad(h)}:00`; });
+    if (!out.time) take(/\s(?:a las\s+)?(\d{1,2}):(\d{2})(?=\s)/i, (m) => { let h = +m[1]; if (out.part === "pm" && h < 12) h += 12; if (out.part === "am" && h === 12) h = 0; if (h < 24 && +m[2] < 60) out.time = `${pad(h)}:${m[2]}`; else bad(`${m[1]}:${m[2]} no es una hora válida`); });
+    if (!out.time) take(/\sa las\s+(\d{1,2})(?:\s+(?:de la|en la|por la)\s+(mañana|tarde|noche))?(?=\s)/i, (m) => { let h = +m[1]; const part = (m[2] || (out.part === "am" ? "mañana" : out.part === "pm" ? "tarde" : "")).toLowerCase(); if (h > 23) return bad(`"a las ${h}" no es una hora válida`); if (part === "mañana") { if (h === 12) h = 0; } else if (part) { if (h < 12) h += 12; } else { if (h >= 1 && h <= 7) h += 12; else if (h >= 8 && h <= 11) out.ambig = true; } if (h < 24) out.time = `${pad(h)}:00`; });
     take(/\spasado\s+mañana\s/i, () => { out.due = ymd(addDays(now, 2)); });
     if (!out.due) take(/\smañana\s/i, () => { out.due = ymd(addDays(now, 1)); });
     if (!out.due) take(/\shoy\s/i, () => { out.due = ymd(now); });
@@ -992,24 +1054,42 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       const want = DAYS.findIndex((d) => norm(d) === norm(m[2]));
       let diff = (want - now.getDay() + 7) % 7; if (diff === 0 && !/^este/i.test(m[1] || "")) diff = 7; out.due = ymd(addDays(now, diff));
     });
-    if (!out.due) take(/\s(?:el\s+|para\s+el\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s/i, (m) => {
-      const d = +m[1], mo = +m[2] - 1; let y = m[3] ? +m[3] : now.getFullYear(); if (y < 100) y += 2000;
-      let dt = new Date(y, mo, d); if (!m[3] && dt < parseYmd(today())) dt = new Date(y + 1, mo, d);
-      if (dt.getDate() === d) out.due = ymd(dt);
+    const fullDate = (d, mo, y, explicitYear, label) => {
+      if (mo < 0 || mo > 11) return bad(`${label}: el mes no existe`);
+      if (!explicitYear) { y = now.getFullYear(); if (validYmd(y, mo, d) && ymd(new Date(y, mo, d)) < today()) y++; }
+      if (!validYmd(y, mo, d)) {
+        if (!explicitYear && d === 29 && mo === 1) { let yy = y; while (!validYmd(yy, 1, 29)) yy++; return bad(`El 29 de febrero no existe en ${y}. El próximo es en ${yy}`); }
+        return bad(`El ${d} de ${MONTHS[mo]}${explicitYear ? " de " + y : ""} no existe (${MONTHS[mo]} tiene ${daysIn(y, mo)} días)`);
+      }
+      out.due = ymd(new Date(y, mo, d)); if (out.rep === "mensual") out.rday = d;
+    };
+    if (!out.due) take(/\s(?:el\s+|para\s+el\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=\s)/i, (m) => { let y = m[3] ? +m[3] : 0; if (y && y < 100) y += 2000; fullDate(+m[1], +m[2] - 1, y, !!m[3], m[0].trim()); });
+    if (!out.due) take(/\s(?:el\s+|para\s+el\s+)?(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+(?:de|del)\s+(\d{4}))?(?=\s)/i, (m) => fullDate(+m[1], MES[norm(m[2])], m[3] ? +m[3] : 0, !!m[3], m[0].trim()));
+    if (!out.due) take(/\s(?:el\s+|cada\s+)(\d{1,2})(?:\s+de)?(?=\s)/i, (m) => {
+      const d = +m[1]; if (d < 1 || d > 31) return bad(`No existe el día ${d}`);
+      let y = now.getFullYear(), mo = now.getMonth();
+      if (out.rep === "mensual") {
+        // "el 31 de cada mes": every month on its 31st, or its last day when it has fewer
+        out.rday = d; let c = new Date(y, mo, Math.min(d, daysIn(y, mo)));
+        if (ymd(c) < today()) c = new Date(y, mo + 1, Math.min(d, daysIn(y, mo + 1)));
+        out.due = ymd(c); return;
+      }
+      if (d < now.getDate()) { mo++; if (mo > 11) { mo = 0; y++; } }
+      if (!validYmd(y, mo, d)) return bad(`${cap1(MONTHS[mo])} no tiene día ${d} (tiene ${daysIn(y, mo)} días)`);
+      out.due = ymd(new Date(y, mo, d));
     });
-    if (!out.due) take(/\s(?:el\s+)(\d{1,2})\s/i, (m) => {
-      const d = +m[1]; let dt = new Date(now.getFullYear(), now.getMonth(), d);
-      if (dt < parseYmd(today())) dt = new Date(now.getFullYear(), now.getMonth() + 1, d);
-      if (d >= 1 && d <= 31) out.due = ymd(dt);
-    });
+    if (out.rep === "mensual" && out.due && !out.rday) out.rday = parseYmd(out.due).getDate();
     let auto = false;
     if ((out.time || out.rep) && !out.due) { out.due = baseDay || ymd(now); auto = true; }
     const nowHM = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
     // "a las 8" said in the evening means 8pm when 8am already passed today
-    if (out.ambig && out.time && out.due === ymd(now) && out.time <= nowHM) { const h = +out.time.slice(0, 2) + 12; if (h < 24) out.time = `${pad(h)}:${out.time.slice(3)}`; }
-    delete out.ambig;
-    if (out.time && out.dur && !out.end) out.end = fromMin(toMin(out.time) + out.dur);
-    delete out.dur;
+    if (out.ambig && out.time && out.due === ymd(now) && out.time <= nowHM) { const h = +out.time.slice(0, 2) + 12; if (h < 24) out.time = `${pad(h)}:${out.time.slice(3)}`; out.guess = true; }
+    else if (out.ambig) out.guess = true;
+    delete out.ambig; delete out.part;
+    if (out.time && out.dur && !out.end) { const e = toMin(out.time) + out.dur; out.end = fromMin(e % 1440); if (e >= 1440) out.night = true; }
+    if (out.time || out.end) delete out.dur;
+    // "gimnasio de 7 a 8" written at 10am: today's 7am already passed, so it is tomorrow's (the preview shows it)
+    if (auto && !out.rep && out.time && out.due === ymd(now) && !baseDay && out.time < nowHM && !(out.end && out.end > nowHM)) out.due = ymd(addDays(now, 1));
     if (out.rep && out.due) {
       // a repeating task created after its time today starts on the next occurrence
       if (auto && out.time && out.due === ymd(now) && out.time <= nowHM) out.due = nextDue(out.due, out.rep === "mensual" || out.rep === "semanal" ? "diaria" : out.rep);
@@ -1030,8 +1110,9 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (!doneOn(h, t)) d = addDays(d, -1);
     for (let i = 0; i < 400; i++) {
       const s = ymd(d);
+      // days before the habit was created only count when they were marked (filled in afterwards)
+      if (h.created && s < h.created.slice(0, 10) && !doneOn(h, s)) break;
       if (isScheduled(h, s)) { if (doneOn(h, s)) n++; else break; }
-      if (h.created && s < h.created) break;
       d = addDays(d, -1);
     }
     return n;
@@ -1044,7 +1125,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const total = due.length + hs.length, done = tDone + hDone;
     return { due, hs, tDone, hDone, total, done, pct: total ? Math.round((done / total) * 100) : 0, focus: focusLog[t] || 0 };
   }
-  const sortTasks = (a, b) => (a.done - b.done) || ((b.prio ? 1 : 0) - (a.prio ? 1 : 0)) || (a.due || "9999").localeCompare(b.due || "9999") || (a.time || "99").localeCompare(b.time || "99") || (a.created || 0) - (b.created || 0);
+  const sortTasks = (a, b) => (a.done - b.done) || ((b.urg ? 1 : 0) - (a.urg ? 1 : 0)) || ((b.prio ? 1 : 0) - (a.prio ? 1 : 0)) || (a.due || "9999").localeCompare(b.due || "9999") || (a.time || "99").localeCompare(b.time || "99") || (a.created || 0) - (b.created || 0);
 
   // ---------- render pieces ----------
   function taskRow(x) {
@@ -1054,12 +1135,15 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const meta = [
       x.due ? `<span class="${late ? "late" : ""}">${late ? "⚠ " : ""}${esc(nice(x.due))}${x.time ? " · " + esc(timeTxt(x)) : ""}</span>` : "",
       L ? `<span class="tag" style="--lc:${L.color}"><i></i>${esc(L.emoji)} ${esc(L.name)}</span>` : "",
-      x.rep ? `<span>🔁 ${esc(REP_LABEL[x.rep])}</span>` : "",
+      x.urg && !x.done ? `<span class="urg-tag">Urgente</span>` : "",
+      x.rep ? `<span>🔁 ${esc(REP_LABEL[x.rep])}${x.rep === "mensual" && x.rday ? " · día " + x.rday : ""}</span>` : "",
+      x.dur && !x.time ? `<span>⏱ ${esc(durTxt(x.dur))}</span>` : "",
+      x.fmin ? `<span>🎯 ${esc(durTxt(x.fmin))} de foco</span>` : "",
       (x.sub || []).length ? `<span>☑ ${subsDone}/${x.sub.length}</span>` : "",
       x.notes ? `<span>📝</span>` : "",
       x.monto ? `<span class="money${x.done ? " paid" : ""}">💰 ${esc(money(x.monto, x.moneda))}${x.done ? " · pagado" : ""}</span>` : "",
     ].filter(Boolean).join("");
-    return `<div class="task${x.done ? " done" : ""}${x.prio ? " prio" : ""}" data-task="${esc(x.id)}"${view === "agenda" && !x.done ? ' draggable="true"' : ""} style="--lc:${L ? L.color : "var(--mint)"}">
+    return `<div class="task${x.done ? " done" : ""}${x.prio ? " prio" : ""}${x.urg && !x.done ? " urg" : ""}${late ? " late" : ""}" data-task="${esc(x.id)}"${view === "agenda" && !x.done ? ' draggable="true"' : ""} style="--lc:${L ? L.color : "var(--mint)"}">
       <button class="check" type="button" data-toggle="${esc(x.id)}" aria-label="${x.done ? "Marcar como pendiente" : "Completar"}: ${esc(x.title)}">${svgI("check", 3)}</button>
       <button class="t-body" type="button" data-edit="${esc(x.id)}"><span class="t-title">${esc(x.title)}</span>${meta ? `<span class="t-meta">${meta}</span>` : ""}</button>
       <button class="star" type="button" data-prio="${esc(x.id)}" aria-label="Prioridad">${svgI("star", 1.8)}</button></div>`;
@@ -1091,6 +1175,25 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     return `<svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="${r}"/><circle class="val" cx="50" cy="50" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - pct / 100)).toFixed(1)}"/></svg>`;
   }
 
+  // everything important today in one line of chips, each one opens where it is handled
+  function glance() {
+    const t = today(), nowM = new Date().getHours() * 60 + new Date().getMinutes(), out = [];
+    const late = tasks.filter((x) => !x.done && x.due && x.due < t).length;
+    if (late) out.push(`<button type="button" class="gl bad" data-jump="late"><b>${late}</b> atrasada${late === 1 ? "" : "s"}</button>`);
+    const ev = eventsOn(t).filter((e) => !e.done), cur = ev.find((e) => e.s <= nowM && e.e > nowM), nx = ev.find((e) => e.s > nowM);
+    if (cur) out.push(`<button type="button" class="gl live" data-goag="dia"><i></i>Ahora: <b>${esc(cur.title)}</b></button>`);
+    if (nx) out.push(`<button type="button" class="gl" data-goag="dia">Luego: <b>${fromMin(nx.s)} ${esc(nx.title)}</b></button>`);
+    const clash = ev.filter((e) => e.cols > 1 && e.e > nowM).length;
+    if (clash) out.push(`<button type="button" class="gl warn" data-goag="dia">⚠ <b>${clash}</b> se cruzan</button>`);
+    const hp = habits.filter((h) => isScheduled(h, t) && !doneOn(h, t)).length;
+    if (hp) out.push(`<button type="button" class="gl" data-jump="habits">● <b>${hp}</b> hábito${hp === 1 ? "" : "s"} por hacer</button>`);
+    const wk = ymd(addDays(new Date(), 7)), pay = tasks.filter((x) => x.monto && !x.done && x.due && x.due <= wk), sum = {};
+    for (const x of pay) sum[x.moneda] = (sum[x.moneda] || 0) + x.monto;
+    if (pay.length) out.push(`<button type="button" class="gl money" data-pagos="1">💰 <b>${esc(sumTxt(sum))}</b> por pagar en 7 días</button>`);
+    const d1 = upcomingDias(2, 1); for (const x of d1) out.push(`<button type="button" class="gl" data-dia="${esc(x.id)}">${KIND[x.kind] ? KIND[x.kind][0] : "⭐"} ${daysTo(x.on) ? "Mañana" : "Hoy"}: <b>${esc(x.title)}</b></button>`);
+    const f = focusLog[t] || 0; if (f) out.push(`<button type="button" class="gl" data-focus="1">🎯 <b>${durTxt(f)}</b> de foco</button>`);
+    return out.length ? `<div class="glance" role="list" aria-label="Hoy de un vistazo">${out.join("")}</div>` : "";
+  }
   // ---------- views ----------
   function viewHoy() {
     const S = todayStats(), t = today(), d = new Date();
@@ -1107,15 +1210,16 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
         <div class="dayinfo"><span class="date">${cap1(DAYS[d.getDay()])} ${d.getDate()} de ${MONTHS[d.getMonth()]}</span><b class="or-clock" id="orClock">${clockTxt()}</b><span class="msg">${esc(msg)}</span>
         <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div>
         ${(() => { const L = xpInfo(); return `<button class="lvl" type="button" data-progress="1" aria-label="Nivel ${L.lvl}, ver tu progreso"><span class="lv-b">Nv ${L.lvl}</span><span class="lv-bar"><i style="width:${L.pct}%"></i></span><span class="lv-t">${esc(L.title)}</span></button>`; })()}</div>${ribbon(t)}</div>
+      ${glance()}
       ${topCard()}
-      <div class="bento-grid">${nextUpCard()}${diasCard()}${pagosCard()}</div>
-      ${moodRow()}
-      ${todaySchedule()}
-      ${habits.length ? `<section style="display:grid;gap:10px"><h3>Hábitos de hoy</h3>${S.hs.length ? `<div class="hab-strip">${S.hs.map(habitBubble).join("")}</div>` : `<p class="muted" style="margin:0;font-size:13.5px">Hoy no toca ningún hábito. Descansa 😌</p>`}</section>`
-        : `<section class="card"><h3>Empieza un hábito</h3><p class="muted" style="margin:8px 0 10px;font-size:14px">Toca uno para agregarlo, o crea el tuyo.</p><div class="seg">${[["💧", "Tomar agua"], ["📖", "Leer 20 min"], ["🏃", "Ejercicio"], ["🧘", "Meditar"], ["📵", "Sin celular antes de dormir"]].map(([e, n]) => `<button type="button" data-quickhab="${esc(e)}|${esc(n)}">${e} ${esc(n)}</button>`).join("")}<button type="button" data-newhab="1">+ Otro</button></div></section>`}
-      <div class="duo"><button class="focus-card" type="button" data-focus="1"><span class="fi">${svgI("timer")}</span><span><b>Modo foco</b><small>${S.focus ? `Hoy llevas ${S.focus} min concentrado` : "25 minutos sin distracciones"}</small></span><span class="go">Empezar</span></button><button class="pick-btn" type="button" data-pick="1"><span class="dice">🎲</span>Elige por mí</button></div>
-      ${taskBlock("Atrasadas", late, "late")}
+      ${taskBlock("Atrasadas", late, "late").replace('<section class="tasks">', '<section class="tasks" id="secLate">')}
       ${todays.length ? todayBlock(todays) : (!late.length ? `<section class="card empty">No tienes tareas para hoy.<br>Escribe abajo, por ejemplo <b>“comprar pan mañana 8am #compras”</b>.</section>` : "")}
+      ${todaySchedule()}
+      <div class="bento-grid">${nextUpCard()}${diasCard()}${pagosCard()}</div>
+      ${habits.length ? `<section style="display:grid;gap:10px" id="secHabits"><h3>Hábitos de hoy</h3>${S.hs.length ? `<div class="hab-strip">${S.hs.map(habitBubble).join("")}</div>` : `<p class="muted" style="margin:0;font-size:13.5px">Hoy no toca ningún hábito. Descansa 😌</p>`}</section>`
+        : `<section class="card"><h3>Empieza un hábito</h3><p class="muted" style="margin:8px 0 10px;font-size:14px">Toca uno para agregarlo, o crea el tuyo.</p><div class="seg">${[["💧", "Tomar agua"], ["📖", "Leer 20 min"], ["🏃", "Ejercicio"], ["🧘", "Meditar"], ["📵", "Sin celular antes de dormir"]].map(([e, n]) => `<button type="button" data-quickhab="${esc(e)}|${esc(n)}">${e} ${esc(n)}</button>`).join("")}<button type="button" data-newhab="1">+ Otro</button></div></section>`}
+      ${moodRow()}
+      <div class="duo"><button class="focus-card" type="button" data-focus="1"><span class="fi">${svgI("timer")}</span><span><b>Modo foco</b><small>${S.focus ? `Hoy llevas ${S.focus} min concentrado` : "25 minutos sin distracciones"}</small></span><span class="go">Empezar</span></button><button class="pick-btn" type="button" data-pick="1"><span class="dice">🎲</span>Elige por mí</button></div>
       ${taskBlock("Próximos días", soon)}
       ${taskBlock("Importantes sin fecha", nodate)}
     </div>`;
@@ -1265,7 +1369,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   }
   function sectionsSheet() {
     openSheet("Secciones", `<div class="sec-grid">${SECTIONS.map(([k, n]) => `<button type="button" class="sec-tile" data-view="${k}" data-sec="${k}"><span class="st-ic">${svgI(k, 1.9)}</span><b>${n}</b><small>${esc(secPreview(k))}</small></button>`).join("")}</div>
-      <div class="sec-grid two"><button type="button" class="sec-tile mini" data-bulk="1">✍️ <b>Escribir mi semana</b></button><button type="button" class="sec-tile mini" data-horario="1">🗓 <b>Mi horario</b></button><button type="button" class="sec-tile mini" data-more="week">📊 <b>Tu semana</b></button><button type="button" class="sec-tile mini" data-more="theme">🎨 <b>Apariencia</b></button></div>`);
+      <div class="sec-grid two"><button type="button" class="sec-tile mini" data-bulk="1">✍️ <b>Escribir mi semana</b></button><button type="button" class="sec-tile mini" data-horario="1">🗓 <b>Mi horario</b></button><button type="button" class="sec-tile mini" data-more="week">📊 <b>Estadísticas</b></button><button type="button" class="sec-tile mini" data-more="theme">🎨 <b>Apariencia</b></button></div>`);
   }
   // ---------- command palette (Ctrl/⌘+K or the center button) ----------
   function paletteSheet() {
@@ -1453,8 +1557,12 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   // ---------- schedule (blocks + timed tasks) ----------
   const blocksOn = (dstr) => blocks.filter((b) => b.days.includes(parseYmd(dstr).getDay()) && !(b.skip || []).includes(dstr) && (!b.from || dstr >= b.from) && (!b.until || dstr <= b.until));
   function eventsOn(dstr) {
-    const ev = blocksOn(dstr).map((b) => ({ kind: "b", id: b.id, title: b.title, s: toMin(b.start), e: toMin(b.end), color: b.color, place: b.place }));
-    for (const x of tasks) if (x.due === dstr && x.time) { const s0 = toMin(x.time); ev.push({ kind: "t", id: x.id, title: x.title, s: s0, e: x.end ? toMin(x.end) : s0 + 45, open: !x.end, color: x.list ? listColor(x.list) : "var(--accent)", done: x.done, prio: x.prio, place: x.place || "" }); }
+    const prev = ymd(addDays(parseYmd(dstr), -1));
+    const B = (b, cont) => { const s0 = toMin(b.start), e0 = toMin(b.end), over = e0 < s0; return { kind: "b", id: b.id, title: b.title, s: cont ? 0 : s0, e: cont ? e0 : over ? 1440 : e0, endTxt: over && !cont ? b.end : "", cont, color: b.color, place: b.place }; };
+    const ev = blocksOn(dstr).map((b) => B(b, false));
+    for (const b of blocksOn(prev)) if (toMin(b.end) < toMin(b.start)) ev.push(B(b, true));
+    const T = (x, cont) => { const s0 = toMin(x.time), e0 = x.end ? toMin(x.end) : null, over = e0 != null && e0 < s0; return { kind: "t", id: x.id, title: x.title, s: cont ? 0 : s0, e: cont ? e0 : e0 == null ? Math.min(s0 + 45, 1440) : over ? 1440 : e0, endTxt: over && !cont ? x.end : "", cont, open: !x.end, color: x.list ? listColor(x.list) : "var(--accent)", done: x.done, prio: x.prio, place: x.place || "" }; };
+    for (const x of tasks) { if (x.due === dstr && x.time) ev.push(T(x, false)); else if (x.due === prev && x.time && x.end && x.end < x.time) ev.push(T(x, true)); }
     ev.sort((a, b) => a.s - b.s || b.e - a.e);
     // side-by-side columns for overlaps
     let group = [], gEnd = -1;
@@ -1465,11 +1573,11 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   }
   function clashWith(x) {
     if (!x || !x.due || !x.time) return null;
-    const s0 = toMin(x.time), e0 = x.end ? toMin(x.end) : s0 + 30;
+    const s0 = toMin(x.time), e0 = x.end ? (toMin(x.end) <= s0 ? 1440 : toMin(x.end)) : s0 + 30;
     const bare = (id) => String(id).replace(/^t_/, "");
     return eventsOn(x.due).find((e) => !(e.kind === "t" && bare(e.id) === bare(x.id)) && !e.done && e.s < e0 && e.e > s0) || null;
   }
-  const clashTxt = (x) => { const c = clashWith(x); return c ? ` · ⚠ choca con ${c.title} (${fromMin(c.s)}${c.open ? "" : "–" + fromMin(c.e)})` : ""; };
+  const clashTxt = (x) => { const c = clashWith(x); return c ? ` · ⚠ choca con ${c.title} (${fromMin(c.s)}${c.open ? "" : "–" + (c.endTxt || fromMin(c.e))})` : ""; };
   function busyInfo(dstr) {
     const ev = eventsOn(dstr).filter((e) => !e.done), lo = 8 * 60, hi = 22 * 60; let busy = 0, cur = lo; const gaps = [];
     for (const e of [...ev].sort((a, b) => a.s - b.s)) { const s0 = Math.max(e.s, lo), e0 = Math.min(e.e, hi); if (e0 <= s0) continue; if (s0 > cur) gaps.push([cur, s0]); if (e0 > cur) { busy += e0 - Math.max(s0, cur); cur = e0; } }
@@ -1489,7 +1597,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       ${all.map(([d, ev]) => `<div class="tl-col${d === t ? " today" : ""}${d < t ? " past" : ""}" data-day="${d}" data-h0="${h0}" style="height:${H}px">${ev.map((e) => {
         const top = ((e.s - h0 * 60) / 60) * hp, ht = Math.max(((e.e - e.s) / 60) * hp - 3, 24), small = ht < 44;
         const past = d < t || (d === t && e.e <= nowM), now = d === t && e.s <= nowM && e.e > nowM;
-        return `<button type="button" class="ev ${e.kind === "b" ? "blk" : "tsk"}${e.done ? " done" : ""}${past ? " past" : ""}${now ? " now" : ""}${small ? " small" : ""}${e.open ? " open" : ""}" ${e.kind === "b" ? `data-blk="${esc(e.id)}" data-bday="${d}"` : `data-ev="${esc(e.id)}"`} style="top:${top.toFixed(1)}px;height:${ht.toFixed(1)}px;left:calc(${e.col} * 100% / ${e.cols} + 2px);width:calc(100% / ${e.cols} - 4px);--ec:${e.color}"><b>${e.kind === "t" ? (e.done ? "✓ " : e.prio ? "★ " : "") : ""}${esc(e.title)}</b><small>${fromMin(e.s)}${e.open ? "" : "–" + fromMin(e.e)}${e.place ? " · " + esc(e.place) : ""}</small></button>`;
+        return `<button type="button" class="ev ${e.kind === "b" ? "blk" : "tsk"}${e.done ? " done" : ""}${past ? " past" : ""}${now ? " now" : ""}${small ? " small" : ""}${e.open ? " open" : ""}" ${e.kind === "b" ? `data-blk="${esc(e.id)}" data-bday="${d}"` : `data-ev="${esc(e.id)}"`} style="top:${top.toFixed(1)}px;height:${ht.toFixed(1)}px;left:calc(${e.col} * 100% / ${e.cols} + 2px);width:calc(100% / ${e.cols} - 4px);--ec:${e.color}"><b>${e.kind === "t" ? (e.done ? "✓ " : e.prio ? "★ " : "") : ""}${esc(e.title)}</b><small>${e.cont ? "hasta " + fromMin(e.e) + " · viene de ayer" : fromMin(e.s) + (e.open ? "" : "–" + (e.endTxt || fromMin(e.e)))}${e.place ? " · " + esc(e.place) : ""}</small></button>`;
       }).join("")}${d === t && nowM >= h0 * 60 ? `<div class="tl-now" style="top:${(((nowM - h0 * 60) / 60) * hp).toFixed(1)}px"><span>${fromMin(nowM)}</span></div>` : ""}${agSlot && agSlot.due === d ? `<div class="tl-slot" style="top:${(((toMin(agSlot.time) - h0 * 60) / 60) * hp).toFixed(1)}px;height:${hp - 3}px">+ ${agSlot.time}–${agSlot.end}</div>` : ""}</div>`).join("")}
     </div></div>`;
   }
@@ -1533,17 +1641,24 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const escI = (v) => String(v || "").replace(/[\\,;]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
     const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
     const BYDAY = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"], L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FOCO//ES", "CALSCALE:GREGORIAN", "X-WR-CALNAME:FOCO"];
+    const endDay = (d, s0, e0) => (e0 <= s0 ? ymd(addDays(parseYmd(d), 1)) : d);
+    let n = 0;
     for (const b of blocks) {
-      if (!b.days.length) continue;
-      let d = new Date(); while (!b.days.includes(d.getDay())) d = addDays(d, 1);
-      const day = ymd(d);
-      L.push("BEGIN:VEVENT", `UID:${b.id}@foco`, `DTSTAMP:${stamp}`, `DTSTART:${z(day, b.start)}`, `DTEND:${z(day, b.end)}`, `RRULE:FREQ=WEEKLY;BYDAY=${b.days.map((x) => BYDAY[x]).join(",")}`, `SUMMARY:${escI(b.title)}`, ...(b.place ? [`LOCATION:${escI(b.place)}`] : []), "END:VEVENT");
+      if (!b.days.length || (b.until && b.until < today())) continue;
+      let d = parseYmd(b.from && b.from > today() ? b.from : today()); while (!b.days.includes(d.getDay())) d = addDays(d, 1);
+      const day = ymd(d); n++;
+      L.push("BEGIN:VEVENT", `UID:${b.id}@foco`, `DTSTAMP:${stamp}`, `DTSTART:${z(day, b.start)}`, `DTEND:${z(endDay(day, b.start, b.end), b.end)}`, `RRULE:FREQ=WEEKLY;BYDAY=${b.days.map((x) => BYDAY[x]).join(",")}${b.until ? ";UNTIL=" + b.until.replace(/-/g, "") + "T235959" : ""}`, ...(b.skip || []).filter((k) => k >= today()).map((k) => `EXDATE:${z(k, b.start)}`), `SUMMARY:${escI(b.title)}`, ...(b.place ? [`LOCATION:${escI(b.place)}`] : []), "END:VEVENT");
     }
-    let n = blocks.length;
+    const RR = (x) => !x.rep ? [] : [`RRULE:${x.rep === "diaria" ? "FREQ=DAILY" : x.rep === "laborables" ? "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR" : x.rep === "semanal" ? "FREQ=WEEKLY" : `FREQ=MONTHLY;BYMONTHDAY=${(x.rday || +x.due.slice(8)) >= 31 ? -1 : x.rday || +x.due.slice(8)}`}`];
     for (const x of tasks) {
-      if (x.done || !x.due || x.due < today()) continue; n++;
-      if (x.time) L.push("BEGIN:VEVENT", `UID:${x.id}@foco`, `DTSTAMP:${stamp}`, `DTSTART:${z(x.due, x.time)}`, `DTEND:${z(x.due, x.end || fromMin(toMin(x.time) + 30))}`, `SUMMARY:${escI(x.title)}`, ...(x.notes ? [`DESCRIPTION:${escI(x.notes)}`] : []), "END:VEVENT");
-      else L.push("BEGIN:VEVENT", `UID:${x.id}@foco`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${x.due.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${ymd(addDays(parseYmd(x.due), 1)).replace(/-/g, "")}`, `SUMMARY:${escI(x.title)}`, "END:VEVENT");
+      if (x.done || !x.due || (x.due < today() && !x.rep)) continue; n++;
+      const desc = [x.monto ? "Pago: " + money(x.monto, x.moneda) : "", x.notes || ""].filter(Boolean).join("\n");
+      if (x.time) L.push("BEGIN:VEVENT", `UID:${x.id}@foco`, `DTSTAMP:${stamp}`, `DTSTART:${z(x.due, x.time)}`, `DTEND:${z(x.end ? endDay(x.due, x.time, x.end) : x.due, x.end || fromMin(Math.min(toMin(x.time) + 30, 1439)))}`, ...RR(x), `SUMMARY:${escI((x.monto ? "💰 " : "") + x.title)}`, ...(x.place ? [`LOCATION:${escI(x.place)}`] : []), ...(desc ? [`DESCRIPTION:${escI(desc)}`] : []), "END:VEVENT");
+      else L.push("BEGIN:VEVENT", `UID:${x.id}@foco`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${x.due.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${ymd(addDays(parseYmd(x.due), 1)).replace(/-/g, "")}`, ...RR(x), `SUMMARY:${escI((x.monto ? "💰 " : "") + x.title)}`, ...(desc ? [`DESCRIPTION:${escI(desc)}`] : []), "END:VEVENT");
+    }
+    for (const x of dias) {
+      if (!x.yearly && x.date < today()) continue; n++;
+      L.push("BEGIN:VEVENT", `UID:${x.id}@foco-dias`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${x.date.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${ymd(addDays(parseYmd(x.date), 1)).replace(/-/g, "")}`, ...(x.yearly ? [`RRULE:FREQ=YEARLY`] : []), `SUMMARY:${escI((KIND[x.kind] ? KIND[x.kind][0] + " " : "") + x.title)}`, "TRANSP:TRANSPARENT", "END:VEVENT");
     }
     L.push("END:VCALENDAR");
     return { text: L.join("\r\n") + "\r\n", n };
@@ -1588,8 +1703,8 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       $("evD").addEventListener("change", wqSync); wqSync();
       const upd = () => {
         const d = $("evD").value, rep = segVal(root, "evr") || "", s0 = $("evS").value, e0 = $("evE").value;
-        const dd = d ? parseYmd(d) : null, clash = d && s0 ? clashWith({ id: "_new", due: d, time: s0, end: e0 > s0 ? e0 : null }) : null;
-        $("evWhen").innerHTML = dd ? `📅 ${cap1(DAYS[dd.getDay()])} ${dd.getDate()} de ${MONTHS[dd.getMonth()]}${s0 ? ` · ${s0}${e0 > s0 ? "–" + e0 + ` (${durTxt(toMin(e0) - toMin(s0))})` : ""}` : ""}${rep === "dias" ? " · cada semana en los días marcados" : rep ? " · " + REP_LABEL[rep].toLowerCase() : " · solo ese día"}${clash ? `<br><span class="warn">⚠ Choca con ${esc(clash.title)} (${fromMin(clash.s)}–${fromMin(clash.e)})</span>` : ""}` : "";
+        const dd = d ? parseYmd(d) : null, clash = d && s0 ? clashWith({ id: "_new", due: d, time: s0, end: e0 && e0 !== s0 ? e0 : null }) : null;
+        $("evWhen").innerHTML = dd ? `📅 ${cap1(DAYS[dd.getDay()])} ${dd.getDate()} de ${MONTHS[dd.getMonth()]}${s0 ? ` · ${s0}${e0 && e0 !== s0 ? "–" + e0 + ` (${durTxt((toMin(e0) - toMin(s0) + 1440) % 1440)})${e0 < s0 ? " · termina al día siguiente 🌙" : ""}` : ""}` : ""}${rep === "dias" ? " · cada semana en los días marcados" : rep ? " · " + REP_LABEL[rep].toLowerCase() : " · solo ese día"}${clash ? `<br><span class="warn">⚠ Choca con ${esc(clash.title)} (${fromMin(clash.s)}–${clash.endTxt || fromMin(clash.e)}). Se guardará igual; tú decides si mueves algo.</span>` : ""}` : "";
       };
       bindSeg(root, "evr", false, (v) => { $("evDays").hidden = v !== "dias"; $("evUntilRow").hidden = v !== "dias"; if (v === "dias") { const w = parseYmd($("evD").value || today()).getDay(); if (!segVals(root, "evdays").length) root.querySelector(`[data-seg="evdays"] [data-v="${w}"]`).setAttribute("aria-pressed", "true"); } upd(); });
       root.querySelector(".durs").addEventListener("click", (e) => { const b = e.target.closest("[data-dur]"); if (!b) return; if (!$("evS").value) $("evS").value = time; $("evE").value = fromMin(Math.min(toMin($("evS").value) + +b.dataset.dur, 24 * 60 - 1)); buzz(6); upd(); });
@@ -1602,7 +1717,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
         const title = $("evT").value.trim(), d = $("evD").value, s0 = $("evS").value, e0 = $("evE").value, rep = segVal(root, "evr") || "";
         if (!title) { $("evT").focus(); $("evMsg").textContent = "Escribe qué es."; return; }
         if (!d && rep) { $("evMsg").textContent = "Para repetir, elige una fecha de inicio."; return; }
-        if (s0 && e0 && e0 <= s0) { $("evMsg").textContent = "La hora de fin tiene que ser después del inicio."; return; }
+        if (s0 && e0 && e0 === s0) { $("evMsg").textContent = "La hora de fin no puede ser igual a la de inicio."; return; }
         const remind = +(segVal(root, "evrm") || 10), list = segVal(root, "evl") || null, place = $("evP").value.trim();
         if (rep === "dias") {
           const days = segVals(root, "evdays").map(Number); if (!days.length) { $("evMsg").textContent = "Marca al menos un día."; return; }
@@ -1653,7 +1768,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       root.querySelectorAll("[data-unskip]").forEach((u) => u.addEventListener("click", async () => { await store.setBlocks(blocks.map((x) => (x.id === id ? { ...x, skip: (x.skip || []).filter((d) => d !== u.dataset.unskip) } : x))); toast("Día reactivado ✓"); blockSheet(id, onDay); }));
       $("bkSave").onclick = async () => {
         const title = $("bkT").value.trim(), days = segVals(root, "bdays").map(Number), start = $("bkS").value, end = $("bkE").value;
-        if (!title) { $("bkT").focus(); return; } if (!days.length) { $("bkMsg").textContent = "Elige al menos un día."; return; } if (!start || !end || end <= start) { $("bkMsg").textContent = "La hora de fin tiene que ser después del inicio."; return; }
+        if (!title) { $("bkT").focus(); return; } if (!days.length) { $("bkMsg").textContent = "Elige al menos un día."; return; } if (!start || !end || end === start) { $("bkMsg").textContent = "La hora de fin tiene que ser después del inicio."; return; }
         const from = $("bkF").value || "", until = $("bkU").value || "";
         if (from && until && until < from) { $("bkMsg").textContent = "La fecha final tiene que ser después de la inicial."; return; }
         const item = { id: id || uid("b"), title: cap1(title), days, start, end, place: $("bkP").value.trim(), color, skip: (b.skip || []), from, until };
@@ -1661,6 +1776,16 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       };
       if ($("bkDel")) { let armed = false; $("bkDel").onclick = async () => { if (!armed) { armed = true; $("bkDel").textContent = "¿Seguro? Toca otra vez"; return; } await store.setBlocks(blocks.filter((x) => x.id !== id)); toast("Eliminado de tu horario"); horarioSheet(); }; }
     });
+  }
+  // where a repeating task will fall (shown in the month, never saved: no duplicates)
+  function repHits(x, d) {
+    if (!x.rep || x.done || !x.due || d <= x.due) return false;
+    const D = parseYmd(d), wd = D.getDay();
+    if (x.rep === "diaria") return true;
+    if (x.rep === "laborables") return wd > 0 && wd < 6;
+    if (x.rep === "semanal") return wd === parseYmd(x.due).getDay();
+    if (x.rep === "mensual") { const want = x.rday || +x.due.slice(8); return D.getDate() === Math.min(want, daysIn(D.getFullYear(), D.getMonth())); }
+    return false;
   }
   function viewMes() {
     const y = calMonth.getFullYear(), m = calMonth.getMonth(), t = today();
@@ -1675,10 +1800,12 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       <div class="ag-cal">
       ${agToolbar()}
       <p class="ag-sub">${monthPend ? `${monthPend} tarea${monthPend === 1 ? "" : "s"} pendiente${monthPend === 1 ? "" : "s"} este mes` : "Nada pendiente este mes"}<span class="ag-tip"> · Arrastra una tarea a otro día para moverla</span></p>
+      <p class="cal-key"><span><i></i>Tarea</span><span><i class="e"></i>Con hora</span><span><i class="m"></i>Pago</span><span><i class="r"></i>Se repite</span><span><i class="h"></i>Hábito hecho</span></p>
       <div class="cal">${WEEK_ORDER.map((d) => `<span class="dn">${DAY1[d]}</span>`).join("")}${cells.map((d) => {
         const s2 = ymd(d), list = tasks.filter((x) => x.due === s2 && !x.done).sort(sortTasks), n = list.length, hd = habits.some((h) => doneOn(h, s2));
-        const pv = list.slice(0, 2).map((x) => `<span class="pv" style="--lc:${listColor(x.list)}">${x.time ? `<em>${esc(x.time)}</em> ` : ""}${esc(x.title)}</span>`).join("") + (n > 2 ? `<span class="pv more">+${n - 2} más</span>` : "");
-        return `<button class="day${d.getMonth() !== m ? " other" : ""}${s2 === t ? " today" : ""}${s2 === calSel ? " sel" : ""}${s2 < t ? " past" : ""}" type="button" data-sel="${s2}" style="--load:${Math.min(n, 4)}" aria-label="${d.getDate()} de ${MONTHS[d.getMonth()]}${n ? `, ${n} tareas` : ""}"><span class="dnum">${d.getDate()}${diasOn(s2).length ? `<i class="dmark" title="${esc(diasOn(s2).map((x) => x.title).join(", "))}">${KIND[diasOn(s2)[0].kind] ? KIND[diasOn(s2)[0].kind][0] : "⭐"}</i>` : ""}</span><span class="dots">${n ? `<i></i>`.repeat(Math.min(n, 3)) : ""}${hd ? `<i class="h"></i>` : ""}</span><span class="pvs">${pv}</span></button>`;
+        const proj = d.getMonth() === m ? tasks.filter((x) => repHits(x, s2)) : [];
+        const pv = list.slice(0, 2).map((x) => `<span class="pv${x.monto ? " pay" : ""}" style="--lc:${x.monto ? "var(--amber)" : listColor(x.list)}">${x.time ? `<em>${esc(x.time)}</em> ` : ""}${x.monto ? "💰 " : ""}${esc(x.title)}</span>`).join("") + proj.slice(0, Math.max(0, 2 - n)).map((x) => `<span class="pv proj" style="--lc:${x.monto ? "var(--amber)" : listColor(x.list)}">↻ ${esc(x.title)}</span>`).join("") + (n > 2 ? `<span class="pv more">+${n - 2} más</span>` : "");
+        return `<button class="day${d.getMonth() !== m ? " other" : ""}${s2 === t ? " today" : ""}${s2 === calSel ? " sel" : ""}${s2 < t ? " past" : ""}" type="button" data-sel="${s2}" style="--load:${Math.min(n, 4)}" aria-label="${d.getDate()} de ${MONTHS[d.getMonth()]}${n ? `, ${n} tareas` : ""}"><span class="dnum">${d.getDate()}${diasOn(s2).length ? `<i class="dmark" title="${esc(diasOn(s2).map((x) => x.title).join(", "))}">${KIND[diasOn(s2)[0].kind] ? KIND[diasOn(s2)[0].kind][0] : "⭐"}</i>` : ""}</span><span class="dots">${list.slice(0, 3).map((x) => `<i class="${x.monto ? "m" : x.time ? "e" : ""}"></i>`).join("")}${proj.length && n < 3 ? `<i class="r${proj.some((x) => x.monto) ? " m" : ""}"></i>` : ""}${hd ? `<i class="h"></i>` : ""}</span><span class="pvs">${pv}</span></button>`;
       }).join("")}</div></div>
       <div class="ag-day">
       <section class="tasks"><h3>${cap1(DAYS[sd.getDay()])} ${sd.getDate()} de ${MONTHS[sd.getMonth()]}<span class="n">${dayTasks.length}</span><button class="lnk" type="button" data-dayview="${calSel}">Ver horario →</button></h3>
@@ -1743,12 +1870,21 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (L) chips.push(`<span class="chip l" style="--lc:${L.color}">${esc(L.emoji)} ${esc(L.name)}</span>`);
     if (p.listNew) chips.push(`<span class="chip l">＋ lista nueva “${esc(p.listNew)}”</span>`);
     if (p.prio) chips.push(`<span class="chip p">★ Importante</span>`);
-    if (p.rep) chips.push(`<span class="chip d">🔁 ${esc(REP_LABEL[p.rep])}</span>`);
+    if (p.urg) chips[chips.length - 1] = `<span class="chip p urg">🔥 Urgente</span>`;
+    if (p.rep) chips.push(`<span class="chip d">🔁 ${esc(REP_LABEL[p.rep])}${p.rep === "mensual" && p.rday ? " · día " + p.rday + (p.rday > 28 ? " (o el último)" : "") : ""}</span>`);
+    if (p.night) chips.push(`<span class="chip d">🌙 Termina al día siguiente</span>`);
+    if (p.dur) chips.push(`<span class="chip d">⏱ ${esc(durTxt(p.dur))}</span>`);
+    if (p.guess && p.time) chips.push(`<span class="chip warn">¿${esc(p.time)}? Escribe am o pm para estar seguros</span>`);
     if (p.monto) chips.push(`<span class="chip m">💰 ${esc(money(p.monto, p.moneda))}</span>`);
+    const cx = (due || (sl && sl.due)) && (p.time || sl) ? clashWith({ id: "_new", due: (sl && sl.due) || due, time: p.time || sl.time, end: p.time ? p.end : sl.end }) : null;
+    if (cx) chips.push(`<span class="chip warn">⚠ Choca con ${esc(cx.title)} (${fromMin(cx.s)}${cx.open ? "" : "–" + (cx.endTxt || fromMin(cx.e))})</span>`);
+    if (p.bad) chips.unshift(`<span class="chip bad">⚠ ${esc(p.bad)}</span>`);
     box.innerHTML = chips.join("");
   }
   async function quickAdd(text) {
     const p = parseQuick(text, view === "agenda" ? calSel : null);
+    // never save a date or hour that does not exist: give the text back to fix it
+    if (p.bad) { $("qaIn").value = text; preview(); buzz([30, 40, 30]); return toast(`⚠ ${p.bad}. Corrígelo y envía otra vez.`); }
     if (!p.title) return toast("Escribe qué tienes que hacer.");
     let list = p.list || (view === "listas" && openList && !String(openList).startsWith("@") ? openList : null);
     if (!p.due && view === "listas" && openList === "@hoy") p.due = today();
@@ -1757,7 +1893,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (p.listNew) { const L = { id: uid("l"), name: p.listNew, emoji: "📝", color: COLORS[lists.length % COLORS.length] }; await saveLists([...lists, L]); list = L.id; }
     const due = p.due || (view === "agenda" ? calSel : (view === "hoy" && !list ? today() : null));
     const sl = !p.time && agSlot && view === "agenda" ? agSlot : null;
-    const x = { id: uid("t"), title: p.title, list, monto: p.monto || null, moneda: p.moneda || "PEN", due: sl ? sl.due : due, time: sl ? sl.time : p.time, end: sl ? sl.end : p.end || null, prio: p.prio, rep: p.rep, done: false, created: Date.now(), notes: "", sub: [] };
+    const x = { id: uid("t"), title: p.title, list, monto: p.monto || null, moneda: p.moneda || "PEN", due: sl ? sl.due : due, time: sl ? sl.time : p.time, end: sl ? sl.end : p.end || null, prio: p.prio, urg: !!p.urg, rep: p.rep, rday: p.rday || null, dur: p.dur || null, done: false, created: Date.now(), notes: "", sub: [] };
     agSlot = null;
     await store.setTask(x); buzz(8);
     const cl = clashTxt(x);
@@ -1772,9 +1908,15 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (done && el) { const r = el.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2, 14); buzz(15); }
     let spawned = null;
     if (done && x.rep && !x.next) {
-      // repeating task: create the next one right away
-      spawned = { ...x, id: uid("t"), due: nextDue(x.due, x.rep), done: false, doneAt: null, created: Date.now(), sub: (x.sub || []).map((s) => ({ t: s.t, d: false })), next: null };
-      await store.setTask(spawned);
+      // repeating task: create the next one right away. Its id comes from the series and the date,
+      // so two devices completing the same task offline produce the same next task, never two.
+      const bare = (i) => String(i).replace(/^t_/, ""), series = x.series || bare(x.id);
+      let nd = nextDue(x.due || today(), x.rep, x.rday);
+      // a late habit-like task jumps to today or later; a payment keeps every month it owes
+      if (!x.monto) { let guard = 0; while (nd && nd < today() && guard++ < 400) nd = nextDue(nd, x.rep, x.rday); }
+      const sid = series + "-" + nd.replace(/-/g, ""), have = tasks.find((t) => bare(t.id) === sid);
+      spawned = have || { ...x, id: sid, series, due: nd, done: false, doneAt: null, created: Date.now(), sub: (x.sub || []).map((s) => ({ t: s.t, d: false })), next: null, fmin: 0, top: null, status: "" };
+      if (!have) await store.setTask(spawned);
     }
     if (!done && x.next) { const n = tasks.find((t) => t.id === x.next || t.id === "t_" + x.next); if (n && !n.done) await store.delTask(n.id); }
     await store.setTask({ ...x, done, doneAt: done ? new Date().toISOString() : null, next: spawned ? spawned.id : done ? x.next : null });
@@ -1798,12 +1940,12 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (on) { buzz(15); if (el) { const r = el.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2, 18); } const s = streak({ ...h, log }); if (s > 1 && day === today()) toast(`🔥 ¡${s} días seguidos con ${h.name}!`); }
   }
   async function saveLists(next) { lists = next; await store.setLists(next); }
-  function toast(text, undo) {
+  function toast(text, undo, ms = 3200) {
     document.querySelectorAll(".toast").forEach((t) => t.remove()); clearTimeout(undoT);
     const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status");
     const sp = document.createElement("span"); sp.textContent = text; t.append(sp);
     if (undo) { const b = document.createElement("button"); b.type = "button"; b.textContent = "Deshacer"; b.onclick = () => { undo(); t.remove(); }; t.append(b); }
-    document.body.append(t); undoT = setTimeout(() => t.remove(), 3200);
+    document.body.append(t); undoT = setTimeout(() => t.remove(), ms); if (ms > 3200) { t.classList.add("remind"); t.onclick = (e) => { if (!e.target.closest("button")) t.remove(); }; }
   }
   function confetti(x, y, n = 16) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -1926,7 +2068,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       const el = document.querySelector(`.task[data-task="${CSS.escape(id)}"] .check`);
       if (k === "done") return toggleTask(id, el);
       if (k === "tom") return postpone(id);
-      if (k === "prio") { buzz(6); return store.setTask({ ...cur, prio: !cur.prio }); }
+      if (k === "prio") { buzz(6); return store.setTask({ ...cur, prio: !cur.prio, urg: false }); }
       if (k === "foc") { timer.task = id; return focusSheet(); }
       if (k === "edit") return editTask(id);
       if (k === "dup") { const base = cur.due && cur.due >= today() ? cur.due : today(); const nd = ymd(addDays(parseYmd(base), 1)); const copy = { ...cur, id: uid("t"), due: nd, done: false, doneAt: null, next: null, rep: "", created: Date.now(), sub: (cur.sub || []).map((s2) => ({ t: s2.t, d: false })) }; await store.setTask(copy); buzz(10); return toast(`Duplicada para ${nice(nd).toLowerCase()}${clashTxt(copy)}`); }
@@ -1994,7 +2136,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
         <div class="seg durs" style="margin-top:6px">${[[30, "30 min"], [60, "1 h"], [90, "1 h 30"], [120, "2 h"], [180, "3 h"]].map(([m, l]) => `<button type="button" data-dur="${m}">${l}</button>`).join("")}</div></div>
       <details class="more-opts"${x.list || x.prio || x.rep || (x.sub || []).length || x.monto || x.place || x.notes || (x.remind ?? 10) !== 10 ? " open" : ""}><summary>Más opciones <small>lista · prioridad · repetir · pasos · pago · notas</small></summary>
       <div class="field"><span class="lbl">Lista</span>${segBtns("list", [["", "Ninguna"], ...lists.map((L) => [L.id, `${L.emoji} ${esc(L.name)}`])], x.list || "")}</div>
-      <div class="field"><span class="lbl">Prioridad</span>${segBtns("prio", [["0", "Normal"], ["1", "★ Importante"]], x.prio ? "1" : "0")}</div>
+      <div class="field"><span class="lbl">Prioridad</span>${segBtns("prio", [["0", "Normal"], ["1", "★ Importante"], ["2", "🔥 Urgente"]], x.urg ? "2" : x.prio ? "1" : "0")}</div>
       <div class="field"><span class="lbl">Repetir</span>${segBtns("rep", [["", "No"], ["diaria", "Cada día"], ["laborables", "Lun a vie"], ["semanal", "Cada semana"], ["mensual", "Cada mes"]], x.rep || "")}</div>
       <div class="field"><span class="lbl">Pasos</span><div class="subs" id="etSubs">${subsHtml()}</div><input class="in" id="etSubIn" placeholder="Agregar un paso y Enter"></div>
       <div class="field"><span class="lbl">Monto (si es un pago)</span><div class="row2"><input class="in" id="etMonto" type="number" inputmode="decimal" step="0.01" min="0" value="${x.monto || ""}" placeholder="Ej: 120"><select class="in" id="etMon"><option value="PEN"${x.moneda !== "USD" ? " selected" : ""}>S/ soles</option><option value="USD"${x.moneda === "USD" ? " selected" : ""}>US$ dólares</option></select></div></div>
@@ -2016,10 +2158,10 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       $("etSave").onclick = async () => {
         const title = $("etTitle").value.trim(); if (!title) { $("etTitle").focus(); return; }
         const time = $("etTime").value || null; let due = $("etDate").value || null; if (time && !due) due = today();
-        if (time && $("etEnd").value && $("etEnd").value <= time) { $("etEnd").focus(); toast("La hora de fin tiene que ser después del inicio"); return; }
+        if (time && $("etEnd").value && $("etEnd").value === time) { $("etEnd").focus(); toast("La hora de fin no puede ser igual a la de inicio"); return; }
         let end = time && $("etEnd").value ? $("etEnd").value : null;
         const rep = segVal(root, "rep") || ""; if (rep && !due) due = today();
-        await store.setTask({ ...x, title, due, time, end, list: segVal(root, "list") || null, prio: segVal(root, "prio") === "1", rep, monto: parseFloat($("etMonto").value) > 0 ? Math.round(parseFloat($("etMonto").value) * 100) / 100 : null, moneda: $("etMon").value, place: $("etPlace").value.trim(), remind: +(segVal(root, "rem") ?? 10), notes: $("etNotes").value.trim(), sub });
+        await store.setTask({ ...x, title, due, time, end, list: segVal(root, "list") || null, prio: segVal(root, "prio") !== "0", urg: segVal(root, "prio") === "2", rep, rday: rep === "mensual" ? (x.rep === "mensual" && x.rday ? x.rday : due ? parseYmd(due).getDate() : null) : null, monto: parseFloat($("etMonto").value) > 0 ? Math.round(parseFloat($("etMonto").value) * 100) / 100 : null, moneda: $("etMon").value, place: $("etPlace").value.trim(), remind: +(segVal(root, "rem") ?? 10), notes: $("etNotes").value.trim(), sub });
         closeSheet(); toast("Guardado ✓");
       };
       $("etDel").onclick = async () => { const copy = { ...x }; await store.delTask(x.id); closeSheet(); toast("Tarea eliminada", () => store.setTask(copy)); };
@@ -2087,8 +2229,10 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   }
 
   // ---------- "Tu semana" ----------
-  function weekSheet() {
-    const days = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i - 6));
+  function weekSheet(range) {
+    range = range || ls.get("foco-stats", "semana"); if (range !== "mes") range = "semana"; ls.set("foco-stats", range);
+    const N = range === "mes" ? 30 : 7, from = ymd(addDays(new Date(), -(N - 1)));
+    const days = Array.from({ length: N }, (_, i) => addDays(new Date(), i - (N - 1)));
     const rows = days.map((d) => {
       const s = ymd(d);
       const done = tasks.filter((x) => x.done && (x.doneAt || "").slice(0, 10) === s).length;
@@ -2100,18 +2244,34 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const totT = rows.reduce((a, r) => a + r.done, 0), totF = rows.reduce((a, r) => a + r.focus, 0);
     const hps = rows.filter((r) => r.hp != null), hAvg = hps.length ? Math.round(hps.reduce((a, r) => a + r.hp, 0) / hps.length) : null;
     const best = habits.map((h) => [h, streak(h)]).sort((a, b) => b[1] - a[1])[0];
-    const bars = (key, max, cls, fmtV) => `<div class="wk-bars">${rows.map((r) => `<div class="wk-col${r.s === today() ? " today" : ""}"><span class="wk-v">${r[key] ? fmtV(r[key]) : ""}</span><i class="${cls}" style="height:${Math.max(4, (r[key] / max) * 100)}%"></i><small>${DAY1[r.d.getDay()]}</small></div>`).join("")}</div>`;
-    openSheet("Tu semana", `
-      <div class="wk-kpis"><div><b>${totT}</b><small>tareas hechas</small></div><div><b>${totF}</b><small>min de foco</small></div><div><b>${hAvg == null ? "—" : hAvg + "%"}</b><small>hábitos cumplidos</small></div></div>
+    const lab = (r, i) => (N === 7 ? DAY1[r.d.getDay()] : i % 5 === 4 || i === 0 ? r.d.getDate() : "");
+    const bars = (key, max, cls, fmtV) => `<div class="wk-bars${N > 7 ? " dense" : ""}">${rows.map((r, i) => `<div class="wk-col${r.s === today() ? " today" : ""}"><span class="wk-v">${r[key] && N === 7 ? fmtV(r[key]) : ""}</span><i class="${cls}" style="height:${Math.max(4, (r[key] / max) * 100)}%" title="${r.s}: ${r[key]}"></i><small>${lab(r, i)}</small></div>`).join("")}</div>`;
+    // completion: tasks that were due in the period (up to today) and how many got done
+    const dueIn = tasks.filter((x) => x.due && x.due >= from && x.due <= today()), doneIn = dueIn.filter((x) => x.done).length;
+    const cPct = dueIn.length ? Math.round((doneIn / dueIn.length) * 100) : null;
+    const pendNow = tasks.filter((x) => !x.done).length, lateNow = tasks.filter((x) => !x.done && x.due && x.due < today()).length;
+    const byList = {}; for (const x of tasks) if (x.done && (x.doneAt || "").slice(0, 10) >= from) { const L = listOf(x.list), k = L ? `${L.emoji} ${L.name}` : x.monto ? "💰 Pagos" : "Sin lista"; byList[k] = byList[k] || { n: 0, c: L ? L.color : x.monto ? "var(--amber)" : "var(--line-2)" }; byList[k].n++; }
+    const listRows = Object.entries(byList).sort((a, b) => b[1].n - a[1].n).slice(0, 6), lmx = listRows.length ? listRows[0][1].n : 1;
+    // the last 5 weeks of activity (tasks done + habits done), Monday first
+    const heat = (() => { const end = parseYmd(today()), start = addDays(end, -((end.getDay() + 6) % 7) - 28), cells = [];
+      for (let d = start; d <= end; d = addDays(d, 1)) { const k = ymd(d), v = tasks.filter((x) => x.done && (x.doneAt || "").slice(0, 10) === k).length + habits.filter((h) => doneOn(h, k)).length; cells.push([k, v]); }
+      const mx = Math.max(1, ...cells.map((c) => c[1])); return `<div class="heat">${["L", "M", "X", "J", "V", "S", "D"].map((x) => `<small>${x}</small>`).join("")}${cells.map(([k, v]) => `<i class="lv${v ? Math.min(4, Math.ceil((v / mx) * 4)) : 0}${k === today() ? " today" : ""}" title="${k}: ${v}"></i>`).join("")}</div>`; })();
+    const habRows = habits.map((h) => { const sch = rows.filter((r) => isScheduled(h, r.s) && (!h.created || h.created <= r.s)), dn = sch.filter((r) => doneOn(h, r.s)).length; return [h, sch.length ? Math.round((dn / sch.length) * 100) : null, streak(h)]; }).filter((x) => x[1] != null);
+    openSheet("Estadísticas", `${segBtns("range", [["semana", "Últimos 7 días"], ["mes", "Últimos 30 días"]], range)}
+      <div class="wk-kpis four"><div><b>${cPct == null ? "—" : cPct + "%"}</b><small>cumplimiento${dueIn.length ? ` (${doneIn}/${dueIn.length})` : ""}</small></div><div><b>${pendNow}</b><small>pendientes${lateNow ? ` · ${lateNow} atrasada${lateNow === 1 ? "" : "s"}` : ""}</small></div></div>
+      <div class="wk-kpis"><div><b>${totT}</b><small>tareas hechas</small></div><div><b>${totF >= 60 ? durTxt(totF) : totF}</b><small>${totF >= 60 ? "de foco" : "min de foco"}</small></div><div><b>${hAvg == null ? "—" : hAvg + "%"}</b><small>hábitos cumplidos</small></div></div>
+      <h4 class="sheet-sub">Actividad (5 semanas)</h4>${heat}
+      ${listRows.length ? `<h4 class="sheet-sub">Completadas por lista</h4><div class="hrs">${listRows.map(([k, v]) => `<div class="hr-row" style="--ec:${v.c}"><span>${esc(k)}</span><i style="width:${Math.max(6, (v.n / lmx) * 100)}%"></i><b>${v.n}</b></div>`).join("")}</div>` : ""}
+      ${habRows.length ? `<h4 class="sheet-sub">Cada hábito</h4><div class="hrs">${habRows.map(([h, pc, st]) => `<div class="hr-row" style="--ec:${esc(h.color)}"><span>${esc(h.emoji)} ${esc(h.name)}</span><i style="width:${Math.max(6, pc)}%"></i><b>${pc}%${st ? ` · 🔥${st}` : ""}</b></div>`).join("")}</div>` : ""}
       ${(() => { const wk = weekDays(today()), per = {}; for (const d of wk) for (const e of eventsOn(d)) { const k = e.kind === "b" ? e.title : (listOf((tasks.find((x) => x.id === e.id) || {}).list) || { name: "Eventos" }).name; per[k] = per[k] || { m: 0, c: e.color }; if (!e.open) per[k].m += e.e - e.s; }
         const rowsH = Object.entries(per).filter(([, v]) => v.m).sort((a, b) => b[1].m - a[1].m).slice(0, 6), mx = rowsH.length ? rowsH[0][1].m : 1;
         return rowsH.length ? `<h4 class="sheet-sub">Tu tiempo esta semana (agenda)</h4><div class="hrs">${rowsH.map(([k, v]) => `<div class="hr-row" style="--ec:${v.c}"><span>${esc(k)}</span><i style="width:${Math.max(6, (v.m / mx) * 100)}%"></i><b>${durTxt(v.m)}</b></div>`).join("")}</div>` : ""; })()}
-      <h4 class="sheet-sub">Tareas completadas</h4>${bars("done", maxT, "t", (v) => v)}
+      <h4 class="sheet-sub">Tareas completadas por día</h4>${bars("done", maxT, "t", (v) => v)}
       <h4 class="sheet-sub">Minutos de foco</h4>${bars("focus", maxF, "f", (v) => v)}
       ${habits.length ? `<h4 class="sheet-sub">Hábitos por día</h4><div class="wk-bars">${rows.map((r) => `<div class="wk-col${r.s === today() ? " today" : ""}"><span class="wk-v">${r.hp == null ? "" : r.hp + "%"}</span><i class="h" style="height:${r.hp == null ? 4 : Math.max(4, r.hp)}%"></i><small>${DAY1[r.d.getDay()]}</small></div>`).join("")}</div>` : ""}
       ${Object.keys(moodLog).length ? `<h4 class="sheet-sub">Ánimo</h4><div class="wk-mood">${rows.map((r) => `<div>${moodLog[r.s] ? MOODS[moodLog[r.s] - 1][0] : `<span style="opacity:.25">·</span>`}<small>${DAY1[r.d.getDay()]}</small></div>`).join("")}</div>` : ""}
       ${best && best[1] ? `<div class="wk-best">🔥 Tu mejor racha ahora: <b>${esc(best[0].emoji)} ${esc(best[0].name)} · ${best[1]} día${best[1] === 1 ? "" : "s"}</b></div>` : ""}
-      <p class="muted" style="font-size:13px;margin:12px 0 0">${totT >= 10 ? "Semana muy productiva. ¡Sigue así!" : totT ? "Cada tarea cuenta. Vas avanzando." : "Esta semana recién empieza: completa tu primera tarea."}</p>`);
+      <p class="muted" style="font-size:13px;margin:12px 0 0">${totT >= (N === 7 ? 10 : 40) ? "Muy productivo. ¡Sigue así!" : totT ? "Cada tarea cuenta. Vas avanzando." : "Completa tu primera tarea para ver tus números."}</p>`, () => bindSeg($("sheetBody"), "range", false, (v) => weekSheet(v)));
   }
   function moreSheet() {
     const inst = !standalone() ? `<button class="more-row" type="button" data-more="install"><span class="mi">⬇</span><span><b>Instalar FOCO</b><small>Tenla como app en tu pantalla de inicio</small></span></button>` : "";
@@ -2121,7 +2281,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       <button class="more-row" type="button" data-pagos="1"><span class="mi">💰</span><span><b>Pagos y vencimientos</b><small>Lo que debes pagar este mes</small></span></button>
       <button class="more-row" type="button" data-more="horario"><span class="mi">🗓</span><span><b>Mi horario</b><small>Clases, trabajo y actividades fijas de la semana</small></span></button>
       <button class="more-row" type="button" data-more="search"><span class="mi">${svgI("search")}</span><span><b>Buscar</b><small>Encuentra cualquier tarea, nota o hábito</small></span></button>
-      <button class="more-row" type="button" data-more="notif"><span class="mi">${svgI("bell")}</span><span><b>Recordatorios ${notifOn ? "· activados" : ""}</b><small>${notifOn ? "Toca para apagarlos" : "Aviso 10 min antes y a la hora de tus tareas"}</small></span></button>
+      <button class="more-row" type="button" data-more="notif"><span class="mi">${svgI("bell")}</span><span><b>Recordatorios ${notifOn ? "· activados" : ""}</b><small>${notifOn ? (notifPerm() === "granted" ? "Con notificaciones · toca para apagarlos" : notifPerm() === "denied" ? "Notificaciones bloqueadas: solo avisos dentro de FOCO" : "Solo avisos dentro de FOCO") : "Aviso antes y a la hora de tus tareas (con FOCO abierta)"}</small></span></button>
       <button class="more-row" type="button" data-more="theme"><span class="mi">🎨</span><span><b>Apariencia</b><small>Cambia el tema de colores y los sonidos</small></span></button>
       <button class="more-row" type="button" data-more="progress"><span class="mi">🏅</span><span><b>Tu progreso</b><small>Nivel ${xpInfo().lvl} · logros desbloqueados</small></span></button>
       <button class="more-row" type="button" data-more="week"><span class="mi">${svgI("chart")}</span><span><b>Tu semana</b><small>Tareas, foco y hábitos de los últimos 7 días</small></span></button>
@@ -2133,7 +2293,13 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     openSheet("Respaldo", `<p class="muted" style="margin-top:0;font-size:14px;color:var(--ink)">Guarda una copia de todo: ${lists.length} listas, ${tasks.length} tareas y ${habits.length} hábitos con sus rachas.</p>
       <button class="btn primary wide" type="button" id="bkDown" style="width:100%">Descargar respaldo</button>
       <h4 class="sheet-sub">Restaurar</h4><p class="muted" style="margin:0 0 8px;font-size:13px">Elige un archivo de respaldo de FOCO (.json). Reemplaza todo lo que tienes ahora.</p>
-      <input type="file" id="bkFile" accept=".json,application/json" class="in"><p class="muted" id="bkMsg" style="font-size:13px"></p>`, () => {
+      <input type="file" id="bkFile" accept=".json,application/json" class="in"><p class="muted" id="bkMsg" style="font-size:13px"></p>
+      ${(() => { try { const o = JSON.parse(localStorage.getItem("foco-pre-restore") || "null"); return o && o.docs ? `<button class="btn wide" type="button" id="bkUndo" style="width:100%">Volver a mis datos de antes de restaurar <small>(${esc(new Date(o.fecha).toLocaleDateString("es-PE", { day: "numeric", month: "short" }))})</small></button>` : ""; } catch (e) { return ""; } })()}`, () => {
+      if ($("bkUndo")) $("bkUndo").onclick = async () => {
+        if ($("bkUndo").dataset.armed !== "1") { $("bkUndo").dataset.armed = "1"; $("bkUndo").textContent = "¿Seguro? Toca otra vez para volver"; return; }
+        try { const o = JSON.parse(localStorage.getItem("foco-pre-restore")); await store.replaceAll(o.docs); localStorage.removeItem("foco-pre-restore"); closeSheet(); toast("Volviste a tus datos de antes ✓"); }
+        catch (e) { $("bkMsg").textContent = "No se pudo volver: " + ((e && e.message) || "error"); }
+      };
       $("bkDown").onclick = async () => {
         const blob = new Blob([JSON.stringify({ app: "FOCO", version: 1, fecha: new Date().toISOString(), docs: allDocs() }, null, 1)], { type: "application/json" });
         const name = `FOCO-respaldo-${today()}.json`;
@@ -2152,7 +2318,12 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
           if (!j || j.app !== "FOCO" || !j.docs || typeof j.docs !== "object") throw 0;
           const n = Object.keys(j.docs).filter((k) => k.startsWith("t_")).length;
           $("bkMsg").innerHTML = `Respaldo del ${esc(new Date(j.fecha).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }))} con ${n} tareas. <button class="btn primary" type="button" id="bkGo" style="width:100%;margin-top:8px">Reemplazar mis datos</button>`;
-          $("bkGo").onclick = async () => { $("bkGo").textContent = "Restaurando…"; await store.replaceAll(j.docs); closeSheet(); toast("Respaldo restaurado ✓"); };
+          $("bkGo").onclick = async () => {
+            $("bkGo").textContent = "Restaurando…";
+            try { localStorage.setItem("foco-pre-restore", JSON.stringify({ fecha: new Date().toISOString(), docs: allDocs() })); } catch (e) { $("bkMsg").textContent = "No pude guardar una copia de seguridad antes de restaurar, así que no reemplacé nada."; return; }
+            try { await store.replaceAll(j.docs); closeSheet(); toast("Respaldo restaurado ✓ (tu versión anterior quedó guardada)"); }
+            catch (e) { $("bkMsg").textContent = "No se pudo restaurar: " + ((e && e.message) || "error") + ". Tus datos siguen como estaban."; }
+          };
         } catch (e) { $("bkMsg").textContent = "Ese archivo no es un respaldo de FOCO."; }
       };
     });
@@ -2195,6 +2366,59 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (!r.ok) { const err = new Error((j && j.message) || "JSONBin " + r.status); err.status = r.status; throw err; }
     return j;
   }
+  // FOCO2- codes: the key travels encrypted (AES-GCM, key from a 6-digit PIN with PBKDF2). Old FOCO- codes still work.
+  const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const ub64u = (x) => { x = x.replace(/-/g, "+").replace(/_/g, "/"); while (x.length % 4) x += "="; return Uint8Array.from(atob(x), (c) => c.charCodeAt(0)); };
+  const canLock = () => !!(window.crypto && crypto.subtle && window.TextEncoder);
+  async function pinKey(pin, salt) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(pin)), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function lockedCode(c, pin) {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await pinKey(pin, salt), new TextEncoder().encode(JSON.stringify({ k: c.key, b: c.bin, h: c.hdr }))));
+    const all = new Uint8Array(28 + ct.length); all.set(salt); all.set(iv, 16); all.set(ct, 28);
+    return "FOCO2-" + b64u(all);
+  }
+  async function openLocked(code, pin) {
+    try {
+      const all = ub64u(String(code).trim().replace(/^FOCO2-/i, ""));
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(16, 28) }, await pinKey(pin, all.slice(0, 16)), all.slice(28));
+      const o = JSON.parse(new TextDecoder().decode(pt));
+      return o && o.k && o.b ? { key: o.k, bin: o.b, hdr: o.h || "X-Master-Key" } : null;
+    } catch (e) { return null; }
+  }
+  // three-way merge: apply only what THIS device changed (vs. the copy it last saw) on top of the newest
+  // server copy, so two devices never erase each other's habits, schedule, lists or focus minutes
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const hasIds = (a) => Array.isArray(a) && a.every((x) => x && typeof x === "object" && "id" in x);
+  function mergeList(base = [], mine = [], theirs = []) {
+    const B = new Map(base.map((x) => [x.id, x])), M = new Map(mine.map((x) => [x.id, x]));
+    const out = theirs.filter((x) => !(B.has(x.id) && !M.has(x.id))).map((x) => (M.has(x.id) && !same(M.get(x.id), B.get(x.id)) ? M.get(x.id) : x));
+    for (const x of mine) if (!B.has(x.id) && !out.some((y) => y.id === x.id)) out.push(x);
+    return out;
+  }
+  function mergeObj(base = {}, mine = {}, theirs = {}) {
+    const out = { ...theirs };
+    for (const k of new Set([...Object.keys(base), ...Object.keys(mine)])) if (!same(base[k], mine[k])) { if (mine[k] === undefined) delete out[k]; else out[k] = mine[k]; }
+    return out;
+  }
+  function mergeDoc(id, base, mine, theirs) {
+    if (!base || !theirs || !mine || typeof mine !== "object" || typeof theirs !== "object") return mine;
+    if (id === "focus") { // minutes add up: my new minutes go on top of the other device's
+      const B = base.log || {}, M = mine.log || {}, out = { ...(theirs.log || {}) };
+      for (const k of new Set([...Object.keys(B), ...Object.keys(M)])) { const d = (M[k] || 0) - (B[k] || 0); if (d) out[k] = Math.max(0, (out[k] || 0) + d); }
+      return { ...theirs, log: out };
+    }
+    const out = { ...theirs };
+    for (const k of new Set([...Object.keys(base), ...Object.keys(mine)])) {
+      if (same(base[k], mine[k])) continue;
+      if (hasIds(mine[k]) && hasIds(theirs[k]) && hasIds(base[k] || [])) out[k] = mergeList(base[k] || [], mine[k], theirs[k]);
+      else if (k === "log" && mine[k] && theirs[k] && typeof mine[k] === "object") out[k] = mergeObj(base[k] || {}, mine[k], theirs[k]);
+      else if (mine[k] === undefined) delete out[k]; else out[k] = mine[k];
+    }
+    return out;
+  }
   const syncInfo = { last: 0, pend: 0, now: null };
   function remoteDb(cfg) {
     let docs = {}, version = 0, wtag = "", subs = [], pending = [], flushing = false;
@@ -2212,7 +2436,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       try {
         while (pending.length) {
           const ops = pending.slice(), r = await latest(), next = { ...r.docs };
-          for (const o of ops) { if (o.del) delete next[o.id]; else next[o.id] = o.v; }
+          for (const o of ops) { if (o.del) delete next[o.id]; else next[o.id] = "base" in o ? mergeDoc(o.id, o.base, o.v, next[o.id]) : o.v; }
           const w = Math.random().toString(36).slice(2) + Date.now().toString(36);
           await jb("PUT", `/b/${cfg.bin}`, cfg, { app: "FOCO", v: r.v + 1, w, docs: next });
           await new Promise((ok) => setTimeout(ok, 350 + Math.random() * 400));
@@ -2230,7 +2454,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !pending.length) pull(); });
     return { collection: () => ({
       onSnapshot(fn) { subs.push(fn); setTimeout(() => { if (Object.keys(docs).length || pending.length) emit(); if (pending.length) flush(); else pull(); }, 0); return () => {}; },
-      doc: (id) => ({ set: (v) => queue({ id, v: JSON.parse(JSON.stringify(v)) }), delete: () => queue({ id, del: true }) }),
+      doc: (id) => ({ set: (v) => { const b = view2()[id]; return queue(b ? { id, v: JSON.parse(JSON.stringify(v)), base: JSON.parse(JSON.stringify(b)) } : { id, v: JSON.parse(JSON.stringify(v)) }); }, delete: () => queue({ id, del: true }) }),
     }) };
   }
   async function createBin(key) {
@@ -2247,12 +2471,19 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (cfg) return openSheet("Sincronizar con JSONBin", `<p class="muted" style="margin-top:0;font-size:14px;color:var(--ink)">Conectado a tu JSONBin (bin <b>${esc(cfg.bin)}</b>). Para otro dispositivo, abre FOCO allí → Más → Sincronizar y pega este código:</p>
       <div class="sync-stat" id="syncStat"></div>
       <button class="btn wide" type="button" id="syncNow" style="width:100%;margin-bottom:12px">↻ Sincronizar ahora</button>
-      <div class="code-box" id="codeBox">${esc(linkCode(cfg))}</div>
+      <div class="code-box" id="codeBox">${canLock() ? "Generando código protegido…" : esc(linkCode(cfg))}</div>
+      <div class="pin-box" id="pinWrap" ${canLock() ? "" : "hidden"}><span>PIN</span><b id="pinBox">······</b><small>Escríbelo a mano en el otro dispositivo. No lo envíes junto con el código.</small></div>
       <div class="actions"><button class="btn primary" type="button" id="copyCode">Copiar código</button><button class="btn" type="button" id="unlink">Desconectar</button></div>
-      <p class="muted" style="font-size:12.5px">El código lleva tu llave de JSONBin. No lo compartas.</p>`, () => {
-      $("copyCode").onclick = async () => { try { await navigator.clipboard.writeText(linkCode(cfg)); $("copyCode").textContent = "Copiado ✓"; } catch (e) { const r = document.createRange(); r.selectNodeContents($("codeBox")); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); $("copyCode").textContent = "Selecciónalo y cópialo"; } };
+      <p class="muted" style="font-size:12.5px">El código va cifrado con el PIN: sin el PIN no sirve.${canLock() ? ` <button type="button" class="linkish" id="classicCode">Usar código clásico</button> (versiones antiguas de FOCO; no lleva PIN).` : ""}</p>`, () => {
+      let shown = linkCode(cfg);
+      if (canLock()) {
+        const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+        lockedCode(cfg, pin).then((c) => { shown = c; if ($("codeBox")) { $("codeBox").textContent = c; $("pinBox").textContent = pin; } }).catch(() => { if ($("codeBox")) { $("codeBox").textContent = shown; $("pinWrap").hidden = true; } });
+        $("classicCode").onclick = () => { shown = linkCode(cfg); $("codeBox").textContent = shown; $("pinWrap").hidden = true; };
+      }
+      $("copyCode").onclick = async () => { try { await navigator.clipboard.writeText(shown); $("copyCode").textContent = "Copiado ✓"; } catch (e) { const r = document.createRange(); r.selectNodeContents($("codeBox")); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); $("copyCode").textContent = "Selecciónalo y cópialo"; } };
       const ago = (t) => { if (!t) return "todavía no"; const s2 = Math.round((Date.now() - t) / 1000); return s2 < 10 ? "justo ahora" : s2 < 60 ? `hace ${s2} s` : s2 < 3600 ? `hace ${Math.round(s2 / 60)} min` : `hace ${Math.round(s2 / 3600)} h`; };
-      const paint2 = () => { const el = $("syncStat"); if (!el) return clearInterval(iv); const st = $("sync").textContent; el.innerHTML = `<span class="dot ${$("sync").className.replace("sync", "").trim()}"></span><b>${esc(st)}</b><small>Última sincronización: ${ago(syncInfo.last)}${syncInfo.pend ? ` · ${syncInfo.pend} cambio${syncInfo.pend === 1 ? "" : "s"} por subir` : ""}</small>`; };
+      const paint2 = () => { const el = $("syncStat"); if (!el) return clearInterval(iv); const st = $("sync").dataset.full || $("sync").textContent; el.innerHTML = `<span class="dot ${$("sync").className.replace("sync", "").trim()}"></span><b>${esc(st)}</b><small>Última sincronización: ${ago(syncInfo.last)}${syncInfo.pend ? ` · ${syncInfo.pend} cambio${syncInfo.pend === 1 ? "" : "s"} por subir` : ""}</small>`; };
       const iv = setInterval(paint2, 1000); paint2();
       $("syncNow").onclick = async () => { $("syncNow").textContent = "Sincronizando…"; buzz(8); try { if (syncInfo.now) await syncInfo.now(); } catch (e) {} setTimeout(() => { if ($("syncNow")) $("syncNow").textContent = "↻ Sincronizar ahora"; paint2(); }, 600); };
       $("unlink").onclick = () => { if ($("unlink").dataset.armed !== "1") { $("unlink").dataset.armed = "1"; $("unlink").textContent = "¿Seguro? Toca otra vez"; return; } setJb(null); try { localStorage.removeItem("foco-sync-cache"); } catch (e) {} location.reload(); };
@@ -2260,7 +2491,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     openSheet("Sincronizar con JSONBin", `<p class="muted" style="margin-top:0;font-size:14px;color:var(--ink)"><b>Primer dispositivo:</b> pega tu X-Master-Key de jsonbin.io (API Keys). FOCO crea un bin privado con tus datos.</p>
       <div class="sync-in"><input class="in" id="keyIn" type="password" placeholder="$2a$10$…" autocomplete="off" aria-label="X-Master-Key"><button class="btn primary" type="button" id="mkBin">Conectar</button></div>
       <p class="muted" style="font-size:14px;color:var(--ink);margin-top:16px"><b>¿Ya lo conectaste en otro?</b> Pega el código de enlace:</p>
-      <div class="sync-in"><input class="in" id="codeIn" placeholder="FOCO-…" autocomplete="off" aria-label="Código de enlace"><button class="btn primary" type="button" id="useCode">Conectar</button></div>
+      <div class="sync-in"><input class="in" id="codeIn" placeholder="FOCO2-…" autocomplete="off" aria-label="Código de enlace"><input class="in pin-in" id="pinIn" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off" aria-label="PIN del código"><button class="btn primary" type="button" id="useCode">Conectar</button></div>
       <p class="muted" id="codeMsg" style="font-size:13px"></p><p class="muted" style="font-size:12.5px">Tu llave se guarda solo en este dispositivo.</p>`, () => {
       $("mkBin").onclick = async () => {
         const key = $("keyIn").value.trim(); if (key.length < 20) { $("codeMsg").textContent = "Esa llave está incompleta."; return; }
@@ -2269,7 +2500,15 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
         catch (e) { $("mkBin").textContent = "Conectar"; $("codeMsg").textContent = e.status === 401 || e.status === 403 ? "JSONBin no aceptó esa llave." : "No se pudo conectar con JSONBin (" + (e.message || "error") + ")."; }
       };
       $("useCode").onclick = async () => {
-        const c = readLink($("codeIn").value); if (!c) { $("codeMsg").textContent = "Ese código no es válido."; return; }
+        const raw = $("codeIn").value.trim(); let c = null;
+        if (/^FOCO2-/i.test(raw)) {
+          if (!canLock()) { $("codeMsg").textContent = "Este navegador no puede abrir códigos protegidos. Pide un código clásico en el otro dispositivo."; return; }
+          const pin = $("pinIn").value.trim();
+          if (!/^\d{6}$/.test(pin)) { $("codeMsg").textContent = "Escribe el PIN de 6 dígitos que muestra el otro dispositivo."; return; }
+          $("useCode").textContent = "Verificando…"; c = await openLocked(raw, pin);
+          if (!c) { $("useCode").textContent = "Conectar"; $("codeMsg").textContent = "El PIN no coincide con ese código. Revisa los 6 dígitos."; return; }
+        } else c = readLink(raw);
+        if (!c) { $("codeMsg").textContent = "Ese código no es válido. Cópialo completo desde el otro dispositivo."; return; }
         $("useCode").textContent = "Conectando…";
         try {
           const rec = (await jb("GET", `/b/${c.bin}/latest`, c, undefined, { "X-Bin-Meta": "false" })) || {};
@@ -2280,6 +2519,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
           for (const [k, v] of Object.entries(local)) if (/^[th]_/.test(k) && !(k in next)) { next[k] = v; added++; }
           if (local.lists && local.lists.items) { const have = new Set(((next.lists || {}).items || []).map((l) => l.id)); const extra = local.lists.items.filter((l) => !have.has(l.id) && !String(l.id).startsWith("l-")); if (extra.length || !next.lists) { next.lists = { items: [...((next.lists || {}).items || []), ...extra] }; added += extra.length; } }
           if (local.blocks && local.blocks.items && local.blocks.items.length) { const have = new Set(((next.blocks || {}).items || []).map((b) => b.id)); const extra = local.blocks.items.filter((b) => !have.has(b.id)); if (extra.length) { next.blocks = { items: [...((next.blocks || {}).items || []), ...extra] }; added += extra.length; } }
+          if (local.dias && local.dias.items && local.dias.items.length) { const have = new Set(((next.dias || {}).items || []).map((b) => b.id)); const extra = local.dias.items.filter((b) => !have.has(b.id)); if (extra.length) { next.dias = { items: [...((next.dias || {}).items || []), ...extra] }; added += extra.length; } }
           for (const k of ["focus", "mood"]) { const a = (local[k] || {}).log || {}, b = (next[k] || {}).log || {}; const m = { ...a, ...b }; for (const d of Object.keys(a)) if (k === "focus" && b[d] != null) m[d] = Math.max(a[d], b[d]); if (Object.keys(m).length !== Object.keys(b).length) { next[k] = { log: m }; added++; } }
           if (added) await jb("PUT", `/b/${c.bin}`, c, { app: "FOCO", v: (rec.v || 0) + 1, w: Math.random().toString(36).slice(2), docs: next });
           setJb(c); try { localStorage.removeItem("foco-sync-cache"); } catch (e) {} location.reload();
@@ -2368,10 +2608,16 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
 
   // ---------- reminders (tasks with a time) ----------
   let notifOn = ls.get("foco-notif", "0") === "1";
+  const notifPerm = () => (!("Notification" in window) ? "none" : Notification.permission);
   async function setReminders(on) {
-    if (on && "Notification" in window && Notification.permission !== "granted") { try { await Notification.requestPermission(); } catch (e) {} }
+    if (on && notifPerm() === "default") { try { await Notification.requestPermission(); } catch (e) {} }
     notifOn = on; ls.set("foco-notif", on ? "1" : "0");
-    if (on) toast("Recordatorios activados 🔔"); else toast("Recordatorios apagados");
+    const P = notifPerm();
+    if (!on) toast("Recordatorios apagados");
+    else if (P === "granted") toast("Recordatorios activados 🔔 Te avisan mientras FOCO esté abierta o recién minimizada.");
+    else if (P === "denied") toast("Las notificaciones están bloqueadas en tu navegador. Te avisaré dentro de FOCO mientras esté abierta. Para permitirlas: ajustes del sitio → Notificaciones.");
+    else toast("Este navegador no muestra notificaciones. Te avisaré dentro de FOCO mientras esté abierta.");
+    checkReminders();
   }
   async function notify(title, body, tag) {
     let shown = false;
@@ -2387,37 +2633,42 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     let sent = {}; try { sent = JSON.parse(ls.get("foco-sent", "{}")) || {}; } catch (e) {}
     let changed = false;
     const tm = ymd(addDays(now, 1)), leadTxt = (l) => (l >= 1440 ? "mañana" : l >= 60 ? `en ${l / 60} h` : `en ${l} min`);
+    const bareId = (id) => String(id).replace(/^t_/, "");
     for (const x of tasks) {
       if (x.done || !x.time || (x.due !== t && x.due !== tm) || x.remind === -1) continue;
-      const at = parseYmd(x.due).getTime() + toMin(x.time) * 60000;
-      for (const lead of [...new Set([x.remind ?? 10, 0])]) {
-        const key = `${x.id}|${x.due}|${x.time}|${lead}`, fireAt = at - lead * 60000;
-        if (sent[key] || now.getTime() < fireAt || now.getTime() > fireAt + 5 * 60000) continue;
-        sent[key] = 1; changed = true;
+      const at = parseYmd(x.due).getTime() + toMin(x.time) * 60000, nowT = now.getTime();
+      // the "before" notice is valid until the activity starts, the "now" one for 15 minutes;
+      // when the app opens late only the most recent one is shown, and every notice is shown once
+      const leads = [...new Set([x.remind ?? 10, 0])].sort((a, b) => b - a), K = (l) => `${bareId(x.id)}|${x.due}|${x.time}|${l}`;
+      const live = leads.filter((l) => !sent[K(l)] && nowT >= at - l * 60000 && nowT < (l ? at : at + 15 * 60000));
+      for (const lead of live.slice(-1)) {
+        const key = K(lead);
+        for (const l of leads) if (l >= lead) sent[K(l)] = 1; changed = true;
         const head = lead ? `⏰ ${cap1(leadTxt(lead))}: ${x.title}` : `🔔 ${x.title}`;
         notify(head, `${lead >= 1440 ? nice(x.due) + " " : ""}${timeTxt(x)}${x.place ? " · " + x.place : ""}`, key);
-        if (document.visibilityState === "visible") { toast(lead ? head : `🔔 Ahora: ${x.title}`); buzz([80, 60, 80]); blip("soft"); }
+        if (document.visibilityState === "visible") { toast(lead ? head : `🔔 Ahora: ${x.title}`, null, 12000); buzz([80, 60, 80]); blip("soft"); }
       }
     }
     for (const x of dias) {
       const on = nextOcc(x), n = daysTo(on); if (n > 1) continue;
       const key = `dia|${x.id}|${on}|${n}`; if (sent[key] || now.getHours() < 8) continue; sent[key] = 1; changed = true;
       const head = `${KIND[x.kind] ? KIND[x.kind][0] : "⭐"} ${n ? "Mañana" : "Hoy"}: ${x.title}`; notify(head, "Día importante", key);
-      if (document.visibilityState === "visible") toast(head);
+      if (document.visibilityState === "visible") toast(head, null, 12000);
     }
     for (const b of blocksOn(t)) {
-      const m = toMin(b.start);
-      for (const [lead, label] of [[10, "en 10 minutos"], [0, "ahora"]]) {
-        const key = `${b.id}|${t}|${b.start}|${lead}`;
-        if (sent[key] || nowM < m - lead || nowM > m - lead + 5) continue;
-        sent[key] = 1; changed = true;
+      const m = toMin(b.start), K = (l) => `${b.id}|${t}|${b.start}|${l}`;
+      const live = [10, 0].filter((l) => !sent[K(l)] && nowM >= m - l && nowM < (l ? m : m + 15));
+      for (const lead of live.slice(-1)) {
+        const key = K(lead);
+        sent[K(10)] = 1; if (!lead) sent[K(0)] = 1; changed = true;
         notify(lead ? `⏰ En 10 min: ${b.title}` : `🗓 ${b.title}`, `${b.start}–${b.end}${b.place ? " · " + b.place : ""}`, key);
-        if (document.visibilityState === "visible") { toast(lead ? `⏰ En 10 min: ${b.title}` : `🗓 Empieza: ${b.title}`); buzz([80, 60, 80]); blip("soft"); }
+        if (document.visibilityState === "visible") { toast(lead ? `⏰ En 10 min: ${b.title}` : `🗓 Empieza: ${b.title}`, null, 12000); buzz([80, 60, 80]); blip("soft"); }
       }
     }
     if (changed) { const keep = {}; for (const k of Object.keys(sent)) if (k.includes("|" + t + "|") || k.includes("|" + tm + "|") || k.startsWith("dia|")) keep[k] = 1; ls.set("foco-sent", JSON.stringify(keep)); }
   }
   setInterval(checkReminders, 20000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(checkReminders, 800); });
 
   // ---------- voice (where the browser supports it) ----------
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2438,7 +2689,22 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   }
 
   // ---------- focus timer ----------
-  let timer = { mins: 25, end: null, left: 25 * 60, running: false, task: null, sound: ls.get("foco-amb", "") }, tick = null;
+  let timer = { mins: 25, end: null, left: 25 * 60, running: false, task: null, sound: ls.get("foco-amb", ""), sid: "" }, tick = null;
+  const TKEY = "foco-timer";
+  const saveTimer = () => ls.set(TKEY, JSON.stringify({ mins: timer.mins, end: timer.end, left: timer.left, running: timer.running, task: timer.task, sid: timer.sid }));
+  try { const o = JSON.parse(ls.get(TKEY, "null")); if (o && o.mins > 0 && o.mins <= 240) Object.assign(timer, { mins: o.mins, end: o.end, left: Math.max(0, Math.min(o.left, o.mins * 60)), running: !!o.running && !!o.end, task: o.task || null, sid: o.sid || "" }); } catch (e) {}
+  let wl = null;
+  let wlAsk = null;
+  async function wakeOn() {
+    if (!navigator.wakeLock || wl || wlAsk || document.visibilityState !== "visible") return;
+    try { wlAsk = navigator.wakeLock.request("screen"); const w = await wlAsk; wlAsk = null;
+      if (!timer.running) { w.release().catch(() => {}); return; } // paused while asking
+      wl = w; w.addEventListener("release", () => { if (wl === w) wl = null; });
+    } catch (e) { wlAsk = null; wl = null; }
+  }
+  function wakeOff() { const w = wl; wl = null; try { if (w) w.release(); } catch (e) {} }
+  // the screen lock is dropped by the browser when the tab hides: ask again when the person comes back
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && timer.running) wakeOn(); });
   let amb = null;
   function ambStop() { if (!amb) return; const a = amb; amb = null; try { a.g.gain.setTargetAtTime(0, a.c.currentTime, .25); setTimeout(() => { try { a.src.stop(); if (a.lfo) a.lfo.stop(); } catch (e) {} }, 900); } catch (e) {} }
   function ambStart(kind) {
@@ -2459,18 +2725,20 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const opts = tasks.filter((x) => !x.done && (!x.due || x.due <= ymd(addDays(new Date(), 1)))).sort(sortTasks).slice(0, 6);
     openSheet("Modo foco", `<div class="timer">
       <div class="tring">${(() => { const c = 2 * Math.PI * 44; return `<svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="val" id="tVal" cx="50" cy="50" r="44" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="0"/></svg>`; })()}<div class="tt"><b id="tTime">${fmtT(timer.left)}</b><small id="tState">${timer.running ? "concentrado…" : "listo"}</small></div></div>
-      ${segBtns("mins", [["15", "15 min"], ["25", "25 min"], ["50", "50 min"]], String(timer.mins))}
+      <div class="t-mins">${segBtns("mins", [["15", "15"], ["25", "25"], ["50", "50"], ["90", "90"]], String(timer.mins))}<label class="t-custom"><input class="in" id="tMinIn" type="number" inputmode="numeric" min="1" max="240" value="${[15, 25, 50, 90].includes(timer.mins) ? "" : timer.mins}" placeholder="Otro" aria-label="Minutos a elección"${timer.running ? " disabled" : ""}><span>min</span></label></div>
       ${segBtns("amb", [["", "🔇 Silencio"], ["lluvia", "🌧 Lluvia"], ["olas", "🌊 Olas"], ["marron", "🍃 Ruido suave"]], timer.sound)}
       <p class="focus-on" id="tOn">${timer.task ? `Enfocado en: <b>${esc((tasks.find((t) => t.id === timer.task) || {}).title || "")}</b>` : "Elige en qué te vas a enfocar (opcional):"}</p>
       ${opts.length && !timer.running ? segBtns("ftask", [["", "Nada en especial"], ...opts.map((t) => [t.id, esc(t.title.length > 26 ? t.title.slice(0, 25) + "…" : t.title)])], timer.task || "") : ""}
       <div class="actions" style="width:100%"><button class="btn" type="button" id="tReset">Reiniciar</button><button class="btn primary" type="button" id="tGo">${timer.running ? "Pausar" : "Empezar"}</button></div>
-      <p class="muted" style="font-size:13px;margin:0;text-align:center">Hoy: ${focusLog[today()] || 0} min de foco · Tip: deja el celular boca abajo.</p></div>`, () => {
+      <p class="muted" style="font-size:13px;margin:0;text-align:center">Hoy: ${focusLog[today()] || 0} min · Esta semana: ${weekDays(today()).reduce((a, d) => a + (focusLog[d] || 0), 0)} min${navigator.wakeLock ? " · la pantalla no se apagará" : ""}</p></div>`, () => {
       const root = $("sheetBody");
-      bindSeg(root, "mins", false, (v) => { if (timer.running) return; timer.mins = +v; timer.left = timer.mins * 60; paint(); });
-      bindSeg(root, "ftask", false, (v) => { timer.task = v || null; });
+      bindSeg(root, "mins", false, (v) => { if (timer.running) return; timer.mins = +v; timer.left = timer.mins * 60; if ($("tMinIn")) $("tMinIn").value = ""; saveTimer(); paint(); });
+      if ($("tMinIn")) $("tMinIn").addEventListener("change", () => { const v = Math.round(+$("tMinIn").value); if (timer.running || !(v >= 1 && v <= 240)) { $("tMinIn").value = ""; return; } timer.mins = v; timer.left = v * 60; root.querySelectorAll('[data-seg="mins"] button').forEach((b) => b.setAttribute("aria-pressed", "false")); saveTimer(); paint(); });
+      bindSeg(root, "ftask", false, (v) => { timer.task = v || null; saveTimer(); });
       bindSeg(root, "amb", false, (v) => { timer.sound = v; ls.set("foco-amb", v); if (timer.running || !v) { if (v) ambStart(v); else ambStop(); } else { ambStart(v); setTimeout(() => { if (!timer.running && amb) ambStop(); }, 2600); } });
-      $("tGo").onclick = () => { if (timer.running) { timer.running = false; timer.left = Math.max(0, Math.round((timer.end - Date.now()) / 1000)); ambStop(); } else { timer.running = true; timer.end = Date.now() + timer.left * 1000; buzz(20); ambStart(timer.sound); try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} } focusSheet(); };
-      $("tReset").onclick = () => { timer.running = false; ambStop(); timer.left = timer.mins * 60; focusSheet(); };
+      $("tGo").onclick = () => { if (timer.running) { timer.running = false; timer.left = Math.max(0, Math.round((timer.end - Date.now()) / 1000)); ambStop(); wakeOff(); } else { if (!timer.sid || timer.left === timer.mins * 60) timer.sid = uid("f"); timer.running = true; timer.end = Date.now() + timer.left * 1000; buzz(20); ambStart(timer.sound); wakeOn(); } saveTimer(); focusSheet(); };
+      $("tReset").onclick = () => { timer.running = false; ambStop(); wakeOff(); timer.left = timer.mins * 60; timer.sid = ""; saveTimer(); focusSheet(); };
+      if (timer.running) wakeOn();
       paint(); tick = setInterval(paint, 500);
     });
   }
@@ -2481,23 +2749,37 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const c = 2 * Math.PI * 44, v = $("tVal"); if (v) v.setAttribute("stroke-dashoffset", (c * (1 - timer.left / (timer.mins * 60))).toFixed(1));
     const st = $("tState"); if (st) st.textContent = timer.running ? "concentrado…" : timer.left < timer.mins * 60 ? "en pausa" : "listo";
   }
-  async function finishFocus() {
-    timer.running = false; ambStop(); const mins = timer.mins; timer.left = mins * 60; blip("party");
-    const log = { ...focusLog, [today()]: (focusLog[today()] || 0) + mins }; await store.setFocus(log);
+  async function finishFocus(recovered) {
+    timer.running = false; ambStop(); wakeOff(); const mins = timer.mins, sid = timer.sid, task = timer.task; timer.left = mins * 60; timer.sid = ""; saveTimer();
+    // a session is credited once, even if the page reloads or two timers fire at the same time
+    if (sid && ls.get("foco-timer-last", "") === sid) return; if (sid) ls.set("foco-timer-last", sid);
+    if (!recovered) blip("party");
+    const day = timer.end ? ymd(new Date(timer.end)) : today();
+    const log = { ...focusLog, [day]: (focusLog[day] || 0) + mins }; await store.setFocus(log);
+    const tk = task && tasks.find((x) => x.id === task || x.id === "t_" + task); if (tk) await store.setTask({ ...tk, fmin: (tk.fmin || 0) + mins });
+    if (recovered) { toast(`Tu sesión de ${mins} min terminó mientras FOCO estaba cerrada. Quedó registrada ✓`); return; }
     buzz([200, 100, 200]); confetti(innerWidth / 2, innerHeight / 2, 40);
     toast(`¡${mins} minutos de foco completados! 🎯`); if ($("tTime")) focusSheet(); else render(true);
   }
   setInterval(() => { if (timer.running && !$("tTime")) { timer.left = Math.max(0, Math.round((timer.end - Date.now()) / 1000)); if (timer.left === 0) finishFocus(); } }, 1000);
+  // a session that was running when the page closed: finished → credit it once; still running → keep going
+  (function resumeTimer() {
+    if (!store) return setTimeout(resumeTimer, 300);
+    if (!timer.running) return;
+    if (timer.end <= Date.now()) finishFocus(true);
+    else { toast(`Seguimos con tu sesión de foco: quedan ${fmtT(Math.round((timer.end - Date.now()) / 1000))}`); }
+  })();
 
   // ---------- storage (Claude account sync, or this device) ----------
-  function readTask(id, v) { return v && typeof v.title === "string" ? { id, title: v.title, list: v.list || null, due: v.due || null, time: v.time || null, end: /^\d\d:\d\d$/.test(v.end || "") && v.time && v.end > v.time ? v.end : null, prio: !!v.prio, rep: ["diaria", "laborables", "semanal", "mensual"].includes(v.rep) ? v.rep : "", next: v.next || null, done: !!v.done, doneAt: v.doneAt || null, created: v.created || 0, monto: typeof v.monto === "number" && v.monto > 0 ? v.monto : null, moneda: v.moneda === "USD" ? "USD" : "PEN", place: typeof v.place === "string" ? v.place : "", remind: [-1, 0, 10, 30, 60, 1440].includes(v.remind) ? v.remind : 10, status: v.status === "doing" ? "doing" : "", top: /^\d{4}-\d\d-\d\d$/.test(v.top || "") ? v.top : null, notes: v.notes || "", sub: Array.isArray(v.sub) ? v.sub.filter((s) => s && typeof s.t === "string").map((s) => ({ t: s.t, d: !!s.d })) : [] } : null; }
+  function readTask(id, v) { return v && typeof v.title === "string" ? { id, title: v.title, list: v.list || null, due: v.due || null, time: v.time || null, end: /^\d\d:\d\d$/.test(v.end || "") && v.time && v.end !== v.time ? v.end : null, prio: !!v.prio || !!v.urg, urg: !!v.urg, rday: v.rday >= 1 && v.rday <= 31 ? +v.rday : null, dur: v.dur > 0 && v.dur < 1440 ? +v.dur : null, fmin: v.fmin > 0 ? +v.fmin : 0, series: typeof v.series === "string" ? v.series : "", rep: ["diaria", "laborables", "semanal", "mensual"].includes(v.rep) ? v.rep : "", next: v.next || null, done: !!v.done, doneAt: v.doneAt || null, created: v.created || 0, monto: typeof v.monto === "number" && v.monto > 0 ? v.monto : null, moneda: v.moneda === "USD" ? "USD" : "PEN", place: typeof v.place === "string" ? v.place : "", remind: [-1, 0, 10, 30, 60, 1440].includes(v.remind) ? v.remind : 10, status: v.status === "doing" ? "doing" : "", top: /^\d{4}-\d\d-\d\d$/.test(v.top || "") ? v.top : null, notes: v.notes || "", sub: Array.isArray(v.sub) ? v.sub.filter((s) => s && typeof s.t === "string").map((s) => ({ t: s.t, d: !!s.d })) : [] } : null; }
   function readHabit(id, v) { return v && typeof v.name === "string" ? { id, name: v.name, emoji: v.emoji || "⭐", color: v.color || "#6fe3b5", days: Array.isArray(v.days) ? v.days.filter((d) => d >= 0 && d <= 6) : [0, 1, 2, 3, 4, 5, 6], log: v.log && typeof v.log === "object" ? v.log : {}, created: v.created || "", order: v.order || 0 } : null; }
   const readLists = (v) => (v && Array.isArray(v.items) ? v.items.filter((l) => l && l.id && l.name).map((l) => ({ id: String(l.id), name: String(l.name), emoji: String(l.emoji || "📝"), color: String(l.color || "#ff8a65") })) : null);
   const readDias = (v) => (v && Array.isArray(v.items) ? v.items.filter((x) => x && x.id && x.title && /^\d{4}-\d\d-\d\d$/.test(x.date)).map((x) => ({ id: String(x.id), title: String(x.title), date: x.date, yearly: x.yearly !== false, kind: String(x.kind || "otro") })) : []);
   const readBlocks = (v) => (v && Array.isArray(v.items) ? v.items.filter((b) => b && b.id && b.title && /^\d\d:\d\d$/.test(b.start) && /^\d\d:\d\d$/.test(b.end)).map((b) => ({ id: String(b.id), title: String(b.title), days: Array.isArray(b.days) ? b.days.map(Number).filter((d) => d >= 0 && d <= 6) : [], start: b.start, end: b.end, place: String(b.place || ""), color: String(b.color || "#8fd0ff"), skip: Array.isArray(b.skip) ? b.skip.filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)) : [], from: /^\d{4}-\d\d-\d\d$/.test(b.from || "") ? b.from : "", until: /^\d{4}-\d\d-\d\d$/.test(b.until || "") ? b.until : "" })) : []);
   const DEFAULT_LISTS = [{ id: "l-personal", name: "Personal", emoji: "🏠", color: "#ff8a65" }, { id: "l-trabajo", name: "Trabajo", emoji: "💼", color: "#8fd0ff" }, { id: "l-compras", name: "Compras", emoji: "🛒", color: "#6fe3b5" }];
   const tDoc = (x) => { const { id, ...rest } = x; return rest; };
-  function setSync(cls, txt) { const s = $("sync"); s.className = "sync " + cls; s.textContent = txt; }
+  const SYNC_SHORT = [[/^Sincronizado/, "Al día"], [/^Solo este equipo · sinc/, "Sincronizar"], [/^Solo este equipo/, "Este equipo"], [/^Sin internet/, "Sin internet"], [/^Sin conexión/, "Sin conexión"], [/^Llave sin permiso/, "Revisa la llave"], [/^Guardando/, "Guardando…"]];
+  function setSync(cls, txt) { const s = $("sync"); s.className = "sync " + cls; s.dataset.full = txt; s.title = txt; const m = SYNC_SHORT.find(([re]) => re.test(txt)); s.textContent = m ? m[1] : txt; }
   function applyAll(d) {
     lists = d.lists || DEFAULT_LISTS; tasks = d.tasks; habits = d.habits.sort((a, b) => (a.order - b.order) || String(a.created).localeCompare(String(b.created))); focusLog = d.focus || {}; moodLog = d.mood || {}; blocks = d.blocks || []; dias = d.dias || [];
     if (!readyT) readyT = setTimeout(() => { ready = true; }, 1500);
@@ -2686,6 +2968,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const d = t.dataset;
     if (d.view) { if (!$("sheet").hidden) closeSheet(); return go(d.view); }
     if (d.progress) return progressSheet();
+    if (d.jump) { const el = $(d.jump === "late" ? "secLate" : "secHabits"); if (el) el.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" }); return; }
     if (d.palette) return paletteSheet();
     if (d.topsheet) return topSheet();
     if (d.gap) { const [a, b2, dd] = d.gap.split("|"); return eventSheet({ due: dd, time: a, end: b2 }); }
@@ -2715,7 +2998,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (d.more) { const m = d.more; if (m === "week") return weekSheet(); if (m === "theme") return themeSheet(); if (m === "horario") return horarioSheet(); if (m === "search") return searchSheet(); if (m === "notif") { await setReminders(!notifOn); return moreSheet(); } if (m === "progress") return progressSheet(); if (m === "backup") return backupSheet(); if (m === "sync") return syncSheet(); if (m === "install") return installEvt ? doInstall() : installSheet(); }
     if (d.toggle) return toggleTask(d.toggle, t);
     if (d.edit) return editTask(d.edit);
-    if (d.prio) { const x = tasks.find((y) => y.id === d.prio); if (x) { buzz(6); await store.setTask({ ...x, prio: !x.prio }); } return; }
+    if (d.prio) { const x = tasks.find((y) => y.id === d.prio); if (x) { buzz(6); await store.setTask({ ...x, prio: !x.prio, urg: false }); } return; }
     if (d.hab && d.day) return toggleHabit(d.hab, d.day, t);
     if (d.habdetail) return habitSheet(d.habdetail);
     if (d.newhab) return habitSheet(null);
@@ -2736,6 +3019,29 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   connect();
 })();
 </script>
-<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+
+<script>
+// service worker: offline + a clear "Actualizar" when a new version is published (never stuck on an old one)
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", async () => {
+  try {
+    const reg = await navigator.serviceWorker.register("sw.js");
+    const hadController = !!navigator.serviceWorker.controller;
+    const banner = (w) => {
+      if (document.getElementById("swUpd")) return;
+      const b = document.createElement("div"); b.id = "swUpd"; b.setAttribute("role", "status");
+      b.style.cssText = "position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;gap:12px;align-items:center;padding:10px 12px 10px 16px;border-radius:16px;background:#0b1226;color:#eef2fb;border:1px solid rgb(255 255 255 / .14);box-shadow:0 18px 40px -12px #000;font:600 14px/1.3 system-ui,sans-serif;max-width:calc(100vw - 32px)";
+      b.innerHTML = '<span>Hay una versión nueva de FOCO</span><button type="button" style="border:0;border-radius:11px;padding:8px 14px;background:#6f8cff;color:#050a1c;font:700 14px system-ui,sans-serif;cursor:pointer">Actualizar</button>';
+      b.querySelector("button").onclick = () => { b.querySelector("button").textContent = "…"; w.postMessage("skip-waiting"); setTimeout(() => location.reload(), 1500); };
+      document.body.append(b);
+    };
+    if (reg.waiting && hadController) banner(reg.waiting);
+    reg.addEventListener("updatefound", () => { const w = reg.installing; if (!w) return; w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) banner(w); }); });
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+    // look for a new version when the app comes back to the front
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+  } catch (e) {}
+});
+</script>
 </body>
 </html>
