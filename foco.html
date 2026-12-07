@@ -681,7 +681,7 @@ h2, .hello b, .cal-head h2, .nu-t, .pc-big, .dayinfo .msg, .ls-head b { font-fam
 @media (max-width: 420px) { .smart-row { grid-template-columns: 1fr 1fr; } .board { grid-template-columns: repeat(3, minmax(78vw, 1fr)); } .sec-grid { grid-template-columns: 1fr 1fr; } }
 
 /* ===================== REDISEÑO 3 · ECLIPSE ===================== */
-:root[data-theme="eclipse"] { --bg: #04060c; --surface: #0a0f1c; --raise: #111a2e; --raise-2: #172340; --line: #18233d; --line-2: #24345a; --ink: #f2f6ff; --muted: #9fb0d4; --faint: #6a7aa0; --accent: #3d82ff; --accent-2: #1f5fff; --accent-hi: #7fd6ff; --accent-ink: #020814; --acc: 61 130 255; --glow2: 34 211 238; --hl: 190 215 255; }
+:root[data-theme="eclipse"] { --bg: #02040b; --surface: #070d1f; --raise: #0c1630; --raise-2: #112042; --line: #13203f; --line-2: #1d2f5c; --ink: #eef3ff; --muted: #97a8cf; --faint: #63739a; --accent: #2f6fe8; --accent-2: #1a4fc4; --accent-hi: #7aa9ff; --accent-ink: #010614; --acc: 30 82 214; --glow2: 22 58 168; --hl: 170 195 250; }
 :root[data-theme="neon"] { --bg: #050508; --surface: #0d0d16; --raise: #15151f; --raise-2: #1d1d2b; --line: #1f1f2e; --line-2: #2e2e44; --ink: #f4f7ff; --muted: #a9adc8; --faint: #6f7392; --accent: #00e1ff; --accent-2: #00a8ff; --accent-hi: #8ff3ff; --accent-ink: #001218; --acc: 0 225 255; --glow2: 255 61 200; --hl: 200 240 255; }
 :root[data-theme="cobalto"] { --bg: #060d2b; --surface: #0c1640; --raise: #13205a; --raise-2: #1a2a6e; --line: #1d2c6a; --line-2: #2c3f8a; --ink: #eef3ff; --muted: #aab9e6; --faint: #7484b8; --accent: #6aa8ff; --accent-2: #3f7dff; --accent-hi: #b5d3ff; --accent-ink: #04102e; --acc: 106 168 255; --glow2: 139 92 246; --hl: 200 215 255; }
 :root { --font: "Manrope", "Nunito", system-ui, sans-serif; --head: "Space Grotesk", "Sora", system-ui, sans-serif; --grad: linear-gradient(120deg, rgb(var(--acc)), rgb(var(--glow2, var(--acc)))); --ring-edge: linear-gradient(140deg, rgb(var(--acc) / .55), rgb(var(--hl) / .06) 35%, rgb(var(--hl) / .04) 65%, rgb(var(--glow2, var(--acc)) / .45)); }
@@ -810,7 +810,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   // ---------- themes ----------
   const THEMES = [
-    ["eclipse", "Eclipse", "Negro total y azul eléctrico", "#04060c", "#0a0f1c", "#3d82ff", "#f2f6ff"],
+    ["eclipse", "Eclipse", "Negro y azul profundo", "#02040b", "#070d1f", "#1e52d6", "#eef3ff"],
     ["neon", "Neón", "Negro, cian y magenta", "#050508", "#0d0d16", "#00e1ff", "#f4f7ff"],
     ["cobalto", "Cobalto", "Azul marino profundo", "#060d2b", "#0c1640", "#6aa8ff", "#eef3ff"],
     ["medianoche", "Medianoche", "Negro y azul", "#070b14", "#0e1525", "#4f8cff", "#eef3ff"],
@@ -2531,7 +2531,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   $("main").addEventListener("pointerup", swEnd); $("main").addEventListener("pointercancel", swEnd);
   $("main").addEventListener("click", (e) => { if (swiped) { e.stopPropagation(); e.preventDefault(); } }, true);
   let rzT = null, lastW = innerWidth;
-  window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { if ((lastW >= 960) !== (innerWidth >= 960) && $("sheet").hidden) render(true); lastW = innerWidth; }, 250); });
+  window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { if (((lastW >= 960) !== (innerWidth >= 960) || (view === "hoy" && Math.abs(lastW - innerWidth) > 60)) && $("sheet").hidden) render(true); lastW = innerWidth; }, 250); });
   $("main").addEventListener("click", (e) => { if (e.target.closest("button")) return; const sec = e.target.closest(".bento[data-pagos], .bento[data-ev], .bento[data-blk]"); if (!sec) return; if (sec.dataset.pagos) return pagosSheet(); if (sec.dataset.ev) return editTask(sec.dataset.ev); if (sec.dataset.blk) return blockSheet(sec.dataset.blk); });
   let cardDrag = null;
   $("main").addEventListener("dragstart", (e) => { const c = e.target.closest && e.target.closest("[data-card]"); if (!c) return; cardDrag = c.dataset.card; c.classList.add("dragging"); try { e.dataTransfer.setData("text/plain", cardDrag); } catch (er) {} });
