@@ -17,7 +17,7 @@
 <style>html, body { margin: 0; } :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; height: 100%; } [hidden] { display: none !important; } img { max-width: 100%; }</style>
 <title>FOCO</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Sora:wght@600;700;800&display=swap">
 <style>
 /* Layout: dark one-screen organizer — phone: header, view, quick-add bar and bottom tabs; laptop: sidebar nav + wide view */
 :root {
@@ -584,6 +584,56 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
 .hr-row { display: grid; grid-template-columns: minmax(80px, 34%) 1fr auto; gap: 10px; align-items: center; font-size: 13px; font-weight: 700; }
 .hr-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hr-row i { height: 10px; border-radius: 99px; background: var(--ec); box-shadow: 0 0 10px color-mix(in srgb, var(--ec) 45%, transparent); } .hr-row b { font-size: 12.5px; color: var(--muted); }
 @media (max-width: 420px) { .ag-bar { flex-wrap: wrap; } .ag-acts { width: 100%; } .ag-acts .btn { flex: 1; } }
+
+/* ===================== REDISEÑO: bento + cristal ===================== */
+:root { --glass: color-mix(in srgb, var(--surface) 72%, transparent); --glass-2: color-mix(in srgb, var(--raise) 60%, transparent); --edge: rgb(var(--hl, 255 255 255) / .09); --head: "Sora", "Nunito", system-ui, sans-serif; }
+body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none; background: radial-gradient(40% 35% at 20% 15%, rgb(var(--acc) / .22), transparent 70%), radial-gradient(35% 30% at 85% 30%, rgb(var(--glow2, 120 140 255) / .18), transparent 70%), radial-gradient(40% 35% at 60% 95%, rgb(var(--acc) / .12), transparent 70%); filter: blur(10px); animation: mesh 28s ease-in-out infinite alternate; }
+@keyframes mesh { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-3%, 2%) scale(1.05); } 100% { transform: translate(2%, -2%) scale(1.02); } }
+h2, .hello b, .cal-head h2, .nu-t, .pc-big, .dayinfo .msg, .ls-head b { font-family: var(--head); letter-spacing: -.02em; }
+.card, .task, .hab-row, .lcard, .mood, .sch, .focus-card, .pick-btn, .tl-col, .dayhead, .bento, .side-card { -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+.task, .card, .hab-row, .lcard, .mood, .sch { background: linear-gradient(180deg, var(--glass), var(--glass-2)) !important; border: 1px solid var(--edge) !important; }
+.task { border-radius: 20px; } .task:hover { border-color: rgb(var(--acc) / .35) !important; }
+.dayhead { border-radius: 30px !important; box-shadow: 0 30px 60px -36px rgb(var(--acc) / .55), inset 0 1px 0 rgb(255 255 255 / .12) !important; }
+.view.hoy-v, .view { gap: 14px; }
+.bento-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.bento { position: relative; overflow: hidden; display: grid; align-content: start; gap: 4px; padding: 14px; border-radius: 24px; background: linear-gradient(160deg, var(--glass), var(--glass-2)); border: 1px solid var(--edge); min-height: 112px; cursor: default; }
+.bento .bl { font-size: 10.5px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.bento .bh { display: flex; align-items: center; justify-content: space-between; gap: 6px; } .bento .bh .lnk { font-size: 11.5px; margin: 0; }
+.nextup { grid-column: 1 / -1; min-height: 0; border-left: 4px solid var(--ec, var(--accent)); cursor: pointer; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ec, var(--accent)) 26%, transparent), transparent 60%), linear-gradient(160deg, var(--glass), var(--glass-2)); }
+.nextup.live .bl { color: #ff6b7c; } .nextup.live::after { content: ""; position: absolute; right: 16px; top: 16px; width: 10px; height: 10px; border-radius: 50%; background: #ff5b6e; box-shadow: 0 0 0 0 rgb(255 91 110 / .6); animation: ping 1.6s infinite; }
+@keyframes ping { 70% { box-shadow: 0 0 0 12px rgb(255 91 110 / 0); } 100% { box-shadow: 0 0 0 0 rgb(255 91 110 / 0); } }
+.nu-t { font-size: 21px; line-height: 1.15; } .nu-s { font-size: 13px; color: var(--muted); font-weight: 700; } .nu-c { font-size: 13px; color: var(--muted); font-weight: 700; } .nu-c b { color: var(--ink); font-family: var(--head); font-size: 16px; }
+.nextup.free .nu-t { color: var(--muted); } .nextup .lnk { justify-self: start; margin: 4px 0 0; }
+.dc-row { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; align-items: center; font-size: 13px; padding: 3px 0; } .dc-row b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dc-row em, .dia-row em { font-style: normal; font-size: 11px; font-weight: 900; color: var(--muted); white-space: nowrap; } em.soon { color: var(--accent); }
+.dc-empty { border: 1px dashed var(--line-2); background: none; color: var(--muted); border-radius: 14px; padding: 10px; font: inherit; font-size: 12.5px; font-weight: 700; text-align: left; cursor: pointer; }
+.pagosc { cursor: pointer; } .pc-big { font-size: 20px; line-height: 1.1; margin-top: 2px; } .pc-next { font-size: 12px; color: var(--muted); font-weight: 700; } .warn { color: var(--amber) !important; }
+.quick .qk { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; } .quick .qk button { border: 1px solid var(--edge); background: rgb(var(--acc) / .08); color: var(--ink); border-radius: 12px; padding: 8px 6px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; text-align: left; } .quick .qk button:hover { background: rgb(var(--acc) / .18); }
+.money { color: var(--amber); font-weight: 800; } .money.paid { color: var(--mint); }
+.qa-prev .chip.m { color: var(--amber); }
+.dmark { font-style: normal; font-size: 10px; margin-left: 3px; }
+.dia-banner { display: block; width: 100%; text-align: left; border: 1px solid rgb(var(--acc) / .4); background: linear-gradient(90deg, rgb(var(--acc) / .18), transparent); color: var(--ink); border-radius: 16px; padding: 10px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+.dias-list { display: grid; gap: 6px; } .dia-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; text-align: left; border: 1px solid var(--line-2); background: var(--raise); border-radius: 16px; padding: 10px 12px; color: var(--ink); font: inherit; cursor: pointer; } .dia-row .de { font-size: 24px; } .dia-row small { display: block; color: var(--muted); font-weight: 700; font-size: 12px; }
+.pay-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .pay-kpis div { background: var(--raise); border: 1px solid var(--line-2); border-radius: 16px; padding: 12px; } .pay-kpis small { display: block; color: var(--muted); font-weight: 700; font-size: 12px; } .pay-kpis b { font-family: var(--head); font-size: 17px; } .pay-kpis b.ok { color: var(--mint); }
+.pay-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 9px 4px; border-bottom: 1px solid var(--line); } .pay-t { text-align: left; border: 0; background: none; color: var(--ink); font: inherit; padding: 0; cursor: pointer; } .pay-t small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; } .pay-m { font-family: var(--head); font-size: 14.5px; } .pay-row.paid { opacity: .6; } .pay-row.paid .pay-m { text-decoration: line-through; } .pay-row.late .pay-t small { color: var(--red); } .pay-row .check { width: 26px; height: 26px; }
+.bulk-in { width: 100%; box-sizing: border-box; resize: vertical; font-size: 14px; line-height: 1.5; min-height: 140px; }
+.bulk-prev { display: grid; gap: 6px; margin: 10px 0; } .bp { display: grid; gap: 1px; padding: 8px 12px; border-radius: 12px; background: var(--raise); border: 1px solid var(--line-2); font-size: 13.5px; } .bp span { color: var(--muted); font-size: 12px; font-weight: 700; } .bp.b { border-left: 3px solid var(--accent); } .bp.t { border-left: 3px solid var(--sky); } .bp.e { border-left: 3px solid var(--red); }
+/* floating glass navigation */
+@media (max-width: 959px) {
+  .tabs { position: relative; margin: 0 12px 10px; border: 1px solid var(--edge) !important; border-radius: 24px; background: color-mix(in srgb, var(--surface) 70%, transparent) !important; -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 18px 40px -20px #000; padding: 4px; }
+  .tab[aria-current="page"] { background: rgb(var(--acc) / .16); border-radius: 18px; color: var(--ink); }
+  .tab[aria-current="page"]::before { display: none; }
+}
+.view.agenda, .ag-bar, .ag-cal, .cal { min-width: 0; max-width: 100%; }
+.ag-acts { min-width: 0; } .ag-acts .btn { min-width: 0; white-space: nowrap; }
+@media (max-width: 699px) {
+  .bento.quick { grid-column: 1 / -1; min-height: 0; } .quick .qk { grid-template-columns: repeat(4, minmax(0, 1fr)); } .quick .qk button { text-align: center; padding: 8px 4px; font-size: 11px; line-height: 1.2; }
+  .dc-row { grid-template-columns: 20px minmax(0, 1fr); row-gap: 0; } .dc-row em { grid-column: 2; font-size: 10.5px; } .dc-row b { font-size: 12.5px; }
+  .bento .bh { flex-wrap: wrap; } .bento .bh .lnk { font-size: 11px; }
+  .ag-bar { flex-wrap: wrap; } .ag-acts { width: 100%; display: grid !important; grid-template-columns: 2fr auto 1.4fr; gap: 6px; } .ag-acts .btn { padding: 8px 10px !important; font-size: 13px; }
+  .ag-views { width: 100%; display: grid !important; grid-template-columns: repeat(3, 1fr); } .ag-views button { padding: 7px 6px !important; }
+}
+@media (min-width: 700px) { .bento-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .nextup { grid-column: span 2; } .bento.quick { grid-column: 1 / -1; min-height: 0; } .quick .qk { grid-template-columns: repeat(4, minmax(0, 1fr)); } .quick .qk button { text-align: center; } }
+@media (prefers-reduced-motion: reduce) { body::before, .nextup.live::after { animation: none; } }
 </style>
 </head>
 <body>
@@ -695,7 +745,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
   const EMOJIS = ["📝", "🏠", "💼", "🛒", "🎓", "💪", "💧", "📖", "🧘", "🏃", "🍎", "😴", "💰", "🎯", "🎵", "✈️", "🧹", "💊", "📵", "🌱", "☕", "🐶", "❤️", "⭐"];
 
   // ---------- state ----------
-  let lists = [], tasks = [], habits = [], focusLog = {}, moodLog = {}, blocks = [];
+  let lists = [], tasks = [], habits = [], focusLog = {}, moodLog = {}, blocks = [], dias = [];
   let agView = (() => { try { return localStorage.getItem("foco-agview") || "dia"; } catch (e) { return "dia"; } })(), agSlot = null;
   let ready = false, readyT = null, lastPct = 0, lastLv = 0;
   let view = "hoy", openList = null, calMonth = new Date(), calSel = today(), showDone = {};
@@ -729,6 +779,10 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
       const q = norm(m[1]);
       const hit = lists.find((l) => norm(l.name) === q) || lists.find((l) => norm(l.name).startsWith(q));
       if (hit) out.list = hit.id; else out.listNew = m[1].replace(/^./, (c) => c.toUpperCase());
+    });
+    // money: "120 soles", "S/ 45.50", "$20", "15 dólares" → this task is a payment
+    take(/\s(?:s\/\.?\s*(\d+(?:[.,]\d{1,2})?)|(?:us)?\$\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1,2})?)\s*(soles|sol|lucas|d[oó]lares|usd))(?=\s)/i, (m) => {
+      const v = parseFloat((m[1] || m[2] || m[3]).replace(",", ".")); if (v > 0) { out.monto = v; out.moneda = m[2] || /d[oó]lar|usd/i.test(m[4] || "") ? "USD" : "PEN"; }
     });
     // ranges: "de 9 a 11", "10am a 12pm", "8:30-10", "de 14 a 16h"
     { const re = /\s(de\s+|desde\s+las\s+|desde\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|h|hrs)?\s*(?:a|-|–|hasta)\s*(?:las\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|h|hrs)?(?=\s)/i, mm = t.match(re);
@@ -824,6 +878,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
       x.rep ? `<span>🔁 ${esc(REP_LABEL[x.rep])}</span>` : "",
       (x.sub || []).length ? `<span>☑ ${subsDone}/${x.sub.length}</span>` : "",
       x.notes ? `<span>📝</span>` : "",
+      x.monto ? `<span class="money${x.done ? " paid" : ""}">💰 ${esc(money(x.monto, x.moneda))}${x.done ? " · pagado" : ""}</span>` : "",
     ].filter(Boolean).join("");
     return `<div class="task${x.done ? " done" : ""}${x.prio ? " prio" : ""}" data-task="${esc(x.id)}"${view === "agenda" && !x.done ? ' draggable="true"' : ""} style="--lc:${L ? L.color : "var(--mint)"}">
       <button class="check" type="button" data-toggle="${esc(x.id)}" aria-label="${x.done ? "Marcar como pendiente" : "Completar"}: ${esc(x.title)}">${svgI("check", 3)}</button>
@@ -873,6 +928,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
         <div class="dayinfo"><span class="date">${cap1(DAYS[d.getDay()])} ${d.getDate()} de ${MONTHS[d.getMonth()]}</span><span class="msg">${esc(msg)}</span>
         <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div>
         ${(() => { const L = xpInfo(); return `<button class="lvl" type="button" data-progress="1" aria-label="Nivel ${L.lvl}, ver tu progreso"><span class="lv-b">Nv ${L.lvl}</span><span class="lv-bar"><i style="width:${L.pct}%"></i></span><span class="lv-t">${esc(L.title)}</span></button>`; })()}</div></div>
+      <div class="bento-grid">${nextUpCard()}${diasCard()}${pagosCard()}<section class="bento quick"><small class="bl">Atajos</small><div class="qk"><button type="button" data-bulk="1">✍️ Escribir mi semana</button><button type="button" data-newev="1">📅 Nuevo evento</button><button type="button" data-newdia="1">⭐ Día importante</button><button type="button" data-pagos="1">💰 Pagos</button></div></section></div>
       ${moodRow()}
       ${todaySchedule()}
       ${habits.length ? `<section style="display:grid;gap:10px"><h3>Hábitos de hoy</h3>${S.hs.length ? `<div class="hab-strip">${S.hs.map(habitBubble).join("")}</div>` : `<p class="muted" style="margin:0;font-size:13.5px">Hoy no toca ningún hábito. Descansa 😌</p>`}</section>`
@@ -920,6 +976,133 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
         let tot = 0, ok = 0; for (let i = 0; i < 30; i++) { const s2 = ymd(addDays(new Date(), -i)); if (h.created && s2 < h.created) break; if (isScheduled(h, s2)) { tot++; if (doneOn(h, s2)) ok++; } }
         return `<div class="hab-row" style="--hc:${h.color}"><div class="hab-top"><span class="hab-ic">${esc(h.emoji)}</span><button class="hab-name" type="button" data-habdetail="${esc(h.id)}"><b>${esc(h.name)}</b><small>${esc(freq)}${tot ? ` · ${Math.round((ok / tot) * 100)}% este mes` : ""}</small></button><span class="streak${s ? "" : " zero"}">${s ? "🔥 " + s : "sin racha"}</span></div>${weekRow(h)}</div>`;
       }).join("")}</div></div>`;
+  }
+
+  // ======================= dinero, días importantes, semana rápida =======================
+  const money = (v, cur = "PEN") => (cur === "USD" ? "US$ " : "S/ ") + Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const KIND = { cumple: ["🎂", "Cumpleaños"], aniv: ["💍", "Aniversario"], entrega: ["📌", "Entrega / examen"], feriado: ["🇵🇪", "Feriado"], otro: ["⭐", "Especial"] };
+  function nextOcc(x, from = today()) {
+    if (!x.yearly) return x.date;
+    const [, mm, dd] = x.date.split("-"), y = +from.slice(0, 4);
+    let c = `${y}-${mm}-${dd}`; if (c < from) c = `${y + 1}-${mm}-${dd}`; return c;
+  }
+  const daysTo = (dstr) => Math.round((parseYmd(dstr) - parseYmd(today())) / 864e5);
+  const diasOn = (dstr) => dias.filter((x) => (x.yearly ? x.date.slice(5) === dstr.slice(5) && dstr.slice(0, 4) >= x.date.slice(0, 4) : x.date === dstr));
+  function upcomingDias(n = 3, within = 400) { return dias.map((x) => ({ ...x, on: nextOcc(x) })).filter((x) => x.on >= today() && daysTo(x.on) <= within).sort((a, b) => a.on.localeCompare(b.on)).slice(0, n); }
+  const whenTxt = (n) => (n === 0 ? "¡Hoy!" : n === 1 ? "Mañana" : `En ${n} días`);
+  function diasSheet() {
+    const list = dias.map((x) => ({ ...x, on: nextOcc(x) })).sort((a, b) => a.on.localeCompare(b.on));
+    openSheet("Días importantes", `<p class="muted" style="margin:0 0 10px;font-size:13.5px">Cumpleaños, aniversarios, entregas y feriados. Se marcan en el calendario, ves la cuenta regresiva y te aviso un día antes.</p>
+      ${list.length ? `<div class="dias-list">${list.map((x) => { const n = daysTo(x.on), age = x.kind === "cumple" || x.kind === "aniv" ? +x.on.slice(0, 4) - +x.date.slice(0, 4) : 0; return `<button type="button" class="dia-row" data-dia="${esc(x.id)}"><span class="de">${KIND[x.kind] ? KIND[x.kind][0] : "⭐"}</span><span><b>${esc(x.title)}</b><small>${parseYmd(x.on).getDate()} de ${MONTHS[parseYmd(x.on).getMonth()]}${x.yearly ? " · cada año" : ""}${age > 0 && x.date.slice(0, 4) !== "2000" ? ` · ${age} ${x.kind === "cumple" ? "años" : "años juntos"}` : ""}</small></span><em class="${n <= 7 ? "soon" : ""}">${whenTxt(n)}</em></button>`; }).join("")}</div>` : `<div class="card empty">Aún no tienes días importantes.</div>`}
+      <div class="actions"><button class="btn" type="button" id="feriados">🇵🇪 Agregar feriados de Perú</button><button class="btn primary" type="button" data-newdia="1">+ Agregar día</button></div>`, () => {
+      $("feriados").onclick = async () => {
+        const y = new Date().getFullYear(), F = [["01-01", "Año Nuevo"], ["05-01", "Día del Trabajo"], ["06-07", "Día de la Bandera"], ["06-29", "San Pedro y San Pablo"], ["07-23", "Día de la Fuerza Aérea"], ["07-28", "Fiestas Patrias"], ["07-29", "Fiestas Patrias"], ["08-06", "Batalla de Junín"], ["08-30", "Santa Rosa de Lima"], ["10-08", "Combate de Angamos"], ["11-01", "Todos los Santos"], ["12-08", "Inmaculada Concepción"], ["12-09", "Batalla de Ayacucho"], ["12-25", "Navidad"]];
+        const have = new Set(dias.filter((x) => x.kind === "feriado").map((x) => x.date.slice(5)));
+        const add = F.filter(([md]) => !have.has(md)).map(([md, t]) => ({ id: uid("d"), title: t, date: `${y}-${md}`, yearly: true, kind: "feriado" }));
+        await store.setDias([...dias, ...add]); toast(add.length ? `${add.length} feriados agregados 🇵🇪` : "Ya tenías los feriados"); diasSheet();
+      };
+    });
+  }
+  function diaSheet(id) {
+    const x = id ? dias.find((d) => d.id === id) : { title: "", date: calSel || today(), yearly: true, kind: "cumple" };
+    if (!x) return;
+    openSheet(id ? "Editar día importante" : "Nuevo día importante", `
+      <div class="field"><label for="diT">Qué es</label><input class="in" id="diT" value="${esc(x.title)}" placeholder="Ej: Cumpleaños de mamá, Entrega de tesis"></div>
+      <div class="field"><span class="lbl">Tipo</span>${segBtns("dik", Object.entries(KIND).map(([k, [e, n]]) => [k, `${e} ${n}`]), x.kind)}</div>
+      <div class="field"><label for="diD">Fecha</label><input class="in" type="date" id="diD" value="${esc(x.date)}"></div>
+      <div class="field"><span class="lbl">Se repite</span>${segBtns("diy", [["1", "Cada año"], ["0", "Solo esa vez"]], x.yearly ? "1" : "0")}</div>
+      <div class="actions">${id ? `<button class="btn danger" type="button" id="diDel">Eliminar</button>` : `<button class="btn" type="button" data-dias="1">Volver</button>`}<button class="btn primary" type="button" id="diSave">${id ? "Guardar" : "Agregar"}</button></div>`, () => {
+      const root = $("sheetBody"); bindSeg(root, "dik", false, (v) => { if (v === "entrega" || v === "otro") root.querySelector('[data-seg="diy"] [data-v="0"]').click(); else root.querySelector('[data-seg="diy"] [data-v="1"]').click(); }); bindSeg(root, "diy");
+      if (!id) setTimeout(() => $("diT").focus(), 300);
+      $("diSave").onclick = async () => {
+        const title = $("diT").value.trim(), date = $("diD").value; if (!title) return $("diT").focus(); if (!date) return;
+        const item = { id: id || uid("d"), title: cap1(title), date, yearly: segVal(root, "diy") === "1", kind: segVal(root, "dik") || "otro" };
+        await store.setDias(id ? dias.map((d) => (d.id === id ? item : d)) : [...dias, item]); buzz(12); toast("Guardado ⭐"); diasSheet();
+      };
+      if ($("diDel")) $("diDel").onclick = async () => { await store.setDias(dias.filter((d) => d.id !== id)); toast("Eliminado"); diasSheet(); };
+    });
+  }
+  // ---------- pagos ----------
+  function pagosData() {
+    const t = today(), ms = t.slice(0, 7), pays = tasks.filter((x) => x.monto && x.due && x.due.slice(0, 7) === ms);
+    const sum = (arr) => { const o = {}; for (const x of arr) o[x.moneda] = (o[x.moneda] || 0) + x.monto; return o; };
+    const pend = pays.filter((x) => !x.done).sort((a, b) => a.due.localeCompare(b.due)), paid = pays.filter((x) => x.done);
+    const late = tasks.filter((x) => x.monto && !x.done && x.due && x.due < t);
+    return { pend, paid, late, porPagar: sum(pend), pagado: sum(paid), next: pend.find((x) => x.due >= t) || null };
+  }
+  const sumTxt = (o) => Object.keys(o).length ? Object.entries(o).map(([c, v]) => money(v, c)).join(" + ") : money(0);
+  function pagosSheet() {
+    const P = pagosData(), all = [...P.late.filter((x) => !P.pend.includes(x)), ...P.pend];
+    const row = (x) => `<div class="pay-row${x.done ? " paid" : ""}${!x.done && x.due < today() ? " late" : ""}"><button type="button" class="check" data-toggle="${esc(x.id)}" aria-label="Marcar pagado">${svgI("check", 3)}</button><button type="button" class="pay-t" data-edit="${esc(x.id)}"><b>${esc(x.title)}</b><small>${!x.done && x.due < today() ? "⚠ Vencido · " : ""}${esc(nice(x.due))}${x.rep ? " · 🔁 " + esc(REP_LABEL[x.rep]) : ""}</small></button><b class="pay-m">${esc(money(x.monto, x.moneda))}</b></div>`;
+    openSheet("Pagos y vencimientos", `<div class="pay-kpis"><div><small>Por pagar este mes</small><b>${esc(sumTxt(P.porPagar))}</b></div><div><small>Ya pagado</small><b class="ok">${esc(sumTxt(P.pagado))}</b></div></div>
+      ${all.length ? `<h4 class="sheet-sub">Pendientes</h4>${all.map(row).join("")}` : `<div class="card empty">Nada pendiente este mes 🎉</div>`}
+      ${P.paid.length ? `<h4 class="sheet-sub">Pagados</h4>${P.paid.map(row).join("")}` : ""}
+      <p class="muted" style="font-size:12.5px;margin:12px 2px 0">Escribe por ejemplo <b>pagar luz 120 soles el 15 cada mes</b> y queda como pago con su vencimiento. Al marcarlo, se pasa a “pagados”.</p>`);
+  }
+  // ---------- escribir la semana de una vez ----------
+  const DAYW = { lun: 1, mar: 2, mie: 3, mié: 3, jue: 4, vie: 5, sab: 6, sáb: 6, dom: 0 };
+  function parseDaysPrefix(line) {
+    const m = line.match(/^\s*((?:todos los d[ií]as|diario|cada d[ií]a|fin(?:es)? de semana|(?:lun|mar|mi[eé]|jue|vie|s[aá]b|dom)[a-zéá]*\.?(?:\s*(?:,|y|-|a)\s*(?:lun|mar|mi[eé]|jue|vie|s[aá]b|dom)[a-zéá]*\.?)*))\s+(.+)$/i);
+    if (!m) return null;
+    const head = norm(m[1]);
+    if (/todos|diario|cada dia/.test(head)) return { days: [0, 1, 2, 3, 4, 5, 6], rest: m[2] };
+    if (/fin/.test(head)) return { days: [6, 0], rest: m[2] };
+    const toks = head.match(/(lun|mar|mie|jue|vie|sab|dom)/g) || [], seps = head.match(/\s(a|-)\s|\ba\b/g);
+    let days = toks.map((k) => DAYW[k]);
+    if (toks.length === 2 && /\s(a|-)\s/.test(" " + head + " ")) { const a = DAYW[toks[0]], b = DAYW[toks[1]], order = [1, 2, 3, 4, 5, 6, 0]; const ia = order.indexOf(a), ib = order.indexOf(b); days = ia <= ib ? order.slice(ia, ib + 1) : [...order.slice(ia), ...order.slice(0, ib + 1)]; }
+    return days.length ? { days: [...new Set(days)], rest: m[2] } : null;
+  }
+  function bulkParse(text) {
+    return text.split(/\n+/).map((l) => l.trim()).filter(Boolean).map((line) => {
+      let place = ""; const at = line.match(/\s@\s*(.+)$/); if (at) { place = at[1].trim(); line = line.slice(0, at.index).trim(); }
+      const dp = parseDaysPrefix(line);
+      if (dp) { const rest2 = (" " + dp.rest).replace(/\s(\d{1,2}(?::\d\d)?)\s*(a|-|–|hasta)\s*(\d{1,2}(?::\d\d)?)(?=\s|$)/i, " de $1 a $3").trim(); const q = parseQuick(rest2, today()); if (q.time && q.end) return { kind: "b", title: q.title, days: dp.days, start: q.time, end: q.end, place }; return { kind: "err", line, why: "Para lo semanal pon hora de inicio y fin, ej: 8 a 10" }; }
+      const q = parseQuick(line, calSel || today());
+      if (!q.title) return { kind: "err", line, why: "No entendí qué es" };
+      return { kind: "t", title: q.title, due: q.due || calSel || today(), time: q.time, end: q.end, rep: q.rep, prio: q.prio, monto: q.monto, moneda: q.moneda, place };
+    });
+  }
+  function bulkSheet() {
+    openSheet("Escribir mi semana", `<p class="muted" style="margin:0 0 8px;font-size:13.5px">Una actividad por línea. Las que empiezan con días (<b>lun y mié</b>, <b>lun a vie</b>) quedan en tu horario fijo; las demás, como eventos. Usa <b>@</b> para el lugar.</p>
+      <textarea class="in bulk-in" id="bkIn" rows="7" placeholder="lun y mié 8 a 10 cálculo @ Aula 204&#10;lun a vie 9am a 6pm trabajo @ Oficina&#10;mar y jue 7pm a 8:30pm gym&#10;15/12 10am a 11am dentista @ Clínica&#10;pagar luz 120 soles el 15 cada mes"></textarea>
+      <div id="bkPrev" class="bulk-prev"></div>
+      <div class="actions"><button class="btn" type="button" data-horario="1">Mi horario</button><button class="btn primary" type="button" id="bkGo" disabled>Agregar todo</button></div>`, () => {
+      let items = [];
+      const draw = () => {
+        items = bulkParse($("bkIn").value);
+        $("bkPrev").innerHTML = items.map((x) => x.kind === "b" ? `<div class="bp b">🗓 <b>${esc(x.title)}</b><span>${WEEK_ORDER.filter((d) => x.days.includes(d)).map((d) => DAY1[d]).join(" ")} · ${x.start}–${x.end}${x.place ? " · " + esc(x.place) : ""}</span></div>`
+          : x.kind === "t" ? `<div class="bp t">📅 <b>${esc(x.title)}</b><span>${esc(nice(x.due))}${x.time ? " · " + x.time + (x.end ? "–" + x.end : "") : ""}${x.rep ? " · 🔁 " + esc(REP_LABEL[x.rep]) : ""}${x.monto ? " · 💰 " + esc(money(x.monto, x.moneda)) : ""}${x.place ? " · " + esc(x.place) : ""}</span></div>`
+          : `<div class="bp e">⚠ <b>${esc(x.line)}</b><span>${esc(x.why)}</span></div>`).join("");
+        $("bkGo").disabled = !items.some((x) => x.kind !== "err"); $("bkGo").textContent = `Agregar ${items.filter((x) => x.kind !== "err").length || ""}`.trim();
+      };
+      $("bkIn").addEventListener("input", draw); setTimeout(() => $("bkIn").focus(), 300);
+      $("bkGo").onclick = async () => {
+        const bs = items.filter((x) => x.kind === "b").map((x) => ({ id: uid("b"), title: cap1(x.title), days: x.days, start: x.start, end: x.end, place: x.place, color: COLORS[(blocks.length + Math.floor(Math.random() * 8)) % COLORS.length], skip: [], from: today(), until: "" }));
+        if (bs.length) await store.setBlocks([...blocks, ...bs]);
+        const ts = items.filter((x) => x.kind === "t");
+        for (const x of ts) await store.setTask({ id: uid("t"), title: cap1(x.title), list: null, due: x.due, time: x.time || null, end: x.end || null, rep: x.rep || "", prio: !!x.prio, monto: x.monto || null, moneda: x.moneda || "PEN", place: x.place || "", remind: 10, done: false, created: Date.now(), notes: "", sub: [] });
+        closeSheet(); buzz([15, 30, 15]); toast(`Listo: ${bs.length} en tu horario fijo y ${ts.length} evento${ts.length === 1 ? "" : "s"} ✓`);
+      };
+    });
+  }
+  // ---------- bento cards for Hoy ----------
+  function nextUpCard() {
+    const t = today(), nowM = new Date().getHours() * 60 + new Date().getMinutes();
+    const ev = eventsOn(t).filter((e) => e.e > nowM && !e.done);
+    const cur = ev.find((e) => e.s <= nowM), nx = ev.find((e) => e.s > nowM);
+    const e = cur || nx;
+    if (!e) return `<section class="bento nextup free"><small class="bl">Ahora</small><b class="nu-t">Tiempo libre</b><span class="nu-s">No tienes nada más agendado hoy.</span><button class="lnk" type="button" data-newev="1">+ Agendar algo</button></section>`;
+    const mins = cur ? e.e - nowM : e.s - nowM, h = Math.floor(mins / 60), m = mins % 60;
+    return `<section class="bento nextup${cur ? " live" : ""}" style="--ec:${e.color}" ${e.kind === "b" ? `data-blk="${esc(e.id)}"` : `data-ev="${esc(e.id)}"`}><small class="bl">${cur ? "● Ahora" : "Siguiente"}</small><b class="nu-t">${esc(e.title)}</b><span class="nu-s">${fromMin(e.s)}${e.open ? "" : "–" + fromMin(e.e)}${e.place ? " · " + esc(e.place) : ""}</span><span class="nu-c">${cur ? "termina en " : "en "}<b>${h ? h + " h " : ""}${m} min</b></span></section>`;
+  }
+  function diasCard() {
+    const U = upcomingDias(3, 60);
+    return `<section class="bento diasc"><div class="bh"><small class="bl">Días importantes</small><button class="lnk" type="button" data-dias="1">Ver todos →</button></div>${U.length ? U.map((x) => `<div class="dc-row"><span>${KIND[x.kind] ? KIND[x.kind][0] : "⭐"}</span><b>${esc(x.title)}</b><em class="${daysTo(x.on) <= 3 ? "soon" : ""}">${whenTxt(daysTo(x.on))}</em></div>`).join("") : `<button class="dc-empty" type="button" data-newdia="1">+ Agrega cumpleaños, entregas o feriados</button>`}</section>`;
+  }
+  function pagosCard() {
+    const P = pagosData();
+    if (!P.pend.length && !P.paid.length && !P.late.length) return `<section class="bento pagosc"><div class="bh"><small class="bl">Pagos del mes</small><button class="lnk" type="button" data-pagos="1">Abrir →</button></div><span class="nu-s">Escribe <b>pagar luz 120 soles el 15</b> y llevo tus vencimientos.</span></section>`;
+    return `<section class="bento pagosc" data-pagos="1"><div class="bh"><small class="bl">Pagos del mes</small><button class="lnk" type="button" data-pagos="1">Abrir →</button></div><b class="pc-big">${esc(sumTxt(P.porPagar))}</b><span class="nu-s">por pagar${P.late.length ? ` · <b class="warn">${P.late.length} vencido${P.late.length === 1 ? "" : "s"}</b>` : ""}</span>${P.next ? `<span class="pc-next">Próximo: <b>${esc(P.next.title)}</b> · ${esc(nice(P.next.due))}</span>` : ""}</section>`;
   }
   // ---------- schedule (blocks + timed tasks) ----------
   const blocksOn = (dstr) => blocks.filter((b) => b.days.includes(parseYmd(dstr).getDay()) && !(b.skip || []).includes(dstr) && (!b.from || dstr >= b.from) && (!b.until || dstr <= b.until));
@@ -969,7 +1152,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     const sd = parseYmd(calSel), wk = weekDays(calSel), a = parseYmd(wk[0]), z = parseYmd(wk[6]);
     const title = agView === "dia" ? `${cap1(DAYS[sd.getDay()])} ${sd.getDate()} <span class="yr">de ${MONTHS[sd.getMonth()]}</span>` : agView === "semana" ? `${a.getDate()} ${MONTHS[a.getMonth()].slice(0, 3)} – ${z.getDate()} ${MONTHS[z.getMonth()].slice(0, 3)}` : `${cap1(MONTHS[calMonth.getMonth()])} <span class="yr">${calMonth.getFullYear()}</span>`;
     return `<div class="ag-bar"><div class="ag-views" role="tablist">${[["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, l]) => `<button type="button" role="tab" data-agv="${k}" aria-selected="${agView === k}">${l}</button>`).join("")}</div>
-      <div class="ag-acts"><button class="btn primary ag-new" type="button" data-newev="1">+ Evento</button><button class="btn ag-mine" type="button" data-horario="1">🗓 Mi horario</button></div></div>
+      <div class="ag-acts"><button class="btn primary ag-new" type="button" data-newev="1">+ Evento</button><button class="btn ag-mine" type="button" data-bulk="1" title="Escribir varios horarios">✍️</button><button class="btn ag-mine" type="button" data-horario="1">🗓 Horario</button></div></div>
       <div class="cal-head"><h2>${title}</h2><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="-1"' : 'data-agnav="-1"'} aria-label="Anterior">${svgI("left")}</button><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="0"' : 'data-agnav="0"'} aria-label="Hoy" style="width:auto;padding:0 12px;border-radius:99px;font-weight:800;font-size:13px">Hoy</button><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="1"' : 'data-agnav="1"'} aria-label="Siguiente">${svgI("right")}</button></div>`;
   }
   function viewAgenda() {
@@ -982,7 +1165,9 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     }
     const untimed = tasks.filter((x) => x.due === calSel && !x.time).sort(sortTasks), B = busyInfo(calSel);
     const nextGap = calSel === today() ? B.gaps.find((g) => g[1] > new Date().getHours() * 60 + new Date().getMinutes()) : B.gaps[0];
+    const DI = diasOn(calSel);
     return `<div class="view agenda tlv">${agToolbar()}
+      ${DI.map((x) => `<button type="button" class="dia-banner" data-dia="${esc(x.id)}">${KIND[x.kind] ? KIND[x.kind][0] : "⭐"} <b>${esc(x.title)}</b>${x.yearly && (x.kind === "cumple" || x.kind === "aniv") && x.date.slice(0, 4) < calSel.slice(0, 4) ? ` · ${+calSel.slice(0, 4) - +x.date.slice(0, 4)} años` : ""}</button>`).join("")}
       <div class="ag-stats"><span><b>${B.busy ? durTxt(B.busy) : "0 h"}</b> ocupado</span><span><b>${durTxt(B.free)}</b> libre</span>${nextGap ? `<span>Libre: <b>${fromMin(Math.max(nextGap[0], calSel === today() ? Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 15) * 15 : 0))}–${fromMin(nextGap[1])}</b></span>` : ""}</div>
       ${untimed.length ? `<section class="tasks"><h3>Sin hora<span class="n">${untimed.length}</span></h3>${untimed.map(taskRow).join("")}</section>` : ""}
       ${!eventsOn(calSel).length ? `<div class="card empty" style="padding:14px">No hay nada con hora este día.<br>Toca una hora abajo para agregar algo, o arma tu <button class="lnk" type="button" data-horario="1" style="margin:0">horario fijo →</button></div>` : ""}
@@ -1040,6 +1225,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
         <div class="row2" style="margin-top:6px"><input class="in" type="time" id="evS" value="${time}" aria-label="Desde"><input class="in" type="time" id="evE" value="${end}" aria-label="Hasta"></div>
         <div class="seg durs" style="margin-top:6px">${[[30, "30 min"], [60, "1 h"], [90, "1 h 30"], [120, "2 h"], [180, "3 h"]].map(([m, l]) => `<button type="button" data-dur="${m}">${l}</button>`).join("")}</div>
         <p class="ev-when" id="evWhen"></p></div>
+      <div class="field"><span class="lbl">¿Es un pago? (opcional)</span><div class="row2"><input class="in" id="evM" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Monto, ej: 120"><select class="in" id="evMon"><option value="PEN">S/ soles</option><option value="USD">US$ dólares</option></select></div></div>
       <div class="field"><label for="evP">Lugar (opcional)</label><input class="in" id="evP" placeholder="Ej: Oficina, Zoom, Av. Larco 123"></div>
       <div class="field"><span class="lbl">Lista</span>${segBtns("evl", [["", "Ninguna"], ...lists.map((L) => [L.id, `${L.emoji} ${esc(L.name)}`])], "")}</div>
       <div class="field"><span class="lbl">Repetir</span>${segBtns("evr", [["", "Solo este día"], ["diaria", "Cada día"], ["laborables", "Lun a vie"], ["semanal", "Cada semana"], ["mensual", "Cada mes"], ["dias", "Días fijos…"]], "")}
@@ -1075,7 +1261,8 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
           await store.setBlocks([...blocks, item]); closeSheet(); buzz(12);
           return toast(`Agregado a tu horario: ${WEEK_ORDER.filter((x) => days.includes(x)).map((x) => DAY1[x]).join(" ")} ${s0}–${e0} ✓`);
         }
-        const x = { id: uid("t"), title: cap1(title), list, due: d, time: s0 || null, end: s0 && e0 ? e0 : null, place, remind, prio: false, rep, done: false, created: Date.now(), notes: "", sub: [] };
+        const mm = parseFloat($("evM").value);
+        const x = { id: uid("t"), title: cap1(title), list, monto: mm > 0 ? Math.round(mm * 100) / 100 : null, moneda: $("evMon").value, due: d, time: s0 || null, end: s0 && e0 ? e0 : null, place, remind, prio: false, rep, done: false, created: Date.now(), notes: "", sub: [] };
         await store.setTask(x); closeSheet(); buzz(12); calSel = d;
         const cl = clashTxt(x); toast(`Agendado: ${nice(d).toLowerCase()}${s0 ? " " + s0 : ""}${cl}`, () => store.delTask(x.id.startsWith("t_") ? x.id : tasks.find((z) => z.created === x.created && z.title === x.title)?.id || x.id));
       };
@@ -1138,7 +1325,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
       <div class="cal">${WEEK_ORDER.map((d) => `<span class="dn">${DAY1[d]}</span>`).join("")}${cells.map((d) => {
         const s2 = ymd(d), list = tasks.filter((x) => x.due === s2 && !x.done).sort(sortTasks), n = list.length, hd = habits.some((h) => doneOn(h, s2));
         const pv = list.slice(0, 2).map((x) => `<span class="pv" style="--lc:${listColor(x.list)}">${x.time ? `<em>${esc(x.time)}</em> ` : ""}${esc(x.title)}</span>`).join("") + (n > 2 ? `<span class="pv more">+${n - 2} más</span>` : "");
-        return `<button class="day${d.getMonth() !== m ? " other" : ""}${s2 === t ? " today" : ""}${s2 === calSel ? " sel" : ""}${s2 < t ? " past" : ""}" type="button" data-sel="${s2}" style="--load:${Math.min(n, 4)}" aria-label="${d.getDate()} de ${MONTHS[d.getMonth()]}${n ? `, ${n} tareas` : ""}"><span class="dnum">${d.getDate()}</span><span class="dots">${n ? `<i></i>`.repeat(Math.min(n, 3)) : ""}${hd ? `<i class="h"></i>` : ""}</span><span class="pvs">${pv}</span></button>`;
+        return `<button class="day${d.getMonth() !== m ? " other" : ""}${s2 === t ? " today" : ""}${s2 === calSel ? " sel" : ""}${s2 < t ? " past" : ""}" type="button" data-sel="${s2}" style="--load:${Math.min(n, 4)}" aria-label="${d.getDate()} de ${MONTHS[d.getMonth()]}${n ? `, ${n} tareas` : ""}"><span class="dnum">${d.getDate()}${diasOn(s2).length ? `<i class="dmark" title="${esc(diasOn(s2).map((x) => x.title).join(", "))}">${KIND[diasOn(s2)[0].kind] ? KIND[diasOn(s2)[0].kind][0] : "⭐"}</i>` : ""}</span><span class="dots">${n ? `<i></i>`.repeat(Math.min(n, 3)) : ""}${hd ? `<i class="h"></i>` : ""}</span><span class="pvs">${pv}</span></button>`;
       }).join("")}</div></div>
       <div class="ag-day">
       <section class="tasks"><h3>${cap1(DAYS[sd.getDay()])} ${sd.getDate()} de ${MONTHS[sd.getMonth()]}<span class="n">${dayTasks.length}</span><button class="lnk" type="button" data-dayview="${calSel}">Ver horario →</button></h3>
@@ -1201,6 +1388,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     if (p.listNew) chips.push(`<span class="chip l">＋ lista nueva “${esc(p.listNew)}”</span>`);
     if (p.prio) chips.push(`<span class="chip p">★ Importante</span>`);
     if (p.rep) chips.push(`<span class="chip d">🔁 ${esc(REP_LABEL[p.rep])}</span>`);
+    if (p.monto) chips.push(`<span class="chip m">💰 ${esc(money(p.monto, p.moneda))}</span>`);
     box.innerHTML = chips.join("");
   }
   async function quickAdd(text) {
@@ -1210,7 +1398,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     if (p.listNew) { const L = { id: uid("l"), name: p.listNew, emoji: "📝", color: COLORS[lists.length % COLORS.length] }; await saveLists([...lists, L]); list = L.id; }
     const due = p.due || (view === "agenda" ? calSel : (view === "hoy" && !list ? today() : null));
     const sl = !p.time && agSlot && view === "agenda" ? agSlot : null;
-    const x = { id: uid("t"), title: p.title, list, due: sl ? sl.due : due, time: sl ? sl.time : p.time, end: sl ? sl.end : p.end || null, prio: p.prio, rep: p.rep, done: false, created: Date.now(), notes: "", sub: [] };
+    const x = { id: uid("t"), title: p.title, list, monto: p.monto || null, moneda: p.moneda || "PEN", due: sl ? sl.due : due, time: sl ? sl.time : p.time, end: sl ? sl.end : p.end || null, prio: p.prio, rep: p.rep, done: false, created: Date.now(), notes: "", sub: [] };
     agSlot = null;
     await store.setTask(x); buzz(8);
     const cl = clashTxt(x);
@@ -1447,6 +1635,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
       <div class="field"><span class="lbl">Prioridad</span>${segBtns("prio", [["0", "Normal"], ["1", "★ Importante"]], x.prio ? "1" : "0")}</div>
       <div class="field"><span class="lbl">Repetir</span>${segBtns("rep", [["", "No"], ["diaria", "Cada día"], ["laborables", "Lun a vie"], ["semanal", "Cada semana"], ["mensual", "Cada mes"]], x.rep || "")}</div>
       <div class="field"><span class="lbl">Pasos</span><div class="subs" id="etSubs">${subsHtml()}</div><input class="in" id="etSubIn" placeholder="Agregar un paso y Enter"></div>
+      <div class="field"><span class="lbl">Monto (si es un pago)</span><div class="row2"><input class="in" id="etMonto" type="number" inputmode="decimal" step="0.01" min="0" value="${x.monto || ""}" placeholder="Ej: 120"><select class="in" id="etMon"><option value="PEN"${x.moneda !== "USD" ? " selected" : ""}>S/ soles</option><option value="USD"${x.moneda === "USD" ? " selected" : ""}>US$ dólares</option></select></div></div>
       <div class="field"><label for="etPlace">Lugar</label><input class="in" id="etPlace" value="${esc(x.place || "")}" placeholder="Opcional"></div>
       <div class="field"><span class="lbl">Avisarme</span>${segBtns("rem", REMIND, String(x.remind ?? 10))}</div>
       <div class="field"><label for="etNotes">Notas</label><textarea class="in" id="etNotes">${esc(x.notes || "")}</textarea></div>
@@ -1465,7 +1654,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
         if (time && $("etEnd").value && $("etEnd").value <= time) { $("etEnd").focus(); toast("La hora de fin tiene que ser después del inicio"); return; }
         let end = time && $("etEnd").value ? $("etEnd").value : null;
         const rep = segVal(root, "rep") || ""; if (rep && !due) due = today();
-        await store.setTask({ ...x, title, due, time, end, list: segVal(root, "list") || null, prio: segVal(root, "prio") === "1", rep, place: $("etPlace").value.trim(), remind: +(segVal(root, "rem") ?? 10), notes: $("etNotes").value.trim(), sub });
+        await store.setTask({ ...x, title, due, time, end, list: segVal(root, "list") || null, prio: segVal(root, "prio") === "1", rep, monto: parseFloat($("etMonto").value) > 0 ? Math.round(parseFloat($("etMonto").value) * 100) / 100 : null, moneda: $("etMon").value, place: $("etPlace").value.trim(), remind: +(segVal(root, "rem") ?? 10), notes: $("etNotes").value.trim(), sub });
         closeSheet(); toast("Guardado ✓");
       };
       $("etDel").onclick = async () => { const copy = { ...x }; await store.delTask(x.id); closeSheet(); toast("Tarea eliminada", () => store.setTask(copy)); };
@@ -1562,6 +1751,9 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
   function moreSheet() {
     const inst = !standalone() ? `<button class="more-row" type="button" data-more="install"><span class="mi">⬇</span><span><b>Instalar FOCO</b><small>Tenla como app en tu pantalla de inicio</small></span></button>` : "";
     openSheet("Más", `${inst}
+      <button class="more-row" type="button" data-bulk="1"><span class="mi">✍️</span><span><b>Escribir mi semana</b><small>Agrega muchos horarios de una vez</small></span></button>
+      <button class="more-row" type="button" data-dias="1"><span class="mi">⭐</span><span><b>Días importantes</b><small>Cumpleaños, entregas, feriados con cuenta regresiva</small></span></button>
+      <button class="more-row" type="button" data-pagos="1"><span class="mi">💰</span><span><b>Pagos y vencimientos</b><small>Lo que debes pagar este mes</small></span></button>
       <button class="more-row" type="button" data-more="horario"><span class="mi">🗓</span><span><b>Mi horario</b><small>Clases, trabajo y actividades fijas de la semana</small></span></button>
       <button class="more-row" type="button" data-more="search"><span class="mi">${svgI("search")}</span><span><b>Buscar</b><small>Encuentra cualquier tarea, nota o hábito</small></span></button>
       <button class="more-row" type="button" data-more="notif"><span class="mi">${svgI("bell")}</span><span><b>Recordatorios ${notifOn ? "· activados" : ""}</b><small>${notifOn ? "Toca para apagarlos" : "Aviso 10 min antes y a la hora de tus tareas"}</small></span></button>
@@ -1602,18 +1794,19 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
   }
   // every piece of data as the documents the synced stores keep
   function allDocs() {
-    const out = { lists: { items: lists }, focus: { log: focusLog }, mood: { log: moodLog }, blocks: { items: blocks } };
+    const out = { lists: { items: lists }, focus: { log: focusLog }, mood: { log: moodLog }, blocks: { items: blocks }, dias: { items: dias } };
     for (const x of tasks) { const { id, ...rest } = x; out[id.startsWith("t_") ? id : "t_" + id] = rest; }
     for (const h of habits) { const { id, ...rest } = h; out[id.startsWith("h_") ? id : "h_" + id] = rest; }
     return out;
   }
   function parseDocs(entries) {
-    const d = { lists: null, tasks: [], habits: [], focus: {}, mood: {}, blocks: [] };
+    const d = { lists: null, tasks: [], habits: [], focus: {}, mood: {}, blocks: [], dias: [] };
     for (const [id, v] of entries) {
       if (id === "lists") d.lists = readLists(v);
       else if (id === "focus") d.focus = (v && v.log) || {};
       else if (id === "mood") d.mood = (v && v.log) || {};
       else if (id === "blocks") d.blocks = readBlocks(v);
+      else if (id === "dias") d.dias = readDias(v);
       else if (id.startsWith("t_")) { const t = readTask(id, v); if (t) d.tasks.push(t); }
       else if (id.startsWith("h_")) { const h = readHabit(id, v); if (h) d.habits.push(h); }
     }
@@ -1841,6 +2034,12 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
         if (document.visibilityState === "visible") { toast(lead ? head : `🔔 Ahora: ${x.title}`); buzz([80, 60, 80]); blip("soft"); }
       }
     }
+    for (const x of dias) {
+      const on = nextOcc(x), n = daysTo(on); if (n > 1) continue;
+      const key = `dia|${x.id}|${on}|${n}`; if (sent[key] || now.getHours() < 8) continue; sent[key] = 1; changed = true;
+      const head = `${KIND[x.kind] ? KIND[x.kind][0] : "⭐"} ${n ? "Mañana" : "Hoy"}: ${x.title}`; notify(head, "Día importante", key);
+      if (document.visibilityState === "visible") toast(head);
+    }
     for (const b of blocksOn(t)) {
       const m = toMin(b.start);
       for (const [lead, label] of [[10, "en 10 minutos"], [0, "ahora"]]) {
@@ -1851,7 +2050,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
         if (document.visibilityState === "visible") { toast(lead ? `⏰ En 10 min: ${b.title}` : `🗓 Empieza: ${b.title}`); buzz([80, 60, 80]); blip("soft"); }
       }
     }
-    if (changed) { const keep = {}; for (const k of Object.keys(sent)) if (k.includes("|" + t + "|") || k.includes("|" + tm + "|")) keep[k] = 1; ls.set("foco-sent", JSON.stringify(keep)); }
+    if (changed) { const keep = {}; for (const k of Object.keys(sent)) if (k.includes("|" + t + "|") || k.includes("|" + tm + "|") || k.startsWith("dia|")) keep[k] = 1; ls.set("foco-sent", JSON.stringify(keep)); }
   }
   setInterval(checkReminders, 20000);
 
@@ -1926,23 +2125,24 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
   setInterval(() => { if (timer.running && !$("tTime")) { timer.left = Math.max(0, Math.round((timer.end - Date.now()) / 1000)); if (timer.left === 0) finishFocus(); } }, 1000);
 
   // ---------- storage (Claude account sync, or this device) ----------
-  function readTask(id, v) { return v && typeof v.title === "string" ? { id, title: v.title, list: v.list || null, due: v.due || null, time: v.time || null, end: /^\d\d:\d\d$/.test(v.end || "") && v.time && v.end > v.time ? v.end : null, prio: !!v.prio, rep: ["diaria", "laborables", "semanal", "mensual"].includes(v.rep) ? v.rep : "", next: v.next || null, done: !!v.done, doneAt: v.doneAt || null, created: v.created || 0, place: typeof v.place === "string" ? v.place : "", remind: [-1, 0, 10, 30, 60, 1440].includes(v.remind) ? v.remind : 10, notes: v.notes || "", sub: Array.isArray(v.sub) ? v.sub.filter((s) => s && typeof s.t === "string").map((s) => ({ t: s.t, d: !!s.d })) : [] } : null; }
+  function readTask(id, v) { return v && typeof v.title === "string" ? { id, title: v.title, list: v.list || null, due: v.due || null, time: v.time || null, end: /^\d\d:\d\d$/.test(v.end || "") && v.time && v.end > v.time ? v.end : null, prio: !!v.prio, rep: ["diaria", "laborables", "semanal", "mensual"].includes(v.rep) ? v.rep : "", next: v.next || null, done: !!v.done, doneAt: v.doneAt || null, created: v.created || 0, monto: typeof v.monto === "number" && v.monto > 0 ? v.monto : null, moneda: v.moneda === "USD" ? "USD" : "PEN", place: typeof v.place === "string" ? v.place : "", remind: [-1, 0, 10, 30, 60, 1440].includes(v.remind) ? v.remind : 10, notes: v.notes || "", sub: Array.isArray(v.sub) ? v.sub.filter((s) => s && typeof s.t === "string").map((s) => ({ t: s.t, d: !!s.d })) : [] } : null; }
   function readHabit(id, v) { return v && typeof v.name === "string" ? { id, name: v.name, emoji: v.emoji || "⭐", color: v.color || "#6fe3b5", days: Array.isArray(v.days) ? v.days.filter((d) => d >= 0 && d <= 6) : [0, 1, 2, 3, 4, 5, 6], log: v.log && typeof v.log === "object" ? v.log : {}, created: v.created || "", order: v.order || 0 } : null; }
   const readLists = (v) => (v && Array.isArray(v.items) ? v.items.filter((l) => l && l.id && l.name).map((l) => ({ id: String(l.id), name: String(l.name), emoji: String(l.emoji || "📝"), color: String(l.color || "#ff8a65") })) : null);
+  const readDias = (v) => (v && Array.isArray(v.items) ? v.items.filter((x) => x && x.id && x.title && /^\d{4}-\d\d-\d\d$/.test(x.date)).map((x) => ({ id: String(x.id), title: String(x.title), date: x.date, yearly: x.yearly !== false, kind: String(x.kind || "otro") })) : []);
   const readBlocks = (v) => (v && Array.isArray(v.items) ? v.items.filter((b) => b && b.id && b.title && /^\d\d:\d\d$/.test(b.start) && /^\d\d:\d\d$/.test(b.end)).map((b) => ({ id: String(b.id), title: String(b.title), days: Array.isArray(b.days) ? b.days.map(Number).filter((d) => d >= 0 && d <= 6) : [], start: b.start, end: b.end, place: String(b.place || ""), color: String(b.color || "#8fd0ff"), skip: Array.isArray(b.skip) ? b.skip.filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)) : [], from: /^\d{4}-\d\d-\d\d$/.test(b.from || "") ? b.from : "", until: /^\d{4}-\d\d-\d\d$/.test(b.until || "") ? b.until : "" })) : []);
   const DEFAULT_LISTS = [{ id: "l-personal", name: "Personal", emoji: "🏠", color: "#ff8a65" }, { id: "l-trabajo", name: "Trabajo", emoji: "💼", color: "#8fd0ff" }, { id: "l-compras", name: "Compras", emoji: "🛒", color: "#6fe3b5" }];
   const tDoc = (x) => { const { id, ...rest } = x; return rest; };
   function setSync(cls, txt) { const s = $("sync"); s.className = "sync " + cls; s.textContent = txt; }
   function applyAll(d) {
-    lists = d.lists || DEFAULT_LISTS; tasks = d.tasks; habits = d.habits.sort((a, b) => (a.order - b.order) || String(a.created).localeCompare(String(b.created))); focusLog = d.focus || {}; moodLog = d.mood || {}; blocks = d.blocks || [];
+    lists = d.lists || DEFAULT_LISTS; tasks = d.tasks; habits = d.habits.sort((a, b) => (a.order - b.order) || String(a.created).localeCompare(String(b.created))); focusLog = d.focus || {}; moodLog = d.mood || {}; blocks = d.blocks || []; dias = d.dias || [];
     if (!readyT) readyT = setTimeout(() => { ready = true; }, 1500);
     render(true);
   }
   function localStore() {
     const KEY = "foco-v1";
-    let d = { lists: null, tasks: [], habits: [], focus: {}, mood: {}, blocks: [] };
-    try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) d = { lists: readLists({ items: s.lists }), tasks: (s.tasks || []).map((t) => readTask(t.id, t)).filter(Boolean), habits: (s.habits || []).map((h) => readHabit(h.id, h)).filter(Boolean), focus: s.focus || {}, mood: s.mood || {}, blocks: readBlocks({ items: s.blocks }) }; } catch (e) {}
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ lists, tasks, habits, focus: focusLog, mood: moodLog, blocks })); } catch (e) {} };
+    let d = { lists: null, tasks: [], habits: [], focus: {}, mood: {}, blocks: [], dias: [] };
+    try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) d = { lists: readLists({ items: s.lists }), tasks: (s.tasks || []).map((t) => readTask(t.id, t)).filter(Boolean), habits: (s.habits || []).map((h) => readHabit(h.id, h)).filter(Boolean), focus: s.focus || {}, mood: s.mood || {}, blocks: readBlocks({ items: s.blocks }), dias: readDias({ items: s.dias }) }; } catch (e) {}
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ lists, tasks, habits, focus: focusLog, mood: moodLog, blocks, dias })); } catch (e) {} };
     setSync("local", "Solo este equipo");
     applyAll(d);
     return {
@@ -1954,7 +2154,8 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
       async setFocus(f) { focusLog = f; save(); render(true); },
       async setMood(m) { moodLog = m; save(); render(true); },
       async setBlocks(b) { blocks = b; save(); render(true); },
-      async replaceAll(docs) { const d = parseDocs(Object.entries(docs)); lists = d.lists || DEFAULT_LISTS; tasks = d.tasks; habits = d.habits; focusLog = d.focus; moodLog = d.mood; blocks = d.blocks; save(); render(true); },
+      async setDias(x) { dias = x; save(); render(true); },
+      async replaceAll(docs) { const d = parseDocs(Object.entries(docs)); lists = d.lists || DEFAULT_LISTS; tasks = d.tasks; habits = d.habits; focusLog = d.focus; moodLog = d.mood; blocks = d.blocks; dias = d.dias; save(); render(true); },
     };
   }
   async function connect() {
@@ -1968,13 +2169,14 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     const timerT = setTimeout(() => setSync("err", "Sin conexión"), 10000);
     col.onSnapshot((snap) => {
       clearTimeout(timerT);
-      const d = { lists: null, tasks: [], habits: [], focus: {}, mood: {}, blocks: [] };
+      const d = { lists: null, tasks: [], habits: [], focus: {}, mood: {}, blocks: [], dias: [] };
       for (const doc of snap.docs) {
         const v = doc.data() || {};
         if (doc.id === "lists") d.lists = readLists(v);
         else if (doc.id === "focus") d.focus = v.log || {};
         else if (doc.id === "mood") d.mood = v.log || {};
         else if (doc.id === "blocks") d.blocks = readBlocks(v);
+        else if (doc.id === "dias") d.dias = readDias(v);
         else if (doc.id.startsWith("t_")) { const t = readTask(doc.id, v); if (t) d.tasks.push(t); }
         else if (doc.id.startsWith("h_")) { const h = readHabit(doc.id, v); if (h) d.habits.push(h); }
       }
@@ -1991,10 +2193,11 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
       async setFocus(f) { focusLog = f; render(true); await col.doc("focus").set({ log: f }); },
       async setMood(m) { moodLog = m; render(true); await col.doc("mood").set({ log: m }); },
       async setBlocks(b) { blocks = b; render(true); await col.doc("blocks").set({ items: b }); },
+      async setDias(x) { dias = x; render(true); await col.doc("dias").set({ items: x }); },
       async replaceAll(docs) {
         const now = allDocs();
         for (const k of Object.keys(now)) if (!(k in docs)) await col.doc(k).delete();
-        for (const [k, v] of Object.entries(docs)) if (/^(lists|focus|mood|blocks|[th]_[\w-]+)$/.test(k) && v && typeof v === "object") await col.doc(k).set(v);
+        for (const [k, v] of Object.entries(docs)) if (/^(lists|focus|mood|blocks|dias|[th]_[\w-]+)$/.test(k) && v && typeof v === "object") await col.doc(k).set(v);
       },
     };
   }
@@ -2047,6 +2250,7 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
   $("main").addEventListener("click", (e) => { if (swiped) { e.stopPropagation(); e.preventDefault(); } }, true);
   let rzT = null, lastW = innerWidth;
   window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { if ((lastW >= 960) !== (innerWidth >= 960) && $("sheet").hidden) render(true); lastW = innerWidth; }, 250); });
+  $("main").addEventListener("click", (e) => { if (e.target.closest("button")) return; const sec = e.target.closest(".bento[data-pagos], .bento[data-ev], .bento[data-blk]"); if (!sec) return; if (sec.dataset.pagos) return pagosSheet(); if (sec.dataset.ev) return editTask(sec.dataset.ev); if (sec.dataset.blk) return blockSheet(sec.dataset.blk); });
   // tap an empty hour on the timeline = add something there
   $("main").addEventListener("click", (e) => {
     const col = e.target.classList && e.target.classList.contains("tl-col") ? e.target : null; if (!col) return;
@@ -2111,6 +2315,11 @@ main::-webkit-scrollbar-thumb, .sheet::-webkit-scrollbar-thumb { background: rgb
     const d = t.dataset;
     if (d.view) return go(d.view);
     if (d.progress) return progressSheet();
+    if (d.bulk) return bulkSheet();
+    if (d.dias) return diasSheet();
+    if (d.newdia) return diaSheet(null);
+    if (d.dia) return diaSheet(d.dia);
+    if (d.pagos) return pagosSheet();
     if (d.agv) { agView = d.agv; agSlot = null; try { localStorage.setItem("foco-agview", agView); } catch (e) {} if (agView === "mes") calMonth = parseYmd(calSel); return render(); }
     if (d.agnav) { const n = +d.agnav; agSlot = null; calSel = n === 0 ? today() : ymd(addDays(parseYmd(calSel), n * (agView === "semana" ? 7 : 1))); calMonth = parseYmd(calSel); return render(); }
     if (d.dayview) { calSel = d.dayview; agView = "dia"; agSlot = null; try { localStorage.setItem("foco-agview", "dia"); } catch (e) {} if (view !== "agenda") return go("agenda"); return render(); }
