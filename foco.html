@@ -658,7 +658,7 @@ h2, .hello b, .cal-head h2, .nu-t, .pc-big, .dayinfo .msg, .ls-head b { font-fam
 .pal { display: grid; gap: 8px; } .pal-res { display: grid; gap: 4px; max-height: 55vh; overflow-y: auto; }
 .pal-row { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; text-align: left; border: 1px solid transparent; background: none; color: var(--ink); border-radius: 12px; padding: 7px 8px; font: inherit; cursor: pointer; } .pal-row:hover, .pal-row.first { background: rgb(var(--acc) / .1); border-color: rgb(var(--acc) / .3); }
 .pal-row small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; } .pr-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--raise); color: var(--accent); } .pr-ic svg { width: 18px; height: 18px; } .pe { font-size: 17px; }
-.pal-tip { font-size: 12px; margin: 0; }
+.pal-tip { font-size: 12.5px; margin: 0; line-height: 1.4; } .pal-res:empty { display: none; }
 /* smart lists + progress + kanban */
 .smart-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .smart { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; border: 1px solid var(--edge, var(--line-2)); background: linear-gradient(160deg, color-mix(in srgb, var(--sec) 12%, var(--surface)), var(--surface)); color: var(--ink); border-radius: 18px; padding: 10px 12px; font: inherit; cursor: pointer; }
@@ -759,6 +759,22 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
 :root[data-density="compacta"] .ribbon { height: 44px; }
 @media (max-width: 420px) { .or-clock { font-size: 38px; } .dayhead.orbit .ring { width: 86px; height: 86px; } .dayhead.orbit { padding: 16px !important; gap: 4px 12px; } }
 @media (prefers-reduced-motion: reduce) { .task:hover, .sch:hover, .lcard:hover { transform: none; } }
+
+/* ===================== formularios simples ===================== */
+#sheetBody .row2[hidden], #sheetBody .seg[hidden], #sheetBody .end-row[hidden] { display: none !important; }
+.pal-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 4px; }
+.pal-quick button { display: grid; gap: 4px; justify-items: center; padding: 14px 4px; border-radius: 18px; border: 1px solid transparent; background: linear-gradient(165deg, var(--raise), var(--surface)) padding-box, var(--ring-edge) border-box; color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; } .pal-quick span { font-size: 24px; } .pal-quick button:active { transform: scale(.96); }
+.more-opts { border: 1px solid var(--line-2); border-radius: 16px; background: rgb(var(--hl) / .03); margin: 4px 0 8px; }
+.more-opts > summary { list-style: none; cursor: pointer; padding: 12px 14px; font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: 8px; color: var(--ink); }
+.more-opts > summary::-webkit-details-marker { display: none; }
+.more-opts > summary::before { content: "+"; width: 22px; height: 22px; border-radius: 8px; display: grid; place-items: center; background: rgb(var(--acc) / .18); color: var(--accent-hi, var(--accent)); font-weight: 900; flex: none; }
+.more-opts[open] > summary::before { content: "−"; }
+.more-opts > summary { white-space: nowrap; } .more-opts > summary small { min-width: 0;  color: var(--faint); font-weight: 700; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.more-opts[open] > summary { border-bottom: 1px solid var(--line); }
+.more-opts > .field { padding: 0 14px; } .more-opts > .field:first-of-type { padding-top: 12px; } .more-opts > .field:last-child { padding-bottom: 12px; }
+.when-row { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; align-items: center; }
+.wq { border: 1px solid var(--line-2); background: var(--raise); color: var(--muted); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.wq.on { background: var(--grad); color: #fff; border-color: transparent; }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent-hi)"/><stop offset="1" style="stop-color:var(--accent-2)"/></linearGradient><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08f"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs></svg>
@@ -1062,7 +1078,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
         <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div>
         ${(() => { const L = xpInfo(); return `<button class="lvl" type="button" data-progress="1" aria-label="Nivel ${L.lvl}, ver tu progreso"><span class="lv-b">Nv ${L.lvl}</span><span class="lv-bar"><i style="width:${L.pct}%"></i></span><span class="lv-t">${esc(L.title)}</span></button>`; })()}</div>${ribbon(t)}</div>
       ${topCard()}
-      <div class="bento-grid">${nextUpCard()}${diasCard()}${pagosCard()}<section class="bento quick"><small class="bl">Atajos</small><div class="qk"><button type="button" data-bulk="1">✍️ Escribir mi semana</button><button type="button" data-newev="1">📅 Nuevo evento</button><button type="button" data-newdia="1">⭐ Día importante</button><button type="button" data-pagos="1">💰 Pagos</button></div></section></div>
+      <div class="bento-grid">${nextUpCard()}${diasCard()}${pagosCard()}</div>
       ${moodRow()}
       ${todaySchedule()}
       ${habits.length ? `<section style="display:grid;gap:10px"><h3>Hábitos de hoy</h3>${S.hs.length ? `<div class="hab-strip">${S.hs.map(habitBubble).join("")}</div>` : `<p class="muted" style="margin:0;font-size:13.5px">Hoy no toca ningún hábito. Descansa 😌</p>`}</section>`
@@ -1185,8 +1201,31 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (k === "fechas") { const u = upcomingDias(1, 60)[0]; return u ? `${u.title} · ${whenTxt(daysTo(u.on)).toLowerCase()}` : "Sin fechas cerca"; }
     return "";
   }
+  function pagoSheet() {
+    openSheet("Nuevo pago", `
+      <div class="field"><label for="pgT">Qué pagas</label><input class="in" id="pgT" placeholder="Ej: Luz, Internet, Netflix, Alquiler"></div>
+      <div class="field"><span class="lbl">Monto</span><div class="row2"><input class="in" id="pgM" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Ej: 120"><select class="in" id="pgMon"><option value="PEN">S/ soles</option><option value="USD">US$ dólares</option></select></div></div>
+      <div class="field"><span class="lbl">Vence</span><div class="when-row"><button type="button" class="wq" data-wq="${today()}">Hoy</button><button type="button" class="wq" data-wq="${ymd(addDays(new Date(), 1))}">Mañana</button><input class="in" type="date" id="pgD" value="${today()}" aria-label="Fecha"></div></div>
+      <div class="field"><span class="lbl">¿Se repite?</span>${segBtns("pgr", [["mensual", "Cada mes"], ["", "Solo una vez"]], "mensual")}</div>
+      <p class="muted" id="pgMsg" style="font-size:13px;margin:0">Te aviso un día antes.</p>
+      <div class="actions"><button class="btn" type="button" id="pgCancel">Cancelar</button><button class="btn primary" type="button" id="pgSave">Guardar pago</button></div>`, () => {
+      const root = $("sheetBody"); bindSeg(root, "pgr");
+      const sync = () => root.querySelectorAll("[data-wq]").forEach((b) => b.classList.toggle("on", b.dataset.wq === $("pgD").value));
+      root.querySelector(".when-row").addEventListener("click", (e) => { const b = e.target.closest("[data-wq]"); if (b) { $("pgD").value = b.dataset.wq; sync(); buzz(6); } });
+      $("pgD").addEventListener("change", sync); sync(); setTimeout(() => $("pgT").focus(), 300);
+      $("pgCancel").onclick = closeSheet;
+      $("pgSave").onclick = async () => {
+        const title = $("pgT").value.trim(), m = parseFloat($("pgM").value), d = $("pgD").value;
+        if (!title) { $("pgT").focus(); $("pgMsg").textContent = "Escribe qué pagas."; return; }
+        if (!(m > 0)) { $("pgM").focus(); $("pgMsg").textContent = "Pon el monto."; return; }
+        if (!d) { $("pgMsg").textContent = "Elige la fecha."; return; }
+        const x = { id: uid("t"), title: cap1(title), list: null, monto: Math.round(m * 100) / 100, moneda: $("pgMon").value, due: d, time: null, end: null, place: "", remind: 1440, prio: false, rep: segVal(root, "pgr") || "", done: false, created: Date.now(), notes: "", sub: [] };
+        await store.setTask(x); closeSheet(); buzz(12); toast(`Pago guardado: ${money(x.monto, x.moneda)} · ${nice(d).toLowerCase()}`);
+      };
+    });
+  }
   function viewPagos() {
-    return `<div class="view sec-view"><div class="sec-head"><span class="sec-ic">${svgI("pagos")}</span><div><h2>Pagos</h2><small>Vencimientos y lo que te falta pagar este mes</small></div><button class="btn primary" type="button" data-newev="1">+ Pago</button></div>${pagosParts()}</div>`;
+    return `<div class="view sec-view"><div class="sec-head"><span class="sec-ic">${svgI("pagos")}</span><div><h2>Pagos</h2><small>Vencimientos y lo que te falta pagar este mes</small></div><button class="btn primary" type="button" data-newpago="1">+ Pago</button></div>${pagosParts()}</div>`;
   }
   function viewFechas() {
     const list = dias.map((x) => ({ ...x, on: nextOcc(x) })).sort((a, b) => a.on.localeCompare(b.on));
@@ -1201,13 +1240,13 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   }
   // ---------- command palette (Ctrl/⌘+K or the center button) ----------
   function paletteSheet() {
-    const ACTS = [["Nuevo evento", "📅", () => eventSheet({ due: calSel || today() })], ["Escribir mi semana", "✍️", bulkSheet], ["Nuevo día importante", "⭐", () => diaSheet(null)], ["Nueva lista", "🗂", () => listSheet(null)], ["Nuevo hábito", "🔥", () => habitSheet(null)], ["Modo foco", "⏱", focusSheet], ["Mi horario", "🗓", horarioSheet], ["Pagos y vencimientos", "💰", () => go("pagos")], ["Tu semana", "📊", weekSheet], ["Apariencia", "🎨", themeSheet], ["Respaldo", "💾", backupSheet], ["Sincronizar", "🔄", syncSheet]];
-    openSheet("¿Qué quieres hacer?", `<div class="pal"><div class="srch">${svgI("search")}<input class="in" id="palIn" placeholder="Busca una tarea, lista o acción… (o escribe una tarea nueva)" autocomplete="off"></div><div class="pal-res" id="palRes"></div><p class="muted pal-tip">Enter abre el primer resultado · si no existe, lo crea como tarea</p></div>`, () => {
+    const ACTS = [["Nuevo evento", "📅", () => eventSheet({ due: calSel || today() })], ["Escribir mi semana", "✍️", bulkSheet], ["Nuevo día importante", "⭐", () => diaSheet(null)], ["Nueva lista", "🗂", () => listSheet(null)], ["Nuevo hábito", "🔥", () => habitSheet(null)], ["Modo foco", "⏱", focusSheet], ["Mi horario", "🗓", horarioSheet], ["Nuevo pago", "💰", pagoSheet], ["Pagos y vencimientos", "💳", () => go("pagos")], ["Tu semana", "📊", weekSheet], ["Apariencia", "🎨", themeSheet], ["Respaldo", "💾", backupSheet], ["Sincronizar", "🔄", syncSheet]];
+    openSheet("¿Qué quieres agregar?", `<div class="pal"><div class="pal-quick"><button type="button" data-pq="ev"><span>📅</span>Evento</button><button type="button" data-pq="pago"><span>💰</span>Pago</button><button type="button" data-pq="dia"><span>⭐</span>Fecha</button><button type="button" data-pq="bulk"><span>✍️</span>Mi semana</button></div><div class="srch">${svgI("search")}<input class="in" id="palIn" placeholder="Escribe una tarea o busca…" autocomplete="off"></div><div class="pal-res" id="palRes"></div><p class="muted pal-tip">Ej: “llamar a Ana mañana 5pm”, “pagar luz 120 soles el 15”. Entiendo fechas, horas y montos.</p></div>`, () => {
       let res = [];
       const run = () => {
         const raw = $("palIn").value.trim(), q = norm(raw); res = [];
-        for (const [k, n] of SECTIONS) if (!q || norm(n).includes(q)) res.push({ ic: svgI(k), t: n, s: secPreview(k), go: () => { closeSheet(); go(k); } });
-        for (const [n, e, fn] of ACTS) if (!q || norm(n).includes(q)) res.push({ ic: `<span class="pe">${e}</span>`, t: n, s: "Acción", go: fn });
+        if (q) for (const [k, n] of SECTIONS) if (norm(n).includes(q)) res.push({ ic: svgI(k), t: n, s: secPreview(k), go: () => { closeSheet(); go(k); } });
+        if (q) for (const [n, e, fn] of ACTS) if (norm(n).includes(q)) res.push({ ic: `<span class="pe">${e}</span>`, t: n, s: "Acción", go: fn });
         if (q) {
           for (const L of lists) if (norm(L.name).includes(q)) res.push({ ic: `<span class="pe">${esc(L.emoji)}</span>`, t: L.name, s: "Lista", go: () => { closeSheet(); view = "listas"; openList = L.id; render(); } });
           for (const x of tasks.filter((x) => norm(x.title).includes(q)).slice(0, 8)) res.push({ ic: `<span class="pe">${x.done ? "✅" : "◻️"}</span>`, t: x.title, s: [x.due ? nice(x.due) : "", x.time || "", x.list ? (listOf(x.list) || {}).name : ""].filter(Boolean).join(" · ") || "Tarea", go: () => editTask(x.id) });
@@ -1216,10 +1255,11 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
         }
         $("palRes").innerHTML = res.slice(0, 18).map((r, i) => `<button type="button" class="pal-row${i === 0 ? " first" : ""}" data-pal="${i}"><span class="pr-ic">${r.ic}</span><span><b>${esc(r.t)}</b><small>${esc(r.s)}</small></span></button>`).join("");
       };
+      $("sheetBody").querySelector(".pal-quick").onclick = (e) => { const b = e.target.closest("[data-pq]"); if (!b) return; ({ ev: () => eventSheet({ due: calSel || today() }), pago: pagoSheet, dia: () => diaSheet(null), bulk: bulkSheet })[b.dataset.pq](); };
       $("palIn").addEventListener("input", run);
       $("palIn").addEventListener("keydown", (e) => { if (e.key === "Enter" && res[0]) { e.preventDefault(); res[0].go(); } });
       $("palRes").addEventListener("click", (e) => { const b = e.target.closest("[data-pal]"); if (b && res[+b.dataset.pal]) res[+b.dataset.pal].go(); });
-      run(); setTimeout(() => $("palIn") && $("palIn").focus(), 250);
+      run(); if (innerWidth >= 960) setTimeout(() => $("palIn") && $("palIn").focus(), 250);
     });
   }
   // ---------- smart lists & kanban ----------
@@ -1275,7 +1315,9 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       <div class="field"><label for="diT">Qué es</label><input class="in" id="diT" value="${esc(x.title)}" placeholder="Ej: Cumpleaños de mamá, Entrega de tesis"></div>
       <div class="field"><span class="lbl">Tipo</span>${segBtns("dik", Object.entries(KIND).map(([k, [e, n]]) => [k, `${e} ${n}`]), x.kind)}</div>
       <div class="field"><label for="diD">Fecha</label><input class="in" type="date" id="diD" value="${esc(x.date)}"></div>
+      <details class="more-opts"><summary>Más opciones <small>si se repite cada año</small></summary>
       <div class="field"><span class="lbl">Se repite</span>${segBtns("diy", [["1", "Cada año"], ["0", "Solo esa vez"]], x.yearly ? "1" : "0")}</div>
+      </details>
       <div class="actions">${id ? `<button class="btn danger" type="button" id="diDel">Eliminar</button>` : `<button class="btn" type="button" data-dias="1">Volver</button>`}<button class="btn primary" type="button" id="diSave">${id ? "Guardar" : "Agregar"}</button></div>`, () => {
       const root = $("sheetBody"); bindSeg(root, "dik", false, (v) => { if (v === "entrega" || v === "otro") root.querySelector('[data-seg="diy"] [data-v="0"]').click(); else root.querySelector('[data-seg="diy"] [data-v="1"]').click(); }); bindSeg(root, "diy");
       if (!id) setTimeout(() => $("diT").focus(), 300);
@@ -1494,20 +1536,25 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const wd = parseYmd(due).getDay();
     openSheet("Nuevo evento", `
       <div class="field"><label for="evT">Qué</label><input class="in" id="evT" placeholder="Ej: Reunión con Ana, Examen, Cumpleaños"></div>
-      <div class="field"><span class="lbl">Cuándo</span><input class="in" type="date" id="evD" value="${due}" aria-label="Fecha">
+      <div class="field"><span class="lbl">Cuándo</span><div class="when-row"><button type="button" class="wq" data-wq="${today()}">Hoy</button><button type="button" class="wq" data-wq="${ymd(addDays(new Date(), 1))}">Mañana</button><input class="in" type="date" id="evD" value="${due}" aria-label="Fecha"></div>
         <div class="row2" style="margin-top:6px"><input class="in" type="time" id="evS" value="${time}" aria-label="Desde"><input class="in" type="time" id="evE" value="${end}" aria-label="Hasta"></div>
         <div class="seg durs" style="margin-top:6px">${[[30, "30 min"], [60, "1 h"], [90, "1 h 30"], [120, "2 h"], [180, "3 h"]].map(([m, l]) => `<button type="button" data-dur="${m}">${l}</button>`).join("")}</div>
         <p class="ev-when" id="evWhen"></p></div>
-      <div class="field"><span class="lbl">¿Es un pago? (opcional)</span><div class="row2"><input class="in" id="evM" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Monto, ej: 120"><select class="in" id="evMon"><option value="PEN">S/ soles</option><option value="USD">US$ dólares</option></select></div></div>
-      <div class="field"><label for="evP">Lugar (opcional)</label><input class="in" id="evP" placeholder="Ej: Oficina, Zoom, Av. Larco 123"></div>
-      <div class="field"><span class="lbl">Lista</span>${segBtns("evl", [["", "Ninguna"], ...lists.map((L) => [L.id, `${L.emoji} ${esc(L.name)}`])], "")}</div>
+      <details class="more-opts"${false ? " open" : ""}><summary>Más opciones <small>repetir · aviso · lugar · pago</small></summary>
       <div class="field"><span class="lbl">Repetir</span>${segBtns("evr", [["", "Solo este día"], ["diaria", "Cada día"], ["laborables", "Lun a vie"], ["semanal", "Cada semana"], ["mensual", "Cada mes"], ["dias", "Días fijos…"]], "")}
         <div class="seg days" data-seg="evdays" id="evDays" hidden style="margin-top:6px">${WEEK_ORDER.map((d) => `<button type="button" data-v="${d}" aria-pressed="${d === wd}">${DAY1[d]}</button>`).join("")}</div>
         <div class="row2" id="evUntilRow" hidden style="margin-top:6px"><label class="mini-l" for="evU">Hasta el</label><input class="in" type="date" id="evU" aria-label="Repetir hasta"></div></div>
       <div class="field"><span class="lbl">Avisarme</span>${segBtns("evrm", REMIND, "10")}</div>
+      <div class="field"><label for="evP">Lugar (opcional)</label><input class="in" id="evP" placeholder="Ej: Oficina, Zoom, Av. Larco 123"></div>
+      <div class="field"><span class="lbl">¿Es un pago? (opcional)</span><div class="row2"><input class="in" id="evM" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Monto, ej: 120"><select class="in" id="evMon"><option value="PEN">S/ soles</option><option value="USD">US$ dólares</option></select></div></div>
+      <div class="field"><span class="lbl">Lista</span>${segBtns("evl", [["", "Ninguna"], ...lists.map((L) => [L.id, `${L.emoji} ${esc(L.name)}`])], "")}</div>
+      </details>
       <p class="muted" id="evMsg" style="font-size:13px;margin:0"></p>
       <div class="actions"><button class="btn" type="button" id="evCancel">Cancelar</button><button class="btn primary" type="button" id="evSave">Agendar</button></div>`, () => {
       const root = $("sheetBody"); bindSeg(root, "evl"); bindSeg(root, "evrm"); bindSeg(root, "evdays", true);
+      const wqSync = () => root.querySelectorAll("[data-wq]").forEach((b) => b.classList.toggle("on", b.dataset.wq === $("evD").value));
+      root.querySelector(".when-row").addEventListener("click", (e) => { const b = e.target.closest("[data-wq]"); if (!b) return; $("evD").value = b.dataset.wq; $("evD").dispatchEvent(new Event("change")); buzz(6); });
+      $("evD").addEventListener("change", wqSync); wqSync();
       const upd = () => {
         const d = $("evD").value, rep = segVal(root, "evr") || "", s0 = $("evS").value, e0 = $("evE").value;
         const dd = d ? parseYmd(d) : null, clash = d && s0 ? clashWith({ id: "_new", due: d, time: s0, end: e0 > s0 ? e0 : null }) : null;
@@ -1558,10 +1605,12 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       <div class="field"><span class="lbl">Qué días</span><div class="seg days" data-seg="bdays">${WEEK_ORDER.map((d) => `<button type="button" data-v="${d}" aria-pressed="${b.days.includes(d)}">${DAY1[d]}</button>`).join("")}</div>
         <div class="seg" style="margin-top:6px"><button type="button" data-preset="1,2,3,4,5">Lun a vie</button><button type="button" data-preset="1,3,5">L · X · V</button><button type="button" data-preset="2,4">M · J</button><button type="button" data-preset="6,0">Fin de semana</button></div></div>
       <div class="field"><span class="lbl">Horario</span><div class="row2"><input class="in" type="time" id="bkS" value="${esc(b.start)}" aria-label="Desde"><input class="in" type="time" id="bkE" value="${esc(b.end)}" aria-label="Hasta"></div></div>
-      <div class="field"><span class="lbl">Vigencia (opcional)</span><div class="row2"><input class="in" type="date" id="bkF" value="${esc(b.from || "")}" aria-label="Desde la fecha"><input class="in" type="date" id="bkU" value="${esc(b.until || "")}" aria-label="Hasta la fecha"></div><small class="muted" style="font-size:12px">Ej: tu semestre. Vacío = siempre.</small></div>
       ${skips.length ? `<div class="field"><span class="lbl">Días cancelados</span><div class="seg">${skips.map((d) => `<button type="button" data-unskip="${d}">${parseYmd(d).getDate()} ${MONTHS[parseYmd(d).getMonth()].slice(0, 3)} ✕</button>`).join("")}</div><small class="muted" style="font-size:12px">Toca uno para volver a activarlo.</small></div>` : ""}
+      <details class="more-opts"${b.from || b.until || b.place ? " open" : ""}><summary>Más opciones <small>lugar · color · desde/hasta qué fecha</small></summary>
+      <div class="field"><span class="lbl">Vigencia (opcional)</span><div class="row2"><input class="in" type="date" id="bkF" value="${esc(b.from || "")}" aria-label="Desde la fecha"><input class="in" type="date" id="bkU" value="${esc(b.until || "")}" aria-label="Hasta la fecha"></div><small class="muted" style="font-size:12px">Ej: tu semestre. Vacío = siempre.</small></div>
       <div class="field"><label for="bkP">Lugar (opcional)</label><input class="in" id="bkP" value="${esc(b.place || "")}" placeholder="Ej: Aula 204, Oficina, Zoom"></div>
       <div class="field"><span class="lbl">Color</span><div class="colors" id="bkC">${COLORS.map((c) => `<button type="button" data-c="${c}" style="--c:${c}" aria-pressed="${c === color}" aria-label="Color"></button>`).join("")}</div></div>
+      </details>
       <p class="muted" id="bkMsg" style="font-size:13px;margin:0"></p>
       <div class="actions">${id ? `<button class="btn danger" type="button" id="bkDel">Eliminar</button>` : `<button class="btn" type="button" id="bkBack">Volver</button>`}<button class="btn primary" type="button" id="bkSave">${id ? "Guardar" : "Agregar"}</button></div>`, () => {
       const root = $("sheetBody"); bindSeg(root, "bdays", true);
@@ -1912,6 +1961,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
         <div class="row2" style="margin-top:6px"><input class="in" type="date" id="etDate" value="${esc(x.due || "")}" aria-label="Fecha"><input class="in" type="time" id="etTime" value="${esc(x.time || "")}" aria-label="Desde"></div>
         <div class="row2 end-row" style="margin-top:6px"><label class="mini-l" for="etEnd">Hasta</label><input class="in" type="time" id="etEnd" value="${esc(x.end || "")}" aria-label="Hasta"></div>
         <div class="seg durs" style="margin-top:6px">${[[30, "30 min"], [60, "1 h"], [90, "1 h 30"], [120, "2 h"], [180, "3 h"]].map(([m, l]) => `<button type="button" data-dur="${m}">${l}</button>`).join("")}</div></div>
+      <details class="more-opts"${x.list || x.prio || x.rep || (x.sub || []).length || x.monto || x.place || x.notes || (x.remind ?? 10) !== 10 ? " open" : ""}><summary>Más opciones <small>lista · prioridad · repetir · pasos · pago · notas</small></summary>
       <div class="field"><span class="lbl">Lista</span>${segBtns("list", [["", "Ninguna"], ...lists.map((L) => [L.id, `${L.emoji} ${esc(L.name)}`])], x.list || "")}</div>
       <div class="field"><span class="lbl">Prioridad</span>${segBtns("prio", [["0", "Normal"], ["1", "★ Importante"]], x.prio ? "1" : "0")}</div>
       <div class="field"><span class="lbl">Repetir</span>${segBtns("rep", [["", "No"], ["diaria", "Cada día"], ["laborables", "Lun a vie"], ["semanal", "Cada semana"], ["mensual", "Cada mes"]], x.rep || "")}</div>
@@ -1920,9 +1970,12 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       <div class="field"><label for="etPlace">Lugar</label><input class="in" id="etPlace" value="${esc(x.place || "")}" placeholder="Opcional"></div>
       <div class="field"><span class="lbl">Avisarme</span>${segBtns("rem", REMIND, String(x.remind ?? 10))}</div>
       <div class="field"><label for="etNotes">Notas</label><textarea class="in" id="etNotes">${esc(x.notes || "")}</textarea></div>
+      </details>
       <div class="actions"><button class="btn danger" type="button" id="etDel">Eliminar</button><button class="btn primary" type="button" id="etSave">Guardar</button></div>`, () => {
       const root = $("sheetBody");
-      bindSeg(root, "when", false, (v) => { if (v === "pick") $("etDate").showPicker?.(); else $("etDate").value = v; });
+      bindSeg(root, "when", false, (v) => { if (v === "pick") $("etDate").showPicker?.(); else $("etDate").value = v; tSync(); });
+      const tRow = $("etDate").closest(".row2"), tSync = () => { const hasD = !!$("etDate").value || segVal(root, "when") === "pick", hasT = !!$("etTime").value; tRow.hidden = !hasD; root.querySelector(".end-row").hidden = !hasT; root.querySelector(".durs").hidden = !hasT; };
+      ["etDate", "etTime"].forEach((k) => $(k).addEventListener("input", tSync)); tSync();
       $("etDate").addEventListener("change", () => root.querySelectorAll('[data-seg="when"] button').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === "pick"))));
       bindSeg(root, "list"); bindSeg(root, "prio"); bindSeg(root, "rep"); bindSeg(root, "rem");
       root.querySelector(".durs").addEventListener("click", (e) => { const b = e.target.closest("[data-dur]"); if (!b) return; if (!$("etTime").value) $("etTime").value = fromMin(Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 30) * 30); $("etEnd").value = fromMin(toMin($("etTime").value) + +b.dataset.dur); buzz(6); });
@@ -2624,6 +2677,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (d.newblk) return blockSheet(null);
     if (d.blk) return blockSheet(d.blk, d.bday || null);
     if (d.newev) return eventSheet({ due: calSel });
+    if (d.newpago) return pagoSheet();
     if (d.ev) { if (evMoved) { evMoved = false; return; } return editTask(d.ev); }
     if (d.pick) return pickSheet();
     if (d.mood) { const v = +d.mood, log = { ...moodLog }; if (log[today()] === v) delete log[today()]; else log[today()] = v; buzz(8); blip("tick"); return store.setMood(log); }
