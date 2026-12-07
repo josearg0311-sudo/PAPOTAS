@@ -1242,6 +1242,65 @@ form:focus-within { border-color: transparent !important; box-shadow: 0 0 0 1.5p
 @media (min-width: 960px) { .swipe-hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .tank::before, .tank::after, .tank .bub { animation: none !important; } }
 
+.pin-box { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: center; margin: 10px 0 4px; padding: 10px 14px; border-radius: 14px; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .1); }
+.pin-box[hidden] { display: none; } .pin-box span { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+.pin-box b { font-family: var(--font-num, var(--font-head)); font-size: 26px; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.pin-box small { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+.code-in .pin-in { flex: 0 0 92px; width: 92px; text-align: center; letter-spacing: .2em; font-variant-numeric: tabular-nums; }
+.linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+@media (max-width: 479px) {
+  .bar .sync { font-size: 0 !important; } .bar .sync::after { content: attr(data-short); font-size: 12px; }
+  .bar .who { min-width: 0; } .bar .who .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+/* ===== Panorama + estadísticas ===== */
+.pano[hidden] { display: none; }
+.pano { margin: 10px 0 0; min-width: 0; }
+.pk-row { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.pk-row::-webkit-scrollbar { display: none; }
+.pk { flex: 0 0 auto; min-width: 128px; max-width: 190px; scroll-snap-align: start; display: grid; gap: 2px; text-align: left; padding: 9px 12px; border-radius: 14px; background: rgb(255 255 255 / .045); border: 1px solid rgb(255 255 255 / .08); color: var(--ink); font: inherit; cursor: pointer; transition: background .2s, border-color .2s, transform .15s; }
+.pk:hover { background: rgb(255 255 255 / .075); } .pk:active { transform: scale(.97); }
+.pk small { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .01em; white-space: nowrap; }
+.pk b { font-family: var(--font-num, var(--font-head)); font-size: 15.5px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk b span { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+.pk em { font-style: normal; font-size: 10.5px; color: var(--faint, var(--muted)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk.pos b { color: #7fe0b0; } .pk.neg b { color: #ff8a8a; }
+.pk.warn { border-color: rgb(246 185 59 / .45); background: rgb(246 185 59 / .08); }
+.pk.alert { border-color: rgb(246 185 59 / .5); background: rgb(246 185 59 / .1); } .pk.alert b { color: #ffd27a; font-size: 14px; }
+.pk.alert.hot { border-color: rgb(255 91 110 / .55); background: rgb(255 91 110 / .1); } .pk.alert.hot b { color: #ff9aa6; }
+.pk-cur { display: block; font-size: 13.5px; line-height: 1.25; }
+.summary.collapsed .pano { display: none; }
+@media (max-width: 959px) {
+  .pano { margin: 8px 0 2px; position: relative; z-index: 1; }
+  .pk { min-width: 0; max-width: 168px; padding: 7px 11px; border-radius: 12px; gap: 1px; background: rgb(0 0 0 / .28); }
+  .pk em { display: none; }
+  .pk b { font-size: 14px; } .pk.alert b { font-size: 13px; }
+  .pk small { font-size: 10.5px; }
+  .pk-cur { display: inline; font-size: 13px; } .pk-cur + .pk-cur::before { content: " · "; color: var(--muted); }
+}
+@media (min-width: 960px) {
+  .pano { margin: 4px 14px 8px; }
+  .pk-row { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; padding: 0; }
+  .pk { max-width: none; min-width: 0; }
+}
+.bars6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; height: 120px; padding: 6px 2px 0; }
+.b6 { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 4px; text-align: center; }
+.b6-cols { display: flex; align-items: end; justify-content: center; gap: 3px; height: 100%; }
+.b6-cols i { width: 40%; max-width: 14px; min-height: 2px; border-radius: 4px 4px 2px 2px; }
+.b6 i.in, .b6-leg i.in { background: #5fd4a0; } .b6 i.out, .b6-leg i.out { background: #ff8a8a; }
+.b6 small { font-size: 11px; color: var(--muted); text-transform: capitalize; } .b6.now small { color: var(--ink); font-weight: 700; }
+.b6-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
+.b6-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.evo { width: 100%; height: auto; display: block; margin: 4px 0 8px; overflow: visible; }
+.evo text { font-size: 9px; fill: var(--muted); text-transform: capitalize; }
+.st-card b + b { margin-top: 0; }
+.st-lim { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: 13.5px; padding: 6px 0; }
+.st-lim b { font-variant-numeric: tabular-nums; font-size: 13px; }
+.st-lim i { grid-column: 1 / -1; height: 7px; border-radius: 99px; background: linear-gradient(90deg, #5fd4a0 var(--w), rgb(255 255 255 / .07) var(--w)); }
+.st-lim.warn i { background: linear-gradient(90deg, #f6b93b var(--w), rgb(255 255 255 / .07) var(--w)); }
+.st-lim.hot i { background: linear-gradient(90deg, #ff5b6e var(--w), rgb(255 255 255 / .07) var(--w)); }
+.st-lim.done i { background: linear-gradient(90deg, var(--accent) var(--w), rgb(255 255 255 / .07) var(--w)); }
+.st-lim small { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); }
+.st-lim.hot small { color: #ff9aa6; }
 /* ===== Bóveda 2 · versión sobria (menos escandalosa) ===== */
 .acard:not(.add) { background: linear-gradient(145deg, color-mix(in srgb, var(--cc) 14%, #16161a), #0c0c0f) !important; }
 .acard[aria-pressed="true"]:not(.add) { background: linear-gradient(145deg, color-mix(in srgb, var(--cc) 20%, #1a1a1f), #0e0e11) !important; box-shadow: 0 16px 28px -20px #000, inset 0 0 0 1px rgb(255 255 255 / .35), inset 0 1px 0 rgb(255 255 255 / .15) !important; }
@@ -1336,6 +1395,7 @@ form:focus-within { border-color: transparent !important; box-shadow: 0 0 0 1.5p
     <div class="daily" id="daily"></div>
     </div>
     <div class="insight" id="insight"></div>
+    <div class="pano" id="pano" aria-label="Panorama del mes"></div>
     <div class="cards" id="tabs" aria-label="Cuentas"></div>
     <div class="goals" id="goals" aria-label="Metas" hidden></div>
     <div class="month-box" id="monthBox" aria-label="Este mes"></div>
@@ -1507,6 +1567,15 @@ form:focus-within { border-color: transparent !important; box-shadow: 0 0 0 1.5p
     return hits.sort((a, b) => a.i - b.i).map((h) => h.id);
   }
   const accountsIn = (t) => namesIn(t, cuentas);
+  // "con mi tarjeta", "desde la visa": a single word that only one account has in its name
+  function fuzzyAcc(t) {
+    const m = norm(t).match(/(?:^|\s)(con|en|desde|de|por)\s+(?:mi|mis|la|el|tu)\s+([a-z0-9ñ]{3,})/) || norm(t).match(/(?:^|\s)(con|desde)\s+([a-z0-9ñ]{3,})/);
+    if (!m) return null;
+    const w = m[2], hits = cuentas.filter((c) => norm(c.nombre).split(/[^a-z0-9ñ]+/).includes(w));
+    if (hits.length !== 1) return null;
+    const phrase = new RegExp("(?:^|\\s)" + m[1] + "\\s+(?:mi|mis|la|el|tu)?\\s*" + w + "(?=\\s|$)", "i");
+    return { id: hits[0].id, phrase };
+  }
   const metasIn = (t) => namesIn(t, metas);
   function stripNames(text, list) {
     let d = text;
@@ -1525,24 +1594,50 @@ form:focus-within { border-color: transparent !important; box-shadow: 0 0 0 1.5p
   const cleanName = (s, a) => cap(stripCur(a ? s.replace(a.raw, " ") : s).replace(/\s+(con|de|por|a)\s*$/i, "").replace(/\s+/g, " ").trim());
 
   // "ayer pagué 20 de taxi", "el 3 pagué 50", "el lunes almuerzo 18", "3/12 luz 120" → that day (never the future)
+  // ayer, anteayer, mañana, "el 3", "el 3 de marzo", "3/12", "29/2/2024", "el lunes"...
+  // never lets JavaScript roll an impossible day (31 de febrero) into the next month
+  const MESES_N = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "se(?:p|)tiembre", "octubre", "noviembre", "diciembre"];
   function takeDate(t) {
     const now = new Date(), tod = (now.getHours() * 60 + now.getMinutes()) * 60000 + now.getSeconds() * 1000 + now.getMilliseconds();
-    const at = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() + tod;
+    const day0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const T0 = day0(now).getTime();
+    const at = (d) => day0(d).getTime() + tod;
+    const valid = (y, mo, dd) => { const x = new Date(y, mo, dd); return x.getFullYear() === y && x.getMonth() === mo && x.getDate() === dd; };
     const DIAS = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
-    let m, d = null, label = "", rest = t;
-    if ((m = rest.match(/(^|\s)(anteayer|antier|antes de ayer)(?=\s|$)/i))) { d = new Date(now); d.setDate(d.getDate() - 2); label = "anteayer"; }
-    else if ((m = rest.match(/(^|\s)ayer(?=\s|$)/i))) { d = new Date(now); d.setDate(d.getDate() - 1); label = "ayer"; }
-    else if ((m = rest.match(/(^|\s)(?:el\s+)?(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)(?:\s+pasado)?(?=\s|$)/i))) {
-      const w = DIAS.indexOf(norm(m[2])); let back = (now.getDay() - w + 7) % 7; if (back === 0) back = 7; d = new Date(now); d.setDate(d.getDate() - back); label = "el " + m[2].toLowerCase();
-    } else if ((m = rest.match(/(^|\s)(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=\s|$)/))) {
-      let y = m[4] ? +m[4] : now.getFullYear(); if (y < 100) y += 2000; d = new Date(y, +m[3] - 1, +m[2]); if (!m[4] && d > now) d.setFullYear(y - 1); if (d.getDate() !== +m[2]) d = null; label = "el " + m[2] + "/" + m[3];
-    } else if ((m = rest.match(/(^|\s)el\s+(\d{1,2})(?=\s+(?!soles|lucas|d[oó]lares|%)[^\d])/i))) {
-      const n = +m[2]; if (n >= 1 && n <= 31) { d = new Date(now.getFullYear(), now.getMonth(), n); if (d > now) d = new Date(now.getFullYear(), now.getMonth() - 1, n); label = "el " + n; }
+    let m, d = null, label = "", future = false, alt = null, invalid = false;
+    const plus = (n) => { const x = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n); return x; };
+    if ((m = t.match(/(^|\s)pasado\s+ma[ñn]ana(?=\s|$)/i))) { d = plus(2); label = "pasado mañana"; }
+    else if ((m = t.match(/(^|\s)(?<!la\s)(?<!esta\s)ma[ñn]ana(?=\s|$)/i))) { d = plus(1); label = "mañana"; }
+    else if ((m = t.match(/(^|\s)(anteayer|antier|antes de ayer)(?=\s|$)/i))) { d = plus(-2); label = "anteayer"; }
+    else if ((m = t.match(/(^|\s)ayer(?=\s|$)/i))) { d = plus(-1); label = "ayer"; }
+    else if ((m = t.match(/(^|\s)(?:el\s+)?(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)(?:\s+pasado)?(?=\s|$)/i))) {
+      const w = DIAS.indexOf(norm(m[2])); let back = (now.getDay() - w + 7) % 7; if (back === 0) back = 7; d = plus(-back); label = "el " + m[2].toLowerCase();
+    } else if ((m = t.match(/(^|\s)(?:el\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=\s|$)/i)) || (m = t.match(new RegExp("(^|\\s)(?:el\\s+)?(\\d{1,2})\\s+de\\s+(" + MESES_N.join("|") + ")(?:\\s+(?:de|del)\\s+(\\d{4}))?(?=\\s|$)", "i")))) {
+      const dd = +m[2];
+      const mo = /^\d+$/.test(m[3]) ? +m[3] - 1 : MESES_N.findIndex((x) => new RegExp("^" + x + "$", "i").test(norm(m[3])));
+      label = /^\d+$/.test(m[3]) ? `el ${m[2]}/${m[3]}${m[4] ? "/" + m[4] : ""}` : `el ${dd} de ${norm(m[3])}${m[4] ? " de " + m[4] : ""}`;
+      if (mo < 0 || mo > 11) invalid = true;
+      else if (m[4]) { let y = +m[4]; if (y < 100) y += 2000; if (!valid(y, mo, dd)) invalid = true; else d = new Date(y, mo, dd); }
+      else {
+        const y = now.getFullYear();
+        if (valid(y, mo, dd)) { d = new Date(y, mo, dd); if (d.getTime() > T0 && valid(y - 1, mo, dd)) alt = new Date(y - 1, mo, dd); }
+        else if (valid(y - 1, mo, dd) && new Date(y - 1, mo, dd).getTime() <= T0) { invalid = !(mo === 1 && dd === 29); if (!invalid) d = new Date(y - 1, mo, dd); }
+        else invalid = true;
+        if (mo === 1 && dd === 29 && !valid(y, mo, dd)) { d = null; invalid = true; }
+      }
+    } else if ((m = t.match(/(^|\s)el\s+(\d{1,2})(?=\s+(?!soles|lucas|d[oó]lares|%)[^\d])/i)) || (m = t.match(/(\s)el\s+(\d{1,2})$/i))) {
+      const n = +m[2];
+      if (n >= 1 && n <= 31) {
+        // the most recent past day with that number (el 31 on March 5 → January 31, never "March 3")
+        for (let k = 0; k <= 12 && !d; k++) { const y = now.getFullYear(), mo = now.getMonth() - k; const x = new Date(y, mo, 1); if (valid(x.getFullYear(), x.getMonth(), n)) { const c = new Date(x.getFullYear(), x.getMonth(), n); if (c.getTime() <= T0) d = c; } }
+        label = "el " + n;
+      }
     }
-    if (!d || !m) return null;
-    if (d > now) return null;
-    rest = (rest.slice(0, m.index) + " " + rest.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim();
-    return { ts: at(d), label, rest };
+    if (!m || (!d && !invalid)) return null;
+    const rest = (t.slice(0, m.index) + " " + t.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim();
+    if (invalid) return { invalid: true, label, rest };
+    if (d.getTime() > T0) future = true;
+    return { ts: at(d), label, rest, future, alt: alt ? at(alt) : null };
   }
   function interpret(text) {
     const t = text.trim();
@@ -1612,14 +1707,16 @@ form:focus-within { border-color: transparent !important; box-shadow: 0 0 0 1.5p
     }
     // accounts
     m = t.match(/^(?:nueva cuenta|crear cuenta|crea cuenta|agregar cuenta|agrega cuenta|abrir cuenta)\s+(.+)$/i);
-    if (m) { const z = m[1].match(/\s(?:s\/\s*)?0+(?:[.,]0+)?\s*(?:soles|dolares|dólares)?\s*$/i), a = amountIn(m[1]); if (!a && z) return { cmd: "nueva", nombre: cleanName(m[1].replace(z[0], " "), null), moneda: curIn(m[1]) || "PEN", monto: 0 }; return { cmd: "nueva", nombre: cleanName(m[1], a), moneda: curIn(m[1]) || "PEN", monto: a ? a.v : null }; }
+    if (m) { const z = m[1].match(/\s(?:s\/\s*)?0+(?:[.,]0+)?\s*(?:soles|dolares|dólares)?\s*$/i), a = amountIn(m[1]); if (!a && z) return { cmd: "nueva", nombre: cleanName(m[1].replace(z[0], " "), null), moneda: curIn(m[1]) || "PEN", monto: 0 }; const nm = cleanName(m[1], a) || (curIn(m[1]) === "USD" ? "Dólares" : curIn(m[1]) === "PEN" && /soles?/i.test(m[1]) ? "Soles" : ""); return { cmd: "nueva", nombre: nm, moneda: curIn(m[1]) || "PEN", monto: a ? a.v : null }; }
     if (/^(?:eliminar|borrar|editar|gestionar|administrar|quitar|cerrar|ver)\s+(?:mis\s+|las\s+)?cuentas(?:\s+que\s+(?:ya\s+)?no\s+uso)?$/.test(low) || /^(?:eliminar|borrar|cerrar|quitar)\s+(?:una\s+)?cuenta$/.test(low)) return { cmd: "pro", what: "gcuentas" };
     m = t.match(/^(?:borrar|eliminar|cerrar|quitar) (?:la )?cuenta\s+(.+)$/i);
     if (m) return { cmd: "del", ids: accountsIn(m[1]) };
     m = t.match(/^(?:renombrar|cambiar nombre)\s+(.+?)\s+(?:a|por)\s+(.+)$/i);
     if (m) return { cmd: "ren", ids: accountsIn(m[1]), nombre: cap(m[2].trim()) };
 
-    { const dt = takeDate(t); if (dt && dt.rest) { const r2 = interpret(dt.rest); if (r2 && (r2.cmd === "mov" || r2.cmd === "tr")) { r2.when = dt.ts; r2.whenLabel = dt.label; return r2; } } }
+    { const dt = takeDate(t); if (dt && dt.rest) { const r2 = interpret(dt.rest); if (r2 && (r2.cmd === "mov" || r2.cmd === "tr")) {
+        if (dt.invalid) return { cmd: "fecha-mala", label: dt.label };
+        r2.when = dt.ts; r2.whenLabel = dt.label; if (dt.future) { r2.future = true; r2.alt = dt.alt; } return r2; } } }
     const a = amountIn(t);
     if (!a) return { cmd: "nada" };
     const ids = accountsIn(t);
@@ -1634,7 +1731,11 @@ form:focus-within { border-color: transparent !important; box-shadow: 0 0 0 1.5p
     if (TR_WORDS.test(low) && ids.length === 1 && words(t).split(words(accName(ids[0]))).length > 2) return { cmd: "tr", monto: a.v, cur, desde: ids[0], hacia: ids[0] };
     if (INI_WORDS.test(low) && !IN_WORDS.test(low)) return { cmd: "inicial", monto: a.v, ids };
     const tipo = IN_WORDS.test(low) || /^\+/.test(t) ? "in" : "out";
-    return { cmd: "mov", tipo, monto: a.v, cur, desc: cleanDesc(t, a.raw), ids };
+    const REP = /\s*(?:cada mes|todos los meses|mensual(?:mente)?|al mes)\b/i;
+    const repeat = REP.test(low);
+    let dsrc = t.replace(REP, " ");
+    if (!ids.length) { const fz = fuzzyAcc(t); if (fz) { ids.push(fz.id); dsrc = norm(t) === t ? t.replace(fz.phrase, " ") : t.replace(new RegExp(fz.phrase.source.replace(/ñ/g, "[ñn]"), "i"), " "); if (dsrc === t) dsrc = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(fz.phrase, " "); } }
+    return { cmd: "mov", tipo, monto: a.v, cur, desc: cleanDesc(dsrc, a.raw) || cleanDesc(t, a.raw), ids, repeat };
   }
 
   // ---------- numbers ----------
@@ -1861,6 +1962,19 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const needTc = () => say(`Para convertir necesito el tipo de cambio. Escribe <b>tc 3.45</b>.`);
   const inSoles = (v, cur) => (cur === "USD" ? convert(v, "USD", "PEN") : v);
 
+  // a date that has not arrived yet: show what would be saved and let the person choose
+  let pendingFuture = null, pendingRepeat = null;
+  const longDate = (ts) => new Date(ts).toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  function futurePreview(text, r) {
+    echo(text);
+    pendingFuture = { text, r };
+    const amt = esc(fmt(r.monto, r.cur || (r.ids && r.ids[0] ? accCur(r.ids[0]) : sel !== "all" && acc(sel) ? accCur(sel) : "PEN")));
+    say(`<div class="tk"><span class="tk-title">Revisa la fecha</span><div class="tk-foot"><span>${r.cmd === "tr" ? "Transferencia" : r.tipo === "in" ? "Ingreso" : "Gasto"}${r.desc ? " · " + esc(r.desc) : ""}</span><b>${amt}</b></div>` +
+      `<div class="tk-sub">“${esc(r.whenLabel)}” es el <b>${esc(longDate(r.when))}</b>, y esa fecha todavía no llega. CAJA solo registra lo que ya pasó.</div>` +
+      `<div class="opts row"><button class="opt primary" type="button" data-fut="hoy">Registrar con fecha de hoy</button>${r.alt ? `<button class="opt" type="button" data-fut="alt">Era el ${esc(new Date(r.alt).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" }))}</button>` : ""}<button class="opt" type="button" data-fut="no">Cancelar</button></div></div>`);
+    return true;
+  }
+
   // ---------- handle input ----------
   async function handle(text, forcedAcc, pre) {
     const r = pre ? { ...pre } : interpret(text);
@@ -1991,9 +2105,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           say(`<b>${esc(accName(id))}</b> arranca con ${esc(fmt(r.monto, accCur(id)))}\nAhora tiene <b>${esc(fmt(balances()[id], accCur(id)))}</b>`);
           break;
         }
+        case "fecha-mala":
+          say(`La fecha <b>${esc(r.label)}</b> no existe en el calendario (ese mes no tiene ese día). No registré nada: revisa la fecha y escríbelo otra vez.`);
+          break;
         case "mov": {
           await ensureDefault();
-          const id = targetAccount(r.ids);
+          if (r.future && futurePreview(text, r)) break;
+          let id = targetAccount(r.ids);
+          if (!(r.ids && r.ids.length) && r.cur && (!id || accCur(id) !== r.cur)) { const same = cuentas.filter((c) => c.moneda === r.cur); if (same.length === 1) id = same[0].id; }
           if (!id) { echo(text, true); pendingText = text; askPick("¿De qué cuenta? (también puedes escribir “…con BCP”)"); break; }
           if (sel !== id) { sel = id; filterCat = null; try { localStorage.setItem("caja-sel", id); } catch (e) {} }
           const ac = accCur(id);
@@ -2009,11 +2128,17 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           coin(r.tipo === "in" ? "drop" : "pop");
           if (r.tipo === "in") confetti();
           setTimeout(() => maybeTip(r.tipo), 900);
+          if (r.repeat && r.desc && !fijos.some((f) => f.cuenta === id && norm(f.nombre) === norm(r.desc))) {
+            const dia = new Date(ts0).getDate();
+            pendingRepeat = { nombre: r.desc, monto, cur: ac, dia, cuenta: id, tipo: r.tipo, cat: r.cat || catOf(r.desc, r.tipo) };
+            say(`Dijiste que se repite cada mes. ¿Lo guardo como <b>pago fijo</b> el día ${dia}? CAJA te lo recordará cada mes y nunca lo registra dos veces.<div class="opts row"><button class="opt primary" type="button" data-rep="si">Sí, guardar pago fijo</button><button class="opt" type="button" data-rep="no">No, solo esta vez</button></div>`);
+          }
           if (r.when) say(`Registrado con fecha de <b>${esc(new Date(ts0).toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" }))}</b>. Lo verás en ese día del historial.`);
           else { const nb = balances()[id]; if (nb < 0) say(`Ojo: <b>${esc(accName(id))}</b> quedó en negativo (${esc(fmt(nb, ac))}). Si fue un error, escribe <b>elimínalo</b>.`); }
           break;
         }
         case "tr": {
+          if (r.future && futurePreview(text, r)) break;
           if (r.desde === r.hacia) { echo(text); say("Las dos cuentas son la misma. Elige una cuenta de origen y otra de destino."); break; }
           if (sel !== r.desde && sel !== r.hacia) { sel = r.desde; filterCat = null; try { localStorage.setItem("caja-sel", sel); } catch (e) {} }
           const cd = accCur(r.desde), ch = accCur(r.hacia);
@@ -2070,8 +2195,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           const id = r.ids[0];
           if (!id) { say("No encontré esa cuenta. Escribe <b>cuentas</b> para ver los nombres."); break; }
           pendingDelete = id;
-          const n = movs.filter((m) => touches(m, id)).length;
-          say(`¿Elimino la cuenta <b>${esc(accName(id))}</b> y sus ${n} movimiento${n === 1 ? "" : "s"}? No se puede deshacer.<div class="opts row"><button class="opt primary" type="button" data-accdelok="${esc(id)}">Sí, eliminar</button><button class="opt" type="button" data-accdelno="1">Cancelar</button></div>`);
+          const n = movs.filter((m) => touches(m, id) && !(m.tipo === "tr" && acc(m.desde === id ? m.hacia : m.desde) && (m.desde === id ? m.hacia : m.desde) !== id)).length;
+          const ntr = movs.filter((m) => touches(m, id)).length - n;
+          say(`¿Elimino la cuenta <b>${esc(accName(id))}</b> y sus ${n} movimiento${n === 1 ? "" : "s"}? No se puede deshacer.${ntr ? `\n<span class="tk-sub">Las ${ntr} transferencia${ntr === 1 ? "" : "s"} con tus otras cuentas se conservan, para que sus saldos no cambien.</span>` : ""}<div class="opts row"><button class="opt primary" type="button" data-accdelok="${esc(id)}">Sí, eliminar</button><button class="opt" type="button" data-accdelno="1">Cancelar</button></div>`);
           break;
         }
         case "del-ok": {
@@ -2109,8 +2235,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
 
   // ---------- exports (PDF / Excel) ----------
   const LIBS = {
-    excel: ["https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"],
-    pdf: ["https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js", "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"],
+    excel: [["lib/exceljs.min.js", "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"]],
+    pdf: [["lib/jspdf.umd.min.js", "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"], ["lib/jspdf.plugin.autotable.min.js", "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"]],
   };
   const loaded = {};
   function loadScript(src) {
@@ -2120,7 +2246,15 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     });
     return loaded[src];
   }
-  const loadLibs = async (k) => { for (const u of LIBS[k]) await loadScript(u); };
+  const loadLibs = async (k) => {
+    for (const alts of LIBS[k]) {
+      let err = null;
+      for (const u of alts) { try { await loadScript(u); err = null; break; } catch (e) { err = e; } }
+      if (err) throw new Error("No pude cargar la librería" + (navigator.onLine === false ? " y no hay internet" : ""));
+    }
+    if (k === "pdf" && !(window.jspdf && window.jspdf.jsPDF)) throw new Error("La librería de PDF no respondió");
+    if (k === "excel" && !window.ExcelJS) throw new Error("La librería de Excel no respondió");
+  };
   const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   function parsePeriod(low) {
     const now = new Date();
@@ -2373,7 +2507,6 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const files = {};
   const slugify = (s) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cuenta";
   async function exportar(kind, low, accIds) {
-    lss("caja-exported", "1");
     if (!cuentas.length) return say("Primero crea una cuenta para poder exportar.");
     const per = parsePeriod(low);
     let ids = accIds && accIds.length ? accIds : /(todas|cada cuenta|todas las cuentas|general|por separado|consolidado|todo junto)/.test(low) ? cuentas.map((c) => c.id) : accountsIn(low);
@@ -2389,6 +2522,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       files[key] = { name, blob }; made.push({ key, R: Rr, name });
     }
     ephemeral.pop();
+    lss("caja-exported", "1");
     const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>`;
     say(`<div class="tk"><span class="tk-title">${label}${made.length > 1 ? "s" : ""} listo${made.length > 1 ? "s" : ""} · ${esc(per.label)}</span>` +
       made.map(({ key, R: Rr, name }) => `<div class="ex-acc"><div class="tk-foot"><span>${accTag(Rr.id)}</span><b>${Rr.rows.length} mov.</b></div>` +
@@ -2675,7 +2809,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   async function deleteAccount(id) {
     const name = accName(id);
-    for (const m of movs.filter((m) => touches(m, id))) await store.remove(m.id);
+    // transfers with another account stay, so that account's balance does not change
+    const other = (m) => (m.desde === id ? m.hacia : m.desde);
+    for (const m of movs.filter((m) => touches(m, id))) { if (m.tipo === "tr" && other(m) !== id && acc(other(m))) continue; await store.remove(m.id); }
     await store.save({ cuentas: cuentas.filter((c) => c.id !== id), fijos: fijos.filter((f) => f.cuenta !== id) });
     if (sel === id) setSel("all");
     return name;
@@ -2689,7 +2825,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       return `<div class="acc-row" style="--cc:${color(i)}" data-accrow="${esc(c.id)}"><div><b>${esc(c.nombre)}</b><small>${esc(fmt(bal[c.id] || 0, c.moneda))} · ${n} movimiento${n === 1 ? "" : "s"}</small></div>
         <div class="acc-btns"><button type="button" data-accren="${esc(c.id)}">Renombrar</button><button type="button" class="del" data-accdel="${esc(c.id)}">Eliminar</button></div></div>`;
     }).join("") : `<p class="sheet-note">Aún no tienes cuentas.</p>`) +
-      `<div class="sheet-note">Al eliminar una cuenta se borran también sus movimientos y pagos fijos. Toca <b>Eliminar</b> dos veces para confirmar.</div>`;
+      `<div class="sheet-note">Al eliminar una cuenta se borran sus gastos, ingresos y pagos fijos. Las transferencias con tus otras cuentas se conservan para que sus saldos no cambien. Toca <b>Eliminar</b> dos veces para confirmar.</div>`;
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
   }
@@ -2860,7 +2996,31 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const M = monthData(sel, y, m), P = monthData(sel, m ? y : y - 1, m ? m - 1 : 11, dom);
     const diff = P.gas ? Math.round(((M.gas - P.gas) / P.gas) * 100) : null;
     const prom = M.gas / dom, left = daysLeft() - 1, saldo = totals(sel).saldo, proy = saldo - prom * left;
-    const fijosPend = fijos.filter((f) => f.cuenta === sel && f.tipo === "out" && f.last !== ymKey() && f.dia > dom).reduce((a, f) => a + (f.cur && f.cur !== cur ? (convert(f.monto, f.cur, cur) || 0) : f.monto), 0);
+    const fijosPend = fijos.filter((f) => f.cuenta === sel && f.tipo === "out" && f.last !== ymKey() && !fijoPaid(f, ymKey())).reduce((a, f) => a + (f.cur && f.cur !== cur ? (convert(f.monto, f.cur, cur) || 0) : f.monto), 0);
+    // last 6 months: income vs expenses (this account only, its own currency)
+    const six = []; for (let k = 5; k >= 0; k--) { const d0 = new Date(y, m - k, 1); const D = monthData(sel, d0.getFullYear(), d0.getMonth()); six.push({ lab: MESES_S[d0.getMonth()].slice(0, 3), ing: D.ing, gas: D.gas, now: k === 0 }); }
+    const sixMax = Math.max(1, ...six.map((x) => Math.max(x.ing, x.gas)));
+    const yearTot = (yy, upto) => { let ing = 0, gas = 0; for (let mm = 0; mm < 12; mm++) { if (upto != null && mm > upto) break; const D = monthData(sel, yy, mm, upto != null && mm === upto ? dom : undefined); ing += D.ing; gas += D.gas; } return { ing, gas }; };
+    const YA = yearTot(y, m), YP = yearTot(y - 1, m);
+    // month-end balance for each of the last 6 months (evolution)
+    const ev = []; for (let k = 5; k >= 0; k--) { const end = k === 0 ? Date.now() : new Date(y, m - k + 1, 1).getTime() - 1; ev.push({ lab: MESES_S[new Date(y, m - k, 1).getMonth()].slice(0, 3), v: balances(end)[sel] || 0 }); }
+    const evMin = Math.min(0, ...ev.map((x) => x.v)), evMax = Math.max(1, ...ev.map((x) => x.v)), evSpan = evMax - evMin || 1;
+    const evPts = ev.map((x, i) => [10 + i * 60, 86 - ((x.v - evMin) / evSpan) * 72]);
+    const lims = Object.keys(limites).map((k) => ({ k, tope: limites[k], usado: spentInCat(k) }));
+    const fxAll = fijos.filter((f) => f.cuenta === sel).sort((a, b) => a.dia - b.dia);
+    const extra = `
+      <h4 class="sheet-h4">Ingresos vs. gastos · últimos 6 meses</h4>
+      <div class="bars6">${six.map((x) => `<div class="b6${x.now ? " now" : ""}"><div class="b6-cols"><i class="in" style="height:${((x.ing / sixMax) * 100).toFixed(1)}%" title="Entró ${esc(fmt(x.ing, cur))}"></i><i class="out" style="height:${((x.gas / sixMax) * 100).toFixed(1)}%" title="Salió ${esc(fmt(x.gas, cur))}"></i></div><small>${x.lab}</small></div>`).join("")}</div>
+      <div class="b6-leg"><span><i class="in"></i>Entró</span><span><i class="out"></i>Salió</span><span class="tk-sub">Mayor mes: ${esc(fmt(sixMax, cur))}</span></div>
+      <h4 class="sheet-h4">Evolución del saldo</h4>
+      <svg class="evo" viewBox="0 0 320 100" aria-label="Saldo a fin de cada mes"><polyline points="${evPts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${evPts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--accent)"/><text x="${p[0]}" y="99" text-anchor="middle">${ev[i].lab}</text>`).join("")}</svg>
+      <div class="st-cards">
+        <div class="st-card"><small>${y} hasta hoy</small><b class="in">+${esc(fmt(YA.ing, cur))}</b><b class="out">−${esc(fmt(YA.gas, cur))}</b><em>Ahorro ${esc(fmt(YA.ing - YA.gas, cur))}</em></div>
+        <div class="st-card"><small>${y - 1} a la misma fecha</small><b class="in">+${esc(fmt(YP.ing, cur))}</b><b class="out">−${esc(fmt(YP.gas, cur))}</b><em>${YP.gas ? `Gastas ${YA.gas >= YP.gas ? "▲" : "▼"} ${Math.abs(Math.round(((YA.gas - YP.gas) / YP.gas) * 100))}% ${YA.gas >= YP.gas ? "más" : "menos"}` : "Sin datos del año pasado"}</em></div>
+      </div>
+      ${lims.length ? `<h4 class="sheet-h4">Presupuestos del mes</h4>${lims.map((x) => { const pc = x.usado / x.tope; return `<div class="st-lim${pc >= 1 ? " hot" : pc >= 0.8 ? " warn" : ""}"><span>${catEmoji(x.k)} ${esc(x.k)}</span><b>${esc(fmt(x.usado, cur))} / ${esc(fmt(x.tope, cur))}</b><i style="--w:${Math.min(100, pc * 100).toFixed(1)}%"></i><small>${pc >= 1 ? `Te pasaste por ${esc(fmt(x.usado - x.tope, cur))}` : `Quedan ${esc(fmt(x.tope - x.usado, cur))}`}</small></div>`; }).join("")}` : ""}
+      ${metas.length ? `<h4 class="sheet-h4">Metas de ahorro</h4>${metas.map((g) => { const pc = g.objetivo ? Math.min(1, g.ahorrado / g.objetivo) : 0; return `<div class="st-lim${pc >= 1 ? " done" : ""}"><span>🎯 ${esc(g.nombre)}</span><b>${esc(fmt(g.ahorrado))} / ${esc(fmt(g.objetivo))}</b><i style="--w:${(pc * 100).toFixed(1)}%"></i><small>${pc >= 1 ? "¡Lograda!" : `Faltan ${esc(fmt(g.objetivo - g.ahorrado))}`}</small></div>`; }).join("")}` : ""}
+      ${fxAll.length ? `<h4 class="sheet-h4">Gastos recurrentes</h4>${fxAll.map((f) => { const paid = f.last === ymKey() || fijoPaid(f, ymKey()); return `<div class="st-top"><span>🔁 ${esc(f.nombre)}</span><small>día ${f.dia} · ${paid ? "✓ registrado" : f.dia <= dom ? "vencido" : "pendiente"}</small><b>${f.tipo === "out" ? "−" : "+"}${esc(fmt(f.monto, f.cur || cur))}</b></div>`; }).join("")}<div class="tk-sub">Al mes: ${esc(fmt(fxAll.filter((f) => f.tipo === "out").reduce((a, f) => a + (f.cur && f.cur !== cur ? (convert(f.monto, f.cur, cur) || 0) : f.monto), 0), cur))} en pagos fijos.</div>` : ""}`;
     clearTimeout(sheetT);
     $("sheetTitle").textContent = `Estadísticas · ${accName(sel)} · ${cap(MESES_S[m])}`;
     $("sheetBody").innerHTML = `<div class="stats">
@@ -2876,7 +3036,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         <div class="st-card"><small>A este ritmo, a fin de mes tendrás</small><b class="${proy - fijosPend < 0 ? "out" : ""}">${esc(fmt(proy - fijosPend, cur))}</b>${fijosPend ? `<em>incluye ${esc(fmt(fijosPend, cur))} de pagos fijos</em>` : ""}</div>
       </div>
       ${M.top.length ? `<h4 class="sheet-h4">Tus gastos más grandes</h4>${M.top.map((x) => `<div class="st-top"><span>${catEmoji(x.cat)} ${esc(x.desc || x.texto)}</span><small>${esc(new Date(x.ts).toLocaleDateString("es-PE", { day: "numeric", month: "short" }))}</small><b>${esc(fmt(x.monto, cur))}</b></div>`).join("")}` : ""}
-      <p class="sheet-note">Toca una categoría para ver solo esos movimientos en el chat.</p></div>`;
+      ${extra}
+      <p class="sheet-note">Toca una categoría para ver solo esos movimientos en el chat. Cada cuenta se mide en su propia moneda, sin convertir.</p></div>`;
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
   }
@@ -2885,12 +3046,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
 
   // ---------- pro: recurring payments ----------
   const prompted = new Set();
+  // already registered this month (on this or another synced device)?
+  const fijoPaid = (f, ym) => movs.some((m) => m.tipo === f.tipo && m.cuenta === f.cuenta && /\(pago fijo\)$/.test(m.texto || "") && norm(m.desc) === norm(f.nombre) && ymKey(new Date(m.ts)) === ym);
   function checkFijos() {
     if (!store || flow) return;
     const now = new Date(), ym = ymKey(now), last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     for (const f of fijos) {
       const key = activo + ":" + f.id + ":" + ym;
-      if (f.last === ym || prompted.has(key) || now.getDate() < Math.min(f.dia, last) || !acc(f.cuenta)) continue;
+      if (f.last === ym || prompted.has(key) || now.getDate() < Math.min(f.dia, last) || !acc(f.cuenta) || fijoPaid(f, ym)) continue;
       prompted.add(key);
       const cur = f.cur || accCur(f.cuenta);
       say(`<div class="tk"><span class="tk-title">🔁 Toca ${esc(f.nombre)}</span><div class="tk-foot"><span>${f.tipo === "out" ? "Pago" : "Ingreso"} fijo del día ${f.dia}</span><b>${esc(fmt(f.monto, cur))}</b></div><div class="tk-foot"><span>Cuenta</span>${accTag(f.cuenta)}</div>` +
@@ -2909,6 +3072,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   async function fijoDone(id, register) {
     const f = fijos.find((x) => x.id === id); if (!f) return;
     ephemeral = ephemeral.filter((e) => !(e.html || "").includes(`data-fijook="${id}"`));
+    if (register && fijoPaid(f, ymKey())) { await store.save({ fijos: fijos.map((x) => (x.id === id ? { ...x, last: ymKey() } : x)) }); return say(`<b>${esc(f.nombre)}</b> ya estaba registrado este mes, así que no lo dupliqué.`); }
     await store.save({ fijos: fijos.map((x) => (x.id === id ? { ...x, last: ymKey() } : x)) });
     if (register) { buzz(15); await handle(`${f.nombre} (pago fijo)`, null, { cmd: "mov", tipo: f.tipo, monto: f.monto, cur: f.cur, desc: f.nombre, cat: f.cat || catOf(f.nombre, f.tipo), ids: [f.cuenta] }); }
     else say(`Ok, este mes no registro ${esc(f.nombre)}.`);
@@ -2925,6 +3089,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
 
   // ---------- backup: download everything / restore from a file ----------
+  const preRestore = () => { try { const j = JSON.parse(localStorage.getItem("caja-pre-restore") || "null"); return j && j.docs ? j : null; } catch (e) { return null; } };
   function backupSheet() {
     clearTimeout(sheetT);
     $("sheetTitle").textContent = "Respaldo de tus datos";
@@ -2934,7 +3099,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       <h4 class="sheet-h4">Restaurar</h4>
       <p class="sheet-note" style="margin-top:0">Elige un archivo de respaldo de CAJA (.json). Reemplaza todo lo que tienes ahora.</p>
       <input type="file" id="bkFile" accept=".json,application/json" class="bk-file">
-      <p class="sheet-note" id="bkMsg"></p>`;
+      <p class="sheet-note" id="bkMsg"></p>${preRestore() ? `<h4 class="sheet-h4">Copia automática</h4><p class="sheet-note" style="margin-top:0">Antes de tu última restauración (${esc(new Date(preRestore().fecha).toLocaleString("es-PE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }))}) CAJA guardó tus datos de ese momento.</p><div class="opts"><button class="opt" type="button" id="bkUndo">Volver a los datos de antes de restaurar</button></div>` : ""}`;
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
     $("bkDown").onclick = async () => {
@@ -2948,6 +3113,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         $("bkMsg").textContent = "Respaldo listo. Guárdalo en un lugar seguro.";
       } catch (e) { if (e && e.code === "declined") return; $("bkMsg").textContent = "No se pudo descargar aquí. Ábrelo en el navegador o en una computadora."; }
     };
+    if ($("bkUndo")) $("bkUndo").onclick = async () => {
+      const pr = preRestore(); if (!pr) return;
+      if ($("bkUndo").dataset.armed !== "1") { $("bkUndo").dataset.armed = "1"; $("bkUndo").textContent = "¿Seguro? Toca otra vez"; return; }
+      try { await store.replaceAll(pr.docs); localStorage.setItem("caja-pre-restore", "null"); closeSheet(); say("Listo, volviste a tus datos de antes de restaurar."); }
+      catch (e) { $("bkMsg").textContent = "No se pudo volver atrás (" + ((e && e.message) || "error") + ")."; }
+    };
     let pendingDocs = null;
     $("bkFile").onchange = async () => {
       const f = $("bkFile").files[0]; if (!f) return;
@@ -2959,8 +3130,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         $("bkMsg").innerHTML = `Respaldo del ${esc(new Date(j.fecha).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }))} con ${n} movimientos. <button class="opt primary" type="button" id="bkGo" style="margin-top:8px;width:100%">Reemplazar mis datos con este respaldo</button>`;
         $("bkGo").onclick = async () => {
           $("bkGo").textContent = "Restaurando…";
-          await store.replaceAll(pendingDocs);
-          closeSheet(); say("Restauré tu respaldo. ✅"); buzz(20);
+          try {
+            try { localStorage.setItem("caja-pre-restore", JSON.stringify({ fecha: new Date().toISOString(), docs: localDocs() })); } catch (e) {}
+            await store.replaceAll(pendingDocs);
+            closeSheet(); say("Restauré tu respaldo. ✅\n<span class=\"tk-sub\">Si algo no cuadra, en Respaldo puedes volver a los datos de antes.</span>"); buzz(20);
+          } catch (e) { $("bkGo").textContent = "Reemplazar mis datos con este respaldo"; $("bkMsg").insertAdjacentHTML("beforeend", `<br>No se pudo restaurar (${esc((e && e.message) || "error")}). Tus datos siguen como estaban.`); }
         };
       } catch (e) { $("bkMsg").textContent = "Ese archivo no es un respaldo de CAJA."; }
     };
@@ -3035,7 +3209,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     };
   }
   function setSel(id) { chatLimit = 50; sel = id; try { localStorage.setItem("caja-sel", id); } catch (e) {} render(); }
-  function setSync(kind, text) { const s = $("sync"); s.className = "sync " + kind; s.textContent = text; }
+  // short label on narrow phones so the header never fights with its buttons
+  const syncShort = (kind, text) => kind === "local" ? (/sincronizar/.test(text) ? "Sincronizar" : "Este equipo") : /Guardando/.test(text) ? "Guardando…" : /Sin internet|Sin conexión/.test(text) ? "Sin conexión" : /permiso/.test(text) ? "Revisar llave" : kind === "on" ? "Sincronizado" : text;
+  function setSync(kind, text) { const s = $("sync"); s.className = "sync " + kind; s.textContent = text; s.dataset.short = syncShort(kind, text); s.title = text; }
   function setLibro(id) {
     syncActive(); activo = id; loadActive(); sel = "all"; chatLimit = 50; ephemeral = []; pendingText = null; flow = null;
     try { localStorage.setItem("caja-libro", id); } catch (e) {}
@@ -3095,6 +3271,43 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       (recent.length ? `<h4>Últimos movimientos</h4>` + recent.map((m) => { const out = m.tipo === "out" || (m.tipo === "tr" && m.desde === sel); const amt = m.tipo === "tr" && m.hacia === sel && m.montoDest != null ? m.montoDest : m.monto; return `<button class="mb-mov" type="button" data-gomov="${esc(m.id)}"><span>${catEmoji(m.tipo === "tr" ? "Transferencia" : m.cat)} ${esc(m.tipo === "tr" ? (m.desde === sel ? "A " + accName(m.hacia) : "Desde " + accName(m.desde)) : m.desc || m.texto)}</span><b class="${out ? "o" : "i"}">${out ? "−" : "+"}${esc(fmt(amt, T.cur))}</b></button>`; }).join("") : "") +
       (fx.length ? `<h4>Pagos fijos pendientes</h4>` + fx.map((f) => `<div class="mb-fx"><span>Día ${f.dia} · ${esc(f.nombre)}</span><b>${esc(fmt(f.monto, f.cur || T.cur))}</b></div>`).join("") : "");
   }
+  // ---------- panorama: the numbers that matter this month, for the account in view ----------
+  function panorama() {
+    if (!cuentas.length || sel === "all" || !acc(sel)) return null;
+    const cur = accCur(sel), T = totals(sel), now = new Date(), dom = now.getDate(), ms = monthStart(), ym = ymKey();
+    let mi = 0, mo = 0;
+    for (const m of movs) if (m.ts >= ms && m.cuenta === sel && m.tipo !== "tr") { if (m.tipo === "in") mi += m.monto; else mo += m.monto; }
+    const inCur = (f) => (f.cur && f.cur !== cur ? convert(f.monto, f.cur, cur) : f.monto);
+    const pend = fijos.filter((f) => f.cuenta === sel && f.last !== ym && !fijoPaid(f, ym)).sort((a, b) => a.dia - b.dia);
+    const last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const pendOut = pend.filter((f) => f.tipo === "out").reduce((a, f) => a + (inCur(f) || 0), 0);
+    const pendIn = pend.filter((f) => f.tipo === "in").reduce((a, f) => a + (inCur(f) || 0), 0);
+    const prom = mo / dom, rest = last - dom;
+    const proy = T.saldo - prom * rest - pendOut + pendIn;
+    const lims = Object.keys(limites).map((k) => ({ k, tope: limites[k], usado: spentInCat(k) })).sort((a, b) => b.usado / b.tope - a.usado / a.tope);
+    const budgetLeft = lims.reduce((a, x) => a + Math.max(0, x.tope - x.usado), 0);
+    const alerts = lims.filter((x) => x.usado / x.tope >= 0.8);
+    const bal = balances(), byCur = {};
+    for (const c of cuentas) byCur[c.moneda] = (byCur[c.moneda] || 0) + (bal[c.id] || 0);
+    return { cur, mi, mo, ahorro: mi - mo, prom, proy, rest, pend, pendOut, lims, budgetLeft, alerts, byCur, dom, last, saldo: T.saldo };
+  }
+  function renderPano(empty) {
+    const box = $("pano"); if (!box) return;
+    const P = empty ? null : panorama();
+    if (!P) { box.innerHTML = ""; box.hidden = true; return; }
+    box.hidden = false;
+    const f = (v) => fmt(v, P.cur);
+    const tile = (cls, label, value, sub = "", act = "estadisticas") => `<button type="button" class="pk ${cls}" data-action="${act}"><small>${label}</small><b>${value}</b>${sub ? `<em>${sub}</em>` : ""}</button>`;
+    const t = [];
+    for (const a of P.alerts.slice(0, 2)) { const pct = Math.round((a.usado / a.tope) * 100); t.push(tile(pct >= 100 ? "alert hot" : "alert", pct >= 100 ? "⚠️ Tope superado" : "⚠️ Cerca del tope", `${catEmoji(a.k)} ${esc(a.k)} ${pct}%`, `${esc(f(a.usado))} de ${esc(f(a.tope))}`, "topes")); }
+    t.push(tile(P.ahorro >= 0 ? "pos" : "neg", "Ahorro del mes", (P.ahorro >= 0 ? "+" : "−") + esc(f(Math.abs(P.ahorro))), P.mi ? `${Math.round(Math.max(0, P.ahorro) / P.mi * 100)}% de lo que entró` : "entró − salió"));
+    t.push(tile("", "Gasto promedio", esc(f(P.prom)) + "<span>/día</span>", `${P.dom} día${P.dom === 1 ? "" : "s"} del mes`));
+    t.push(tile(P.proy < 0 ? "neg" : "", "Cierre estimado", esc(f(P.proy)), P.pendOut ? `incluye ${esc(f(P.pendOut))} de pagos fijos` : `a este ritmo, en ${P.rest} día${P.rest === 1 ? "" : "s"}`));
+    if (P.lims.length) t.push(tile(P.alerts.some((a) => a.usado > a.tope) ? "neg" : "", "Presupuesto libre", esc(f(P.budgetLeft)), `${P.lims.length} tope${P.lims.length === 1 ? "" : "s"} este mes`, "topes"));
+    if (P.pend.length) { const n = P.pend[0], late = n.dia <= P.dom; t.push(tile(late ? "warn" : "", late ? "Pago pendiente" : "Próximo pago", `${esc(n.nombre)}`, `${late ? "venció el día " : "día "}${Math.min(n.dia, P.last)} · ${esc(fmt(n.monto, n.cur || P.cur))}${P.pend.length > 1 ? ` · +${P.pend.length - 1} más` : ""}`, "fijos")); }
+    if (cuentas.length > 1) t.push(tile("", "Todas tus cuentas", Object.entries(P.byCur).map(([c, v]) => `<span class="pk-cur">${esc(fmt(v, c))}</span>`).join(""), Object.keys(P.byCur).length > 1 ? "soles y dólares por separado" : `${cuentas.length} cuentas`, "cuentas"));
+    box.innerHTML = `<div class="pk-row">${t.join("")}</div>`;
+  }
   function renderSummary() {
     const T = totals(sel);
     const empty = !cuentas.length;
@@ -3124,6 +3337,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       daily.append(tk);
     }
     renderMonthBox(T, empty);
+    renderPano(empty);
     $("insight").textContent = insight();
     greeting(); paintMood();
     const tcb = $("tc"), stale = !tc || tc.fecha !== today();
@@ -3261,6 +3475,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (m.tipo === "tr") { d.desde = m.desde; d.hacia = m.hacia; if (m.montoDest != null) d.montoDest = m.montoDest; } else d.cuenta = m.cuenta;
     return d;
   }
+  // two movements must never share an id (the id comes from the timestamp)
+  const freeTs = (ts) => { const all = new Set(); for (const d of Object.values(data)) for (const m of d.movs || []) all.add(m.id); for (const m of movs) all.add(m.id); while (all.has("m" + ts)) ts++; return ts; };
   function apply(a) { cuentas = a.cuentas; metas = a.metas; limites = a.limites; fijos = a.fijos || []; }
   const emptyBook = () => ({ cuentas: [], metas: [], limites: {}, fijos: [], movs: [] });
   const ajId = (id) => (id === "principal" ? "ajustes" : "ajustes-" + id);
@@ -3306,7 +3522,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       async saveTc(t) { tc = t; persist(); render(); },
       async saveLibros(l) { libros = l; persist(); render(); },
       async deleteLibro(id) { delete data[id]; libros = libros.filter((x) => x.id !== id); persist(); render(); },
-      async add(m) { movs.push({ ...m, id: "m" + m.ts }); persist(); render(); },
+      async add(m) { m = { ...m, ts: freeTs(m.ts) }; movs.push({ ...m, id: "m" + m.ts }); persist(); render(); },
       async remove(id) { movs = movs.filter((m) => m.id !== id); persist(); render(); },
     };
   }
@@ -3324,6 +3540,29 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       return o && o.k && o.b ? { key: o.k, bin: o.b, hdr: o.h || "X-Master-Key" } : null;
     } catch (e) { return null; }
   }
+  // PIN-protected link code (CAJA2-…): AES-GCM with a key derived from a 6-digit PIN (PBKDF2, 150k rounds).
+  // The code can travel by chat or email; the PIN is typed by hand on the other device. Old CAJA- codes still work.
+  const b64u = (u8) => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const ub64u = (s) => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); };
+  const canLock = () => !!(window.crypto && crypto.subtle && window.TextEncoder);
+  async function pinKey(pin, salt) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(pin)), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function lockedCode(c, pin) {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await pinKey(pin, salt), new TextEncoder().encode(JSON.stringify({ k: c.key, b: c.bin, h: c.hdr }))));
+    const all = new Uint8Array(28 + ct.length); all.set(salt); all.set(iv, 16); all.set(ct, 28);
+    return "CAJA2-" + b64u(all);
+  }
+  async function openLocked(code, pin) {
+    try {
+      const all = ub64u(String(code).trim().replace(/^CAJA2-/i, ""));
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(16, 28) }, await pinKey(pin, all.slice(0, 16)), all.slice(28));
+      const o = JSON.parse(new TextDecoder().decode(pt));
+      return o && o.k && o.b ? { key: o.k, bin: o.b, hdr: o.h || "X-Master-Key" } : null;
+    } catch (e) { return null; }
+  }
   async function jb(method, path, cfg, body, extra = {}) {
     const headers = { [cfg.hdr || "X-Master-Key"]: cfg.key, ...extra };
     if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -3335,6 +3574,32 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   // a tiny document store with the same shape CAJA already uses (collection.onSnapshot, doc.set, doc.delete)
   const syncInfo = { last: 0, pend: 0, now: null };
+  // three-way merge for the settings docs: apply only what THIS device changed (vs. what it last saw)
+  // on top of the newest server copy, so a device with old data never erases another device's changes
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  function mergeList(base = [], mine = [], theirs = []) {
+    const B = new Map(base.map((x) => [x.id, x])), M = new Map(mine.map((x) => [x.id, x]));
+    const out = theirs.filter((x) => !(B.has(x.id) && !M.has(x.id)))          // I deleted it
+      .map((x) => (M.has(x.id) && !same(M.get(x.id), B.get(x.id)) ? M.get(x.id) : x)); // I changed it
+    for (const x of mine) if (!B.has(x.id) && !out.some((y) => y.id === x.id)) out.push(x); // I added it
+    return out;
+  }
+  function mergeObj(base = {}, mine = {}, theirs = {}) {
+    const out = { ...theirs };
+    for (const k of new Set([...Object.keys(base), ...Object.keys(mine)])) if (!same(base[k], mine[k])) { if (mine[k] === undefined) delete out[k]; else out[k] = mine[k]; }
+    return out;
+  }
+  function merge3(base, mine, theirs) {
+    if (!base || !theirs || typeof mine !== "object") return mine;
+    const out = { ...theirs };
+    for (const k of new Set([...Object.keys(base), ...Object.keys(mine)])) {
+      if (same(base[k], mine[k])) continue;
+      if (Array.isArray(mine[k]) && Array.isArray(theirs[k])) out[k] = mergeList(base[k] || [], mine[k], theirs[k]);
+      else if (k === "limites" && mine[k] && theirs[k]) out[k] = mergeObj(base[k] || {}, mine[k], theirs[k]);
+      else out[k] = mine[k];
+    }
+    return out;
+  }
   function remoteDb(cfg) {
     let docs = {}, version = 0, wtag = "", subs = [], pending = [], flushing = false;
     try { const c = JSON.parse(localStorage.getItem("caja-sync-cache") || "null"); if (c && c.bin === cfg.bin) { docs = c.docs || {}; version = c.version || 0; wtag = c.w || ""; pending = Array.isArray(c.pending) ? c.pending.filter((o) => o && typeof o.id === "string") : []; } } catch (e) {}
@@ -3356,7 +3621,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           const ops = pending.slice();
           const s = await latest();                       // read first, so changes from other devices are kept
           const next = { ...s.docs };
-          for (const o of ops) { if (o.del) delete next[o.id]; else next[o.id] = o.v; }
+          for (const o of ops) { if (o.del) delete next[o.id]; else next[o.id] = /^(ajustes|libros)/.test(o.id) && o.base ? merge3(o.base, o.v, next[o.id]) : o.v; }
           const w = Math.random().toString(36).slice(2) + Date.now().toString(36);
           await jb("PUT", `/b/${cfg.bin}`, cfg, { app: "CAJA", v: s.v + 1, w, docs: next });
           // check our write is the one that stayed; if another device wrote over it, apply our changes again on top
@@ -3376,7 +3641,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return {
       collection: () => ({
         onSnapshot(fn) { subs.push(fn); setTimeout(() => { if (Object.keys(docs).length || pending.length) emit(); if (pending.length) flush(); else pull(); }, 0); return () => {}; },
-        doc: (id) => ({ set: (v) => queue({ id, v: JSON.parse(JSON.stringify(v)) }), delete: () => queue({ id, del: true }) }),
+        doc: (id) => ({ set: (v) => { const cur = view()[id]; return queue({ id, v: JSON.parse(JSON.stringify(v)), base: cur ? JSON.parse(JSON.stringify(cur)) : null }); }, delete: () => queue({ id, del: true }) }),
       }),
     };
   }
@@ -3429,17 +3694,24 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       };
     } else if (cfg) {
       b.innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Este dispositivo guarda tus cuentas en tu JSONBin (bin <b>${esc(cfg.bin)}</b>).</p>
-        <p class="sheet-note">Para conectar otro dispositivo, abre CAJA allí, toca “Sincronizar” y pega este código de enlace:</p>
-        <div class="code-box small" id="codeBox">${esc(linkCode(cfg))}</div>
+        <p class="sheet-note">Para conectar otro dispositivo, abre CAJA allí, toca “Sincronizar”, pega este código y escribe el PIN.</p>
+        <div class="code-box small" id="codeBox">${canLock() ? "Generando código protegido…" : esc(linkCode(cfg))}</div>
+        <div class="pin-box" id="pinWrap" ${canLock() ? "" : "hidden"}><span>PIN</span><b id="pinBox">······</b><small>Escríbelo a mano en el otro dispositivo. No lo envíes junto con el código.</small></div>
         <div class="opts row"><button class="opt primary" type="button" id="copyCode">Copiar código</button><button class="opt" type="button" id="unlink">Desconectar</button></div>
-        <p class="sheet-note">El código lleva tu llave de JSONBin. No lo compartas con nadie.</p>`;
-      $("copyCode").onclick = async () => { try { await navigator.clipboard.writeText(linkCode(cfg)); $("copyCode").textContent = "Copiado"; } catch (e) { const r = document.createRange(); r.selectNodeContents($("codeBox")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("copyCode").textContent = "Selecciónalo y cópialo"; } };
+        <p class="sheet-note">El código va cifrado con el PIN: sin el PIN no sirve. ${canLock() ? `<button type="button" class="linkish" id="classicCode">Usar código clásico</button> (solo para versiones antiguas de CAJA; no lleva PIN).` : ""}</p>`;
+      let shown = linkCode(cfg);
+      if (canLock()) {
+        const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+        lockedCode(cfg, pin).then((c) => { shown = c; if ($("codeBox")) { $("codeBox").textContent = c; $("pinBox").textContent = pin; } }).catch(() => { if ($("codeBox")) { $("codeBox").textContent = linkCode(cfg); $("pinWrap").hidden = true; } });
+        $("classicCode").onclick = () => { shown = linkCode(cfg); $("codeBox").textContent = shown; $("pinWrap").hidden = true; };
+      }
+      $("copyCode").onclick = async () => { try { await navigator.clipboard.writeText(shown); $("copyCode").textContent = "Copiado"; } catch (e) { const r = document.createRange(); r.selectNodeContents($("codeBox")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("copyCode").textContent = "Selecciónalo y cópialo"; } };
       $("unlink").onclick = () => { setJb(null); try { localStorage.removeItem("caja-sync-cache"); } catch (e) {} location.reload(); };
     } else {
       b.innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0"><b>Primer dispositivo:</b> pega tu X-Master-Key de JSONBin (la ves en jsonbin.io → API Keys). CAJA crea un bin privado con tus datos.</p>
         <div class="code-in"><input id="keyIn" type="password" placeholder="$2a$10$…" autocomplete="off" aria-label="X-Master-Key de JSONBin"><button class="opt primary" type="button" id="mkBin">Conectar</button></div>
         <p class="sheet-note" style="margin-top:16px"><b>¿Ya lo conectaste en otro dispositivo?</b> Pega aquí el código de enlace que te mostró:</p>
-        <div class="code-in"><input id="codeIn" placeholder="CAJA-…" autocomplete="off" aria-label="Código de enlace"><button class="opt primary" type="button" id="useCode">Conectar</button></div>
+        <div class="code-in"><input id="codeIn" placeholder="CAJA2-…" autocomplete="off" aria-label="Código de enlace"><input id="pinIn" class="pin-in" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off" aria-label="PIN del código"><button class="opt primary" type="button" id="useCode">Conectar</button></div>
         <p class="sheet-note" id="codeMsg"></p>
         <p class="sheet-note">Tu llave se guarda solo en este navegador. No se sube a ningún otro lado.</p>`;
       $("mkBin").onclick = async () => {
@@ -3450,7 +3722,16 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         catch (e) { $("mkBin").textContent = "Conectar"; $("codeMsg").textContent = e.status === 401 || e.status === 403 ? "JSONBin no aceptó esa llave. Revisa que sea la X-Master-Key." : "No se pudo conectar con JSONBin (" + (e.message || "error") + ")."; }
       };
       $("useCode").onclick = async () => {
-        const c = readLink($("codeIn").value);
+        const raw = $("codeIn").value.trim();
+        let c = null;
+        if (/^CAJA2-/i.test(raw)) {
+          if (!canLock()) { $("codeMsg").textContent = "Este navegador no puede abrir códigos protegidos. Pide un código clásico en el otro dispositivo."; return; }
+          const pin = $("pinIn").value.trim();
+          if (!/^\d{6}$/.test(pin)) { $("codeMsg").textContent = "Escribe el PIN de 6 dígitos que muestra el otro dispositivo."; return; }
+          $("useCode").textContent = "Verificando…";
+          c = await openLocked(raw, pin);
+          if (!c) { $("useCode").textContent = "Conectar"; $("codeMsg").textContent = "El PIN no coincide con ese código. Revisa los 6 dígitos."; return; }
+        } else c = readLink(raw);
         if (!c) { $("codeMsg").textContent = "Ese código no es válido. Cópialo completo desde el otro dispositivo."; return; }
         $("useCode").textContent = "Conectando…";
         try { await jb("GET", `/b/${c.bin}/latest`, c, undefined, { "X-Bin-Meta": "false" }); setJb(c); try { localStorage.removeItem("caja-sync-cache"); } catch (e) {} location.reload(); }
@@ -3502,7 +3783,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         libros = libros.filter((x) => x.id !== id);
         await col.doc("libros").set({ lista: libros });
       },
-      async add(m) { const doc = movDoc(m); if (activo !== "principal") doc.libro = activo; await col.doc("m" + m.ts).set(doc); },
+      async add(m) { m = { ...m, ts: freeTs(m.ts) }; const doc = movDoc(m); if (activo !== "principal") doc.libro = activo; await col.doc("m" + m.ts).set(doc); },
       async remove(id) { await col.doc(id).delete(); },
     };
   }
@@ -3619,6 +3900,22 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (t.dataset.accsave) {
       const id = t.dataset.accsave, v = t.parentElement.querySelector("input").value.trim(); if (!v) return;
       await store.save({ cuentas: cuentas.map((c) => (c.id === id ? { ...c, nombre: cap(v) } : c)) }); buzz(10); return accountsSheet();
+    }
+    if (t.dataset.rep) {
+      t.closest(".opts").querySelectorAll("button").forEach((b) => (b.disabled = true));
+      const pr = pendingRepeat; pendingRepeat = null; if (!pr) return;
+      if (t.dataset.rep === "no") { echo("Solo esta vez"); return say("Listo, quedó solo este movimiento."); }
+      echo("Sí, guardar pago fijo");
+      await store.save({ fijos: [...fijos, { id: newId("f"), ...pr, last: ymKey() }] });
+      return say(`<b>${esc(pr.nombre)}</b> quedó como pago fijo el día ${pr.dia} de cada mes. Este mes ya está registrado.`);
+    }
+    if (t.dataset.fut) {
+      t.closest(".opts").querySelectorAll("button").forEach((b) => (b.disabled = true));
+      const pf = pendingFuture; pendingFuture = null; if (!pf) return;
+      if (t.dataset.fut === "no") { echo("Cancelar"); return say("Listo, no registré nada."); }
+      const r2 = { ...pf.r, future: false };
+      if (t.dataset.fut === "hoy") { delete r2.when; delete r2.whenLabel; } else r2.when = r2.alt;
+      return handle(pf.text, null, r2);
     }
     if (t.dataset.debt) {
       const d = pendingDebt; t.closest(".opts").querySelectorAll("button").forEach((b) => (b.disabled = true)); pendingDebt = null;

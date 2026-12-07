@@ -2,7 +2,9 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
 
 1) ACTUALIZAR EN NETLIFY
    - Descomprime el .zip. Tu sitio de CAJA -> "Deploys" -> arrastra la CARPETA completa (no el .zip cerrado).
-   - Abre la app y cierrala 2 veces para que cargue la version nueva. Tus datos y tu JSONBin se mantienen.
+   - La carpeta trae "lib/" (librerias de PDF y Excel). Subela entera: asi los reportes funcionan sin internet.
+   - Al abrir la app aparece "Hay una version nueva de CAJA - Actualizar". Tocalo y listo.
+     Tus datos (caja-v5) y tu JSONBin se mantienen; nunca se borran al actualizar.
 
 2) INSTALAR
    - Toca el boton de instalar (flecha hacia abajo) arriba a la derecha en CAJA: te muestra los pasos de tu dispositivo.
@@ -10,25 +12,40 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
    - iPhone: abre el link en SAFARI -> Compartir -> "Agregar a pantalla de inicio".
    - Laptop (Chrome o Edge): icono de instalar en la barra de direcciones.
 
-3) PDF Y EXCEL (una cuenta por archivo, nunca mezcladas)
-   - "exportar pdf" -> estado de cuenta de la cuenta que estas viendo.
-   - "pdf de BCP", "excel de Efectivo" -> de esa cuenta.
-   - "pdf de cada cuenta" o "excel de cada cuenta" -> un archivo por cada cuenta.
-   - Periodo: "pdf de noviembre", "excel mes pasado", "pdf todo".
+3) PANEL Y ESTADISTICAS (nuevo)
+   - Debajo del saldo: ahorro del mes, gasto promedio diario, cierre estimado del mes,
+     presupuesto libre, proximo pago fijo y el total de todas tus cuentas (soles y dolares por separado).
+   - Estadisticas: 6 meses de ingresos/gastos, evolucion del saldo, este anio vs el anterior,
+     topes, metas y pagos fijos pendientes.
+   - Las transferencias NUNCA cuentan como ingreso ni gasto. No se convierte moneda con tipos inventados.
 
-4) NUEVO
-   - Fechas pasadas: "ayer pague 20 de taxi", "el 3 luz 120", "el lunes almuerzo 18".
-   - Editar: toca un comprobante -> "Editar" (monto, cuenta, categoria, fecha).
-   - Los topes y "me alcanza" se calculan por cuenta, en su propia moneda.
+4) FECHAS (corregidas)
+   - "ayer pague 20 de taxi", "anteayer", "el lunes almuerzo 18", "el 3 luz 120", "15/02 cine 30", "28 de febrero agua 40".
+   - "el 31" en un mes sin dia 31 o "30 de febrero" -> CAJA te avisa, no guarda una fecha equivocada.
+   - Fechas futuras ("maniana", "el 20 de enero") -> te pregunta: guardar hoy, en esa fecha o cancelar.
+   - "pague 45 de netflix cada mes" -> te ofrece crearlo como pago fijo.
 
-5) JSONBIN
-   - Sigue igual: Mas -> JSONBin. Tus dispositivos siguen enlazados con el mismo codigo CAJA-.
+5) PDF Y EXCEL (una cuenta por archivo, nunca mezcladas)
+   - "exportar pdf", "pdf de BCP", "excel de Efectivo", "pdf de cada cuenta", "pdf de noviembre".
+   - Si algo falla, CAJA lo dice: nunca muestra "listo" si el archivo no se genero.
 
-6) COLORES
-   - Boton + -> "Colores": Grafito (nuevo, por defecto), Medianoche, Esmeralda, Vino o Dorado.
-   - Se guarda en cada dispositivo.
+6) RESPALDO
+   - Mas -> Respaldo. Antes de restaurar, CAJA guarda una copia automatica.
+     Si te equivocaste: "Volver a los datos de antes de restaurar".
 
-7) APRENDE, LOGROS Y TOUR
-   - Boton + -> "Tour guiado": recorrido de 30 s por la app.
-   - Boton + -> "Aprende": 5 mini lecciones (50/30/20, fondo de emergencia, gastos hormiga...) con TUS numeros y un quiz.
-   - Toca el 🔥 de la tarjeta: tu racha, el reto de la semana y tus insignias.
+7) JSONBIN Y TU LLAVE (mejorado)
+   - Mas -> JSONBin. El codigo para enlazar otro dispositivo ahora es CAJA2- y va CIFRADO con un PIN
+     (AES-GCM). Escribe el mismo PIN en el otro dispositivo. Sin el PIN el codigo no sirve.
+   - Los codigos antiguos CAJA- siguen funcionando ("Usar codigo clasico").
+   - Dos dispositivos editando a la vez: se combinan los cambios, nada se pisa. Sin internet, los
+     cambios quedan en cola y se suben al volver la conexion.
+   - Recomendado: en jsonbin.io crea una "Access Key" solo con permisos de leer/actualizar ese bin
+     y usala en lugar de tu Master Key.
+   - Limite honesto: la llave queda guardada en este dispositivo. Para esconderla del todo haria falta
+     una Netlify Function (servidor intermedio) con la llave como variable de entorno. No se instalo
+     porque cambia como se publica la app; se puede agregar despues si lo quieres.
+
+8) COLORES, APRENDE, LOGROS Y TOUR
+   - Boton + -> "Colores": Grafito, Medianoche, Esmeralda, Vino o Dorado.
+   - Boton + -> "Tour guiado" y "Aprende".
+   - Toca el fuego de la tarjeta: tu racha, el reto de la semana y tus insignias.
