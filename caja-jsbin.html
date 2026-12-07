@@ -1217,6 +1217,39 @@ form:focus-within { border-color: transparent !important; box-shadow: 0 0 0 1.5p
 .sheet { background: linear-gradient(180deg, #141418, #0c0c0f) !important; border-top: 1px solid rgb(255 255 255 / .08); }
 :root:not([data-ct="obsidiana"]) .send { background: conic-gradient(from var(--ang), var(--accent), var(--gold-2), var(--accent)) !important; }
 @media (prefers-reduced-motion: reduce) { .summary::after, .summary .face::after, .send { animation: none !important; } .chat .rc { animation: none !important; } .summary, .summary .face { transform: none !important; } }
+
+/* ===================== BÓVEDA 2 · tarjeta viva ===================== */
+.tank { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--lvl, 0) * 100%); z-index: 0; pointer-events: none; transition: height 1.2s cubic-bezier(.2,.8,.2,1); --tc: 52 211 153; }
+[data-health="warn"] .tank { --tc: 246 185 59; } [data-health="hot"] .tank { --tc: 255 91 110; }
+.tank::before, .tank::after { content: ""; position: absolute; left: 0; width: 200%; top: -14px; bottom: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20 Q100 0 200 20 T400 20 T600 20 T800 20 V40 H0Z' fill='white'/%3E%3C/svg%3E") 0 0 / 50% 14px repeat-x, linear-gradient(white, white) 0 14px / 100% 100% no-repeat;
+  -webkit-mask: inherit; filter: none; }
+.tank::before { opacity: .16; background-color: transparent; animation: wave 7s linear infinite; mix-blend-mode: overlay; }
+.tank::after { opacity: .1; top: -10px; animation: wave 11s linear infinite reverse; }
+.tank > i { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(var(--tc) / .26), rgb(var(--tc) / .08)); -webkit-mask: linear-gradient(transparent 0 12px, #000 12px); mask: linear-gradient(transparent 0 12px, #000 12px); }
+.tank::before, .tank::after { background-color: rgb(var(--tc)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20 Q100 0 200 20 T400 20 T600 20 T800 20 V40 H0Z'/%3E%3C/svg%3E") 0 0 / 50% 14px repeat-x, linear-gradient(#000, #000) 0 13px / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20 Q100 0 200 20 T400 20 T600 20 T800 20 V40 H0Z'/%3E%3C/svg%3E") 0 0 / 50% 14px repeat-x, linear-gradient(#000, #000) 0 13px / 100% 100% no-repeat; background-image: none; mix-blend-mode: normal; }
+.tank::before { opacity: .14; } .tank::after { opacity: .09; }
+.tank .bub { position: absolute; bottom: 0; width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--tc) / .55); animation: bub 6s ease-in infinite; opacity: 0; }
+@keyframes wave { to { transform: translateX(-50%); } }
+@keyframes bub { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(calc(var(--h, 80px) * -1)) scale(1.1); opacity: 0; } }
+/* aura de salud */
+@media (max-width: 959px) { .summary[data-health="ok"] { box-shadow: 0 34px 60px -30px rgb(52 211 153 / .55), inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 1px 0 rgb(255 255 255 / .28) !important; } .summary[data-health="warn"] { box-shadow: 0 34px 60px -30px rgb(246 185 59 / .6), inset 0 0 0 1px rgb(246 185 59 / .35) !important; } .summary[data-health="hot"] { box-shadow: 0 34px 60px -26px rgb(255 91 110 / .7), inset 0 0 0 1px rgb(255 91 110 / .45) !important; } }
+@media (min-width: 960px) { .summary[data-health="ok"] .face { box-shadow: 0 34px 60px -30px rgb(52 211 153 / .5), inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 1px 0 rgb(255 255 255 / .28); } .summary[data-health="warn"] .face { box-shadow: 0 34px 60px -30px rgb(246 185 59 / .55), inset 0 0 0 1px rgb(246 185 59 / .35); } .summary[data-health="hot"] .face { box-shadow: 0 34px 60px -26px rgb(255 91 110 / .65), inset 0 0 0 1px rgb(255 91 110 / .45); } }
+.tank-txt { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; color: rgb(255 255 255 / .78); min-width: 0; }
+.tank-txt i { flex: none; width: 46px; height: 6px; border-radius: 99px; background: linear-gradient(90deg, rgb(var(--tcx, 52 211 153)) var(--l), rgb(255 255 255 / .15) var(--l)); }
+[data-health="warn"] .tank-txt { --tcx: 246 185 59; } [data-health="hot"] .tank-txt { --tcx: 255 91 110; }
+.tank-txt b { color: #fff; font-family: var(--font-head); }
+/* golpe de dinero en la tarjeta */
+.hit-out { animation: hitOut .6s ease-out; } .hit-in { animation: hitIn .7s ease-out; }
+@keyframes hitOut { 30% { filter: brightness(1.25) saturate(1.2); } }
+@keyframes hitIn { 30% { filter: brightness(1.35) hue-rotate(-12deg); } }
+.coin-fx { position: fixed; z-index: 90; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 30%, #ffffff, #d8dae4 45%, #8d8f9c); box-shadow: 0 0 10px rgb(255 255 255 / .6), inset 0 0 0 1.5px rgb(0 0 0 / .2); font: 800 9px/16px var(--font-head); text-align: center; color: #33343c; }
+.coin-fx.in { background: radial-gradient(circle at 35% 30%, #eafff4, #6fe3b5 50%, #1e8a57); color: #063; }
+.coin-fx.out { background: radial-gradient(circle at 35% 30%, #fff, #ffb4bd 50%, #c23a45); color: #500; }
+/* deslizar la tarjeta para cambiar de cuenta (celular) */
+@media (max-width: 959px) { .summary.swiping { transition: none !important; } .swipe-hint { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 2; pointer-events: none; } .swipe-hint i { width: 6px; height: 6px; border-radius: 99px; background: rgb(255 255 255 / .3); transition: width .3s, background .3s; } .swipe-hint i.on { width: 18px; background: #fff; } }
+@media (min-width: 960px) { .swipe-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tank::before, .tank::after, .tank .bub { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -3050,6 +3083,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       // whole amounts when large, so they always fit on small phones
       const fs = (v) => (Math.abs(v) >= 100 ? SYM[T.cur] + " " + Math.round(Math.abs(v)).toLocaleString("en-US") : fmt(Math.abs(v), T.cur));
       st("in", "Entró este mes", "+" + fs(mi)); st("out", "Salió este mes", "−" + fs(mo)); st("pace", `Por día · ${daysLeft()} d`, fs(Math.max(0, T.saldo / daysLeft())));
+      const left = mi > 0 ? Math.max(0, Math.min(1, 1 - mo / mi)) : null, sm = $("summary");
+      sm.style.setProperty("--lvl", left == null ? "0" : left.toFixed(3));
+      sm.dataset.health = left == null ? (T.saldo < 0 ? "hot" : "") : left > 0.4 ? "ok" : left > 0.12 ? "warn" : "hot";
+      const tk = document.createElement("span"); tk.className = "tank-txt";
+      tk.innerHTML = left == null ? (mo > 0 ? `💧 Este mes solo salió dinero · registra tus ingresos para ver tu tanque` : `💧 Registra un ingreso y verás cuánto te queda`) : `<i style="--l:${(left * 100).toFixed(0)}%"></i><b>${Math.round(left * 100)}%</b> de lo que entró este mes sigue en ${esc(accName(sel))}`;
+      daily.append(tk);
     }
     renderMonthBox(T, empty);
     $("insight").textContent = insight();
@@ -3870,6 +3909,58 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const cl = (v) => Math.max(0, Math.min(1, v));
       put(el, cl(0.5 + e.gamma / 50), cl(0.5 + (e.beta - 40) / 60), "gyro"); gyroOn = true;
     }, { passive: true });
+  }
+})();
+</script>
+
+<script>
+// BÓVEDA 2: tanque líquido, monedas que vuelan y deslizar para cambiar de cuenta
+(function () {
+  const rm = matchMedia("(prefers-reduced-motion: reduce)");
+  const host = () => innerWidth >= 960 ? document.querySelector("#summary .face") : document.getElementById("summary");
+  // 1) tanque: un solo elemento que se mueve al contenedor correcto
+  const tank = document.createElement("div"); tank.className = "tank"; tank.setAttribute("aria-hidden", "true"); tank.innerHTML = "<i></i>" + Array.from({ length: 5 }, (_, i) => `<span class="bub" style="left:${12 + i * 19}%;animation-delay:${i * 1.2}s;--h:${60 + i * 12}px"></span>`).join("");
+  const place = () => { const h = host(); if (h && tank.parentNode !== h) h.prepend(tank); const sm = document.getElementById("summary"); if (sm) tank.style.setProperty("--lvl", getComputedStyle(sm).getPropertyValue("--lvl") || 0); };
+  place(); addEventListener("resize", place);
+  const sm0 = document.getElementById("summary");
+  if (sm0) new MutationObserver(place).observe(sm0, { attributes: true, attributeFilter: ["style", "data-health"] });
+  // 2) monedas que vuelan entre la tarjeta y el recibo nuevo
+  const big = () => document.getElementById("saldo");
+  function burst(rc) {
+    if (rm.matches || !rc) return; const b = big(); if (!b) return;
+    const out = !!rc.querySelector(".rc-amt.out"), inn = !!rc.querySelector(".rc-amt.in"); if (!out && !inn) return;
+    const a = (rc.querySelector(".rc-amt") || rc).getBoundingClientRect(), c = b.getBoundingClientRect();
+    const P1 = { x: c.left + c.width * 0.55, y: c.top + c.height / 2 }, P2 = { x: a.left + a.width / 2, y: a.top + a.height / 2 };
+    const [from, to] = out ? [P1, P2] : [P2, P1];
+    if (to.y > innerHeight + 40 || to.y < -40 || from.y > innerHeight + 40) return;
+    for (let i = 0; i < 9; i++) {
+      const el = document.createElement("i"); el.className = "coin-fx " + (out ? "out" : "in"); el.textContent = out ? "−" : "+"; document.body.append(el);
+      const mx = (from.x + to.x) / 2 + (Math.random() - 0.5) * 160, my = Math.min(from.y, to.y) - 40 - Math.random() * 80;
+      const anim = el.animate([
+        { transform: `translate(${from.x}px, ${from.y}px) scale(.4)`, opacity: 0 },
+        { transform: `translate(${mx}px, ${my}px) scale(1.15) rotate(${Math.random() * 360}deg)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${to.x}px, ${to.y}px) scale(.5) rotate(${Math.random() * 720}deg)`, opacity: 0.2 }
+      ], { duration: 750 + Math.random() * 350, delay: i * 45, easing: "cubic-bezier(.3,.7,.3,1)", fill: "both" });
+      anim.onfinish = () => el.remove();
+    }
+    const h = host(); if (h) { h.classList.remove("hit-in", "hit-out"); void h.offsetWidth; h.classList.add(out ? "hit-out" : "hit-in"); setTimeout(() => h.classList.remove("hit-in", "hit-out"), 900); }
+  }
+  const chat = document.getElementById("chat");
+  if (chat) new MutationObserver(() => { const rc = chat.querySelector(".rc.printing:not([data-fx])"); if (rc) { rc.dataset.fx = "1"; setTimeout(() => burst(rc), 380); } }).observe(chat, { subtree: true, attributes: true, attributeFilter: ["class"], childList: true });
+  // 3) deslizar la tarjeta (celular) para pasar de cuenta
+  const sm = document.getElementById("summary"); let sx = null, sy = null, dx = 0;
+  const accs = () => [...document.querySelectorAll("#tabs .acard:not(.add)")];
+  const dots = document.createElement("div"); dots.className = "swipe-hint";
+  const paintDots = () => { const A = accs(); if (A.length < 2) { dots.remove(); return; } if (sm && dots.parentNode !== sm) sm.append(dots); dots.innerHTML = A.map((x) => `<i class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}"></i>`).join(""); };
+  const tabs = document.getElementById("tabs"); if (tabs) new MutationObserver(paintDots).observe(tabs, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-pressed"] }); paintDots();
+  if (sm) {
+    sm.addEventListener("touchstart", (e) => { if (innerWidth >= 960 || e.touches.length !== 1 || e.target.closest("#tabs, button, input, .cards")) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; }, { passive: true });
+    sm.addEventListener("touchmove", (e) => { if (sx == null) return; dx = e.touches[0].clientX - sx; const dy = e.touches[0].clientY - sy; if (Math.abs(dy) > Math.abs(dx)) { sx = null; sm.style.translate = ""; return; } sm.classList.add("swiping"); sm.style.translate = (dx * 0.35).toFixed(1) + "px 0"; }, { passive: true });
+    sm.addEventListener("touchend", () => {
+      if (sx == null) return; sm.classList.remove("swiping"); sm.style.translate = ""; const A = accs(); sx = null;
+      if (Math.abs(dx) < 60 || A.length < 2) return; const i = A.findIndex((x) => x.getAttribute("aria-pressed") === "true");
+      const n = A[(i + (dx < 0 ? 1 : -1) + A.length) % A.length]; if (n) { n.click(); n.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" }); if (navigator.vibrate) try { navigator.vibrate(8); } catch (er) {} }
+    });
   }
 })();
 </script>
