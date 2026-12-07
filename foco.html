@@ -681,7 +681,7 @@ h2, .hello b, .cal-head h2, .nu-t, .pc-big, .dayinfo .msg, .ls-head b { font-fam
 @media (max-width: 420px) { .smart-row { grid-template-columns: 1fr 1fr; } .board { grid-template-columns: repeat(3, minmax(78vw, 1fr)); } .sec-grid { grid-template-columns: 1fr 1fr; } }
 
 /* ===================== REDISEÑO 3 · ECLIPSE ===================== */
-:root[data-theme="eclipse"] { --bg: #02040b; --surface: #070d1f; --raise: #0c1630; --raise-2: #112042; --line: #13203f; --line-2: #1d2f5c; --ink: #eef3ff; --muted: #97a8cf; --faint: #63739a; --accent: #2f6fe8; --accent-2: #1a4fc4; --accent-hi: #7aa9ff; --accent-ink: #010614; --acc: 30 82 214; --glow2: 22 58 168; --hl: 170 195 250; }
+:root[data-theme="eclipse"] { --bg: #010206; --surface: #060a16; --raise: #0a1123; --raise-2: #0e1830; --line: #101a33; --line-2: #19264a; --ink: #eef2fb; --muted: #95a3c4; --faint: #5f6d8f; --accent: #5b7fd8; --accent-2: #14224c; --accent-hi: #8ea9ea; --accent-ink: #ffffff; --acc: 22 38 92; --glow2: 8 14 40; --hl: 160 180 230; }
 :root[data-theme="neon"] { --bg: #050508; --surface: #0d0d16; --raise: #15151f; --raise-2: #1d1d2b; --line: #1f1f2e; --line-2: #2e2e44; --ink: #f4f7ff; --muted: #a9adc8; --faint: #6f7392; --accent: #00e1ff; --accent-2: #00a8ff; --accent-hi: #8ff3ff; --accent-ink: #001218; --acc: 0 225 255; --glow2: 255 61 200; --hl: 200 240 255; }
 :root[data-theme="cobalto"] { --bg: #060d2b; --surface: #0c1640; --raise: #13205a; --raise-2: #1a2a6e; --line: #1d2c6a; --line-2: #2c3f8a; --ink: #eef3ff; --muted: #aab9e6; --faint: #7484b8; --accent: #6aa8ff; --accent-2: #3f7dff; --accent-hi: #b5d3ff; --accent-ink: #04102e; --acc: 106 168 255; --glow2: 139 92 246; --hl: 200 215 255; }
 :root { --font: "Manrope", "Nunito", system-ui, sans-serif; --head: "Space Grotesk", "Sora", system-ui, sans-serif; --grad: linear-gradient(120deg, rgb(var(--acc)), rgb(var(--glow2, var(--acc)))); --ring-edge: linear-gradient(140deg, rgb(var(--acc) / .55), rgb(var(--hl) / .06) 35%, rgb(var(--hl) / .04) 65%, rgb(var(--glow2, var(--acc)) / .45)); }
@@ -761,7 +761,8 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
 @media (prefers-reduced-motion: reduce) { .task:hover, .sch:hover, .lcard:hover { transform: none; } }
 
 /* ===================== formularios simples ===================== */
-#sheetBody .row2[hidden], #sheetBody .seg[hidden], #sheetBody .end-row[hidden] { display: none !important; }
+@media (max-width: 420px) { .when-row { grid-template-columns: repeat(3, auto) 1fr; } .when-row .in { grid-column: 1 / -1; } .wq { padding: 9px 10px; } }
+#sheetBody .row2[hidden], #sheetBody .seg[hidden], #sheetBody .end-row[hidden], #sheetBody .field[hidden] { display: none !important; }
 .pal-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 4px; }
 .pal-quick button { display: grid; gap: 4px; justify-items: center; padding: 14px 4px; border-radius: 18px; border: 1px solid transparent; background: linear-gradient(165deg, var(--raise), var(--surface)) padding-box, var(--ring-edge) border-box; color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; } .pal-quick span { font-size: 24px; } .pal-quick button:active { transform: scale(.96); }
 .more-opts { border: 1px solid var(--line-2); border-radius: 16px; background: rgb(var(--hl) / .03); margin: 4px 0 8px; }
@@ -772,9 +773,19 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
 .more-opts > summary { white-space: nowrap; } .more-opts > summary small { min-width: 0;  color: var(--faint); font-weight: 700; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .more-opts[open] > summary { border-bottom: 1px solid var(--line); }
 .more-opts > .field { padding: 0 14px; } .more-opts > .field:first-of-type { padding-top: 12px; } .more-opts > .field:last-child { padding-bottom: 12px; }
-.when-row { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; align-items: center; }
-.wq { border: 1px solid var(--line-2); background: var(--raise); color: var(--muted); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.when-row { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr); gap: 6px; align-items: center; }
+.wq { white-space: nowrap; border: 1px solid var(--line-2); background: var(--raise); color: var(--muted); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 .wq.on { background: var(--grad); color: #fff; border-color: transparent; }
+
+/* Eclipse: color principal casi negro */
+:root[data-theme="eclipse"] .top3 .go { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--accent-hi); }
+:root[data-theme="eclipse"] { --grad: linear-gradient(135deg, #1a2a5c, #070c1e); --ring-edge: linear-gradient(140deg, rgb(120 150 230 / .32), rgb(160 180 230 / .05) 35%, rgb(160 180 230 / .03) 65%, rgb(90 120 210 / .22)); }
+:root[data-theme="eclipse"] .btn.primary, :root[data-theme="eclipse"] .qa-send, :root[data-theme="eclipse"] .dock-plus, :root[data-theme="eclipse"] .wq.on, :root[data-theme="eclipse"] .seg.dens button.on { box-shadow: inset 0 0 0 1px rgb(150 175 240 / .28), 0 12px 26px -14px #000 !important; }
+:root[data-theme="eclipse"] .seg button[aria-pressed="true"], :root[data-theme="eclipse"] .seg button.on { background: #16244f !important; color: #fff !important; border-color: rgb(150 175 240 / .35) !important; }
+:root[data-theme="eclipse"] .tab[aria-current="page"], :root[data-theme="eclipse"] .tab.t-more.on { background: rgb(40 60 130 / .28) !important; }
+:root[data-theme="eclipse"] .t3-n, :root[data-theme="eclipse"] .lv-b { background: #16244f; color: #dfe7ff; box-shadow: inset 0 0 0 1px rgb(150 175 240 / .3); }
+:root[data-theme="eclipse"] .load i, :root[data-theme="eclipse"] .lv-bar i { background: linear-gradient(90deg, #2c4aa8, #5b7fd8); }
+:root[data-theme="eclipse"] .gap { border-color: rgb(120 150 230 / .4); background: rgb(40 60 130 / .14); }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent-hi)"/><stop offset="1" style="stop-color:var(--accent-2)"/></linearGradient><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08f"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs></svg>
@@ -826,7 +837,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   // ---------- themes ----------
   const THEMES = [
-    ["eclipse", "Eclipse", "Negro y azul profundo", "#02040b", "#070d1f", "#1e52d6", "#eef3ff"],
+    ["eclipse", "Eclipse", "Negro con azul noche", "#010206", "#060a16", "#16264f", "#eef2fb"],
     ["neon", "Neón", "Negro, cian y magenta", "#050508", "#0d0d16", "#00e1ff", "#f4f7ff"],
     ["cobalto", "Cobalto", "Azul marino profundo", "#060d2b", "#0c1640", "#6aa8ff", "#eef3ff"],
     ["medianoche", "Medianoche", "Negro y azul", "#070b14", "#0e1525", "#4f8cff", "#eef3ff"],
@@ -1197,7 +1208,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (k === "agenda") { const e = eventsOn(t).find((x) => x.e > nowM && !x.done); return e ? `${e.s <= nowM ? "Ahora" : fromMin(e.s)} · ${e.title}` : "Nada más hoy"; }
     if (k === "listas") { const n = tasks.filter((x) => !x.done).length; return n ? `${n} pendiente${n === 1 ? "" : "s"}` : "Todo al día"; }
     if (k === "habitos") { const hs = habits.filter((h) => isScheduled(h, t)); return hs.length ? `${hs.filter((h) => doneOn(h, t)).length}/${hs.length} hoy` : "Sin hábitos hoy"; }
-    if (k === "pagos") { const P = pagosData(); return P.pend.length || P.late.length ? `${sumTxt(P.porPagar)} por pagar` : "Al día"; }
+    if (k === "pagos") { const P = pagosData(); return P.pend.length || P.late.length || P.nodate.length ? `${sumTxt(P.porPagar)} por pagar` : "Al día"; }
     if (k === "fechas") { const u = upcomingDias(1, 60)[0]; return u ? `${u.title} · ${whenTxt(daysTo(u.on)).toLowerCase()}` : "Sin fechas cerca"; }
     return "";
   }
@@ -1205,12 +1216,12 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     openSheet("Nuevo pago", `
       <div class="field"><label for="pgT">Qué pagas</label><input class="in" id="pgT" placeholder="Ej: Luz, Internet, Netflix, Alquiler"></div>
       <div class="field"><span class="lbl">Monto</span><div class="row2"><input class="in" id="pgM" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Ej: 120"><select class="in" id="pgMon"><option value="PEN">S/ soles</option><option value="USD">US$ dólares</option></select></div></div>
-      <div class="field"><span class="lbl">Vence</span><div class="when-row"><button type="button" class="wq" data-wq="${today()}">Hoy</button><button type="button" class="wq" data-wq="${ymd(addDays(new Date(), 1))}">Mañana</button><input class="in" type="date" id="pgD" value="${today()}" aria-label="Fecha"></div></div>
+      <div class="field"><span class="lbl">Vence</span><div class="when-row"><button type="button" class="wq" data-wq="">Sin fecha</button><button type="button" class="wq" data-wq="${today()}">Hoy</button><button type="button" class="wq" data-wq="${ymd(addDays(new Date(), 1))}">Mañana</button><input class="in" type="date" id="pgD" value="${today()}" aria-label="Fecha"></div></div>
       <div class="field"><span class="lbl">¿Se repite?</span>${segBtns("pgr", [["mensual", "Cada mes"], ["", "Solo una vez"]], "mensual")}</div>
       <p class="muted" id="pgMsg" style="font-size:13px;margin:0">Te aviso un día antes.</p>
       <div class="actions"><button class="btn" type="button" id="pgCancel">Cancelar</button><button class="btn primary" type="button" id="pgSave">Guardar pago</button></div>`, () => {
       const root = $("sheetBody"); bindSeg(root, "pgr");
-      const sync = () => root.querySelectorAll("[data-wq]").forEach((b) => b.classList.toggle("on", b.dataset.wq === $("pgD").value));
+      const sync = () => { root.querySelectorAll("[data-wq]").forEach((b) => b.classList.toggle("on", b.dataset.wq === $("pgD").value)); const nd = !$("pgD").value; root.querySelector('[data-seg="pgr"]').closest(".field").hidden = nd; $("pgMsg").textContent = nd ? "Queda en Pagos, en “Sin fecha”, hasta que le pongas una." : "Te aviso un día antes."; };
       root.querySelector(".when-row").addEventListener("click", (e) => { const b = e.target.closest("[data-wq]"); if (b) { $("pgD").value = b.dataset.wq; sync(); buzz(6); } });
       $("pgD").addEventListener("change", sync); sync(); setTimeout(() => $("pgT").focus(), 300);
       $("pgCancel").onclick = closeSheet;
@@ -1218,9 +1229,8 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
         const title = $("pgT").value.trim(), m = parseFloat($("pgM").value), d = $("pgD").value;
         if (!title) { $("pgT").focus(); $("pgMsg").textContent = "Escribe qué pagas."; return; }
         if (!(m > 0)) { $("pgM").focus(); $("pgMsg").textContent = "Pon el monto."; return; }
-        if (!d) { $("pgMsg").textContent = "Elige la fecha."; return; }
-        const x = { id: uid("t"), title: cap1(title), list: null, monto: Math.round(m * 100) / 100, moneda: $("pgMon").value, due: d, time: null, end: null, place: "", remind: 1440, prio: false, rep: segVal(root, "pgr") || "", done: false, created: Date.now(), notes: "", sub: [] };
-        await store.setTask(x); closeSheet(); buzz(12); toast(`Pago guardado: ${money(x.monto, x.moneda)} · ${nice(d).toLowerCase()}`);
+        const x = { id: uid("t"), title: cap1(title), list: null, monto: Math.round(m * 100) / 100, moneda: $("pgMon").value, due: d || null, time: null, end: null, place: "", remind: 1440, prio: false, rep: d ? segVal(root, "pgr") || "" : "", done: false, created: Date.now(), notes: "", sub: [] };
+        await store.setTask(x); closeSheet(); buzz(12); toast(`Pago guardado: ${money(x.monto, x.moneda)} · ${d ? nice(d).toLowerCase() : "sin fecha"}`);
       };
     });
   }
@@ -1335,22 +1345,24 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const sum = (arr) => { const o = {}; for (const x of arr) o[x.moneda] = (o[x.moneda] || 0) + x.monto; return o; };
     const pend = pays.filter((x) => !x.done).sort((a, b) => a.due.localeCompare(b.due)), paid = pays.filter((x) => x.done);
     const late = tasks.filter((x) => x.monto && !x.done && x.due && x.due < t);
-    return { pend, paid, late, porPagar: sum(pend), pagado: sum(paid), next: pend.find((x) => x.due >= t) || null };
+    const nodate = tasks.filter((x) => x.monto && !x.done && !x.due).sort((a, b) => (a.created || 0) - (b.created || 0));
+    return { pend, paid, late, nodate, porPagar: sum([...pend, ...nodate]), pagado: sum(paid), next: pend.find((x) => x.due >= t) || null };
   }
   const sumTxt = (o) => Object.keys(o).length ? Object.entries(o).map(([c, v]) => money(v, c)).join(" + ") : money(0);
   function pagosParts() {
     const P = pagosData(), all = [...P.late.filter((x) => !P.pend.includes(x)), ...P.pend];
-    const row = (x) => `<div class="pay-row${x.done ? " paid" : ""}${!x.done && x.due < today() ? " late" : ""}"><button type="button" class="check" data-toggle="${esc(x.id)}" aria-label="Marcar pagado">${svgI("check", 3)}</button><button type="button" class="pay-t" data-edit="${esc(x.id)}"><b>${esc(x.title)}</b><small>${!x.done && x.due < today() ? "⚠ Vencido · " : ""}${esc(nice(x.due))}${x.rep ? " · 🔁 " + esc(REP_LABEL[x.rep]) : ""}</small></button><b class="pay-m">${esc(money(x.monto, x.moneda))}</b></div>`;
+    const row = (x) => `<div class="pay-row${x.done ? " paid" : ""}${!x.done && x.due && x.due < today() ? " late" : ""}"><button type="button" class="check" data-toggle="${esc(x.id)}" aria-label="Marcar pagado">${svgI("check", 3)}</button><button type="button" class="pay-t" data-edit="${esc(x.id)}"><b>${esc(x.title)}</b><small>${!x.done && x.due && x.due < today() ? "⚠ Vencido · " : ""}${x.due ? esc(nice(x.due)) : "Sin fecha"}${x.rep ? " · 🔁 " + esc(REP_LABEL[x.rep]) : ""}</small></button><b class="pay-m">${esc(money(x.monto, x.moneda))}</b></div>`;
     return pagosInner(P, all, row);
   }
   function pagosSheet() {
     const P = pagosData(), all = [...P.late.filter((x) => !P.pend.includes(x)), ...P.pend];
-    const row = (x) => `<div class="pay-row${x.done ? " paid" : ""}${!x.done && x.due < today() ? " late" : ""}"><button type="button" class="check" data-toggle="${esc(x.id)}" aria-label="Marcar pagado">${svgI("check", 3)}</button><button type="button" class="pay-t" data-edit="${esc(x.id)}"><b>${esc(x.title)}</b><small>${!x.done && x.due < today() ? "⚠ Vencido · " : ""}${esc(nice(x.due))}${x.rep ? " · 🔁 " + esc(REP_LABEL[x.rep]) : ""}</small></button><b class="pay-m">${esc(money(x.monto, x.moneda))}</b></div>`;
+    const row = (x) => `<div class="pay-row${x.done ? " paid" : ""}${!x.done && x.due && x.due < today() ? " late" : ""}"><button type="button" class="check" data-toggle="${esc(x.id)}" aria-label="Marcar pagado">${svgI("check", 3)}</button><button type="button" class="pay-t" data-edit="${esc(x.id)}"><b>${esc(x.title)}</b><small>${!x.done && x.due && x.due < today() ? "⚠ Vencido · " : ""}${x.due ? esc(nice(x.due)) : "Sin fecha"}${x.rep ? " · 🔁 " + esc(REP_LABEL[x.rep]) : ""}</small></button><b class="pay-m">${esc(money(x.monto, x.moneda))}</b></div>`;
     openSheet("Pagos y vencimientos", pagosInner(P, all, row));
   }
   function pagosInner(P, all, row) {
     return `<div class="pay-kpis"><div><small>Por pagar este mes</small><b>${esc(sumTxt(P.porPagar))}</b></div><div><small>Ya pagado</small><b class="ok">${esc(sumTxt(P.pagado))}</b></div></div>
-      ${all.length ? `<h4 class="sheet-sub">Pendientes</h4>${all.map(row).join("")}` : `<div class="card empty">Nada pendiente este mes 🎉</div>`}
+      ${all.length ? `<h4 class="sheet-sub">Pendientes</h4>${all.map(row).join("")}` : !P.nodate.length ? `<div class="card empty">Nada pendiente este mes 🎉</div>` : ""}
+      ${P.nodate.length ? `<h4 class="sheet-sub">Sin fecha</h4>${P.nodate.map(row).join("")}` : ""}
       ${P.paid.length ? `<h4 class="sheet-sub">Pagados</h4>${P.paid.map(row).join("")}` : ""}
       <p class="muted" style="font-size:12.5px;margin:12px 2px 0">Escribe por ejemplo <b>pagar luz 120 soles el 15 cada mes</b> y queda como pago con su vencimiento. Al marcarlo, se pasa a “pagados”.</p>`;
   }
@@ -1416,7 +1428,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   }
   function pagosCard() {
     const P = pagosData();
-    if (!P.pend.length && !P.paid.length && !P.late.length) return `<section class="bento pagosc"><div class="bh"><small class="bl">Pagos del mes</small><button class="lnk" type="button" data-pagos="1">Abrir →</button></div><span class="nu-s">Escribe <b>pagar luz 120 soles el 15</b> y llevo tus vencimientos.</span></section>`;
+    if (!P.pend.length && !P.paid.length && !P.late.length && !P.nodate.length) return `<section class="bento pagosc"><div class="bh"><small class="bl">Pagos del mes</small><button class="lnk" type="button" data-pagos="1">Abrir →</button></div><span class="nu-s">Escribe <b>pagar luz 120 soles el 15</b> y llevo tus vencimientos.</span></section>`;
     return `<section class="bento pagosc" data-pagos="1"><div class="bh"><small class="bl">Pagos del mes</small><button class="lnk" type="button" data-pagos="1">Abrir →</button></div><b class="pc-big">${esc(sumTxt(P.porPagar))}</b><span class="nu-s">por pagar${P.late.length ? ` · <b class="warn">${P.late.length} vencido${P.late.length === 1 ? "" : "s"}</b>` : ""}</span>${P.next ? `<span class="pc-next">Próximo: <b>${esc(P.next.title)}</b> · ${esc(nice(P.next.due))}</span>` : ""}</section>`;
   }
   // ---------- schedule (blocks + timed tasks) ----------
@@ -1536,7 +1548,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const wd = parseYmd(due).getDay();
     openSheet("Nuevo evento", `
       <div class="field"><label for="evT">Qué</label><input class="in" id="evT" placeholder="Ej: Reunión con Ana, Examen, Cumpleaños"></div>
-      <div class="field"><span class="lbl">Cuándo</span><div class="when-row"><button type="button" class="wq" data-wq="${today()}">Hoy</button><button type="button" class="wq" data-wq="${ymd(addDays(new Date(), 1))}">Mañana</button><input class="in" type="date" id="evD" value="${due}" aria-label="Fecha"></div>
+      <div class="field"><span class="lbl">Cuándo</span><div class="when-row four"><button type="button" class="wq" data-wq="">Sin fecha</button><button type="button" class="wq" data-wq="${today()}">Hoy</button><button type="button" class="wq" data-wq="${ymd(addDays(new Date(), 1))}">Mañana</button><input class="in" type="date" id="evD" value="${due}" aria-label="Fecha"></div>
         <div class="row2" style="margin-top:6px"><input class="in" type="time" id="evS" value="${time}" aria-label="Desde"><input class="in" type="time" id="evE" value="${end}" aria-label="Hasta"></div>
         <div class="seg durs" style="margin-top:6px">${[[30, "30 min"], [60, "1 h"], [90, "1 h 30"], [120, "2 h"], [180, "3 h"]].map(([m, l]) => `<button type="button" data-dur="${m}">${l}</button>`).join("")}</div>
         <p class="ev-when" id="evWhen"></p></div>
@@ -1552,7 +1564,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       <p class="muted" id="evMsg" style="font-size:13px;margin:0"></p>
       <div class="actions"><button class="btn" type="button" id="evCancel">Cancelar</button><button class="btn primary" type="button" id="evSave">Agendar</button></div>`, () => {
       const root = $("sheetBody"); bindSeg(root, "evl"); bindSeg(root, "evrm"); bindSeg(root, "evdays", true);
-      const wqSync = () => root.querySelectorAll("[data-wq]").forEach((b) => b.classList.toggle("on", b.dataset.wq === $("evD").value));
+      const wqSync = () => { root.querySelectorAll("[data-wq]").forEach((b) => b.classList.toggle("on", b.dataset.wq === $("evD").value)); const nd = !$("evD").value; $("evS").closest(".row2").hidden = nd; root.querySelector(".durs").hidden = nd; if (nd) $("evWhen").textContent = "🗃 Sin fecha · queda en tus listas hasta que le pongas día"; };
       root.querySelector(".when-row").addEventListener("click", (e) => { const b = e.target.closest("[data-wq]"); if (!b) return; $("evD").value = b.dataset.wq; $("evD").dispatchEvent(new Event("change")); buzz(6); });
       $("evD").addEventListener("change", wqSync); wqSync();
       const upd = () => {
@@ -1564,13 +1576,13 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       root.querySelector(".durs").addEventListener("click", (e) => { const b = e.target.closest("[data-dur]"); if (!b) return; if (!$("evS").value) $("evS").value = time; $("evE").value = fromMin(Math.min(toMin($("evS").value) + +b.dataset.dur, 24 * 60 - 1)); buzz(6); upd(); });
       ["evD", "evS", "evE"].forEach((k) => $(k).addEventListener("change", upd));
       $("evS").addEventListener("change", () => { if ($("evE").value <= $("evS").value) $("evE").value = fromMin(Math.min(toMin($("evS").value) + 60, 24 * 60 - 1)); upd(); });
-      upd(); setTimeout(() => $("evT").focus(), 300);
+      upd(); $("evD").addEventListener("change", wqSync); wqSync(); setTimeout(() => $("evT").focus(), 300);
       $("evCancel").onclick = closeSheet;
       $("evT").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("evSave").click(); } });
       $("evSave").onclick = async () => {
         const title = $("evT").value.trim(), d = $("evD").value, s0 = $("evS").value, e0 = $("evE").value, rep = segVal(root, "evr") || "";
         if (!title) { $("evT").focus(); $("evMsg").textContent = "Escribe qué es."; return; }
-        if (!d) { $("evMsg").textContent = "Elige la fecha."; return; }
+        if (!d && rep) { $("evMsg").textContent = "Para repetir, elige una fecha de inicio."; return; }
         if (s0 && e0 && e0 <= s0) { $("evMsg").textContent = "La hora de fin tiene que ser después del inicio."; return; }
         const remind = +(segVal(root, "evrm") || 10), list = segVal(root, "evl") || null, place = $("evP").value.trim();
         if (rep === "dias") {
@@ -1582,9 +1594,9 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
           return toast(`Agregado a tu horario: ${WEEK_ORDER.filter((x) => days.includes(x)).map((x) => DAY1[x]).join(" ")} ${s0}–${e0} ✓`);
         }
         const mm = parseFloat($("evM").value);
-        const x = { id: uid("t"), title: cap1(title), list, monto: mm > 0 ? Math.round(mm * 100) / 100 : null, moneda: $("evMon").value, due: d, time: s0 || null, end: s0 && e0 ? e0 : null, place, remind, prio: false, rep, done: false, created: Date.now(), notes: "", sub: [] };
-        await store.setTask(x); closeSheet(); buzz(12); calSel = d;
-        const cl = clashTxt(x); toast(`Agendado: ${nice(d).toLowerCase()}${s0 ? " " + s0 : ""}${cl}`, () => store.delTask(x.id.startsWith("t_") ? x.id : tasks.find((z) => z.created === x.created && z.title === x.title)?.id || x.id));
+        const x = { id: uid("t"), title: cap1(title), list, monto: mm > 0 ? Math.round(mm * 100) / 100 : null, moneda: $("evMon").value, due: d || null, time: d && s0 ? s0 : null, end: d && s0 && e0 ? e0 : null, place, remind, prio: false, rep, done: false, created: Date.now(), notes: "", sub: [] };
+        await store.setTask(x); closeSheet(); buzz(12); if (d) calSel = d;
+        const cl = d ? clashTxt(x) : ""; toast(d ? `Agendado: ${nice(d).toLowerCase()}${s0 ? " " + s0 : ""}${cl}` : "Guardado sin fecha ✓", () => store.delTask(x.id.startsWith("t_") ? x.id : tasks.find((z) => z.created === x.created && z.title === x.title)?.id || x.id));
       };
     });
   }
