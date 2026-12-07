@@ -77,6 +77,18 @@ FOCO - publicar en Netlify, instalar y sincronizar con JSONBin
    - Estadisticas (Mas -> Estadisticas): 7 o 30 dias, cumplimiento, pendientes y atrasadas, actividad de 5 semanas,
      completadas por lista, cada habito con su % y racha, minutos de foco.
 
+   - CAMBIOS PEDIDOS (dic 2026):
+     * Pagos y eventos son privados: ya NO aparecen en Listas, ni en "Sin lista", ni se cuentan como tareas.
+       Los pagos viven en Pagos (y en la agenda); los eventos en la Agenda y en "Tu horario de hoy".
+       Un pago escrito con #lista no se une a esa lista. En "Hoy de un vistazo" los pagos se ven solo como cantidad.
+     * Cada lista va por separado: se quitaron las listas inteligentes que mezclaban todo.
+     * Fechas: "+ Agregar fecha" arriba, primero TUS fechas y los feriados aparte (plegados).
+       En Fechas la barra crea fechas: "cumpleanos de Ana el 20/12", "concierto el 15/01".
+       Desde cualquier seccion, lo que empieza con "cumpleanos" o "aniversario" con fecha va directo a Fechas.
+     * Agenda de un dia para otro: "cine hoy 11:50 pm dura 3 horas" -> 23:50 a 02:50 del dia siguiente.
+       En el formulario los botones de duracion pasan la medianoche y, si cambias la hora de inicio, se conserva la duracion.
+     * En Pagos la barra crea pagos (si falta el monto te avisa).
+
 10) RECORDATORIOS: LO QUE SI Y LO QUE NO
    - Funcionan mientras FOCO esta abierta o recien minimizada. Si abres FOCO tarde, te muestra solo el aviso vigente,
      una sola vez. Si bloqueaste las notificaciones, FOCO te lo dice y te avisa dentro de la app.

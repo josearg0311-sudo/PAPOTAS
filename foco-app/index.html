@@ -717,6 +717,14 @@ h2, .hello b, .cal-head h2, .nu-t, .pc-big, .dayinfo .msg, .ls-head b { font-fam
 .pal-row small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; } .pr-ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--raise); color: var(--accent); } .pr-ic svg { width: 18px; height: 18px; } .pe { font-size: 17px; }
 .pal-tip { font-size: 12.5px; margin: 0; line-height: 1.4; } .pal-res:empty { display: none; }
 /* smart lists + progress + kanban */
+.dias-top { margin: 0 0 12px; justify-content: flex-start; } .dias-top .btn { flex: 0 1 auto; }
+.dias-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; } .dias-h .n, .fer-box .n { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--raise); color: var(--muted); }
+.fer-box { margin-top: 14px; border: 1px solid var(--line); border-radius: 16px; padding: 4px 12px; background: var(--surface); }
+.fer-box summary { cursor: pointer; padding: 10px 0; font-weight: 800; display: flex; align-items: center; gap: 8px; list-style: none; }
+.fer-box summary::-webkit-details-marker { display: none; } .fer-box summary::after { content: "▸"; margin-left: auto; color: var(--muted); } .fer-box[open] summary::after { content: "▾"; }
+.fer-box .dias-list { padding-bottom: 10px; }
+.et-nx { display: block; grid-column: 1 / -1; font-size: 12.5px; min-height: 1em; }
+.chip.warn { color: var(--red); }
 .smart-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .smart { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; border: 1px solid var(--edge, var(--line-2)); background: linear-gradient(160deg, color-mix(in srgb, var(--sec) 12%, var(--surface)), var(--surface)); color: var(--ink); border-radius: 18px; padding: 10px 12px; font: inherit; cursor: pointer; }
 .smart span { grid-row: span 2; font-size: 20px; } .smart b { font-size: 12.5px; line-height: 1.2; } .smart em { font-style: normal; font-family: var(--head, inherit); font-size: 18px; font-weight: 800; color: var(--sec); }
@@ -1035,9 +1043,9 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       else if (h2 * 60 + mi2 === h1 * 60 + mi1) bad("La hora de inicio y fin son iguales");
       else { out.time = `${pad(h1)}:${pad(mi1)}`; out.end = `${pad(h2)}:${pad(mi2)}`; if (h2 * 60 + mi2 < h1 * 60 + mi1) out.night = true; }
     }); }
-    take(/\s(?:por|durante)\s+(\d+(?:[.,]5)?)\s*(h|hr|hrs|hora|horas|min|mins|minutos)(?=\s)/i, (m) => { const n = parseFloat(m[1].replace(",", ".")); out.dur = /^m/i.test(m[2]) ? Math.round(n) : Math.round(n * 60); });
-    if (!out.dur) take(/\s(?:por|durante)\s+(media\s+hora|una\s+hora\s+y\s+media|una\s+hora|1h30|1\s*h\s*30)(?=\s)/i, (m) => { const v = norm(m[1]); out.dur = v.startsWith("media") ? 30 : /y media/.test(v) ? 90 : v.startsWith("una") ? 60 : 90; });
-    if (!out.dur) take(/\s(?:por|durante)\s+(un|una|dos|tres|cuatro|cinco|seis|siete|ocho)\s+(horas?|minutos?)(\s+y\s+media)?(?=\s)/i, (m) => { const N = { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8 }[norm(m[1])]; out.dur = /^h/i.test(m[2]) ? N * 60 + (m[3] ? 30 : 0) : N; });
+    take(/\s(?:por|durante|dura|que dura)\s+(\d+(?:[.,]5)?)\s*(h|hr|hrs|hora|horas|min|mins|minutos)(?=\s)/i, (m) => { const n = parseFloat(m[1].replace(",", ".")); out.dur = /^m/i.test(m[2]) ? Math.round(n) : Math.round(n * 60); });
+    if (!out.dur) take(/\s(?:por|durante|dura|que dura)\s+(media\s+hora|una\s+hora\s+y\s+media|una\s+hora|1h30|1\s*h\s*30)(?=\s)/i, (m) => { const v = norm(m[1]); out.dur = v.startsWith("media") ? 30 : /y media/.test(v) ? 90 : v.startsWith("una") ? 60 : 90; });
+    if (!out.dur) take(/\s(?:por|durante|dura|que dura)\s+(un|una|dos|tres|cuatro|cinco|seis|siete|ocho)\s+(horas?|minutos?)(\s+y\s+media)?(?=\s)/i, (m) => { const N = { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8 }[norm(m[1])]; out.dur = /^h/i.test(m[2]) ? N * 60 + (m[3] ? 30 : 0) : N; });
     if (!out.time) take(/\s(?:a las\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|hrs?|h)(?=\s)/i, (m) => {
       let h = +m[1]; const mi = m[2] ? +m[2] : 0; const ap = (m[3] || "").toLowerCase();
       if (/^[ap]/.test(ap) && (h < 1 || h > 12)) return bad(`${m[0].trim()} no es una hora válida`);
@@ -1117,9 +1125,14 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     }
     return n;
   }
+  // a payment (has an amount) or an event (dated, with start and end) lives in Pagos / Agenda only:
+  // it never shows up in the lists, in "Sin lista", or in the task counts
+  const isPago = (x) => !!x.monto || x.kind === "pago";
+  const isEvento = (x) => !isPago(x) && !!x.due && !!x.time && (x.kind === "evento" || (!x.kind && !x.list && !!x.end));
+  const isTodo = (x) => !isPago(x) && !isEvento(x);
   function todayStats() {
     const t = today();
-    const due = tasks.filter((x) => x.due && x.due <= t && (!x.done || (x.doneAt || "").slice(0, 10) === t));
+    const due = tasks.filter((x) => isTodo(x) && x.due && x.due <= t && (!x.done || (x.doneAt || "").slice(0, 10) === t));
     const hs = habits.filter((h) => isScheduled(h, t));
     const tDone = due.filter((x) => x.done).length, hDone = hs.filter((h) => doneOn(h, t)).length;
     const total = due.length + hs.length, done = tDone + hDone;
@@ -1178,7 +1191,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   // everything important today in one line of chips, each one opens where it is handled
   function glance() {
     const t = today(), nowM = new Date().getHours() * 60 + new Date().getMinutes(), out = [];
-    const late = tasks.filter((x) => !x.done && x.due && x.due < t).length;
+    const late = tasks.filter((x) => isTodo(x) && !x.done && x.due && x.due < t).length;
     if (late) out.push(`<button type="button" class="gl bad" data-jump="late"><b>${late}</b> atrasada${late === 1 ? "" : "s"}</button>`);
     const ev = eventsOn(t).filter((e) => !e.done), cur = ev.find((e) => e.s <= nowM && e.e > nowM), nx = ev.find((e) => e.s > nowM);
     if (cur) out.push(`<button type="button" class="gl live" data-goag="dia"><i></i>Ahora: <b>${esc(cur.title)}</b></button>`);
@@ -1189,7 +1202,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (hp) out.push(`<button type="button" class="gl" data-jump="habits">● <b>${hp}</b> hábito${hp === 1 ? "" : "s"} por hacer</button>`);
     const wk = ymd(addDays(new Date(), 7)), pay = tasks.filter((x) => x.monto && !x.done && x.due && x.due <= wk), sum = {};
     for (const x of pay) sum[x.moneda] = (sum[x.moneda] || 0) + x.monto;
-    if (pay.length) out.push(`<button type="button" class="gl money" data-pagos="1">💰 <b>${esc(sumTxt(sum))}</b> por pagar en 7 días</button>`);
+    if (pay.length) out.push(`<button type="button" class="gl money" data-pagos="1">💰 <b>${pay.length}</b> pago${pay.length === 1 ? "" : "s"} en 7 días</button>`);
     const d1 = upcomingDias(2, 1); for (const x of d1) out.push(`<button type="button" class="gl" data-dia="${esc(x.id)}">${KIND[x.kind] ? KIND[x.kind][0] : "⭐"} ${daysTo(x.on) ? "Mañana" : "Hoy"}: <b>${esc(x.title)}</b></button>`);
     const f = focusLog[t] || 0; if (f) out.push(`<button type="button" class="gl" data-focus="1">🎯 <b>${durTxt(f)}</b> de foco</button>`);
     return out.length ? `<div class="glance" role="list" aria-label="Hoy de un vistazo">${out.join("")}</div>` : "";
@@ -1201,10 +1214,10 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const msg = !S.total ? "Día libre. Agrega una tarea o un hábito para empezar."
       : S.pct === 100 ? "¡Todo listo por hoy! Gran trabajo. 🎉"
       : `Te ${pending + hPending === 1 ? "queda" : "quedan"} ${pending ? `${pending} tarea${pending === 1 ? "" : "s"}` : ""}${pending && hPending ? " y " : ""}${hPending ? `${hPending} hábito${hPending === 1 ? "" : "s"}` : ""}.`;
-    const late = tasks.filter((x) => !x.done && x.due && x.due < t).sort(sortTasks);
-    const todays = tasks.filter((x) => x.due === t && (!x.done || (x.doneAt || "").slice(0, 10) === t)).sort(sortTasks);
-    const soon = tasks.filter((x) => !x.done && x.due && x.due > t && x.due <= ymd(addDays(d, 3))).sort(sortTasks);
-    const nodate = tasks.filter((x) => !x.done && !x.due && x.prio).sort(sortTasks);
+    const late = tasks.filter((x) => isTodo(x) && !x.done && x.due && x.due < t).sort(sortTasks);
+    const todays = tasks.filter((x) => isTodo(x) && x.due === t && (!x.done || (x.doneAt || "").slice(0, 10) === t)).sort(sortTasks);
+    const soon = tasks.filter((x) => isTodo(x) && !x.done && x.due && x.due > t && x.due <= ymd(addDays(d, 3))).sort(sortTasks);
+    const nodate = tasks.filter((x) => isTodo(x) && !x.done && !x.due && x.prio).sort(sortTasks);
     return `<div class="view">
       <div class="dayhead orbit" data-tod="${new Date().getHours() < 6 || new Date().getHours() >= 19 ? "night" : new Date().getHours() < 12 ? "morning" : "afternoon"}"><div class="ring">${ringSvg(S.pct)}<div class="pct"><span><span class="pn">${S.pct}</span>%</span><small>de hoy</small></div></div>
         <div class="dayinfo"><span class="date">${cap1(DAYS[d.getDay()])} ${d.getDate()} de ${MONTHS[d.getMonth()]}</span><b class="or-clock" id="orClock">${clockTxt()}</b><span class="msg">${esc(msg)}</span>
@@ -1225,17 +1238,11 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     </div>`;
   }
   function viewListas() {
-    if (openList && String(openList).startsWith("@")) {
-      const S = SMART.find((x) => x[0] === openList); if (!S) { openList = null; return viewListas(); }
-      const bm = boardMode(openList), mine = smartTasks(openList, bm);
-      return `<div class="view"><button class="back" type="button" data-back="1">${svgI("left")} Listas</button>
-        <div class="lhead"><span class="e">${S[1]}</span><h2>${S[2]}</h2><button class="icon-btn more${bm ? " on" : ""}" type="button" data-boardtoggle="${S[0]}" aria-label="Vista tablero" title="Tablero">${svgI("board", 1.9)}</button></div>
-        ${bm ? boardHtml(mine) : mine.length ? `<section class="tasks">${mine.map(taskRow).join("")}</section>` : `<section class="card empty">Nada por aquí 🎉</section>`}</div>`;
-    }
+    if (openList && String(openList).startsWith("@")) openList = null;
     if (openList) {
       const L = listOf(openList);
       if (!L) { openList = null; return viewListas(); }
-      const mine = tasks.filter((x) => x.list === L.id).sort(sortTasks);
+      const mine = tasks.filter((x) => x.list === L.id && isTodo(x)).sort(sortTasks);
       const pend = mine.filter((x) => !x.done), done = mine.filter((x) => x.done);
       const sd = showDone[L.id], bm = boardMode(L.id), pct = mine.length ? Math.round((done.length / mine.length) * 100) : 0, c = 2 * Math.PI * 15;
       if (bm) return `<div class="view" style="--lc:${L.color}"><button class="back" type="button" data-back="1">${svgI("left")} Listas</button>
@@ -1248,13 +1255,12 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
         ${done.length ? `<button class="done-toggle" type="button" data-showdone="${esc(L.id)}">${sd ? "▾" : "▸"} Hechas (${done.length})</button>${sd ? `<section class="tasks">${done.map(taskRow).join("")}</section><button class="done-toggle" type="button" data-cleardone="${esc(L.id)}" style="color:var(--red)">Borrar las hechas</button>` : ""}` : ""}
       </div>`;
     }
-    return `<div class="view"><div class="sec-head"><span class="sec-ic">${svgI("listas")}</span><div><h2>Listas</h2><small>Tus listas y listas inteligentes que se llenan solas</small></div></div>
-      <div class="smart-row">${SMART.map(([k, e, n]) => { const c2 = smartTasks(k).length; return `<button type="button" class="smart" data-smart="${k}"><span>${e}</span><b>${n}</b><em>${c2}</em></button>`; }).join("")}</div>
+    return `<div class="view"><div class="sec-head"><span class="sec-ic">${svgI("listas")}</span><div><h2>Listas</h2><small>Cada lista por separado. Tus pagos y eventos no aparecen aquí.</small></div></div>
       <h3>Tus listas</h3><div class="list-grid">${lists.map((L) => {
-      const mine = tasks.filter((x) => x.list === L.id), done = mine.filter((x) => x.done).length, pend = mine.length - done;
+      const mine = tasks.filter((x) => x.list === L.id && isTodo(x)), done = mine.filter((x) => x.done).length, pend = mine.length - done;
       return `<button class="lcard" type="button" data-openlist="${esc(L.id)}" style="--lc:${L.color}"><span class="e">${esc(L.emoji)}</span><span><b>${esc(L.name)}</b><br><small>${pend ? `${pend} pendiente${pend === 1 ? "" : "s"}` : mine.length ? "Todo hecho ✓" : "Vacía"}</small></span><span class="lbar"><i style="width:${mine.length ? Math.round((done / mine.length) * 100) : 0}%"></i></span></button>`;
     }).join("")}<button class="lcard add" type="button" data-newlist="1">+ Nueva lista</button></div>
-    ${(() => { const loose = tasks.filter((x) => !x.list && !x.done).sort(sortTasks); return loose.length ? taskBlock("Sin lista", loose) : ""; })()}
+    ${(() => { const loose = tasks.filter((x) => !x.list && !x.done && isTodo(x)).sort(sortTasks); return loose.length ? taskBlock("Sin lista", loose) : ""; })()}
     </div>`;
   }
   function weekRow(h) {
@@ -1329,7 +1335,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const t = today(), nowM = new Date().getHours() * 60 + new Date().getMinutes();
     if (k === "hoy") { const S = todayStats(); return S.total ? `${S.done}/${S.total} listo` : "Día libre"; }
     if (k === "agenda") { const e = eventsOn(t).find((x) => x.e > nowM && !x.done); return e ? `${e.s <= nowM ? "Ahora" : fromMin(e.s)} · ${e.title}` : "Nada más hoy"; }
-    if (k === "listas") { const n = tasks.filter((x) => !x.done).length; return n ? `${n} pendiente${n === 1 ? "" : "s"}` : "Todo al día"; }
+    if (k === "listas") { const n = tasks.filter((x) => isTodo(x) && !x.done).length; return n ? `${n} pendiente${n === 1 ? "" : "s"}` : "Todo al día"; }
     if (k === "habitos") { const hs = habits.filter((h) => isScheduled(h, t)); return hs.length ? `${hs.filter((h) => doneOn(h, t)).length}/${hs.length} hoy` : "Sin hábitos hoy"; }
     if (k === "pagos") { const P = pagosData(); return P.pend.length || P.late.length || P.nodate.length ? `${sumTxt(P.porPagar)} por pagar` : "Al día"; }
     if (k === "fechas") { const u = upcomingDias(1, 60)[0]; return u ? `${u.title} · ${whenTxt(daysTo(u.on)).toLowerCase()}` : "Sin fechas cerca"; }
@@ -1352,7 +1358,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
         const title = $("pgT").value.trim(), m = parseFloat($("pgM").value), d = $("pgD").value;
         if (!title) { $("pgT").focus(); $("pgMsg").textContent = "Escribe qué pagas."; return; }
         if (!(m > 0)) { $("pgM").focus(); $("pgMsg").textContent = "Pon el monto."; return; }
-        const x = { id: uid("t"), title: cap1(title), list: null, monto: Math.round(m * 100) / 100, moneda: $("pgMon").value, due: d || null, time: null, end: null, place: "", remind: 1440, prio: false, rep: d ? segVal(root, "pgr") || "" : "", done: false, created: Date.now(), notes: "", sub: [] };
+        const x = { id: uid("t"), title: cap1(title), kind: "pago", list: null, monto: Math.round(m * 100) / 100, moneda: $("pgMon").value, due: d || null, time: null, end: null, place: "", remind: 1440, prio: false, rep: d ? segVal(root, "pgr") || "" : "", done: false, created: Date.now(), notes: "", sub: [] };
         await store.setTask(x); closeSheet(); buzz(12); toast(`Pago guardado: ${money(x.monto, x.moneda)} · ${d ? nice(d).toLowerCase() : "sin fecha"}`);
       };
     });
@@ -1362,8 +1368,8 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   }
   function viewFechas() {
     const list = dias.map((x) => ({ ...x, on: nextOcc(x) })).sort((a, b) => a.on.localeCompare(b.on));
-    const u = list[0];
-    return `<div class="view sec-view"><div class="sec-head"><span class="sec-ic">${svgI("fechas")}</span><div><h2>Fechas</h2><small>Cumpleaños, aniversarios, entregas y feriados</small></div></div>
+    const u = list.find((x) => x.kind !== "feriado") || list[0];
+    return `<div class="view sec-view"><div class="sec-head"><span class="sec-ic">${svgI("fechas")}</span><div><h2>Fechas</h2><small>Cumpleaños, aniversarios, eventos y fechas que te importan</small></div></div>
       ${u ? `<div class="hero-date"><span class="hd-e">${KIND[u.kind] ? KIND[u.kind][0] : "⭐"}</span><div><small>Lo próximo</small><b>${esc(u.title)}</b><span>${parseYmd(u.on).getDate()} de ${MONTHS[parseYmd(u.on).getMonth()]}</span></div><div class="hd-n"><b>${daysTo(u.on)}</b><small>${daysTo(u.on) === 1 ? "día" : "días"}</small></div></div>` : ""}
       ${diasInner(list)}</div>`;
   }
@@ -1430,10 +1436,16 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const list = dias.map((x) => ({ ...x, on: nextOcc(x) })).sort((a, b) => a.on.localeCompare(b.on));
     openSheet("Días importantes", diasInner(list));
   }
+  function diaRow(x) {
+    const n = daysTo(x.on), age = x.kind === "cumple" || x.kind === "aniv" ? +x.on.slice(0, 4) - +x.date.slice(0, 4) : 0;
+    return `<button type="button" class="dia-row" data-dia="${esc(x.id)}"><span class="de">${KIND[x.kind] ? KIND[x.kind][0] : "⭐"}</span><span><b>${esc(x.title)}</b><small>${parseYmd(x.on).getDate()} de ${MONTHS[parseYmd(x.on).getMonth()]}${x.yearly ? " · cada año" : ""}${age > 0 && x.date.slice(0, 4) !== "2000" ? ` · ${age} ${x.kind === "cumple" ? "años" : "años juntos"}` : ""}</small></span><em class="${n <= 7 ? "soon" : ""}">${whenTxt(n)}</em></button>`;
+  }
   function diasInner(list) {
-    return `<p class="muted dias-intro" style="margin:0 0 10px;font-size:13.5px">Cumpleaños, aniversarios, entregas y feriados. Se marcan en el calendario, ves la cuenta regresiva y te aviso un día antes.</p>
-      ${list.length ? `<div class="dias-list">${list.map((x) => { const n = daysTo(x.on), age = x.kind === "cumple" || x.kind === "aniv" ? +x.on.slice(0, 4) - +x.date.slice(0, 4) : 0; return `<button type="button" class="dia-row" data-dia="${esc(x.id)}"><span class="de">${KIND[x.kind] ? KIND[x.kind][0] : "⭐"}</span><span><b>${esc(x.title)}</b><small>${parseYmd(x.on).getDate()} de ${MONTHS[parseYmd(x.on).getMonth()]}${x.yearly ? " · cada año" : ""}${age > 0 && x.date.slice(0, 4) !== "2000" ? ` · ${age} ${x.kind === "cumple" ? "años" : "años juntos"}` : ""}</small></span><em class="${n <= 7 ? "soon" : ""}">${whenTxt(n)}</em></button>`; }).join("")}</div>` : `<div class="card empty">Aún no tienes días importantes.</div>`}
-      <div class="actions"><button class="btn" type="button" data-feriados="1">🇵🇪 Agregar feriados de Perú</button><button class="btn primary" type="button" data-newdia="1">+ Agregar día</button></div>`;
+    const mine = list.filter((x) => x.kind !== "feriado"), fer = list.filter((x) => x.kind === "feriado");
+    return `<div class="actions dias-top"><button class="btn primary" type="button" data-newdia="1">+ Agregar fecha</button>${fer.length ? "" : `<button class="btn" type="button" data-feriados="1">🇵🇪 Feriados de Perú</button>`}</div>
+      <h3 class="dias-h">Tus fechas <span class="n">${mine.length}</span></h3>
+      ${mine.length ? `<div class="dias-list">${mine.map(diaRow).join("")}</div>` : `<div class="card empty">Aún no tienes fechas tuyas.<br>Toca <b>+ Agregar fecha</b> o escribe en la barra, por ejemplo <b>“cumpleaños de mamá el 14/05”</b>.</div>`}
+      ${fer.length ? `<details class="fer-box"><summary>🇵🇪 Feriados <span class="n">${fer.length}</span></summary><div class="dias-list">${fer.map(diaRow).join("")}</div></details>` : ""}`;
   }
   async function addFeriados() {
         const y = new Date().getFullYear(), F = [["01-01", "Año Nuevo"], ["05-01", "Día del Trabajo"], ["06-07", "Día de la Bandera"], ["06-29", "San Pedro y San Pablo"], ["07-23", "Día de la Fuerza Aérea"], ["07-28", "Fiestas Patrias"], ["07-29", "Fiestas Patrias"], ["08-06", "Batalla de Junín"], ["08-30", "Santa Rosa de Lima"], ["10-08", "Combate de Angamos"], ["11-01", "Todos los Santos"], ["12-08", "Inmaculada Concepción"], ["12-09", "Batalla de Ayacucho"], ["12-25", "Navidad"]];
@@ -1451,15 +1463,17 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       <details class="more-opts"><summary>Más opciones <small>si se repite cada año</small></summary>
       <div class="field"><span class="lbl">Se repite</span>${segBtns("diy", [["1", "Cada año"], ["0", "Solo esa vez"]], x.yearly ? "1" : "0")}</div>
       </details>
-      <div class="actions">${id ? `<button class="btn danger" type="button" id="diDel">Eliminar</button>` : `<button class="btn" type="button" data-dias="1">Volver</button>`}<button class="btn primary" type="button" id="diSave">${id ? "Guardar" : "Agregar"}</button></div>`, () => {
+      <div class="actions">${id ? `<button class="btn danger" type="button" id="diDel">Eliminar</button>` : `<button class="btn" type="button" id="diBack">${view === "fechas" ? "Cancelar" : "Volver"}</button>`}<button class="btn primary" type="button" id="diSave">${id ? "Guardar" : "Agregar"}</button></div>`, () => {
       const root = $("sheetBody"); bindSeg(root, "dik", false, (v) => { if (v === "entrega" || v === "otro") root.querySelector('[data-seg="diy"] [data-v="0"]').click(); else root.querySelector('[data-seg="diy"] [data-v="1"]').click(); }); bindSeg(root, "diy");
       if (!id) setTimeout(() => $("diT").focus(), 300);
+      const after = () => { if (view === "fechas") { closeSheet(); render(true); } else diasSheet(); };
+      if ($("diBack")) $("diBack").onclick = () => (view === "fechas" ? closeSheet() : diasSheet());
       $("diSave").onclick = async () => {
-        const title = $("diT").value.trim(), date = $("diD").value; if (!title) return $("diT").focus(); if (!date) return;
+        const title = $("diT").value.trim(), date = $("diD").value; if (!title) return $("diT").focus(); if (!date) { $("diD").focus(); return toast("Elige la fecha"); }
         const item = { id: id || uid("d"), title: cap1(title), date, yearly: segVal(root, "diy") === "1", kind: segVal(root, "dik") || "otro" };
-        await store.setDias(id ? dias.map((d) => (d.id === id ? item : d)) : [...dias, item]); buzz(12); toast("Guardado ⭐"); diasSheet();
+        await store.setDias(id ? dias.map((d) => (d.id === id ? item : d)) : [...dias, item]); buzz(12); toast("Guardado ⭐"); after();
       };
-      if ($("diDel")) $("diDel").onclick = async () => { await store.setDias(dias.filter((d) => d.id !== id)); toast("Eliminado"); diasSheet(); };
+      if ($("diDel")) $("diDel").onclick = async () => { await store.setDias(dias.filter((d) => d.id !== id)); toast("Eliminado", () => store.setDias([...dias, x])); after(); };
     });
   }
   // ---------- pagos ----------
@@ -1678,7 +1692,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   const REMIND = [["-1", "Sin aviso"], ["0", "A la hora"], ["10", "10 min antes"], ["30", "30 min"], ["60", "1 h antes"], ["1440", "1 día antes"]];
   function eventSheet(o = {}) {
     const due = o.due || calSel || today(), nowR = Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 30) * 30;
-    const time = o.time || fromMin(due === today() ? Math.min(nowR, 23 * 60) : 9 * 60), end = o.end || fromMin(Math.min(toMin(time) + 60, 24 * 60 - 1));
+    const time = o.time || fromMin(due === today() ? Math.min(nowR, 23 * 60) : 9 * 60), end = o.end || fromMin((toMin(time) + 60) % 1440);
     const wd = parseYmd(due).getDay();
     openSheet("Nuevo evento", `
       <div class="field"><label for="evT">Qué</label><input class="in" id="evT" placeholder="Ej: Reunión con Ana, Examen, Cumpleaños"></div>
@@ -1693,23 +1707,25 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       <div class="field"><span class="lbl">Avisarme</span>${segBtns("evrm", REMIND, "10")}</div>
       <div class="field"><label for="evP">Lugar (opcional)</label><input class="in" id="evP" placeholder="Ej: Oficina, Zoom, Av. Larco 123"></div>
       <div class="field"><span class="lbl">¿Es un pago? (opcional)</span><div class="row2"><input class="in" id="evM" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Monto, ej: 120"><select class="in" id="evMon"><option value="PEN">S/ soles</option><option value="USD">US$ dólares</option></select></div></div>
-      <div class="field"><span class="lbl">Lista</span>${segBtns("evl", [["", "Ninguna"], ...lists.map((L) => [L.id, `${L.emoji} ${esc(L.name)}`])], "")}</div>
       </details>
       <p class="muted" id="evMsg" style="font-size:13px;margin:0"></p>
       <div class="actions"><button class="btn" type="button" id="evCancel">Cancelar</button><button class="btn primary" type="button" id="evSave">Agendar</button></div>`, () => {
-      const root = $("sheetBody"); bindSeg(root, "evl"); bindSeg(root, "evrm"); bindSeg(root, "evdays", true);
-      const wqSync = () => { root.querySelectorAll("[data-wq]").forEach((b) => b.classList.toggle("on", b.dataset.wq === $("evD").value)); const nd = !$("evD").value; $("evS").closest(".row2").hidden = nd; root.querySelector(".durs").hidden = nd; if (nd) $("evWhen").textContent = "🗃 Sin fecha · queda en tus listas hasta que le pongas día"; };
+      const root = $("sheetBody"); bindSeg(root, "evrm"); bindSeg(root, "evdays", true);
+      const wqSync = () => { root.querySelectorAll("[data-wq]").forEach((b) => b.classList.toggle("on", b.dataset.wq === $("evD").value)); const nd = !$("evD").value; $("evS").closest(".row2").hidden = nd; root.querySelector(".durs").hidden = nd; if (nd) $("evWhen").textContent = "🗃 Sin fecha · queda como tarea en Listas hasta que le pongas día"; };
       root.querySelector(".when-row").addEventListener("click", (e) => { const b = e.target.closest("[data-wq]"); if (!b) return; $("evD").value = b.dataset.wq; $("evD").dispatchEvent(new Event("change")); buzz(6); });
       $("evD").addEventListener("change", wqSync); wqSync();
       const upd = () => {
         const d = $("evD").value, rep = segVal(root, "evr") || "", s0 = $("evS").value, e0 = $("evE").value;
         const dd = d ? parseYmd(d) : null, clash = d && s0 ? clashWith({ id: "_new", due: d, time: s0, end: e0 && e0 !== s0 ? e0 : null }) : null;
-        $("evWhen").innerHTML = dd ? `📅 ${cap1(DAYS[dd.getDay()])} ${dd.getDate()} de ${MONTHS[dd.getMonth()]}${s0 ? ` · ${s0}${e0 && e0 !== s0 ? "–" + e0 + ` (${durTxt((toMin(e0) - toMin(s0) + 1440) % 1440)})${e0 < s0 ? " · termina al día siguiente 🌙" : ""}` : ""}` : ""}${rep === "dias" ? " · cada semana en los días marcados" : rep ? " · " + REP_LABEL[rep].toLowerCase() : " · solo ese día"}${clash ? `<br><span class="warn">⚠ Choca con ${esc(clash.title)} (${fromMin(clash.s)}–${clash.endTxt || fromMin(clash.e)}). Se guardará igual; tú decides si mueves algo.</span>` : ""}` : "";
+        $("evWhen").innerHTML = dd ? `📅 ${cap1(DAYS[dd.getDay()])} ${dd.getDate()} de ${MONTHS[dd.getMonth()]}${s0 ? ` · ${s0}${e0 && e0 !== s0 ? "–" + e0 + ` (${durTxt((toMin(e0) - toMin(s0) + 1440) % 1440)})${e0 < s0 ? ` · termina mañana a las ${e0} 🌙` : ""}` : ""}` : ""}${rep === "dias" ? " · cada semana en los días marcados" : rep ? " · " + REP_LABEL[rep].toLowerCase() : " · solo ese día"}${clash ? `<br><span class="warn">⚠ Choca con ${esc(clash.title)} (${fromMin(clash.s)}–${clash.endTxt || fromMin(clash.e)}). Se guardará igual; tú decides si mueves algo.</span>` : ""}` : "";
       };
       bindSeg(root, "evr", false, (v) => { $("evDays").hidden = v !== "dias"; $("evUntilRow").hidden = v !== "dias"; if (v === "dias") { const w = parseYmd($("evD").value || today()).getDay(); if (!segVals(root, "evdays").length) root.querySelector(`[data-seg="evdays"] [data-v="${w}"]`).setAttribute("aria-pressed", "true"); } upd(); });
-      root.querySelector(".durs").addEventListener("click", (e) => { const b = e.target.closest("[data-dur]"); if (!b) return; if (!$("evS").value) $("evS").value = time; $("evE").value = fromMin(Math.min(toMin($("evS").value) + +b.dataset.dur, 24 * 60 - 1)); buzz(6); upd(); });
+      root.querySelector(".durs").addEventListener("click", (e) => { const b = e.target.closest("[data-dur]"); if (!b) return; if (!$("evS").value) $("evS").value = time; durM = +b.dataset.dur; $("evE").value = fromMin((toMin($("evS").value) + durM) % 1440); buzz(6); upd(); });
       ["evD", "evS", "evE"].forEach((k) => $(k).addEventListener("change", upd));
-      $("evS").addEventListener("change", () => { if ($("evE").value <= $("evS").value) $("evE").value = fromMin(Math.min(toMin($("evS").value) + 60, 24 * 60 - 1)); upd(); });
+      // moving the start keeps the length; the end may land after midnight (next day)
+      let durM = (toMin(end) - toMin(time) + 1440) % 1440 || 60;
+      $("evE").addEventListener("change", () => { if ($("evS").value && $("evE").value) durM = (toMin($("evE").value) - toMin($("evS").value) + 1440) % 1440 || durM; });
+      $("evS").addEventListener("change", () => { if ($("evS").value) $("evE").value = fromMin((toMin($("evS").value) + durM) % 1440); upd(); });
       upd(); $("evD").addEventListener("change", wqSync); wqSync(); setTimeout(() => $("evT").focus(), 300);
       $("evCancel").onclick = closeSheet;
       $("evT").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("evSave").click(); } });
@@ -1718,7 +1734,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
         if (!title) { $("evT").focus(); $("evMsg").textContent = "Escribe qué es."; return; }
         if (!d && rep) { $("evMsg").textContent = "Para repetir, elige una fecha de inicio."; return; }
         if (s0 && e0 && e0 === s0) { $("evMsg").textContent = "La hora de fin no puede ser igual a la de inicio."; return; }
-        const remind = +(segVal(root, "evrm") || 10), list = segVal(root, "evl") || null, place = $("evP").value.trim();
+        const remind = +(segVal(root, "evrm") || 10), list = null, place = $("evP").value.trim();
         if (rep === "dias") {
           const days = segVals(root, "evdays").map(Number); if (!days.length) { $("evMsg").textContent = "Marca al menos un día."; return; }
           if (!s0 || !e0) { $("evMsg").textContent = "Pon hora de inicio y de fin."; return; }
@@ -1728,7 +1744,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
           return toast(`Agregado a tu horario: ${WEEK_ORDER.filter((x) => days.includes(x)).map((x) => DAY1[x]).join(" ")} ${s0}–${e0} ✓`);
         }
         const mm = parseFloat($("evM").value);
-        const x = { id: uid("t"), title: cap1(title), list, monto: mm > 0 ? Math.round(mm * 100) / 100 : null, moneda: $("evMon").value, due: d || null, time: d && s0 ? s0 : null, end: d && s0 && e0 ? e0 : null, place, remind, prio: false, rep, done: false, created: Date.now(), notes: "", sub: [] };
+        const x = { id: uid("t"), title: cap1(title), kind: mm > 0 ? "pago" : d && s0 ? "evento" : "", list, monto: mm > 0 ? Math.round(mm * 100) / 100 : null, moneda: $("evMon").value, due: d || null, time: d && s0 ? s0 : null, end: d && s0 && e0 ? e0 : null, place, remind, prio: false, rep, done: false, created: Date.now(), notes: "", sub: [] };
         await store.setTask(x); closeSheet(); buzz(12); if (d) calSel = d;
         const cl = d ? clashTxt(x) : ""; toast(d ? `Agendado: ${nice(d).toLowerCase()}${s0 ? " " + s0 : ""}${cl}` : "Guardado sin fecha ✓", () => store.delTask(x.id.startsWith("t_") ? x.id : tasks.find((z) => z.created === x.created && z.title === x.title)?.id || x.id));
       };
@@ -1818,7 +1834,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   }
   function sideCard() {
     const S = todayStats(), L = xpInfo(), t = today(), nowHM = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
-    const pend = tasks.filter((x) => !x.done && x.due && x.due <= t).sort((a, b) => (a.time ? (a.time >= nowHM ? 0 : 1) : 2) - (b.time ? (b.time >= nowHM ? 0 : 1) : 2) || sortTasks(a, b));
+    const pend = tasks.filter((x) => isTodo(x) && !x.done && x.due && x.due <= t).sort((a, b) => (a.time ? (a.time >= nowHM ? 0 : 1) : 2) - (b.time ? (b.time >= nowHM ? 0 : 1) : 2) || sortTasks(a, b));
     const nowM2 = new Date().getHours() * 60 + new Date().getMinutes();
     const nb = blocksOn(t).filter((b) => toMin(b.end) > nowM2).sort((a, b) => a.start.localeCompare(b.start))[0];
     const nbFirst = nb && (!pend[0] || !pend[0].time || pend[0].due < t ? toMin(nb.start) - nowM2 < 120 : nb.start <= pend[0].time);
@@ -1835,7 +1851,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     </div>`;
   }
   function renderTabs() {
-    const late = tasks.filter((x) => !x.done && x.due && x.due <= today()).length;
+    const late = tasks.filter((x) => isTodo(x) && !x.done && x.due && x.due <= today()).length;
     const tab = ([k, n]) => `<button class="tab t-${k}" type="button" data-view="${k}" data-sec="${k}"${view === k ? ' aria-current="page"' : ""}>${svgI(k, 1.9)}<span class="tl">${n}</span><span class="tab-sub">${store ? esc(secPreview(k)) : ""}</span>${k === "hoy" && late ? `<span class="badge">${late}</span>` : ""}</button>`;
     $("tabs").innerHTML = `<button class="pal-btn" type="button" data-palette="1">${svgI("search")}<span>Buscar o crear…</span><kbd>Ctrl K</kbd></button>` +
       SECTIONS.slice(0, 2).map(tab).join("") + `<button class="tab dock-plus" type="button" data-palette="1" aria-label="Buscar o crear">${svgI("plus", 2.6)}</button>` + SECTIONS.slice(2).map(tab).join("") +
@@ -1855,7 +1871,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const nm = (ls.get("foco-name", "") || userName).trim();
     const nice2 = nm ? nm.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (a, b, c) => b + c.toUpperCase()) : "";
     $("hello").textContent = (h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches") + (nice2 ? ", " + nice2 : "");
-    $("qaIn").placeholder = view === "listas" && openList && listOf(openList) ? `Agregar a ${listOf(openList).name}…` : view === "agenda" ? `Agregar para el ${parseYmd(calSel).getDate()}…` : "Nueva tarea: “pagar luz mañana 6pm #casa !”";
+    $("qaIn").placeholder = view === "fechas" ? "Fecha: “cumpleaños de Ana el 20/12”" : view === "pagos" ? "Pago: “luz 120 soles el 15”" : view === "listas" && openList && listOf(openList) ? `Agregar a ${listOf(openList).name}…` : view === "agenda" ? `Agregar para el ${parseYmd(calSel).getDate()}…` : "Nueva tarea: “pagar luz mañana 6pm #casa !”";
   }
 
   // ---------- quick add ----------
@@ -1863,6 +1879,8 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const v = $("qaIn").value.trim(), box = $("qaPrev");
     if (!v) { box.innerHTML = ""; return; }
     const p = parseQuick(v, view === "agenda" ? calSel : null), chips = [];
+    const D = diaFromText(v, p);
+    if (D) { box.innerHTML = D.err ? `<span class="chip warn">⚠ ${esc(D.err)}</span>` : `<span class="chip d">${KIND[D.item.kind][0]} ${esc(KIND[D.item.kind][1])} · ${esc(nice(D.item.date))}${D.item.yearly ? " · cada año" : ""}</span>`; return; }
     const due = p.due || (view === "agenda" ? calSel : null);
     const sl = !p.time && agSlot && view === "agenda" ? agSlot : null;
     if (due || sl) chips.push(`<span class="chip d">📅 ${esc(nice((sl && sl.due) || due))}${p.time ? " · " + esc(timeTxt(p)) : sl ? " · " + esc(sl.time) + "–" + esc(sl.end) : ""}</span>`);
@@ -1881,23 +1899,38 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (p.bad) chips.unshift(`<span class="chip bad">⚠ ${esc(p.bad)}</span>`);
     box.innerHTML = chips.join("");
   }
+  // "cumpleaños de Ana el 20/12" (anywhere) or anything typed in Fechas → an important day, not a task
+  const DIA_RX = /^(cumple(años|anos)?|aniversario)\b/i;
+  function diaFromText(text, p) {
+    if (view !== "fechas" && !(DIA_RX.test(text.trim()) && p.due)) return null;
+    if (!p.due) return { err: "Pon la fecha, por ejemplo: “cumpleaños de Ana el 20/12”" };
+    const title = cap1((p.title || text).trim()), t = norm(title);
+    const kind = /cumple/.test(t) ? "cumple" : /aniversario/.test(t) ? "aniv" : /entrega|examen|parcial|exposicion|sustentacion|tesis|final/.test(t) ? "entrega" : /feriado/.test(t) ? "feriado" : "otro";
+    return { item: { id: uid("d"), title, date: p.due, yearly: kind === "cumple" || kind === "aniv" || kind === "feriado", kind } };
+  }
   async function quickAdd(text) {
     const p = parseQuick(text, view === "agenda" ? calSel : null);
     // never save a date or hour that does not exist: give the text back to fix it
     if (p.bad) { $("qaIn").value = text; preview(); buzz([30, 40, 30]); return toast(`⚠ ${p.bad}. Corrígelo y envía otra vez.`); }
+    const D = diaFromText(text, p);
+    if (D && D.err) { $("qaIn").value = text; preview(); buzz([30, 40, 30]); return toast(`⚠ ${D.err}`); }
+    if (D) { await store.setDias([...dias, D.item]); buzz(10); if (view === "fechas") render(true); return toast(`${KIND[D.item.kind][0]} ${D.item.title} · ${nice(D.item.date).toLowerCase()} · guardado en Fechas ✓`); }
+    if (view === "pagos" && !p.monto) { $("qaIn").value = text; preview(); buzz([30, 40, 30]); return toast("⚠ Pon el monto, por ejemplo: “luz 120 soles el 15”"); }
     if (!p.title) return toast("Escribe qué tienes que hacer.");
     let list = p.list || (view === "listas" && openList && !String(openList).startsWith("@") ? openList : null);
     if (!p.due && view === "listas" && openList === "@hoy") p.due = today();
     if (!p.due && view === "listas" && openList === "@semana") p.due = ymd(addDays(new Date(), 1));
     if (view === "listas" && openList === "@prio") p.prio = true;
+    if (p.monto) { list = null; p.listNew = null; }
     if (p.listNew) { const L = { id: uid("l"), name: p.listNew, emoji: "📝", color: COLORS[lists.length % COLORS.length] }; await saveLists([...lists, L]); list = L.id; }
     const due = p.due || (view === "agenda" ? calSel : (view === "hoy" && !list ? today() : null));
     const sl = !p.time && agSlot && view === "agenda" ? agSlot : null;
-    const x = { id: uid("t"), title: p.title, list, monto: p.monto || null, moneda: p.moneda || "PEN", due: sl ? sl.due : due, time: sl ? sl.time : p.time, end: sl ? sl.end : p.end || null, prio: p.prio, urg: !!p.urg, rep: p.rep, rday: p.rday || null, dur: p.dur || null, done: false, created: Date.now(), notes: "", sub: [] };
+    const xDue = sl ? sl.due : due, xTime = sl ? sl.time : p.time;
+    const x = { id: uid("t"), title: p.title, kind: p.monto ? "pago" : view === "agenda" && xDue && xTime ? "evento" : "", list, monto: p.monto || null, moneda: p.moneda || "PEN", due: sl ? sl.due : due, time: sl ? sl.time : p.time, end: sl ? sl.end : p.end || null, prio: p.prio, urg: !!p.urg, rep: p.rep, rday: p.rday || null, dur: p.dur || null, done: false, created: Date.now(), notes: "", sub: [] };
     agSlot = null;
     await store.setTask(x); buzz(8);
     const cl = clashTxt(x);
-    toast(cl ? `Agregada${cl}` : `Agregada${x.due ? " para " + nice(x.due).toLowerCase() : ""}${x.time ? " a las " + x.time : ""}${list ? " en " + listOf(list).name : ""} ✓`);
+    toast(cl ? `Agregada${cl}` : `${isPago(x) ? "Pago guardado en Pagos" : isEvento(x) ? "Agendado" : "Agregada"}${x.due ? " para " + nice(x.due).toLowerCase() : ""}${x.time ? " a las " + x.time : ""}${x.end && x.time && x.end < x.time ? " (termina mañana " + x.end + ")" : ""}${list ? " en " + listOf(list).name : ""} ✓`);
   }
 
   // ---------- actions ----------
@@ -2025,7 +2058,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     return `<div class="mood"><span>${v ? `Hoy te sientes <b style="color:var(--ink)">${MOODS[v - 1][1].toLowerCase()}</b>` : "¿Cómo te sientes hoy?"}</span><div class="mo">${MOODS.map(([e, n], i) => `<button type="button" data-mood="${i + 1}" aria-pressed="${v === i + 1}" aria-label="${n}" title="${n}">${e}</button>`).join("")}</div></div>`;
   }
   function pickSheet() {
-    const t = today(), pool = tasks.filter((x) => !x.done && (!x.due || x.due <= t));
+    const t = today(), pool = tasks.filter((x) => isTodo(x) && !x.done && (!x.due || x.due <= t));
     if (!pool.length) return toast("No tienes tareas pendientes para hoy 🎉");
     openSheet("Elige por mí", `<p class="muted" style="margin:0 0 12px;font-size:14px">¿No sabes por dónde empezar? Deja que FOCO decida (las importantes y atrasadas tienen más suerte).</p>
       <div class="slot" id="slot"><b id="slotT">🎲</b></div>
@@ -2132,10 +2165,10 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       <div class="field"><label for="etTitle">Tarea</label><input class="in" id="etTitle" value="${esc(x.title)}"></div>
       <div class="field"><span class="lbl">Cuándo</span>${segBtns("when", [["", "Sin fecha"], [today(), "Hoy"], [ymd(addDays(new Date(), 1)), "Mañana"], ["pick", "Elegir…"]], [today(), ymd(addDays(new Date(), 1)), ""].includes(x.due || "") ? (x.due || "") : "pick")}
         <div class="row2" style="margin-top:6px"><input class="in" type="date" id="etDate" value="${esc(x.due || "")}" aria-label="Fecha"><input class="in" type="time" id="etTime" value="${esc(x.time || "")}" aria-label="Desde"></div>
-        <div class="row2 end-row" style="margin-top:6px"><label class="mini-l" for="etEnd">Hasta</label><input class="in" type="time" id="etEnd" value="${esc(x.end || "")}" aria-label="Hasta"></div>
+        <div class="row2 end-row" style="margin-top:6px"><label class="mini-l" for="etEnd">Hasta</label><input class="in" type="time" id="etEnd" value="${esc(x.end || "")}" aria-label="Hasta"><small class="muted et-nx" id="etNx"></small></div>
         <div class="seg durs" style="margin-top:6px">${[[30, "30 min"], [60, "1 h"], [90, "1 h 30"], [120, "2 h"], [180, "3 h"]].map(([m, l]) => `<button type="button" data-dur="${m}">${l}</button>`).join("")}</div></div>
       <details class="more-opts"${x.list || x.prio || x.rep || (x.sub || []).length || x.monto || x.place || x.notes || (x.remind ?? 10) !== 10 ? " open" : ""}><summary>Más opciones <small>lista · prioridad · repetir · pasos · pago · notas</small></summary>
-      <div class="field"><span class="lbl">Lista</span>${segBtns("list", [["", "Ninguna"], ...lists.map((L) => [L.id, `${L.emoji} ${esc(L.name)}`])], x.list || "")}</div>
+      <div class="field"${isTodo(x) ? "" : ' style="display:none"'}><span class="lbl">Lista</span>${segBtns("list", [["", "Ninguna"], ...lists.map((L) => [L.id, `${L.emoji} ${esc(L.name)}`])], x.list || "")}</div>
       <div class="field"><span class="lbl">Prioridad</span>${segBtns("prio", [["0", "Normal"], ["1", "★ Importante"], ["2", "🔥 Urgente"]], x.urg ? "2" : x.prio ? "1" : "0")}</div>
       <div class="field"><span class="lbl">Repetir</span>${segBtns("rep", [["", "No"], ["diaria", "Cada día"], ["laborables", "Lun a vie"], ["semanal", "Cada semana"], ["mensual", "Cada mes"]], x.rep || "")}</div>
       <div class="field"><span class="lbl">Pasos</span><div class="subs" id="etSubs">${subsHtml()}</div><input class="in" id="etSubIn" placeholder="Agregar un paso y Enter"></div>
@@ -2151,7 +2184,9 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       ["etDate", "etTime"].forEach((k) => $(k).addEventListener("input", tSync)); tSync();
       $("etDate").addEventListener("change", () => root.querySelectorAll('[data-seg="when"] button').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === "pick"))));
       bindSeg(root, "list"); bindSeg(root, "prio"); bindSeg(root, "rep"); bindSeg(root, "rem");
-      root.querySelector(".durs").addEventListener("click", (e) => { const b = e.target.closest("[data-dur]"); if (!b) return; if (!$("etTime").value) $("etTime").value = fromMin(Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 30) * 30); $("etEnd").value = fromMin(toMin($("etTime").value) + +b.dataset.dur); buzz(6); });
+      root.querySelector(".durs").addEventListener("click", (e) => { const b = e.target.closest("[data-dur]"); if (!b) return; if (!$("etTime").value) $("etTime").value = fromMin(Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 30) * 30); $("etEnd").value = fromMin((toMin($("etTime").value) + +b.dataset.dur) % 1440); buzz(6); etNx(); });
+      const etNx = () => { const a = $("etTime").value, z = $("etEnd").value; $("etNx").textContent = a && z && z < a ? `🌙 termina al día siguiente (${z})` : a && z && z !== a ? durTxt(toMin(z) - toMin(a)) : ""; };
+      ["etTime", "etEnd"].forEach((k) => $(k).addEventListener("input", etNx)); etNx();
       const reSub = () => { $("etSubs").innerHTML = subsHtml(); };
       $("etSubs").addEventListener("click", (e) => { const t = e.target.closest("button"); if (!t) return; if (t.dataset.subt) { sub[+t.dataset.subt].d = !sub[+t.dataset.subt].d; buzz(6); } if (t.dataset.subx) sub.splice(+t.dataset.subx, 1); reSub(); });
       $("etSubIn").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.value.trim()) { e.preventDefault(); sub.push({ t: e.target.value.trim(), d: false }); e.target.value = ""; reSub(); } });
@@ -2161,7 +2196,8 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
         if (time && $("etEnd").value && $("etEnd").value === time) { $("etEnd").focus(); toast("La hora de fin no puede ser igual a la de inicio"); return; }
         let end = time && $("etEnd").value ? $("etEnd").value : null;
         const rep = segVal(root, "rep") || ""; if (rep && !due) due = today();
-        await store.setTask({ ...x, title, due, time, end, list: segVal(root, "list") || null, prio: segVal(root, "prio") !== "0", urg: segVal(root, "prio") === "2", rep, rday: rep === "mensual" ? (x.rep === "mensual" && x.rday ? x.rday : due ? parseYmd(due).getDate() : null) : null, monto: parseFloat($("etMonto").value) > 0 ? Math.round(parseFloat($("etMonto").value) * 100) / 100 : null, moneda: $("etMon").value, place: $("etPlace").value.trim(), remind: +(segVal(root, "rem") ?? 10), notes: $("etNotes").value.trim(), sub });
+        const isMoney = parseFloat($("etMonto").value) > 0;
+        await store.setTask({ ...x, kind: isMoney ? "pago" : x.kind === "pago" ? "" : x.kind, title, due, time, end, list: isMoney || !isTodo(x) ? null : segVal(root, "list") || null, prio: segVal(root, "prio") !== "0", urg: segVal(root, "prio") === "2", rep, rday: rep === "mensual" ? (x.rep === "mensual" && x.rday ? x.rday : due ? parseYmd(due).getDate() : null) : null, monto: parseFloat($("etMonto").value) > 0 ? Math.round(parseFloat($("etMonto").value) * 100) / 100 : null, moneda: $("etMon").value, place: $("etPlace").value.trim(), remind: +(segVal(root, "rem") ?? 10), notes: $("etNotes").value.trim(), sub });
         closeSheet(); toast("Guardado ✓");
       };
       $("etDel").onclick = async () => { const copy = { ...x }; await store.delTask(x.id); closeSheet(); toast("Tarea eliminada", () => store.setTask(copy)); };
@@ -2722,7 +2758,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   const fmtT = (s) => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
   function stopTimerView() { clearInterval(tick); tick = null; }
   function focusSheet() {
-    const opts = tasks.filter((x) => !x.done && (!x.due || x.due <= ymd(addDays(new Date(), 1)))).sort(sortTasks).slice(0, 6);
+    const opts = tasks.filter((x) => isTodo(x) && !x.done && (!x.due || x.due <= ymd(addDays(new Date(), 1)))).sort(sortTasks).slice(0, 6);
     openSheet("Modo foco", `<div class="timer">
       <div class="tring">${(() => { const c = 2 * Math.PI * 44; return `<svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="val" id="tVal" cx="50" cy="50" r="44" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="0"/></svg>`; })()}<div class="tt"><b id="tTime">${fmtT(timer.left)}</b><small id="tState">${timer.running ? "concentrado…" : "listo"}</small></div></div>
       <div class="t-mins">${segBtns("mins", [["15", "15"], ["25", "25"], ["50", "50"], ["90", "90"]], String(timer.mins))}<label class="t-custom"><input class="in" id="tMinIn" type="number" inputmode="numeric" min="1" max="240" value="${[15, 25, 50, 90].includes(timer.mins) ? "" : timer.mins}" placeholder="Otro" aria-label="Minutos a elección"${timer.running ? " disabled" : ""}><span>min</span></label></div>
@@ -2771,7 +2807,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   })();
 
   // ---------- storage (Claude account sync, or this device) ----------
-  function readTask(id, v) { return v && typeof v.title === "string" ? { id, title: v.title, list: v.list || null, due: v.due || null, time: v.time || null, end: /^\d\d:\d\d$/.test(v.end || "") && v.time && v.end !== v.time ? v.end : null, prio: !!v.prio || !!v.urg, urg: !!v.urg, rday: v.rday >= 1 && v.rday <= 31 ? +v.rday : null, dur: v.dur > 0 && v.dur < 1440 ? +v.dur : null, fmin: v.fmin > 0 ? +v.fmin : 0, series: typeof v.series === "string" ? v.series : "", rep: ["diaria", "laborables", "semanal", "mensual"].includes(v.rep) ? v.rep : "", next: v.next || null, done: !!v.done, doneAt: v.doneAt || null, created: v.created || 0, monto: typeof v.monto === "number" && v.monto > 0 ? v.monto : null, moneda: v.moneda === "USD" ? "USD" : "PEN", place: typeof v.place === "string" ? v.place : "", remind: [-1, 0, 10, 30, 60, 1440].includes(v.remind) ? v.remind : 10, status: v.status === "doing" ? "doing" : "", top: /^\d{4}-\d\d-\d\d$/.test(v.top || "") ? v.top : null, notes: v.notes || "", sub: Array.isArray(v.sub) ? v.sub.filter((s) => s && typeof s.t === "string").map((s) => ({ t: s.t, d: !!s.d })) : [] } : null; }
+  function readTask(id, v) { return v && typeof v.title === "string" ? { id, title: v.title, list: v.list || null, due: v.due || null, time: v.time || null, end: /^\d\d:\d\d$/.test(v.end || "") && v.time && v.end !== v.time ? v.end : null, prio: !!v.prio || !!v.urg, urg: !!v.urg, rday: v.rday >= 1 && v.rday <= 31 ? +v.rday : null, dur: v.dur > 0 && v.dur < 1440 ? +v.dur : null, fmin: v.fmin > 0 ? +v.fmin : 0, series: typeof v.series === "string" ? v.series : "", kind: ["pago", "evento"].includes(v.kind) ? v.kind : "", rep: ["diaria", "laborables", "semanal", "mensual"].includes(v.rep) ? v.rep : "", next: v.next || null, done: !!v.done, doneAt: v.doneAt || null, created: v.created || 0, monto: typeof v.monto === "number" && v.monto > 0 ? v.monto : null, moneda: v.moneda === "USD" ? "USD" : "PEN", place: typeof v.place === "string" ? v.place : "", remind: [-1, 0, 10, 30, 60, 1440].includes(v.remind) ? v.remind : 10, status: v.status === "doing" ? "doing" : "", top: /^\d{4}-\d\d-\d\d$/.test(v.top || "") ? v.top : null, notes: v.notes || "", sub: Array.isArray(v.sub) ? v.sub.filter((s) => s && typeof s.t === "string").map((s) => ({ t: s.t, d: !!s.d })) : [] } : null; }
   function readHabit(id, v) { return v && typeof v.name === "string" ? { id, name: v.name, emoji: v.emoji || "⭐", color: v.color || "#6fe3b5", days: Array.isArray(v.days) ? v.days.filter((d) => d >= 0 && d <= 6) : [0, 1, 2, 3, 4, 5, 6], log: v.log && typeof v.log === "object" ? v.log : {}, created: v.created || "", order: v.order || 0 } : null; }
   const readLists = (v) => (v && Array.isArray(v.items) ? v.items.filter((l) => l && l.id && l.name).map((l) => ({ id: String(l.id), name: String(l.name), emoji: String(l.emoji || "📝"), color: String(l.color || "#ff8a65") })) : null);
   const readDias = (v) => (v && Array.isArray(v.items) ? v.items.filter((x) => x && x.id && x.title && /^\d{4}-\d\d-\d\d$/.test(x.date)).map((x) => ({ id: String(x.id), title: String(x.title), date: x.date, yearly: x.yearly !== false, kind: String(x.kind || "otro") })) : []);
@@ -3008,7 +3044,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (d.newlist) return listSheet(null);
     if (d.editlist) return listSheet(d.editlist);
     if (d.showdone) { showDone[d.showdone] = !showDone[d.showdone]; return render(true); }
-    if (d.cleardone) { const gone = tasks.filter((x) => x.list === d.cleardone && x.done); for (const x of gone) await store.delTask(x.id); return toast(`${gone.length} tarea${gone.length === 1 ? "" : "s"} borrada${gone.length === 1 ? "" : "s"}`); }
+    if (d.cleardone) { const gone = tasks.filter((x) => x.list === d.cleardone && x.done && isTodo(x)); for (const x of gone) await store.delTask(x.id); return toast(`${gone.length} tarea${gone.length === 1 ? "" : "s"} borrada${gone.length === 1 ? "" : "s"}`); }
     if (d.focus) return focusSheet();
     if (d.cal) { const n = +d.cal; if (n === 0) { calMonth = new Date(); calSel = today(); } else calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + n, 1); return render(true); }
     if (d.sel) { calSel = d.sel; agSlot = null; return render(true); }
