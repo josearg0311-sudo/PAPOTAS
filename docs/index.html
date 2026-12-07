@@ -1257,6 +1257,31 @@ form:focus-within { border-color: transparent !important; box-shadow: 0 0 0 1.5p
 @media (max-width: 959px) { .summary.swiping { transition: none !important; } .swipe-hint { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 2; pointer-events: none; } .swipe-hint i { width: 6px; height: 6px; border-radius: 99px; background: rgb(255 255 255 / .3); transition: width .3s, background .3s; } .swipe-hint i.on { width: 18px; background: #fff; } }
 @media (min-width: 960px) { .swipe-hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .tank::before, .tank::after, .tank .bub { animation: none !important; } }
+
+/* ===== Bóveda 2 · versión sobria (menos escandalosa) ===== */
+.acard:not(.add) { background: linear-gradient(145deg, color-mix(in srgb, var(--cc) 14%, #16161a), #0c0c0f) !important; }
+.acard[aria-pressed="true"]:not(.add) { background: linear-gradient(145deg, color-mix(in srgb, var(--cc) 20%, #1a1a1f), #0e0e11) !important; box-shadow: 0 16px 28px -20px #000, inset 0 0 0 1px rgb(255 255 255 / .35), inset 0 1px 0 rgb(255 255 255 / .15) !important; }
+.acard[aria-pressed="true"]::after { opacity: .08 !important; }
+@media (max-width: 959px) { .summary { background:
+      radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / .07), transparent 45%),
+      linear-gradient(150deg, color-mix(in srgb, var(--acct) calc(12% * var(--tk)), #141418), #0b0b0e 55%, color-mix(in srgb, var(--acct) calc(6% * var(--tk)), #101013)) !important;
+    box-shadow: 0 30px 50px -34px rgb(0 0 0 / .9), inset 0 0 0 1px rgb(255 255 255 / .08), inset 0 1px 0 rgb(255 255 255 / .12) !important; }
+  .summary::after { opacity: .07 !important; } .summary.live::after, .summary.gyro::after { opacity: .11 !important; } }
+@media (min-width: 960px) { .summary .face { background:
+      radial-gradient(circle at var(--mx) var(--my), rgb(255 255 255 / .07), transparent 45%),
+      linear-gradient(150deg, color-mix(in srgb, var(--acct) calc(12% * var(--tk)), #141418), #0b0b0e 55%, color-mix(in srgb, var(--acct) calc(6% * var(--tk)), #101013)) !important;
+    box-shadow: 0 30px 50px -34px rgb(0 0 0 / .9), inset 0 0 0 1px rgb(255 255 255 / .08), inset 0 1px 0 rgb(255 255 255 / .12) !important; }
+  .summary .face::after { opacity: .07 !important; } .summary .face.live::after, .summary .face.gyro::after { opacity: .11 !important; } }
+.tank { --tc: 120 200 170; } [data-health="warn"] .tank { --tc: 220 180 110; } [data-health="hot"] .tank { --tc: 225 120 125; }
+.tank > i { background: linear-gradient(180deg, rgb(var(--tc) / .09), rgb(var(--tc) / .02)) !important; }
+.tank::before { opacity: .06 !important; } .tank::after { opacity: .04 !important; }
+.tank .bub { background: rgb(var(--tc) / .25) !important; }
+.summary[data-health] , .summary[data-health] .face { --auraA: 0; }
+@media (max-width: 959px) { .summary[data-health="ok"], .summary[data-health="warn"], .summary[data-health="hot"] { box-shadow: 0 30px 50px -34px rgb(var(--tc0, 0 0 0) / .35), inset 0 0 0 1px rgb(255 255 255 / .08), inset 0 1px 0 rgb(255 255 255 / .12) !important; } }
+@media (min-width: 960px) { .summary[data-health="ok"] .face, .summary[data-health="warn"] .face, .summary[data-health="hot"] .face { box-shadow: 0 30px 50px -34px rgb(var(--tc0, 0 0 0) / .35), inset 0 0 0 1px rgb(255 255 255 / .08), inset 0 1px 0 rgb(255 255 255 / .12) !important; } }
+.summary[data-health="ok"] { --tc0: 120 200 170; } .summary[data-health="warn"] { --tc0: 220 180 110; } .summary[data-health="hot"] { --tc0: 225 120 125; }
+.tank-txt { --tcx: 120 200 170; } [data-health="warn"] .tank-txt { --tcx: 220 180 110; } [data-health="hot"] .tank-txt { --tcx: 225 120 125; }
+.summary .stat, .summary .sum-stats > * { background: rgb(255 255 255 / .035) !important; border-color: rgb(255 255 255 / .07) !important; }
 </style>
 </head>
 <body>
