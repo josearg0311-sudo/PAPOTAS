@@ -1,6 +1,8 @@
 // Definición declarativa de cada módulo: campos del formulario y columnas.
 import type { BaseRecord, CollectionName, Dataset } from '../../shared/model.ts';
 import { liveOf } from './store.ts';
+// Fecha local (Perú), no UTC: después de las 7 p. m. la fecha UTC ya es la del día siguiente.
+import { today } from './dates.ts';
 
 export type FieldType =
   | 'text'
@@ -48,7 +50,6 @@ export interface EntityDef {
   title: (r: BaseRecord) => string;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
 
 export const CASE_STATUS = ['En trámite', 'Con sentencia', 'En apelación', 'En casación', 'En ejecución', 'Suspendido', 'Archivado', 'Concluido'] as const;
 export const PROC_STATUS = ['En trámite', 'En evaluación', 'Resuelto', 'Apelado', 'Concluido', 'Archivado'] as const;
@@ -57,6 +58,7 @@ export const TASK_STATUS = ['Pendiente', 'En curso', 'En revisión', 'Completada
 export const PRIORITIES = ['Alta', 'Media', 'Baja'] as const;
 export const DEADLINE_STATUS = ['Pendiente', 'Cumplido', 'No aplica'] as const;
 export const NOTIF_STATUS = ['Pendiente de revisión', 'Revisada', 'Atendida'] as const;
+export const NOTE_KINDS = ['Llamada', 'Reunión', 'WhatsApp', 'Correo', 'Acuerdo', 'Nota interna'] as const;
 export const EVENT_STATUS = ['Programada', 'Realizada', 'Reprogramada', 'Cancelada'] as const;
 export const EVENT_KINDS = ['Audiencia', 'Informe oral', 'Reunión con cliente', 'Diligencia', 'Lectura de sentencia', 'Otro'] as const;
 export const ACTION_KINDS = ['Escrito presentado', 'Resolución', 'Audiencia', 'Informe oral', 'Diligencia', 'Notificación', 'Requerimiento', 'Otro'] as const;
@@ -360,6 +362,25 @@ export const ENTITIES: Record<string, EntityDef> = {
       { key: 'status', label: 'Estado', type: 'select', options: TASK_STATUS },
       { key: 'ref', label: 'Expediente o asunto del cliente', type: 'ref', wide: true },
       { key: 'description', label: 'Descripción', type: 'textarea', wide: true },
+    ],
+  },
+  notes: {
+    collection: 'notes',
+    singular: 'nota',
+    fem: true,
+    plural: 'Bitácora del cliente',
+    path: '/clientes',
+    defaults: () => ({ date: today(), kind: 'Llamada' }),
+    title: (r) => String(r.title ?? ''),
+    fields: [
+      { key: 'clientId', label: 'Cliente', type: 'client', required: true, wide: true },
+      { key: 'kind', label: 'Tipo', type: 'select', options: NOTE_KINDS },
+      { key: 'date', label: 'Fecha', type: 'date', required: true },
+      { key: 'title', label: 'Resumen', type: 'text', required: true, wide: true, placeholder: 'Ej.: Confirma que enviará los recibos el lunes' },
+      { key: 'detail', label: 'Detalle y acuerdos', type: 'textarea', wide: true },
+      { key: 'ref', label: 'Expediente o asunto del cliente', type: 'ref', wide: true },
+      { key: 'followUp', label: 'Volver a contactar el', type: 'date', help: 'Aparece en «Lo que viene» del cliente y en el Dashboard hasta que lo marques como hecho.' },
+      { key: 'responsibleId', label: 'Responsable', type: 'member' },
     ],
   },
 };

@@ -29,6 +29,7 @@ export const COLLECTIONS = [
   'expenses',
   'team',
   'tasks',
+  'notes',
   'audit',
 ] as const;
 

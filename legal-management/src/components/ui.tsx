@@ -117,7 +117,7 @@ export function Seg<T extends string>({ options, value, onChange }: { options: {
   return (
     <div className="seg">
       {options.map((o) => (
-        <button key={o.id} className={value === o.id ? 'active' : ''} onClick={() => onChange(o.id)}>
+        <button key={o.id} type="button" className={value === o.id ? 'active' : ''} onClick={() => onChange(o.id)}>
           {o.label}
         </button>
       ))}
@@ -142,17 +142,20 @@ export function PageHead({ eyebrow, title, subtitle, actions }: { eyebrow?: stri
 }
 
 // ---- Toasts ----
-type Toast = { id: number; text: string; kind?: 'error' };
+type ToastAction = { label: string; run: () => void };
+type Toast = { id: number; text: string; kind?: 'error'; action?: ToastAction };
 let toasts: Toast[] = [];
 const toastListeners = new Set<() => void>();
-export function toast(text: string, kind?: 'error') {
-  const t = { id: Date.now() + Math.random(), text, kind };
+const dropToast = (id: number) => {
+  toasts = toasts.filter((x) => x.id !== id);
+  toastListeners.forEach((l) => l());
+};
+/** Aviso breve; con `action` muestra un botón (p. ej., «Deshacer»). */
+export function toast(text: string, kind?: 'error', action?: ToastAction) {
+  const t = { id: Date.now() + Math.random(), text, kind, action };
   toasts = [...toasts, t];
   toastListeners.forEach((l) => l());
-  setTimeout(() => {
-    toasts = toasts.filter((x) => x.id !== t.id);
-    toastListeners.forEach((l) => l());
-  }, 3200);
+  setTimeout(() => dropToast(t.id), action ? 6000 : 3200);
 }
 export function Toasts() {
   const list = useSyncExternalStore(
@@ -166,7 +169,19 @@ export function Toasts() {
     <div className="toast-wrap" aria-live="polite">
       {list.map((t) => (
         <div key={t.id} className={`toast ${t.kind ?? ''}`}>
-          {t.text}
+          <span>{t.text}</span>
+          {t.action && (
+            <button
+              type="button"
+              className="toast-action"
+              onClick={() => {
+                t.action!.run();
+                dropToast(t.id);
+              }}
+            >
+              {t.action.label}
+            </button>
+          )}
         </div>
       ))}
     </div>

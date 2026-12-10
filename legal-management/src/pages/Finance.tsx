@@ -8,7 +8,7 @@ import { EntityList } from '../components/EntityList.tsx';
 import { RecordForm } from '../components/RecordForm.tsx';
 import { PageHead, Tabs } from '../components/ui.tsx';
 import { GroupedColumns, HBars } from '../components/Charts.tsx';
-import { expenseCols, feeCols, paymentCols, paymentValidate } from '../components/modules.tsx';
+import { expenseCols, feeCols, paymentCols, paymentValidate, feeFormProps } from '../components/modules.tsx';
 
 type TabId = 'resumen' | 'honorarios' | 'pagos' | 'gastos';
 
@@ -104,7 +104,7 @@ export function FinancePage() {
           <div className="small muted">Actualizado al {fmtDate(t, { long: true })}. Montos en {cur === 'PEN' ? 'soles' : 'dólares'}; cambia de moneda arriba.</div>
         </div>
       )}
-      {tab === 'honorarios' && <EntityList def={ENTITIES.fees} columns={feeCols} initial={{ currency: cur }} filter={(r) => (r.currency ?? 'PEN') === cur} sort={(a, b) => String(b.issuedAt).localeCompare(String(a.issuedAt))} />}
+      {tab === 'honorarios' && <EntityList def={ENTITIES.fees} columns={feeCols} formProps={feeFormProps()} initial={{ currency: cur }} filter={(r) => (r.currency ?? 'PEN') === cur} sort={(a, b) => String(b.issuedAt).localeCompare(String(a.issuedAt))} />}
       {tab === 'pagos' && <EntityList def={ENTITIES.payments} columns={paymentCols} formProps={{ validate: paymentValidate }} filter={(r) => (findById(data, 'fees', r.feeId)?.currency ?? 'PEN') === cur} sort={(a, b) => String(b.date).localeCompare(String(a.date))} />}
       {tab === 'gastos' && <EntityList def={ENTITIES.expenses} columns={expenseCols} initial={{ currency: cur }} filter={(r) => (r.currency ?? 'PEN') === cur} sort={(a, b) => String(b.date).localeCompare(String(a.date))} />}
       {paying && <RecordForm def={ENTITIES.payments} validate={paymentValidate} onClose={() => setPaying(false)} />}

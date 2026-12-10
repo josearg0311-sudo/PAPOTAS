@@ -4,6 +4,7 @@ import type { BaseRecord, Dataset } from '../../shared/model.ts';
 import { type EntityDef, nuevo } from '../lib/entities.ts';
 import { store, useCollection, useCurrentUser, useData } from '../lib/store.ts';
 import { download, normalize, toCSV } from '../lib/format.ts';
+import { today } from '../lib/dates.ts';
 import { can } from '../lib/auth.ts';
 import { Confirm, Empty } from './ui.tsx';
 import { RecordForm, type RecordFormProps } from './RecordForm.tsx';
@@ -60,7 +61,7 @@ export function EntityList({ def, columns, filter, sort, onOpen, initial, formPr
   const exportCsv = () => {
     const cols = columns.map((c, i) => ({ key: String(i), label: c.label }));
     const out = rows.map((r) => Object.fromEntries(columns.map((c, i) => [String(i), c.text ? c.text(r, data) : ''])));
-    download(`${def.collection}-${new Date().toISOString().slice(0, 10)}.csv`, toCSV(out, cols), 'text/csv');
+    download(`${def.collection}-${today()}.csv`, toCSV(out, cols), 'text/csv');
   };
 
   const open = (r: BaseRecord) => (onOpen ? onOpen(r) : setEditing(r));

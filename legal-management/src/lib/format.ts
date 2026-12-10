@@ -49,3 +49,10 @@ export async function sha256(text: string): Promise<string> {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+/** Enlace de WhatsApp con mensaje listo (números peruanos de 9 dígitos reciben el prefijo 51). */
+export function waLink(phone: unknown, text: string): string | null {
+  const p = String(phone ?? '').replace(/\D/g, '');
+  if (p.length < 7) return null;
+  return `https://wa.me/${p.length === 9 ? '51' + p : p}?text=${encodeURIComponent(text)}`;
+}

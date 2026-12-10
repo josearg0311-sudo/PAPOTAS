@@ -15,6 +15,16 @@ export function today(): string {
   return toISODate(new Date());
 }
 
+/** Suma meses conservando el día; si el mes es más corto, usa su último día. */
+export function addMonths(iso: string, n: number): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const total = y * 12 + (m - 1) + n;
+  const ny = Math.floor(total / 12);
+  const nm = total % 12;
+  const last = new Date(ny, nm + 1, 0).getDate();
+  return `${ny}-${pad(nm + 1)}-${pad(Math.min(d, last))}`;
+}
+
 export function addDays(iso: string, n: number): string {
   const d = parseISODate(iso);
   d.setDate(d.getDate() + n);

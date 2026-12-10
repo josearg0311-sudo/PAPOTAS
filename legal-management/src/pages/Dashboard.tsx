@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router';
-import { AlertTriangle, Bell, CalendarDays, Hourglass, Scale, Wallet, Landmark, ListChecks, Plus } from 'lucide-react';
+import { AlertTriangle, Bell, CalendarDays, Hourglass, Scale, Wallet, Landmark, ListChecks, Plus, NotebookPen } from 'lucide-react';
 import { liveOf, useCurrentUser, useData } from '../lib/store.ts';
 import { ACTIVE_CASE, ACTIVE_PROC, clientOf, feeBalance, findById, refLabel, refUrl } from '../lib/entities.ts';
 import { addDays, fmtDate, holidayName, parseISODate, today, monthName } from '../lib/dates.ts';
@@ -7,6 +7,7 @@ import { deadlineState, dueOf } from '../lib/deadlines.ts';
 import { money } from '../lib/format.ts';
 import { can } from '../lib/auth.ts';
 import { PageHead, StatusBadge, useNow } from '../components/ui.tsx';
+import { DoneCheck } from '../components/Quick.tsx';
 
 function DateChip({ iso }: { iso: string }) {
   const d = parseISODate(iso);
@@ -43,6 +44,9 @@ export function Dashboard() {
   const myTasks = liveOf(data, 'tasks')
     .filter((x) => x.status !== 'Completada' && (!user || !x.responsibleId || x.responsibleId === user.id))
     .sort((a, b) => String(a.dueDate || '9999').localeCompare(String(b.dueDate || '9999')));
+  const followUps = liveOf(data, 'notes')
+    .filter((n) => n.followUp && !n.followUpDone && String(n.followUp) <= week)
+    .sort((a, b) => String(a.followUp).localeCompare(String(b.followUp)));
   const receivable = liveOf(data, 'fees').reduce((s, f) => s + (f.currency === 'USD' ? 0 : feeBalance(data, f).balance), 0);
   const receivableUsd = liveOf(data, 'fees').reduce((s, f) => s + (f.currency === 'USD' ? feeBalance(data, f).balance : 0), 0);
   const month = t.slice(0, 7);
@@ -124,6 +128,7 @@ export function Dashboard() {
                     </div>
                   </div>
                   <span className={`badge ${s.tone}`}>{s.label}</span>
+                  <DoneCheck name="deadlines" rec={d} />
                 </li>
               ))}
             </ul>
@@ -168,6 +173,7 @@ export function Dashboard() {
                     <div className="title">{String(n.title)}</div>
                     <div className="meta">{fmtDate(String(n.notifiedAt))} · <b>{String(clientOf(data, n)?.name ?? '')}</b> · <span className="mono">{refLabel(data, n.ref)}</span></div>
                   </div>
+                  <DoneCheck name="notifications" rec={n} />
                 </li>
               ))}
             </ul>
@@ -188,14 +194,36 @@ export function Dashboard() {
                   <ListChecks size={17} color="var(--gold)" />
                   <div className="grow">
                     <div className="title">{String(x.title)}</div>
-                    <div className="meta">{x.dueDate ? `Vence ${fmtDate(String(x.dueDate))}` : 'Sin fecha'} · {String(x.status)}</div>
+                    <div className="meta">{x.dueDate ? `Vence ${fmtDate(String(x.dueDate))}` : 'Sin fecha'} · {String(x.status)}{clientOf(data, x) ? <> · <b>{String(clientOf(data, x)?.name)}</b></> : null}</div>
                   </div>
                   <StatusBadge value={x.priority} />
+                  <DoneCheck name="tasks" rec={x} />
                 </li>
               ))}
             </ul>
           )}
         </div>
+
+        {followUps.length > 0 && (
+          <div className="card">
+            <div className="card-head">
+              <h3>Volver a contactar</h3>
+              <span className="small muted">Próximos 7 días</span>
+            </div>
+            <ul className="list">
+              {followUps.slice(0, 6).map((n) => (
+                <li key={n.id} className="click" onClick={() => nav(`/clientes/${n.clientId}`)}>
+                  <NotebookPen size={17} color={String(n.followUp) < t ? 'var(--danger)' : 'var(--gold)'} />
+                  <div className="grow">
+                    <div className="title">{String(findById(data, 'clients', n.clientId)?.name ?? 'Cliente')}</div>
+                    <div className="meta">{String(n.followUp) < t ? 'Atrasado · ' : ''}{fmtDate(String(n.followUp))} · {String(n.title)}</div>
+                  </div>
+                  <DoneCheck name="notes" rec={n} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div className="card">
           <div className="card-head">

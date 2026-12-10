@@ -4,7 +4,7 @@ import type { BaseRecord } from '../../shared/model.ts';
 import { liveOf, store, useCurrentUser, useData } from '../lib/store.ts';
 import { PERMISSION_LABELS, ROLES, permissionsOf, type Permission } from '../lib/auth.ts';
 import { ENTITIES } from '../lib/entities.ts';
-import { fmtDateTime, relativeTime } from '../lib/dates.ts';
+import { fmtDateTime, relativeTime, today } from '../lib/dates.ts';
 import { download, normalize, sha256, toCSV } from '../lib/format.ts';
 import { Avatar, Empty, Modal, PageHead, Tabs, toast } from '../components/ui.tsx';
 
@@ -84,7 +84,7 @@ export function SecurityPage({ onLock }: { onLock: () => void }) {
       { key: 'detail', label: 'Detalle' },
       { key: 'deviceName', label: 'Dispositivo' },
     ];
-    download(`auditoria-${new Date().toISOString().slice(0, 10)}.csv`, toCSV(filtered.map((a) => ({ ...a, entity: ENTITY_LABEL[String(a.entity)] ?? a.entity })), cols), 'text/csv');
+    download(`auditoria-${today()}.csv`, toCSV(filtered.map((a) => ({ ...a, entity: ENTITY_LABEL[String(a.entity)] ?? a.entity })), cols), 'text/csv');
   };
 
   return (

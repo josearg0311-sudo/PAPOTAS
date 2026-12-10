@@ -161,9 +161,14 @@ export interface RecordFormProps {
   /** Contenido extra bajo los campos (vista previa, opciones). */
   extra?: (v: Record<string, unknown>, set: (k: string, val: unknown) => void) => ReactNode;
   validate?: (v: Record<string, unknown>, data: Dataset) => string | null;
+  /** Solo al crear: convierte un formulario en varios registros (p. ej., cuotas). */
+  expand?: (v: Record<string, unknown>, data: Dataset) => Record<string, unknown>[];
 }
 
-export function RecordForm({ def, record, initial, onClose, onSaved, transform, extra, validate }: RecordFormProps) {
+/** Los campos que empiezan con «_» son opciones del formulario, no datos. */
+const stripOptions = (v: Record<string, unknown>) => Object.fromEntries(Object.entries(v).filter(([k]) => !k.startsWith('_')));
+
+export function RecordForm({ def, record, initial, onClose, onSaved, transform, extra, validate, expand }: RecordFormProps) {
   const data = useData();
   const [values, setValues] = useState<Record<string, unknown>>(() => {
     const v: Record<string, unknown> = { ...(def.defaults?.() ?? {}), ...(initial ?? {}), ...(record ?? {}) };
@@ -222,9 +227,16 @@ export function RecordForm({ def, record, initial, onClose, onSaved, transform, 
     const clean: Record<string, unknown> = { ...values };
     for (const k of Object.keys(clean)) if (typeof clean[k] === 'string') clean[k] = (clean[k] as string).trim();
     const final = transform ? transform(clean, data) : clean;
-    const saved = store.save(def.collection, final);
-    toast(record ? `Se actualizó ${art(def)} ${def.singular}.` : `Se registró ${art(def)} ${def.singular}.`);
-    onSaved?.(saved);
+    const many = !record && expand ? expand(final, data) : [final];
+    const saved = many.map((v) => store.save(def.collection, stripOptions(v)));
+    toast(
+      record
+        ? `Se actualizó ${art(def)} ${def.singular}.`
+        : saved.length > 1
+          ? `Se registraron ${saved.length} ${def.plural.toLowerCase()}.`
+          : `Se registró ${art(def)} ${def.singular}.`,
+    );
+    onSaved?.(saved[0]);
     onClose();
   };
 

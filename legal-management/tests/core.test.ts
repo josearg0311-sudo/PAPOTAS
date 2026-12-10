@@ -85,3 +85,10 @@ test('API: conserva el contenido previo del Bin, autentica y fusiona dos disposi
   assert.equal((await handleSync(req('', { code }), store)).status, 401);
   assert.equal((await handleSync(req('', { code: nc }), store)).status, 200);
 });
+
+test('addMonths respeta fin de mes', async () => {
+  const { addMonths } = await import('../src/lib/dates.ts');
+  assert.equal(addMonths('2026-01-31', 1), '2026-02-28');
+  assert.equal(addMonths('2026-11-15', 2), '2027-01-15');
+  assert.equal(addMonths('2028-01-31', 1), '2028-02-29');
+});

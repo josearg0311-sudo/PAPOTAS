@@ -14,7 +14,7 @@ import { RecordForm } from '../components/RecordForm.tsx';
 import { Confirm, Empty, StatusBadge, Tabs } from '../components/ui.tsx';
 import {
   actionCols, caseCols, deadlineCols, deadlineFormProps, documentCols, eventCols, expenseCols, feeCols, notificationCols, notificationFormProps,
-  paymentCols, paymentValidate, procedureCols, taskCols, without,
+  paymentCols, paymentValidate, procedureCols, taskCols, without, feeFormProps
 } from '../components/modules.tsx';
 
 type TabId = 'resumen' | 'actuaciones' | 'resoluciones' | 'notificaciones' | 'plazos' | 'audiencias' | 'documentos' | 'honorarios' | 'tareas' | 'expedientes';
@@ -253,7 +253,7 @@ export function FileDetail({ kind }: { kind: RefKind }) {
       {tab === 'honorarios' && (
         <div className="stack">
           <h3>Honorarios</h3>
-          <EntityList def={ENTITIES.fees} columns={without(feeCols, ['Cliente'])} compact filter={(r) => r.ref === ref} initial={{ ...initial, currency: data.settings.currency }} />
+          <EntityList def={ENTITIES.fees} columns={without(feeCols, ['Cliente'])} compact filter={(r) => r.ref === ref} initial={{ ...initial, currency: data.settings.currency }} formProps={feeFormProps()} />
           <h3>Pagos recibidos</h3>
           <EntityList def={ENTITIES.payments} columns={without(paymentCols, ['Cliente'])} compact formProps={{ validate: paymentValidate }} filter={(r) => feeIds.has(String(r.feeId))} />
           <h3>Gastos del caso</h3>

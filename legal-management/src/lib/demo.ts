@@ -1,6 +1,6 @@
 // Estudio de ejemplo para conocer el sistema.
 import { store } from './store.ts';
-import { addDays, computeDueDate, today } from './dates.ts';
+import { addDays, addMonths, computeDueDate, today } from './dates.ts';
 
 export function loadDemo() {
   const t = today();
@@ -61,4 +61,12 @@ export function loadDemo() {
   S('tasks', { title: 'Revisar notificación SINOE y calendarizar', ref: `case:${k2.id}`, responsibleId: c.id, dueDate: t, priority: 'Alta', status: 'Pendiente' });
   S('tasks', { title: 'Recopilar comprobantes de pago para SUNAT', ref: `procedure:${p1.id}`, responsibleId: c.id, dueDate: addDays(t, 1), priority: 'Media', status: 'Pendiente' });
   S('tasks', { title: 'Emitir factura de la segunda etapa', ref: `matter:${m1.id}`, responsibleId: a.id, priority: 'Baja', status: 'Completada' });
+
+  // Plan de pagos en cuotas y bitácora de comunicaciones.
+  for (let i = 0; i < 3; i++) {
+    S('fees', { concept: `Asesoría laboral preventiva — cuota ${i + 1}/3`, clientId: c3.id, mode: 'Monto fijo', currency: 'PEN', amount: 1200, issuedAt: addDays(t, -15), dueAt: addMonths(addDays(t, -15), i + 1), receiptType: 'Recibo por honorarios', planId: 'plan_demo', installment: i + 1, installments: 3 });
+  }
+  S('notes', { clientId: c1.id, kind: 'Llamada', date: addDays(t, -3), title: 'Gerente confirma asistencia a la audiencia única', detail: 'Pide que le enviemos la agenda de la audiencia por correo.', ref: `case:${k1.id}`, responsibleId: b.id, followUp: addDays(t, 3) });
+  S('notes', { clientId: c2.id, kind: 'Reunión', date: addDays(t, -10), title: 'Revisamos boletas de pago y liquidación', detail: 'Se compromete a traer las boletas de 2024 que faltan.', ref: `case:${k2.id}`, responsibleId: a.id, followUp: addDays(t, -1) });
+  S('notes', { clientId: c3.id, kind: 'WhatsApp', date: addDays(t, -1), title: 'Enviamos el requerimiento de SUNAT', responsibleId: a.id });
 }
