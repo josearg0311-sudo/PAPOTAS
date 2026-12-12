@@ -20,8 +20,10 @@ export interface Pose {
   aire: number; // elevación sobre el suelo (saltos, talones)
 }
 
-export type LugarPesa = 'n' | 'f' | 'ambas' | 'pecho' | 'cadera' | 'ninguna';
-type Ancla = 'pie' | 'cadera';
+/** Dónde va la pesa: en una mano, en ambas, en copa (pecho), sobre la cadera, o en el suelo junto a las manos. */
+export type LugarPesa = 'n' | 'f' | 'ambas' | 'pecho' | 'cadera' | 'suelo' | 'ninguna';
+/** pie: punto medio de los tobillos; pieN: tobillo de apoyo (ejercicios a una pierna); cadera. */
+type Ancla = 'pie' | 'pieN' | 'cadera';
 
 interface DefAnim {
   cuadros: Pose[];
@@ -43,7 +45,7 @@ const TUMBADO_RODILLAS = { t: -90, ln: [135, 40] as const, lf: [132, 38] as cons
 const CUADRUPEDIA = { t: 90, an: [0, 0] as const, af: [0, 0] as const, ln: [0, -90] as const, lf: [0, -90] as const };
 const PLANCHA_ALTA = { t: 72, an: [0, 0] as const, af: [0, 0] as const, ln: [-72, -72] as const, lf: [-72, -72] as const };
 
-const ANIMACIONES: Record<Animacion, DefAnim> = {
+export const ANIMACIONES: Record<Animacion, DefAnim> = {
   swing: {
     cuadros: [p({ t: -3, an: [92, 92], af: [88, 88] }), p(HIKE)],
     excentricaPrimero: true, pesa: 'ambas', ancla: 'pie',
@@ -126,18 +128,18 @@ const ANIMACIONES: Record<Animacion, DefAnim> = {
       p({ t: 82, an: [0, 92], af: [0, 92], ln: [-82, -82], lf: [-82, -82] }),
       p({ t: 80, an: [0, 92], af: [0, 92], ln: [-80, -80], lf: [-80, -80] }),
     ],
-    excentricaPrimero: true, pesa: 'ninguna', ancla: 'pie',
+    excentricaPrimero: true, pesa: 'suelo', ancla: 'pie',
   },
   planchaLateral: {
     cuadros: [
       p({ t: 76, an: [180, 180], af: [0, 92], ln: [-76, -76], lf: [-76, -76] }),
       p({ t: 72, an: [176, 176], af: [0, 92], ln: [-72, -72], lf: [-72, -72] }),
     ],
-    excentricaPrimero: true, pesa: 'ninguna', ancla: 'pie',
+    excentricaPrimero: true, pesa: 'n', ancla: 'pie',
   },
   flexion: {
     cuadros: [p(PLANCHA_ALTA), p({ t: 88, an: [-48, 18], af: [-48, 18], ln: [-88, -88], lf: [-88, -88] })],
-    excentricaPrimero: true, pesa: 'ninguna', ancla: 'pie',
+    excentricaPrimero: true, pesa: 'suelo', ancla: 'pie',
   },
   halo: {
     cuadros: [p({ an: [100, 150], af: [104, 150] }), p({ an: [168, 230], af: [168, 232] })],
@@ -187,27 +189,27 @@ const ANIMACIONES: Record<Animacion, DefAnim> = {
   },
   birdDog: {
     cuadros: [p(CUADRUPEDIA), p({ ...CUADRUPEDIA, an: [100, 100], lf: [-94, -94] })],
-    excentricaPrimero: false, pesa: 'ninguna', ancla: 'cadera',
+    excentricaPrimero: false, pesa: 'suelo', ancla: 'cadera',
   },
   gatoCamello: {
     cuadros: [p({ ...CUADRUPEDIA, t: 96, h: 18 }), p({ ...CUADRUPEDIA, t: 82, h: -22 })],
-    excentricaPrimero: true, pesa: 'ninguna', ancla: 'cadera',
+    excentricaPrimero: true, pesa: 'suelo', ancla: 'cadera',
   },
   rotacionToracica: {
     cuadros: [p({ ...CUADRUPEDIA, an: [-30, -60] }), p({ ...CUADRUPEDIA, an: [178, 178], h: -30 })],
-    excentricaPrimero: false, pesa: 'ninguna', ancla: 'cadera',
+    excentricaPrimero: false, pesa: 'suelo', ancla: 'cadera',
   },
   estiramiento: {
     cuadros: [p({ an: [4, 4], af: [0, 0] }), p({ t: 105, an: [2, 2], af: [0, 0], ln: [4, 0], lf: [0, 0] })],
-    excentricaPrimero: true, pesa: 'ninguna', ancla: 'pie',
+    excentricaPrimero: true, pesa: 'ambas', ancla: 'pie',
   },
   saltos: {
     cuadros: [p({ an: [2, 2], af: [-2, -2], ln: [2, 0], lf: [-2, 0] }), p({ an: [174, 174], af: [170, 170], ln: [10, 0], lf: [-10, 0], aire: 7 })],
-    excentricaPrimero: false, pesa: 'ninguna', ancla: 'cadera',
+    excentricaPrimero: false, pesa: 'pecho', ancla: 'cadera',
   },
   escalador: {
     cuadros: [p({ ...PLANCHA_ALTA, ln: [40, -62], lf: [-72, -72] }), p({ ...PLANCHA_ALTA, ln: [-72, -72], lf: [40, -62] })],
-    excentricaPrimero: true, pesa: 'ninguna', ancla: 'cadera',
+    excentricaPrimero: true, pesa: 'suelo', ancla: 'cadera',
   },
   elevacionLateral: {
     cuadros: [p({ an: [4, 4], af: [0, 0] }), p({ an: [88, 92], af: [86, 90] })],
@@ -231,7 +233,7 @@ const ANIMACIONES: Record<Animacion, DefAnim> = {
       p({ t: 50, an: [10, 10], af: [10, 10], ln: [110, -30], lf: [106, -30] }),
       p(PLANCHA_ALTA),
     ],
-    excentricaPrimero: true, pesa: 'ninguna', ancla: 'cadera',
+    excentricaPrimero: true, pesa: 'suelo', ancla: 'cadera',
   },
   hollow: {
     cuadros: [
@@ -242,31 +244,101 @@ const ANIMACIONES: Record<Animacion, DefAnim> = {
   },
   gemelos: {
     cuadros: [p({}), p({ aire: 7 })],
-    excentricaPrimero: false, pesa: 'ninguna', ancla: 'cadera',
+    excentricaPrimero: false, pesa: 'n', ancla: 'cadera',
   },
   superman: {
     cuadros: [
       p({ t: 90, an: [90, 90], af: [90, 90], ln: [-90, -90], lf: [-90, -90] }),
       p({ t: 78, h: -10, an: [104, 104], af: [104, 104], ln: [-80, -80], lf: [-80, -80] }),
     ],
-    excentricaPrimero: false, pesa: 'ninguna', ancla: 'cadera',
+    excentricaPrimero: false, pesa: 'ambas', ancla: 'cadera',
+  },
+  rodillasAltas: {
+    cuadros: [
+      p({ ...COPA, ln: [92, 4], lf: [-8, -6], aire: 3 }),
+      p({ ...COPA, ln: [-8, -6], lf: [92, 4], aire: 3 }),
+    ],
+    excentricaPrimero: true, pesa: 'pecho', ancla: 'cadera',
+  },
+  sentadillaSalto: {
+    cuadros: [
+      p({ ...COPA, ln: [4, 10], lf: [-2, 10], aire: 16 }),
+      p({ ...COPA }),
+      p({ t: 30, ...COPA, ln: [86, -24], lf: [82, -24] }),
+    ],
+    excentricaPrimero: true, pesa: 'pecho', ancla: 'pie',
+  },
+  patinador: {
+    cuadros: [
+      p({ ...COPA, ln: [12, 0], lf: [-22, -60], aire: 7 }),
+      p({ t: 42, ...COPA, ln: [72, -22], lf: [-38, -84] }),
+    ],
+    excentricaPrimero: true, pesa: 'pecho', ancla: 'pieN',
+  },
+  boxeo: {
+    cuadros: [
+      p({ t: 6, an: [28, 158], af: [34, 164], ln: [16, 0], lf: [-16, 0] }),
+      p({ t: 10, an: [90, 92], af: [30, 160], ln: [18, 0], lf: [-16, 2] }),
+    ],
+    excentricaPrimero: false, pesa: 'ambas', ancla: 'pie',
+  },
+  oso: {
+    cuadros: [
+      p({ t: 82, an: [18, 4], af: [-8, -4], ln: [8, -66], lf: [40, -48] }),
+      p({ t: 82, an: [-8, -4], af: [18, 4], ln: [40, -48], lf: [8, -66] }),
+    ],
+    excentricaPrimero: true, pesa: 'suelo', ancla: 'cadera',
+  },
+  zancadaPress: {
+    cuadros: [
+      p({ ...ARRIBA_N, t: -2, af: [8, 40] }),
+      p({ ...RACK_N, af: [8, 40] }),
+      p({ ...RACK_N, af: [8, 40], ln: [86, 2], lf: [-4, -86] }),
+    ],
+    excentricaPrimero: true, pesa: 'n', ancla: 'pie',
+  },
+  tironSumo: {
+    cuadros: [
+      p({ t: 50, an: [2, 2], af: [-2, -2], ln: [42, -12], lf: [38, -12] }),
+      p({ t: -2, an: [-78, 104], af: [-74, 108], ln: [10, 0], lf: [-10, 0] }),
+    ],
+    excentricaPrimero: false, pesa: 'ambas', ancla: 'pie',
+  },
+  saltoZancada: {
+    cuadros: [
+      p({ ...COPA, ln: [86, 2], lf: [-4, -86] }),
+      p({ ...COPA, ln: [30, -20], lf: [-24, -40], aire: 14 }),
+      p({ ...COPA, ln: [-4, -86], lf: [86, 2] }),
+    ],
+    excentricaPrimero: true, pesa: 'pecho', ancla: 'cadera',
+  },
+  pistol: {
+    cuadros: [
+      p({ an: [80, 92], af: [76, 88], ln: [2, 0], lf: [34, 10] }),
+      p({ t: 34, an: [90, 92], af: [86, 88], ln: [104, -30], lf: [92, 90] }),
+    ],
+    excentricaPrimero: true, pesa: 'ambas', ancla: 'pieN',
   },
 };
 
 /** Ajustes de brazos para ejercicios que comparten animación pero no agarre. */
 const VARIANTES: Record<string, Partial<Pose>> = {
+  'sentadilla-overhead': { an: [178, 178], af: [-30, -20] },
+  'arm-bar': { an: [180, 180], af: [-80, -80] },
+  'sentadilla-sumo': { an: [4, 4], af: [-2, -2] },
+  'encogimiento-pesa': { an: [2, 2], af: [-2, -2], t: 0, ln: [3, 0], lf: [-3, 0] },
   'paseo-rack': { an: [18, 168] },
   'paseo-camarero': { an: [178, 178] },
   'paseo-bottoms-up': { an: [18, 168] },
   'paseo-copa': { an: [22, 160], af: [26, 156] },
-  'balanceo-piernas': { an: [40, 70], af: [40, 70] },
   'press-arrodillado': { ln: [90, 0], lf: [0, -90] },
   'press-sentado': { ln: [90, 90], lf: [86, 86] },
 };
 
 const LUGAR_VARIANTE: Record<string, LugarPesa> = {
   'paseo-copa': 'pecho',
-  'balanceo-piernas': 'ninguna',
+  'sentadilla-sumo': 'ambas',
+  'sentadilla-overhead': 'n',
 };
 
 export function definicion(anim: Animacion): DefAnim {
@@ -433,7 +505,7 @@ export function esqueleto(pose: Pose, anim: Animacion, centroX = 100): Esqueleto
   const dy = SUELO - 3 - maxY - pose.aire;
   // Ancla horizontal: pie cercano fijo (no "patina") o cadera centrada.
   const def = ANIMACIONES[anim];
-  const refX = def.ancla === 'pie' ? (e.tobilloN.x + e.tobilloF.x) / 2 : e.cadera.x;
+  const refX = def.ancla === 'pie' ? (e.tobilloN.x + e.tobilloF.x) / 2 : def.ancla === 'pieN' ? e.tobilloN.x : e.cadera.x;
   const dx = centroX - refX + desplazamientoCentrado(anim);
   for (const [k, pt] of puntos) e[k] = { x: pt.x + dx, y: pt.y + dy };
   return e;
@@ -459,5 +531,8 @@ export function posicionPesa(e: Esqueleto, lugar: LugarPesa, pose: Pose): Punto 
     }
     case 'cadera':
       return { x: e.cadera.x + 4, y: e.cadera.y - 8 };
+    case 'suelo':
+      // Apoyada en el suelo justo delante de la mano cercana (la UI la asienta sobre su base).
+      return { x: e.manoN.x + 11, y: SUELO };
   }
 }

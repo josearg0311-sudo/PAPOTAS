@@ -29,7 +29,11 @@ export type Patron =
   | 'balistico'
   | 'movilidad';
 
-export type Equipo = 'pesa rusa' | 'peso corporal' | 'mancuernas' | 'balon medicinal';
+/** Toda la app gira alrededor de la pesa rusa: cada ejercicio la usa. */
+export type Equipo = 'pesa rusa';
+
+/** Zona que se quiere trabajar en la sesión. */
+export type Enfoque = 'cuerpo completo' | 'tren superior' | 'tren inferior' | 'pecho' | 'espalda' | 'hombros' | 'brazos' | 'piernas' | 'gluteos' | 'core';
 export type Nivel = 'basico' | 'intermedio' | 'avanzado';
 export type Impacto = 'bajo' | 'medio' | 'alto';
 
@@ -77,7 +81,16 @@ export type Animacion =
   | 'aperturaCadera'
   | 'rotacionToracica'
   | 'superman'
-  | 'gatoCamello';
+  | 'gatoCamello'
+  | 'rodillasAltas'
+  | 'sentadillaSalto'
+  | 'patinador'
+  | 'boxeo'
+  | 'oso'
+  | 'zancadaPress'
+  | 'tironSumo'
+  | 'saltoZancada'
+  | 'pistol';
 
 /** Tempo por repetición en segundos: bajada, pausa abajo, subida, pausa arriba. */
 export type Tempo = readonly [number, number, number, number];
@@ -94,8 +107,12 @@ export interface Ejercicio {
   nivel: Nivel;
   unilateral: boolean;
   impactoPiernas: Impacto;
-  /** Uso de agarre: importante después de un día de espalda y bíceps. */
+  /** Exigencia de agarre. */
   agarre: Impacto;
+  /** Implica saltos (se filtra con "sin saltos"). */
+  salto?: boolean;
+  /** Sube pulsaciones: apto para HIIT y cardio. */
+  metabolico?: boolean;
   /** Por defecto se trabaja por repeticiones o por tiempo. */
   modo: 'reps' | 'tiempo';
   /** Repeticiones (o segundos si modo = tiempo) de partida. */
@@ -153,19 +170,21 @@ export interface Rutina {
   etiquetas: string[];
   /** true si la generó el generador (no es una rutina fija). */
   generada?: boolean;
+  enfoque?: Enfoque;
+  /** Sesión de un plan (para marcarla como hecha). */
+  planId?: string;
+  planSesion?: number;
 }
 
-export type Objetivo = 'fuerza' | 'hipertrofia' | 'potencia' | 'acondicionamiento' | 'core' | 'movilidad' | 'completo';
-
-export type DiaGym = 'ninguno' | 'pecho-hombros' | 'espalda-biceps' | 'piernas';
-export type Futbol = 'no' | 'hoy-o-ayer' | 'manana';
+export type Objetivo = 'fuerza' | 'hipertrofia' | 'hiit' | 'cardio' | 'potencia' | 'mixto' | 'movilidad';
 
 export interface OpcionesGenerador {
   minutos: number;
   objetivo: Objetivo;
   nivel: Nivel;
-  diaGym: DiaGym;
-  futbol: Futbol;
+  enfoque: Enfoque;
+  /** Excluye ejercicios con saltos (departamento, rodillas). */
+  sinSaltos: boolean;
   equipo: Equipo[];
   /** Semilla para variar la rutina con los mismos parámetros. */
   semilla: number;
@@ -221,5 +240,10 @@ export interface SesionRegistrada {
   porEjercicio: Record<string, number>;
   sensacion?: Sensacion;
   nota?: string;
-  diaGym?: DiaGym;
+  enfoque?: Enfoque;
+  /** Calorías estimadas (MET × peso × horas). */
+  kcal?: number;
+  /** Si la sesión era de un plan. */
+  planId?: string;
+  planSesion?: number;
 }

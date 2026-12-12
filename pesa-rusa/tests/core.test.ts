@@ -3,12 +3,17 @@ import { EJERCICIOS, EJERCICIOS_POR_ID } from '../src/data/ejercicios';
 import { RUTINAS } from '../src/data/rutinas';
 import { compilarRutina, duracionPasos, duracionRutina } from '../src/core/compilar';
 import { Temporizador } from '../src/core/temporizador';
-import { generarRutina, sustituirEjercicio } from '../src/core/generador';
-import { actualizarProgresion, prescribir, rachaSemanas, inicioSemana } from '../src/core/progreso';
+import { generarRutina, relevancia, sustituirEjercicio } from '../src/core/generador';
+import { opcionesSesionPlan, siguienteSesion } from '../src/core/planes';
+import { PLANES } from '../src/data/planes';
+import { actualizarProgresion, kcalEstimadas, pesaSugerida, prescribir, rachaSemanas, inicioSemana } from '../src/core/progreso';
 import { esqueleto, poseEnRep } from '../src/core/poses';
-import type { DiaGym, Equipo, Futbol, Nivel, Objetivo, OpcionesGenerador, Paso, SesionRegistrada } from '../src/core/types';
+import type { Enfoque, Nivel, Objetivo, OpcionesGenerador, Paso, SesionRegistrada } from '../src/core/types';
 
 describe('biblioteca', () => {
+  it('todos los ejercicios son con pesa rusa', () => {
+    for (const e of EJERCICIOS) expect(e.equipo, e.id).toBe('pesa rusa');
+  });
   it('tiene al menos 90 ejercicios con ids únicos', () => {
     expect(EJERCICIOS.length).toBeGreaterThanOrEqual(90);
     expect(new Set(EJERCICIOS.map((e) => e.id)).size).toBe(EJERCICIOS.length);
@@ -166,13 +171,14 @@ describe('temporizador', () => {
 
 describe('generador', () => {
   const base: OpcionesGenerador = {
-    minutos: 20, objetivo: 'completo', nivel: 'intermedio', diaGym: 'ninguno', futbol: 'no',
-    equipo: ['pesa rusa', 'peso corporal'], semilla: 42,
+    minutos: 20, objetivo: 'mixto', nivel: 'intermedio', enfoque: 'cuerpo completo', sinSaltos: false,
+    equipo: ['pesa rusa'], semilla: 42,
   };
-  const objetivos: Objetivo[] = ['fuerza', 'hipertrofia', 'potencia', 'acondicionamiento', 'core', 'movilidad', 'completo'];
-  const dias: DiaGym[] = ['ninguno', 'pecho-hombros', 'espalda-biceps', 'piernas'];
-  const futbol: Futbol[] = ['no', 'manana', 'hoy-o-ayer'];
+  const objetivos: Objetivo[] = ['fuerza', 'hipertrofia', 'hiit', 'cardio', 'potencia', 'mixto', 'movilidad'];
+  const enfoques: Enfoque[] = ['cuerpo completo', 'tren superior', 'tren inferior', 'pecho', 'espalda', 'hombros', 'brazos', 'piernas', 'gluteos', 'core'];
   const niveles: Nivel[] = ['basico', 'intermedio', 'avanzado'];
+  const principales = (r: ReturnType<typeof generarRutina>) =>
+    r.bloques.filter((b) => b.tipo === 'principal').flatMap((b) => b.ejercicios.map((p) => EJERCICIOS_POR_ID[p.ejercicioId]!));
 
   it('es determinista con la misma semilla', () => {
     const a = generarRutina(base).bloques.flatMap((b) => b.ejercicios.map((e) => e.ejercicioId));
@@ -195,45 +201,58 @@ describe('generador', () => {
     }
   });
 
-  it('respeta día de pierna y fútbol: impacto bajo o medio', () => {
+  it('todos los ejercicios generados son con pesa rusa', () => {
+    for (const objetivo of objetivos) {
+      for (const enfoque of enfoques) {
+        const r = generarRutina({ ...base, objetivo, enfoque, semilla: 7 });
+        for (const p of r.bloques.flatMap((b) => b.ejercicios)) expect(EJERCICIOS_POR_ID[p.ejercicioId]?.equipo).toBe('pesa rusa');
+      }
+    }
+  });
+
+  it('trabaja la zona pedida: la mayoría de los ejercicios principales son relevantes', () => {
+    for (const enfoque of enfoques.filter((z) => z !== 'cuerpo completo')) {
+      for (const objetivo of ['fuerza', 'hipertrofia'] as Objetivo[]) {
+        let relevantes = 0;
+        let total = 0;
+        for (let s = 1; s <= 6; s++) {
+          for (const e of principales(generarRutina({ ...base, objetivo, enfoque, minutos: 30, semilla: s }))) {
+            total++;
+            if (relevancia(e, enfoque) > 0) relevantes++;
+          }
+        }
+        expect(relevantes / total, `${objetivo} ${enfoque}`).toBeGreaterThanOrEqual(0.75);
+      }
+    }
+  });
+
+  it('HIIT y cardio usan sobre todo ejercicios metabólicos con pesa', () => {
+    for (const objetivo of ['hiit', 'cardio'] as Objetivo[]) {
+      let met = 0;
+      let total = 0;
+      for (let s = 1; s <= 8; s++) {
+        for (const e of principales(generarRutina({ ...base, objetivo, minutos: 25, semilla: s }))) {
+          total++;
+          if (e.metabolico || e.patron === 'balistico') met++;
+        }
+      }
+      expect(met / total, objetivo).toBeGreaterThanOrEqual(0.6);
+    }
+  });
+
+  it('fuerza prioriza compuestos que trabajan varias zonas', () => {
+    for (let s = 1; s <= 6; s++) {
+      const ej = principales(generarRutina({ ...base, objetivo: 'fuerza', enfoque: 'cuerpo completo', minutos: 30, semilla: s }));
+      const compuestos = ej.filter((e) => e.principal === 'cuerpo completo' || e.secundarios.length >= 2);
+      expect(compuestos.length / ej.length).toBeGreaterThanOrEqual(0.6);
+    }
+  });
+
+  it('"sin saltos" nunca incluye ejercicios con salto', () => {
     for (const objetivo of objetivos) {
       for (let s = 1; s <= 5; s++) {
-        const r = generarRutina({ ...base, objetivo, diaGym: 'piernas', semilla: s });
-        for (const p of r.bloques.flatMap((b) => b.ejercicios)) {
-          expect(EJERCICIOS_POR_ID[p.ejercicioId]?.impactoPiernas, `${objetivo}: ${p.ejercicioId}`).toBe('bajo');
-        }
-        const f = generarRutina({ ...base, objetivo, futbol: 'manana', semilla: s });
-        for (const p of f.bloques.flatMap((b) => b.ejercicios)) {
-          expect(EJERCICIOS_POR_ID[p.ejercicioId]?.impactoPiernas).not.toBe('alto');
-        }
-      }
-    }
-  });
-
-  it('después de espalda limita el agarre y apenas incluye tracción', () => {
-    let traccion = 0;
-    let total = 0;
-    for (let s = 1; s <= 10; s++) {
-      const r = generarRutina({ ...base, objetivo: 'fuerza', diaGym: 'espalda-biceps', semilla: s });
-      for (const b of r.bloques.filter((x) => x.tipo === 'principal')) {
-        for (const p of b.ejercicios) {
-          const e = EJERCICIOS_POR_ID[p.ejercicioId];
-          expect(e?.agarre).not.toBe('alto');
-          total++;
-          if (e?.patron.startsWith('traccion')) traccion++;
-        }
-      }
-    }
-    expect(traccion / total).toBeLessThan(0.2);
-  });
-
-  it('respeta el equipo disponible', () => {
-    for (const dia of dias) {
-      for (const fut of futbol) {
-        const r = generarRutina({ ...base, diaGym: dia, futbol: fut, equipo: ['pesa rusa'] });
-        const eq = new Set<Equipo>(r.bloques.flatMap((b) => b.ejercicios.map((p) => EJERCICIOS_POR_ID[p.ejercicioId]!.equipo)));
-        expect(eq.has('mancuernas')).toBe(false);
-        expect(eq.has('balon medicinal')).toBe(false);
+        const r = generarRutina({ ...base, objetivo, sinSaltos: true, semilla: s });
+        for (const p of r.bloques.flatMap((b) => b.ejercicios)) expect(EJERCICIOS_POR_ID[p.ejercicioId]?.salto, p.ejercicioId).toBeFalsy();
       }
     }
   });
@@ -254,6 +273,44 @@ describe('generador', () => {
     const nueva = sustituirEjercicio(r, b.id, 0, base);
     const despues = EJERCICIOS_POR_ID[nueva.bloques.find((x) => x.id === b.id)!.ejercicios[0]!.ejercicioId]!;
     expect(despues.patron).toBe(antes.patron);
+  });
+});
+
+describe('planes', () => {
+  it('cada sesión de cada plan genera una rutina estable y dentro de tiempo', () => {
+    const opBase = { minutos: 20, objetivo: 'mixto' as Objetivo, nivel: 'avanzado' as Nivel, enfoque: 'cuerpo completo' as Enfoque, sinSaltos: false, equipo: ['pesa rusa' as const] };
+    for (const plan of PLANES) {
+      expect(plan.sesiones.length).toBe(plan.semanas * plan.diasPorSemana);
+      for (let i = 0; i < plan.sesiones.length; i++) {
+        const op = opcionesSesionPlan(plan, i, opBase);
+        const a = generarRutina(op);
+        const b = generarRutina(opcionesSesionPlan(plan, i, opBase));
+        expect(a.bloques.map((x) => x.ejercicios.map((p) => p.ejercicioId))).toEqual(b.bloques.map((x) => x.ejercicios.map((p) => p.ejercicioId)));
+        if (plan.sinSaltos) for (const p of a.bloques.flatMap((x) => x.ejercicios)) expect(EJERCICIOS_POR_ID[p.ejercicioId]?.salto).toBeFalsy();
+      }
+    }
+  });
+  it('la siguiente sesión avanza al completar', () => {
+    const plan = PLANES[0]!;
+    const ses = (i: number): SesionRegistrada => ({ fecha: i, rutinaId: 'x', rutinaNombre: 'x', objetivo: 'mixto', segundos: 600, completada: true, repsTotales: 0, segundosTension: 0, porEjercicio: {}, planId: plan.id, planSesion: i });
+    expect(siguienteSesion(plan, [])?.indice).toBe(0);
+    expect(siguienteSesion(plan, [ses(0), ses(1)])?.indice).toBe(2);
+    expect(siguienteSesion(plan, plan.sesiones.map((_, i) => ses(i)))).toBeNull();
+  });
+});
+
+describe('peso de la pesa y calorías', () => {
+  it('con varias pesas sugiere pesada para bisagra y ligera para press', () => {
+    const pesas = [8, 12, 16, 24];
+    expect(pesaSugerida(EJERCICIOS_POR_ID['swing-ruso']!, pesas)).toBe(24);
+    expect(pesaSugerida(EJERCICIOS_POR_ID['press-militar']!, pesas)).toBe(8);
+    expect(pesaSugerida(EJERCICIOS_POR_ID['remo-una-mano']!, pesas)).toBe(12);
+    expect(pesaSugerida(EJERCICIOS_POR_ID['press-militar']!, pesas, 6)).toBe(12);
+    expect(pesaSugerida(EJERCICIOS_POR_ID['press-militar']!, [16])).toBe(16);
+  });
+  it('kcal = MET × kg × horas', () => {
+    expect(kcalEstimadas('hiit', 1800, 70)).toBe(280);
+    expect(kcalEstimadas('movilidad', 600, 70)).toBe(29);
   });
 });
 
@@ -291,7 +348,7 @@ describe('progresión', () => {
   it('cuenta la racha de semanas', () => {
     const ahora = new Date(2026, 11, 10, 12).getTime(); // jueves
     const semana = 7 * 86_400_000;
-    const s = (t: number): SesionRegistrada => ({ fecha: t, rutinaId: 'x', rutinaNombre: 'x', objetivo: 'core', segundos: 600, completada: true, repsTotales: 10, segundosTension: 60, porEjercicio: {} });
+    const s = (t: number): SesionRegistrada => ({ fecha: t, rutinaId: 'x', rutinaNombre: 'x', objetivo: 'fuerza', segundos: 600, completada: true, repsTotales: 10, segundosTension: 60, porEjercicio: {} });
     expect(rachaSemanas([s(ahora), s(ahora - semana), s(ahora - 2 * semana)], ahora)).toBe(3);
     expect(rachaSemanas([s(ahora - semana), s(ahora - 3 * semana)], ahora)).toBe(1);
     expect(inicioSemana(ahora)).toBe(new Date(2026, 11, 7).getTime());
@@ -299,13 +356,13 @@ describe('progresión', () => {
 });
 
 describe('criterio de fuerza', () => {
-  it('los bloques de fuerza no usan ejercicios de aislamiento y empiezan por el patrón prioritario', async () => {
+  it('los bloques de fuerza no usan aislamiento e incluyen empuje o tracción en tren superior', async () => {
     const { AISLAMIENTO } = await import('../src/core/generador');
     for (let s = 1; s <= 10; s++) {
-      const r = generarRutina({ minutos: 25, objetivo: 'fuerza', nivel: 'intermedio', diaGym: 'piernas', futbol: 'no', equipo: ['pesa rusa', 'peso corporal'], semilla: s });
+      const r = generarRutina({ minutos: 25, objetivo: 'fuerza', nivel: 'intermedio', enfoque: 'tren superior', sinSaltos: false, equipo: ['pesa rusa'], semilla: s });
       const b = r.bloques.find((x) => x.titulo === 'Fuerza')!;
       for (const p of b.ejercicios) expect(AISLAMIENTO.has(p.ejercicioId), p.ejercicioId).toBe(false);
-      expect(b.ejercicios.some((p) => EJERCICIOS_POR_ID[p.ejercicioId]?.patron.startsWith('empuje'))).toBe(true);
+      expect(b.ejercicios.some((p) => /empuje|traccion/.test(EJERCICIOS_POR_ID[p.ejercicioId]?.patron ?? ''))).toBe(true);
     }
   });
 });

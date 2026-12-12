@@ -6,7 +6,6 @@ import type { Bloque, Formato, Objetivo, Prescripcion, Rutina } from '../../core
 import { EJERCICIOS, ejercicio } from '../../data/ejercicios';
 import { guardarRutina } from '../../db/acciones';
 import { db } from '../../db/db';
-import { equipoDisponible, useAjustes } from '../../store/ajustes';
 import { Dialogo, Encabezado, Icono } from '../components/comunes';
 import { minutosTexto, TXT_FORMATO, TXT_OBJETIVO } from '../formato';
 import { BotonAtras } from './RutinaDetalle';
@@ -15,7 +14,7 @@ const idLocal = () => `e${Math.random().toString(36).slice(2, 9)}`;
 
 function rutinaVacia(): Rutina {
   return {
-    id: 'nueva', nombre: 'Mi rutina', descripcion: '', objetivo: 'completo', nivel: 'intermedio', minutos: 20, etiquetas: ['mía'],
+    id: 'nueva', nombre: 'Mi rutina', descripcion: '', objetivo: 'mixto', nivel: 'intermedio', minutos: 20, etiquetas: ['mía'],
     bloques: [{ id: idLocal(), titulo: 'Bloque principal', tipo: 'principal', formato: 'circuito', rondas: 3, descansoRonda: 60, ejercicios: [] }],
   };
 }
@@ -33,7 +32,6 @@ function Paso({ valor, onCambio, min = 0, max = 999, paso = 1, sufijo, etiqueta 
 export default function Editor() {
   const { id = 'nueva' } = useParams();
   const navegar = useNavigate();
-  const ajustes = useAjustes();
   const [r, setR] = useState<Rutina | null>(id === 'nueva' ? rutinaVacia() : null);
   const [selector, setSelector] = useState<string | null>(null); // id del bloque al que se añade
   const [busqueda, setBusqueda] = useState('');
@@ -43,11 +41,10 @@ export default function Editor() {
     void db.rutinas.get(id).then((x) => setR(x ?? rutinaVacia()));
   }, [id]);
 
-  const equipo = equipoDisponible(ajustes);
   const candidatos = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    return EJERCICIOS.filter((e) => equipo.includes(e.equipo) && (!q || `${e.nombre} ${e.alterno}`.toLowerCase().includes(q)));
-  }, [busqueda, equipo]);
+    return EJERCICIOS.filter((e) => (!q || `${e.nombre} ${e.alterno}`.toLowerCase().includes(q)));
+  }, [busqueda]);
 
   if (!r) return <div className="pagina" />;
 

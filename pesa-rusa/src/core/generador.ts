@@ -1,139 +1,147 @@
 // Generador de rutinas. Criterio:
-// - Prioriza tren superior y core (el usuario juega fútbol y entrena pierna en el gym).
-// - Respeta lo que hizo hoy en el gym: no repite el patrón ya castigado.
-// - Filtra por impacto en piernas tras día de pierna o alrededor del fútbol, y por agarre tras espalda.
-// - Ajusta el tiempo total a los minutos pedidos subiendo o bajando rondas.
+// - Cada sesión tiene una zona (enfoque: pecho, piernas, cuerpo completo…) y un objetivo
+//   (fuerza, hipertrofia, HIIT, cardio, potencia, mixto, movilidad).
+// - Se priorizan ejercicios compuestos que trabajan la zona junto con otros grupos.
+// - "Sin saltos" filtra todo lo que tenga impacto de salto (departamento, rodillas).
+// - Ajusta el tiempo total a los minutos pedidos subiendo o bajando rondas y descansos.
 import { EJERCICIOS, ejercicio } from '../data/ejercicios';
 import { barajar, crearAzar, elegirPonderado, type Azar } from './azar';
 import { compilarRutina, duracionBloque, duracionPasos, duracionRep, OPCIONES_COMPILAR } from './compilar';
-import { descansoBase, NIVEL_MAX, prescribir } from './progreso';
-import type { Bloque, Ejercicio, Impacto, Nivel, Objetivo, OpcionesGenerador, Patron, Prescripcion, Rutina } from './types';
+import { descansoBase, GRUPOS_ENFOQUE, NIVEL_MAX, prescribir } from './progreso';
+import type { Bloque, Ejercicio, Enfoque, GrupoMuscular, Nivel, Objetivo, OpcionesGenerador, Patron, Prescripcion, Rutina } from './types';
 
-const ORDEN_IMPACTO: Record<Impacto, number> = { bajo: 0, medio: 1, alto: 2 };
 const ORDEN_NIVEL: Record<Nivel, number> = { basico: 0, intermedio: 1, avanzado: 2 };
 
 export const NOMBRE_OBJETIVO: Record<Objetivo, string> = {
   fuerza: 'Fuerza',
   hipertrofia: 'Hipertrofia',
+  hiit: 'HIIT',
+  cardio: 'Cardio',
   potencia: 'Potencia',
-  acondicionamiento: 'Acondicionamiento',
-  core: 'Core',
+  mixto: 'Fuerza + HIIT',
   movilidad: 'Movilidad',
-  completo: 'Completo',
 };
 
-const PESO_PATRON_BASE: Record<Patron, number> = {
-  'empuje vertical': 3,
-  'traccion horizontal': 3,
-  'empuje horizontal': 2,
-  'traccion vertical': 1.5,
-  'rotacion/antirrotacion': 3,
-  carga: 2.5,
-  bisagra: 2,
-  balistico: 2.5,
-  sentadilla: 1,
-  movilidad: 0.5,
+export const NOMBRE_ENFOQUE: Record<Enfoque, string> = {
+  'cuerpo completo': 'Cuerpo completo',
+  'tren superior': 'Tren superior',
+  'tren inferior': 'Tren inferior',
+  pecho: 'Pecho',
+  espalda: 'Espalda',
+  hombros: 'Hombros',
+  brazos: 'Brazos',
+  piernas: 'Piernas',
+  gluteos: 'Glúteos',
+  core: 'Abdomen y core',
 };
+
+const DESCRIPCION: Record<Objetivo, string> = {
+  fuerza: 'Series pesadas de ejercicios compuestos con descanso completo. Calidad antes que velocidad.',
+  hipertrofia: 'Superseries con tiempo bajo tensión para construir músculo.',
+  hiit: 'Intervalos intensos con descansos cortos: pulsaciones arriba y mucha quema.',
+  cardio: 'Trabajo continuo a ritmo sostenido para el corazón, con poco impacto.',
+  potencia: 'Balísticos explosivos cada minuto: cadera rápida y técnica limpia.',
+  mixto: 'Primero fuerza con compuestos y luego un bloque de HIIT para terminar.',
+  movilidad: 'Movilidad y estiramientos suaves para moverte mejor.',
+};
+
+const SUPERIOR: GrupoMuscular[] = ['pecho', 'espalda', 'hombros', 'biceps', 'triceps', 'antebrazo'];
+const INFERIOR: GrupoMuscular[] = ['cuadriceps', 'isquios', 'gluteos', 'pantorrillas', 'aductores'];
+const CORE: GrupoMuscular[] = ['core', 'oblicuos'];
+
+/** Ejercicios de aislamiento: sí en hipertrofia y en brazos/hombros, no como base de un bloque de fuerza. */
+export const AISLAMIENTO = new Set([
+  'curl-pesa', 'curl-martillo-pesa', 'curl-bottoms-up', 'extension-triceps', 'rompecraneos',
+  'apertura-suelo', 'elevacion-frontal-pesa', 'pajaro-pesa',
+  'triceps-tumbado-pesa', 'encogimiento-pesa', 'gemelos-pesa',
+]);
 
 /** Ejercicios explosivos que no son "balísticos" de cadera pero sirven para potencia. */
-const EXPLOSIVOS = new Set(['push-press', 'jerk', 'thruster', 'pase-pecho', 'lanzamiento-rotacional', 'lanzamiento-cabeza', 'slam', 'wall-ball']);
+const EXPLOSIVOS = new Set(['push-press', 'jerk', 'thruster', 'sentadilla-salto', 'long-cycle', 'sentadilla-press-copa']);
 
-/** Ejercicios de aislamiento (brazos/hombro): sí en hipertrofia, no como base de un bloque de fuerza. */
-export const AISLAMIENTO = new Set([
-  'curl-pesa', 'curl-martillo-pesa', 'curl-bottoms-up', 'curl-mancuernas', 'extension-triceps', 'rompecraneos',
-  'elevacion-lateral', 'pajaro', 'patada-triceps', 'apertura-suelo',
-]);
-const compuesto = (e: Ejercicio) => e.patron !== 'balistico' && !AISLAMIENTO.has(e.id);
+const grupos = (e: Ejercicio): GrupoMuscular[] => [e.principal, ...e.secundarios];
 
-export interface Contexto {
-  limiteImpacto: Impacto;
-  limiteAgarre: Impacto;
-  pesos: Record<Patron, number>;
-  notas: string[];
+/** Cuántas regiones (superior, inferior, core) toca un ejercicio. */
+function regiones(e: Ejercicio): number {
+  const g = grupos(e);
+  if (e.principal === 'cuerpo completo') return 3;
+  return [SUPERIOR, INFERIOR, CORE].filter((r) => g.some((x) => r.includes(x))).length;
 }
 
-/** Traduce la situación del día (gym, fútbol) a límites y prioridades. */
-export function contextoDelDia(op: Pick<OpcionesGenerador, 'diaGym' | 'futbol'>): Contexto {
-  const pesos = { ...PESO_PATRON_BASE };
-  const notas: string[] = [];
-  let limiteImpacto: Impacto = 'alto';
-  let limiteAgarre: Impacto = 'alto';
-  const mult = (pats: Patron[], f: number) => pats.forEach((p) => (pesos[p] *= f));
-
-  switch (op.diaGym) {
-    case 'pecho-hombros':
-      mult(['empuje vertical', 'empuje horizontal'], 0.1);
-      mult(['traccion horizontal', 'traccion vertical', 'bisagra'], 1.3);
-      notas.push('Hoy ya empujaste en el gym: casi sin press, foco en tracción, bisagra y core.');
-      break;
-    case 'espalda-biceps':
-      mult(['traccion horizontal', 'traccion vertical'], 0.1);
-      mult(['empuje vertical', 'empuje horizontal'], 1.4);
-      limiteAgarre = 'medio';
-      notas.push('Espalda y bíceps ya trabajados: foco en empuje y core, y poco agarre (nada de snatch ni swings largos).');
-      break;
-    case 'piernas':
-      limiteImpacto = 'bajo';
-      mult(['bisagra'], 0.3);
-      mult(['balistico'], 0.1);
-      mult(['empuje vertical', 'empuje horizontal', 'traccion horizontal', 'rotacion/antirrotacion'], 1.2);
-      notas.push('Día de pierna: solo ejercicios de bajo impacto en piernas; tren superior y core.');
-      break;
-    case 'ninguno':
-      break;
+/**
+ * Qué tanto sirve un ejercicio para la zona pedida (0 = nada).
+ * Principal en la zona: 3; cada secundario en la zona: +1; compuesto que suma otras zonas: +0.5…1.5.
+ */
+export function relevancia(e: Ejercicio, enfoque: Enfoque): number {
+  if (enfoque === 'cuerpo completo') {
+    const r = regiones(e);
+    return (e.principal === 'cuerpo completo' ? 3 : 0) + r * 1.2 + (e.secundarios.length >= 3 ? 0.5 : 0);
   }
-  if (op.futbol === 'manana') {
-    if (ORDEN_IMPACTO[limiteImpacto] > ORDEN_IMPACTO.medio) limiteImpacto = 'medio';
-    mult(['sentadilla'], 0.3);
-    mult(['balistico'], 0.6);
-    notas.push('Mañana hay fútbol: sin ejercicios de alto impacto en piernas y volumen de pierna reducido.');
-  } else if (op.futbol === 'hoy-o-ayer') {
-    if (ORDEN_IMPACTO[limiteImpacto] > ORDEN_IMPACTO.medio) limiteImpacto = 'medio';
-    mult(['sentadilla'], 0.2);
-    mult(['balistico', 'bisagra'], 0.6);
-    notas.push('Jugaste fútbol hace poco: piernas en modo recuperación, prioridad a tren superior y core.');
-  }
-  return { limiteImpacto, limiteAgarre, pesos, notas };
+  const zona = GRUPOS_ENFOQUE[enfoque];
+  let p = zona.includes(e.principal) ? 3 : 0;
+  const sec = e.secundarios.filter((g) => zona.includes(g)).length;
+  p += Math.min(2, sec);
+  if (e.principal === 'cuerpo completo' && sec > 0) p += 1;
+  if (p > 0 && regiones(e) >= 2) p += 0.5 * (regiones(e) - 1);
+  return p;
 }
 
-export function filtrarDisponibles(op: OpcionesGenerador, ctx: Contexto): Ejercicio[] {
+const esCompuesto = (e: Ejercicio) => !AISLAMIENTO.has(e.id) && e.patron !== 'movilidad' && e.principal !== 'cardio';
+
+export function filtrarDisponibles(op: OpcionesGenerador): Ejercicio[] {
   const excl = new Set(op.excluidos ?? []);
   return EJERCICIOS.filter(
-    (e) =>
-      op.equipo.includes(e.equipo) &&
-      ORDEN_NIVEL[e.nivel] <= ORDEN_NIVEL[op.nivel] &&
-      ORDEN_IMPACTO[e.impactoPiernas] <= ORDEN_IMPACTO[ctx.limiteImpacto] &&
-      ORDEN_IMPACTO[e.agarre] <= ORDEN_IMPACTO[ctx.limiteAgarre] &&
-      !excl.has(e.id),
+    (e) => op.equipo.includes(e.equipo) && ORDEN_NIVEL[e.nivel] <= ORDEN_NIVEL[op.nivel] && !(op.sinSaltos && e.salto) && !excl.has(e.id),
   );
 }
 
 class Selector {
   private usados = new Set<string>();
+  private patrones = new Map<Patron, number>();
   constructor(
     private pool: Ejercicio[],
-    private ctx: Contexto,
     private op: OpcionesGenerador,
     private azar: Azar,
   ) {}
 
   private pesoNivel(e: Ejercicio): number {
     const d = ORDEN_NIVEL[this.op.nivel] - ORDEN_NIVEL[e.nivel];
-    return d === 0 ? 1.2 : d === 1 ? 0.8 : 0.4;
+    return d === 0 ? 1.2 : d === 1 ? 0.85 : 0.45;
   }
 
-  marcar(id: string) {
-    this.usados.add(id);
-  }
-
-  /** Elige un ejercicio que cumpla `filtro`, ponderado por patrón y nivel. */
-  elegir(filtro: (e: Ejercicio) => boolean, permitirRepetir = false): Ejercicio | undefined {
-    const cand = this.pool.filter((e) => filtro(e) && (permitirRepetir || !this.usados.has(e.id)));
-    const e = elegirPonderado(cand, (x) => this.ctx.pesos[x.patron] * this.pesoNivel(x) * (0.6 + this.azar()), this.azar);
+  /**
+   * Elige un ejercicio que cumpla `filtro`. Pondera por relevancia para la zona, nivel y variedad de patrón.
+   * `minRelevancia` > 0 exige que trabaje la zona; si no hay ninguno, se relaja.
+   */
+  elegir(filtro: (e: Ejercicio) => boolean, minRelevancia = 0, extraPeso: (e: Ejercicio) => number = () => 1): Ejercicio | undefined {
+    const base = this.pool.filter((e) => filtro(e) && !this.usados.has(e.id));
+    let cand = base.filter((e) => relevancia(e, this.op.enfoque) >= minRelevancia);
+    if (cand.length === 0) cand = base;
+    const e = elegirPonderado(
+      cand,
+      (x) =>
+        (0.4 + relevancia(x, this.op.enfoque)) *
+        this.pesoNivel(x) *
+        extraPeso(x) *
+        Math.pow(0.45, this.patrones.get(x.patron) ?? 0) *
+        (0.6 + this.azar()),
+      this.azar,
+    );
     if (!e) return undefined;
     const final = this.subirVariante(e);
     this.usados.add(final.id);
+    this.patrones.set(final.patron, (this.patrones.get(final.patron) ?? 0) + 1);
     return final;
+  }
+
+  varios(n: number, filtro: (e: Ejercicio) => boolean, minRelevancia = 0, extraPeso?: (e: Ejercicio) => number): Ejercicio[] {
+    const res: Ejercicio[] = [];
+    for (let i = 0; i < n; i++) {
+      const e = this.elegir(filtro, minRelevancia, extraPeso);
+      if (!e) break;
+      res.push(e);
+    }
+    return res;
   }
 
   /** Si el ejercicio está al tope de su escalera, usa su progresión (si está disponible). */
@@ -142,43 +150,6 @@ class Selector {
     if (nivel < NIVEL_MAX || !e.progresion) return e;
     const sig = this.pool.find((x) => x.id === e.progresion);
     return sig && !this.usados.has(sig.id) ? sig : e;
-  }
-
-  /**
-   * Elige `n` ejercicios recorriendo los patrones.
-   * - prioridad = true (fuerza, hipertrofia): los patrones más importantes del día van primero, con un
-   *   pequeño desempate al azar. Garantiza press/remo cuando tocan.
-   * - prioridad = false: orden por sorteo ponderado (más variedad, para circuitos y cardio).
-   */
-  porPatrones(patrones: Patron[], n: number, extra: (e: Ejercicio) => boolean = () => true, prioridad = false): Ejercicio[] {
-    const restantes = patrones.filter((p) => this.ctx.pesos[p] > 0.05);
-    const orden: Patron[] = [];
-    if (prioridad) {
-      const clave = new Map(restantes.map((p, i) => [p, this.ctx.pesos[p] * (1 + 0.25 * this.azar()) - i * 0.01]));
-      orden.push(...[...restantes].sort((a, b) => (clave.get(b) ?? 0) - (clave.get(a) ?? 0)));
-      restantes.length = 0;
-    }
-    while (restantes.length > 0) {
-      const p = elegirPonderado(restantes, (x) => this.ctx.pesos[x], this.azar);
-      if (!p) break;
-      orden.push(p);
-      restantes.splice(restantes.indexOf(p), 1);
-    }
-    const res: Ejercicio[] = [];
-    for (let vuelta = 0; vuelta < 3 && res.length < n; vuelta++) {
-      for (const p of orden) {
-        if (res.length >= n) break;
-        const e = this.elegir((x) => x.patron === p && x.patron !== 'movilidad' && extra(x));
-        if (e) res.push(e);
-      }
-    }
-    // Relleno con cualquier ejercicio no-movilidad.
-    while (res.length < n) {
-      const e = this.elegir((x) => x.patron !== 'movilidad' && extra(x)) ?? this.elegir((x) => x.patron !== 'movilidad');
-      if (!e) break;
-      res.push(e);
-    }
-    return res;
   }
 }
 
@@ -193,30 +164,32 @@ function multDescanso(nivel: Nivel): number {
   return nivel === 'basico' ? 1.2 : nivel === 'avanzado' ? 0.85 : 1;
 }
 
+/** Intervalo por tiempo con un ejercicio cualquiera (en los de reps se hacen reps de calidad todo el intervalo). */
+function intervalo(e: Ejercicio, trabajo: number, pausa: number): Prescripcion {
+  const tempo = e.modo === 'reps' ? e.tempo : ([1, 0, 1, 0] as const);
+  return {
+    ejercicioId: e.id, cantidad: trabajo, modo: 'tiempo', tempo, isometrico: 0, descanso: pausa,
+    nota: e.modo === 'reps' ? 'Reps de calidad durante todo el intervalo.' : undefined,
+  };
+}
+
+const pareja = (nivel: Nivel, cardio = false): [number, number] =>
+  cardio
+    ? nivel === 'basico' ? [40, 20] : nivel === 'intermedio' ? [50, 15] : [60, 15]
+    : nivel === 'basico' ? [30, 30] : nivel === 'intermedio' ? [40, 20] : [45, 15];
+
 // ───────────── Bloques ─────────────
 
-function bloqueCalentamiento(sel: Selector, seg: number, enfoque: Patron[]): Bloque | null {
+function bloqueCalentamiento(sel: Selector, seg: number): Bloque | null {
   if (seg < 50) return null;
   const n = Math.max(2, Math.min(5, Math.round(seg / 45)));
   const ejs: Ejercicio[] = [];
-  // Primero movilidad general, luego activación del patrón principal.
   const mov = sel.elegir((e) => !!e.calentamiento && e.patron === 'movilidad');
   if (mov) ejs.push(mov);
-  const act = sel.elegir((e) => !!e.calentamiento && enfoque.includes(e.patron));
-  if (act) ejs.push(act);
-  while (ejs.length < n) {
-    const e = sel.elegir((x) => !!x.calentamiento);
-    if (!e) break;
-    ejs.push(e);
-  }
+  ejs.push(...sel.varios(n - ejs.length, (x) => !!x.calentamiento, 1));
   if (ejs.length === 0) return null;
   return {
-    id: idBloque(),
-    titulo: 'Calentamiento',
-    tipo: 'calentamiento',
-    formato: 'circuito',
-    rondas: 1,
-    descansoRonda: 0,
+    id: idBloque(), titulo: 'Calentamiento', tipo: 'calentamiento', formato: 'circuito', rondas: 1, descansoRonda: 0,
     ejercicios: ejs.map((e) => {
       const p = prescribir(e, 'movilidad', 0, 5);
       return { ...p, cantidad: p.modo === 'tiempo' ? Math.min(p.cantidad, 40) : Math.min(p.cantidad, 10), isometrico: 0 };
@@ -227,48 +200,67 @@ function bloqueCalentamiento(sel: Selector, seg: number, enfoque: Patron[]): Blo
 function bloqueEnfriamiento(sel: Selector, seg: number): Bloque | null {
   if (seg < 40) return null;
   const n = Math.max(1, Math.min(4, Math.round(seg / 40)));
-  const ejs: Ejercicio[] = [];
-  for (let i = 0; i < n; i++) {
-    const e = sel.elegir((x) => !!x.enfriamiento);
-    if (!e) break;
-    ejs.push(e);
-  }
+  const ejs = sel.varios(n, (x) => !!x.enfriamiento);
   if (ejs.length === 0) return null;
   return {
-    id: idBloque(),
-    titulo: 'Vuelta a la calma',
-    tipo: 'enfriamiento',
-    formato: 'circuito',
-    rondas: 1,
-    descansoRonda: 0,
+    id: idBloque(), titulo: 'Vuelta a la calma', tipo: 'enfriamiento', formato: 'circuito', rondas: 1, descansoRonda: 0,
     ejercicios: ejs.map((e) => ({ ...prescribir(e, 'movilidad', 0, 5), isometrico: 0 })),
   };
+}
+
+function bloqueFuerza(sel: Selector, op: OpcionesGenerador, n: number, titulo: string, formato: 'series' | 'circuito'): Bloque {
+  const md = multDescanso(op.nivel);
+  const d = (s: number) => Math.round((s * md) / 5) * 5;
+  const aislar = op.enfoque === 'brazos' || op.enfoque === 'hombros';
+  // Primero los compuestos grandes, luego (en brazos/hombros) algo de aislamiento.
+  const ejs = sel.varios(n, (e) => esCompuesto(e) && e.patron !== 'balistico' && !e.salto && e.principal !== 'cardio', 2.5, (e) => (regiones(e) >= 2 ? 1.4 : 1));
+  if (aislar && ejs.length > 1) {
+    const iso = sel.elegir((e) => AISLAMIENTO.has(e.id), 3);
+    if (iso) ejs[ejs.length - 1] = iso;
+  }
+  return {
+    id: idBloque(), titulo, tipo: 'principal', formato, rondas: 3, descansoRonda: d(formato === 'series' ? 60 : 75),
+    ejercicios: ejs.map((e) => pres(e, op, 'fuerza', formato === 'series' ? d(descansoBase('fuerza')) : d(20))),
+  };
+}
+
+function bloqueHiit(sel: Selector, op: OpcionesGenerador, seg: number, azar: Azar, titulo?: string): Bloque[] {
+  const metabolico = (e: Ejercicio) => !!e.metabolico || e.patron === 'balistico';
+  // Tabata: 20/10 × 8, dos ejercicios alternados. Un bloque cada ~4,5 min.
+  if (!titulo && op.nivel !== 'basico' && seg >= 300 && azar() < 0.35) {
+    const nTabatas = Math.max(1, Math.min(4, Math.round(seg / 330)));
+    return Array.from({ length: nTabatas }, (_, i) => {
+      const ejs = sel.varios(2, metabolico, 1);
+      return {
+        id: idBloque(), titulo: nTabatas > 1 ? `Tabata ${i + 1}` : 'Tabata', tipo: 'principal' as const, formato: 'intervalos' as const,
+        rondas: 4, descansoRonda: 0,
+        ejercicios: ejs.map((e) => intervalo(e, 20, 10)),
+      };
+    });
+  }
+  const [trabajo, pausa] = pareja(op.nivel);
+  const n = Math.max(3, Math.min(6, Math.round(seg / 200) + 2));
+  // Mezcla: ejercicios que trabajan la zona + metabólicos que suben pulsaciones.
+  const zona = sel.varios(Math.ceil(n / 2), (e) => metabolico(e) || esCompuesto(e), 2);
+  const met = sel.varios(n - zona.length, metabolico, 0, (e) => (regiones(e) >= 2 ? 1.5 : 1));
+  const ejs = barajar([...zona, ...met], azar);
+  return [{
+    id: idBloque(), titulo: titulo ?? `HIIT ${trabajo}/${pausa}`, tipo: 'principal', formato: 'intervalos', rondas: 3, descansoRonda: 60,
+    ejercicios: ejs.map((e) => intervalo(e, trabajo, pausa)),
+  }];
 }
 
 function bloquesPrincipales(sel: Selector, op: OpcionesGenerador, seg: number, azar: Azar): Bloque[] {
   const md = multDescanso(op.nivel);
   const d = (s: number) => Math.round((s * md) / 5) * 5;
-  const SUPERIOR: Patron[] = ['empuje vertical', 'traccion horizontal', 'empuje horizontal', 'traccion vertical'];
-  const TODOS: Patron[] = [...SUPERIOR, 'bisagra', 'rotacion/antirrotacion', 'carga', 'sentadilla', 'balistico'];
 
   switch (op.objetivo) {
-    case 'fuerza': {
-      const n = Math.max(1, Math.min(5, Math.round(seg / 260)));
-      const ejs = sel.porPatrones(['empuje vertical', 'traccion horizontal', 'bisagra', 'empuje horizontal', 'carga', 'rotacion/antirrotacion', 'sentadilla'], n, compuesto, true);
-      return [{
-        id: idBloque(), titulo: 'Fuerza', tipo: 'principal', formato: 'series', rondas: 3, descansoRonda: d(60),
-        ejercicios: ejs.map((e) => pres(e, op, 'fuerza', d(descansoBase('fuerza')))),
-      }];
-    }
+    case 'fuerza':
+      return [bloqueFuerza(sel, op, Math.max(1, Math.min(5, Math.round(seg / 260))), 'Fuerza', 'series')];
     case 'hipertrofia': {
       const pares = Math.max(1, Math.min(3, Math.round(seg / 380)));
-      const plantillas: Patron[][] = [
-        ['empuje vertical', 'traccion horizontal'],
-        ['empuje horizontal', 'traccion vertical'],
-        ['bisagra', 'rotacion/antirrotacion'],
-      ];
-      return barajar(plantillas, azar).slice(0, pares).map((pats, i) => {
-        const ejs = sel.porPatrones(pats, 2, (e) => e.patron !== 'balistico', true);
+      return Array.from({ length: pares }, (_, i) => {
+        const ejs = sel.varios(2, (e) => e.patron !== 'balistico' && e.patron !== 'movilidad' && e.principal !== 'cardio', 3);
         return {
           id: idBloque(), titulo: `Superserie ${String.fromCharCode(65 + i)}`, tipo: 'principal' as const, formato: 'circuito' as const,
           rondas: 3, descansoRonda: d(60),
@@ -276,22 +268,30 @@ function bloquesPrincipales(sel: Selector, op: OpcionesGenerador, seg: number, a
         };
       });
     }
+    case 'hiit':
+      return bloqueHiit(sel, op, seg, azar);
+    case 'cardio': {
+      const sinImpacto = (e: Ejercicio) => (!!e.metabolico || e.patron === 'balistico') && e.impactoPiernas !== 'alto';
+      const n = Math.max(4, Math.min(6, Math.round(seg / 240) + 3));
+      const ejs = sel.varios(n, sinImpacto, 0, (e) => (e.principal === 'cardio' || e.principal === 'cuerpo completo' ? 1.6 : 1));
+      if (azar() < 0.3 && seg >= 480) {
+        return [{
+          id: idBloque(), titulo: 'AMRAP cardio', tipo: 'principal', formato: 'amrap', rondas: 1, descansoRonda: 0, ventana: Math.round(seg / 60) * 60,
+          ejercicios: ejs.map((e) => ({ ...pres(e, op, 'cardio', 0), isometrico: 0 })),
+        }];
+      }
+      const [trabajo, pausa] = pareja(op.nivel, true);
+      return [{
+        id: idBloque(), titulo: `Cardio ${trabajo}/${pausa}`, tipo: 'principal', formato: 'intervalos', rondas: 3, descansoRonda: 45,
+        ejercicios: ejs.map((e) => intervalo(e, trabajo, pausa)),
+      }];
+    }
     case 'potencia': {
       const n = seg >= 600 ? 3 : 2;
-      const ejs: Ejercicio[] = [];
-      for (let i = 0; i < n; i++) {
-        const e = sel.elegir((x) => x.patron === 'balistico' || EXPLOSIVOS.has(x.id));
-        if (e) ejs.push(e);
-      }
-      if (ejs.length === 0) ejs.push(...sel.porPatrones(SUPERIOR, n));
+      let ejs = sel.varios(n, (x) => x.patron === 'balistico' || EXPLOSIVOS.has(x.id), 1);
+      if (ejs.length === 0) ejs = sel.varios(n, esCompuesto, 2);
       // Más de ~18 min de EMOM degrada la calidad: en sesiones largas, se añade fuerza complementaria.
-      const extra: Bloque[] = seg > 1080
-        ? [{
-            id: idBloque(), titulo: 'Fuerza complementaria', tipo: 'principal', formato: 'series', rondas: 3, descansoRonda: d(60),
-            ejercicios: sel.porPatrones(['empuje vertical', 'traccion horizontal', 'rotacion/antirrotacion', 'carga'], seg > 2100 ? 3 : 2, compuesto, true)
-              .map((e) => pres(e, op, 'fuerza', d(descansoBase('fuerza')))),
-          }]
-        : [];
+      const extra: Bloque[] = seg > 1080 ? [bloqueFuerza(sel, op, seg > 2100 ? 3 : 2, 'Fuerza complementaria', 'series')] : [];
       return [{
         id: idBloque(), titulo: 'EMOM de potencia', tipo: 'principal', formato: 'emom', rondas: 3, descansoRonda: 0, ventana: 60,
         ejercicios: ejs.map((e) => {
@@ -304,73 +304,32 @@ function bloquesPrincipales(sel: Selector, op: OpcionesGenerador, seg: number, a
         }),
       }, ...extra];
     }
-    case 'acondicionamiento': {
-      const amrap = azar() < 0.3 && seg >= 480;
-      const n = Math.max(3, Math.min(5, Math.round(seg / 240) + 2));
-      const ejs = sel.porPatrones(['balistico', 'empuje horizontal', 'rotacion/antirrotacion', 'traccion horizontal', 'carga', 'empuje vertical', 'sentadilla'], n);
-      if (amrap) {
-        return [{
-          id: idBloque(), titulo: 'AMRAP', tipo: 'principal', formato: 'amrap', rondas: 1, descansoRonda: 0, ventana: Math.round(seg / 60) * 60,
-          ejercicios: ejs.map((e) => ({ ...pres(e, op, 'acondicionamiento', 0), isometrico: 0 })),
-        }];
-      }
-      const [trabajo, pausa] = op.nivel === 'basico' ? [30, 30] : op.nivel === 'intermedio' ? [40, 20] : [45, 15];
-      return [{
-        id: idBloque(), titulo: `Intervalos ${trabajo}/${pausa}`, tipo: 'principal', formato: 'intervalos', rondas: 3, descansoRonda: 60,
-        ejercicios: ejs.map((e) => {
-          const ej = ejercicio(e.id);
-          const tempo = ej && ej.modo === 'reps' ? ej.tempo : ([1, 0, 1, 0] as const);
-          return { ejercicioId: e.id, cantidad: trabajo, modo: 'tiempo' as const, tempo, isometrico: 0, descanso: pausa, nota: e.modo === 'reps' ? 'Reps de calidad durante todo el intervalo.' : undefined };
-        }),
-      }];
-    }
-    case 'core': {
-      const n = Math.max(3, Math.min(5, Math.round(seg / 150)));
-      const ejs = sel.porPatrones(['rotacion/antirrotacion', 'carga'], n, (e) => e.patron === 'rotacion/antirrotacion' || e.patron === 'carga');
-      return [{
-        id: idBloque(), titulo: 'Circuito de core', tipo: 'principal', formato: 'circuito', rondas: 3, descansoRonda: d(45),
-        ejercicios: ejs.map((e) => pres(e, op, 'core', d(15))),
-      }];
+    case 'mixto': {
+      const fuerza = bloqueFuerza(sel, op, seg >= 900 ? 3 : 2, 'Bloque A · Fuerza', 'circuito');
+      const hiit = bloqueHiit(sel, op, seg * 0.4, azar, 'Bloque B · HIIT');
+      hiit.forEach((b) => (b.rondas = 2));
+      return [fuerza, ...hiit];
     }
     case 'movilidad': {
       const n = Math.max(3, Math.min(8, Math.round(seg / 50)));
-      const ejs: Ejercicio[] = [];
-      for (let i = 0; i < n; i++) {
-        const e = sel.elegir((x) => x.patron === 'movilidad' || !!x.enfriamiento || (!!x.calentamiento && x.impactoPiernas === 'bajo'));
-        if (e) ejs.push(e);
-      }
+      const ejs = sel.varios(n, (x) => x.patron === 'movilidad' || !!x.enfriamiento || (!!x.calentamiento && x.impactoPiernas === 'bajo'));
       return [{
         id: idBloque(), titulo: 'Movilidad', tipo: 'principal', formato: 'circuito', rondas: 1, descansoRonda: 15,
         ejercicios: ejs.map((e) => ({ ...prescribir(e, 'movilidad', 0, 5), isometrico: 0 })),
       }];
     }
-    case 'completo': {
-      const nF = seg >= 900 ? 3 : 2;
-      const fuerza = sel.porPatrones(['empuje vertical', 'traccion horizontal', 'bisagra', 'empuje horizontal', 'sentadilla'], nF, compuesto, true);
-      const met = sel.porPatrones(['balistico', 'rotacion/antirrotacion', 'carga', ...TODOS], 3);
-      return [
-        {
-          id: idBloque(), titulo: 'Bloque A · Fuerza', tipo: 'principal', formato: 'circuito', rondas: 3, descansoRonda: d(75),
-          ejercicios: fuerza.map((e) => pres(e, op, 'fuerza', d(20))),
-        },
-        {
-          id: idBloque(), titulo: 'Bloque B · Metabólico', tipo: 'principal', formato: 'intervalos', rondas: 2, descansoRonda: 45,
-          ejercicios: met.map((e) => ({ ejercicioId: e.id, cantidad: op.nivel === 'basico' ? 30 : 40, modo: 'tiempo' as const, tempo: e.tempo, isometrico: 0, descanso: op.nivel === 'basico' ? 30 : 20 })),
-        },
-      ];
-    }
   }
 }
 
-function finalizador(sel: Selector, op: OpcionesGenerador, ctx: Contexto): Bloque | null {
-  // Un finalizador corto: carga o core, nunca de alto impacto en piernas.
-  const e1 = sel.elegir((e) => e.patron === 'carga') ?? sel.elegir((e) => e.patron === 'rotacion/antirrotacion');
-  const e2 = sel.elegir((e) => e.patron === 'rotacion/antirrotacion' || (e.patron === 'balistico' && ctx.pesos.balistico > 1));
+function finalizador(sel: Selector, op: OpcionesGenerador): Bloque | null {
+  // Finalizador corto: uno metabólico y uno de core (o de la zona si la zona es core).
+  const e1 = sel.elegir((e) => !!e.metabolico && !e.salto, 1);
+  const e2 = sel.elegir((e) => e.patron === 'rotacion/antirrotacion' || e.patron === 'carga');
   const ejs = [e1, e2].filter((x): x is Ejercicio => !!x);
   if (ejs.length === 0) return null;
   return {
-    id: idBloque(), titulo: 'Finalizador', tipo: 'finalizador', formato: 'circuito', rondas: 2, descansoRonda: 30,
-    ejercicios: ejs.map((e) => ({ ...pres(e, op, 'core', 15), isometrico: 0 })),
+    id: idBloque(), titulo: 'Finalizador', tipo: 'finalizador', formato: 'intervalos', rondas: 2, descansoRonda: 30,
+    ejercicios: ejs.map((e) => intervalo(e, op.nivel === 'basico' ? 30 : 40, 15)),
   };
 }
 
@@ -463,76 +422,74 @@ function ajustarATiempo(r: Rutina, objetivoSeg: number): void {
 
 export function generarRutina(entrada: OpcionesGenerador): Rutina {
   const op: OpcionesGenerador = { ...entrada, minutos: Math.max(5, Math.min(60, Math.round(entrada.minutos))) };
-  if (!op.equipo.includes('peso corporal')) op.equipo = [...op.equipo, 'peso corporal'];
   const azar = crearAzar(op.semilla);
-  const ctx = contextoDelDia(op);
-  let pool = filtrarDisponibles(op, ctx);
-  if (pool.length < 6) pool = EJERCICIOS.filter((e) => e.equipo === 'peso corporal' && e.impactoPiernas === 'bajo');
-  const sel = new Selector(pool, ctx, op, azar);
+  let pool = filtrarDisponibles(op);
+  if (pool.length < 6) pool = EJERCICIOS.filter((e) => e.nivel === 'basico' && !e.salto);
+  const sel = new Selector(pool, op, azar);
   const objetivoSeg = op.minutos * 60;
 
   const esMovilidad = op.objetivo === 'movilidad';
   const segCal = esMovilidad || op.minutos < 8 ? 0 : Math.min(360, Math.max(60, Math.round(objetivoSeg * 0.15)));
   const segEnf = esMovilidad || op.minutos < 12 ? 0 : Math.min(300, Math.max(60, Math.round(objetivoSeg * 0.1)));
-  const conFinal = !esMovilidad && op.objetivo !== 'core' && op.minutos >= 20;
+  const conFinal = ['fuerza', 'hipertrofia', 'potencia'].includes(op.objetivo) && op.minutos >= 20;
   const segPrincipal = objetivoSeg - segCal - segEnf;
 
+  const cal = bloqueCalentamiento(sel, segCal);
   const principales = bloquesPrincipales(sel, op, conFinal ? segPrincipal * 0.82 : segPrincipal, azar);
-  const enfoque = [...new Set(principales.flatMap((b) => b.ejercicios.map((p) => ejercicio(p.ejercicioId)?.patron)).filter((x): x is Patron => !!x))];
 
   const bloques: Bloque[] = [];
-  const cal = bloqueCalentamiento(sel, segCal, enfoque);
   if (cal) bloques.push(cal);
   bloques.push(...principales.filter((b) => b.ejercicios.length > 0));
   if (conFinal) {
-    const f = finalizador(sel, op, ctx);
+    const f = finalizador(sel, op);
     if (f) bloques.push(f);
   }
   const enf = bloqueEnfriamiento(sel, segEnf);
   if (enf) bloques.push(enf);
 
   // Garantía: nunca una rutina vacía.
-  if (!bloques.some((b) => b.ejercicios.length > 0)) {
+  if (!bloques.some((b) => b.tipo === 'principal' && b.ejercicios.length > 0)) {
     const plancha = ejercicio('plancha');
-    if (plancha) bloques.push({ id: idBloque(), titulo: 'Core', tipo: 'principal', formato: 'circuito', rondas: 3, descansoRonda: 30, ejercicios: [prescribir(plancha, 'core')] });
+    if (plancha) bloques.push({ id: idBloque(), titulo: 'Core', tipo: 'principal', formato: 'circuito', rondas: 3, descansoRonda: 30, ejercicios: [prescribir(plancha, 'fuerza')] });
   }
 
-  const enfoqueTxt = op.objetivo === 'movilidad' || op.objetivo === 'core' ? '' : op.diaGym === 'pecho-hombros' ? 'tracción y core' : op.diaGym === 'espalda-biceps' ? 'empuje y core' : op.diaGym === 'piernas' ? 'tren superior' : '';
+  const zona = op.objetivo === 'movilidad' && op.enfoque === 'cuerpo completo' ? '' : ` · ${NOMBRE_ENFOQUE[op.enfoque]}`;
   const rutina: Rutina = {
-    id: `gen-${op.semilla}-${op.objetivo}-${op.minutos}`,
-    nombre: `${NOMBRE_OBJETIVO[op.objetivo]}${enfoqueTxt ? ` · ${enfoqueTxt}` : ''} · ${op.minutos} min`,
-    descripcion: ctx.notas.join(' ') || 'Sesión equilibrada con prioridad a tren superior y core.',
+    id: `gen-${op.semilla}-${op.objetivo}-${op.enfoque.replace(/ /g, '_')}-${op.minutos}`,
+    nombre: `${NOMBRE_OBJETIVO[op.objetivo]}${zona} · ${op.minutos} min`,
+    descripcion: `${DESCRIPCION[op.objetivo]}${op.sinSaltos ? ' Sin saltos.' : ''}`,
     objetivo: op.objetivo,
     nivel: op.nivel,
     minutos: op.minutos,
     bloques,
-    etiquetas: ['generada', op.objetivo, ...(op.diaGym !== 'ninguno' ? [`post ${op.diaGym}`] : []), ...(op.futbol !== 'no' ? ['fútbol'] : [])],
+    etiquetas: ['generada', op.objetivo, op.enfoque, ...(op.sinSaltos ? ['sin saltos'] : [])],
     generada: true,
+    enfoque: op.enfoque,
   };
   ajustarATiempo(rutina, objetivoSeg);
   rutina.minutos = Math.max(1, Math.round(medir(rutina) / 60));
   return rutina;
 }
 
-/** Sustituye un ejercicio de una rutina por otro compatible (mismo patrón), respetando el contexto. */
+/** Sustituye un ejercicio por otro compatible: mismo patrón (o metabólico en intervalos) y que trabaje la zona. */
 export function sustituirEjercicio(r: Rutina, bloqueId: string, indice: number, op: OpcionesGenerador): Rutina {
-  const ctx = contextoDelDia(op);
-  const pool = filtrarDisponibles(op, ctx);
-  const copia: Rutina = structuredCloneSeguro(r);
+  const pool = filtrarDisponibles(op);
+  const copia: Rutina = JSON.parse(JSON.stringify(r)) as Rutina;
   const b = copia.bloques.find((x) => x.id === bloqueId);
   const actual = b?.ejercicios[indice];
   const ejActual = actual ? ejercicio(actual.ejercicioId) : undefined;
   if (!b || !actual || !ejActual) return r;
   const enUso = new Set(copia.bloques.flatMap((x) => x.ejercicios.map((p) => p.ejercicioId)));
   const azar = crearAzar(op.semilla + indice * 7919 + Date.now());
-  const cand = pool.filter((e) => e.patron === ejActual.patron && !enUso.has(e.id));
+  const enfoque = r.enfoque ?? op.enfoque;
+  const compatible = (e: Ejercicio) =>
+    b.formato === 'intervalos' && ejActual.metabolico ? !!e.metabolico : e.patron === ejActual.patron;
+  let cand = pool.filter((e) => compatible(e) && !enUso.has(e.id) && (b.tipo !== 'principal' || relevancia(e, enfoque) > 0));
+  if (cand.length === 0) cand = pool.filter((e) => compatible(e) && !enUso.has(e.id));
   const alt = cand.length > 0 ? cand[Math.floor(azar() * cand.length)] : undefined;
   if (!alt) return r;
   const nueva = prescribir(alt, r.objetivo, op.progresion?.[alt.id] ?? 0, actual.descanso);
-  b.ejercicios[indice] = actual.modo === 'tiempo' && b.formato === 'intervalos' ? { ...nueva, modo: 'tiempo', cantidad: actual.cantidad, isometrico: 0 } : nueva;
+  b.ejercicios[indice] =
+    actual.modo === 'tiempo' && b.formato === 'intervalos' ? intervalo(alt, actual.cantidad, actual.descanso) : nueva;
   return copia;
-}
-
-function structuredCloneSeguro<T>(x: T): T {
-  return JSON.parse(JSON.stringify(x)) as T;
 }

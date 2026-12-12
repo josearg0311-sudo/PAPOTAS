@@ -4,7 +4,9 @@ import type { Rutina } from '../../core/types';
 import { ejercicio } from '../../data/ejercicios';
 import { cantidadTexto, DESC_FORMATO, minutosTexto, TXT_FORMATO, tempoTexto } from '../formato';
 import { Etiqueta, Icono } from './comunes';
-import { Figura } from './Figura';
+import { FiguraPose } from './FiguraPose';
+import { pesaSugerida } from '../../core/progreso';
+import { useAjustes } from '../../store/ajustes';
 
 interface Props {
   rutina: Rutina;
@@ -13,6 +15,7 @@ interface Props {
 }
 
 export function RutinaVista({ rutina, onSustituir }: Props) {
+  const pesas = useAjustes((s) => s.pesas);
   return (
     <div className="rutina-vista">
       <div className="rutina-resumen">
@@ -42,7 +45,7 @@ export function RutinaVista({ rutina, onSustituir }: Props) {
               return (
                 <li key={`${p.ejercicioId}-${i}`} className="item-ejercicio">
                   <Link to={`/biblioteca/${e.id}`} className="item-figura" aria-label={`Ver ${e.nombre}`}>
-                    <Figura animacion={e.animacion} tempo={e.tempo} ejercicioId={e.id} equipo={e.equipo} quieta />
+                    <FiguraPose ejercicioId={e.id} />
                   </Link>
                   <div className="item-textos">
                     <strong>{e.nombre}</strong>
@@ -52,6 +55,7 @@ export function RutinaVista({ rutina, onSustituir }: Props) {
                       {p.modo === 'reps' && ` · tempo ${tempoTexto(p.tempo)}`}
                       {p.isometrico > 0 && ` · pausa ${p.isometrico} s`}
                       {p.descanso > 0 && b.formato !== 'amrap' && ` · desc. ${p.descanso} s`}
+                      {pesas.length > 1 && ` · ${pesaSugerida(e, pesas)} kg`}
                     </span>
                     {p.nota && <span className="item-nota">{p.nota}</span>}
                   </div>

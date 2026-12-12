@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { db } from '../db/db';
-import type { DiaGym, Equipo, Futbol, Nivel, Objetivo } from '../core/types';
+import type { Enfoque, Equipo, Nivel, Objetivo } from '../core/types';
 
 /** Almacenamiento de zustand sobre IndexedDB (tabla "ajustes"). */
 const almacenDexie: StateStorage = {
@@ -18,8 +18,6 @@ export type Tema = 'auto' | 'claro' | 'oscuro';
 
 export interface Ajustes {
   nivel: Nivel;
-  mancuernas: boolean;
-  balon: boolean;
   minutos: number;
   objetivo: Objetivo;
   sonido: boolean;
@@ -31,14 +29,20 @@ export interface Ajustes {
   descansoExtra: number;
   tema: Tema;
   excluidos: string[];
-  /** Situación del día; se olvida al cambiar de fecha. */
-  hoy: { fecha: string; diaGym: DiaGym; futbol: Futbol };
+  enfoque: Enfoque;
+  /** Sin ejercicios con saltos. */
+  sinSaltos: boolean;
+  /** Pesas rusas disponibles (kg). */
+  pesas: number[];
+  /** Peso corporal (kg) para estimar calorías. */
+  pesoCorporal: number;
+  /** Plan en curso. */
+  planActivo: string | null;
 }
 
 interface AccionesAjustes {
   cambiar: <K extends keyof Ajustes>(clave: K, valor: Ajustes[K]) => void;
   alternarExcluido: (id: string) => void;
-  setHoy: (p: Partial<Pick<Ajustes['hoy'], 'diaGym' | 'futbol'>>) => void;
   restablecer: () => void;
 }
 
@@ -49,10 +53,8 @@ export const fechaHoy = (): string => {
 
 export const AJUSTES_INICIALES: Ajustes = {
   nivel: 'intermedio',
-  mancuernas: false,
-  balon: false,
   minutos: 20,
-  objetivo: 'completo',
+  objetivo: 'mixto',
   sonido: true,
   sonidoRep: false,
   voz: true,
@@ -62,7 +64,11 @@ export const AJUSTES_INICIALES: Ajustes = {
   descansoExtra: 0,
   tema: 'auto',
   excluidos: [],
-  hoy: { fecha: '', diaGym: 'ninguno', futbol: 'no' },
+  enfoque: 'cuerpo completo',
+  sinSaltos: false,
+  pesas: [12],
+  pesoCorporal: 70,
+  planActivo: null,
 };
 
 export const useAjustes = create<Ajustes & AccionesAjustes>()(
@@ -74,27 +80,35 @@ export const useAjustes = create<Ajustes & AccionesAjustes>()(
         const ex = get().excluidos;
         set({ excluidos: ex.includes(id) ? ex.filter((x) => x !== id) : [...ex, id] });
       },
-      setHoy: (p) => set({ hoy: { ...situacionHoy(get()), ...p, fecha: fechaHoy() } }),
       restablecer: () => set({ ...AJUSTES_INICIALES }),
     }),
     {
       name: 'ajustes',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => almacenDexie),
-      partialize: ({ cambiar: _c, alternarExcluido: _a, setHoy: _s, restablecer: _r, ...datos }) => datos,
+      partialize: ({ cambiar: _c, alternarExcluido: _a, restablecer: _r, ...datos }) => datos,
+      // v1 tenía objetivos y datos de gym/fútbol que ya no existen.
+      migrate: (guardado) => {
+        const g = { ...(guardado as Record<string, unknown>) };
+        delete g.hoy;
+        delete g.mancuernas;
+        delete g.balon;
+        const validos: Objetivo[] = ['fuerza', 'hipertrofia', 'hiit', 'cardio', 'potencia', 'mixto', 'movilidad'];
+        if (!validos.includes(g.objetivo as Objetivo)) g.objetivo = 'mixto';
+        return g as unknown as Ajustes;
+      },
       merge: (guardado, actual) => ({ ...actual, ...(guardado as Partial<Ajustes>) }),
     },
   ),
 );
 
-/** La situación de hoy (si es de otro día, vuelve a "nada"). */
-export function situacionHoy(a: Pick<Ajustes, 'hoy'>): Ajustes['hoy'] {
-  return a.hoy.fecha === fechaHoy() ? a.hoy : { fecha: fechaHoy(), diaGym: 'ninguno', futbol: 'no' };
+/** Todo es con pesa rusa; se deja la función por si algún día hay más equipo. */
+export function equipoDisponible(): Equipo[] {
+  return ['pesa rusa'];
 }
 
-export function equipoDisponible(a: Pick<Ajustes, 'mancuernas' | 'balon'>): Equipo[] {
-  const eq: Equipo[] = ['pesa rusa', 'peso corporal'];
-  if (a.mancuernas) eq.push('mancuernas');
-  if (a.balon) eq.push('balon medicinal');
-  return eq;
+/** Texto corto de las pesas: "12 kg" o "8 · 12 · 16 kg". */
+export function textoPesas(pesas: number[]): string {
+  const o = [...new Set(pesas)].sort((a, b) => a - b);
+  return o.length ? `${o.join(' · ')} kg` : 'sin pesa';
 }

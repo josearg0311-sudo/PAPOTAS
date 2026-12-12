@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { rachaSemanas, resumenSemanas, volumenPorGrupo } from '../../core/progreso';
+import { rachaSemanas, resumenSemanas, volumenPorGrupo, kcalSemana } from '../../core/progreso';
 import type { GrupoMuscular, SesionRegistrada } from '../../core/types';
 import { ejercicio } from '../../data/ejercicios';
 import { db } from '../../db/db';
@@ -38,6 +38,7 @@ export default function Progreso() {
       <div className="final-stats">
         <div><strong>{actual?.sesiones ?? 0}</strong><small>sesiones esta semana</small></div>
         <div><strong>{actual?.minutos ?? 0}′</strong><small>minutos esta semana</small></div>
+        <div><strong>{kcalSemana(sesiones)}</strong><small>kcal esta semana</small></div>
         <div><strong>{racha}</strong><small>semanas seguidas</small></div>
       </div>
 
@@ -57,6 +58,7 @@ export default function Progreso() {
                 <span className="fila-etiquetas">
                   <Etiqueta tono="acento">{minutosTexto(s.segundos)}</Etiqueta>
                   <Etiqueta>{s.repsTotales} reps</Etiqueta>
+                  {s.kcal ? <Etiqueta>{s.kcal} kcal</Etiqueta> : null}
                   {s.sensacion && <Etiqueta>{TXT_SENSACION[s.sensacion]}</Etiqueta>}
                   {!s.completada && <Etiqueta tono="aviso">Incompleta</Etiqueta>}
                 </span>
@@ -70,7 +72,7 @@ export default function Progreso() {
         {detalle && (
           <>
             <p className="texto-suave">{fechaHora(detalle.fecha)} · {TXT_OBJETIVO[detalle.objetivo]}</p>
-            <p>{minutosTexto(detalle.segundos)} · {detalle.repsTotales} reps · {Math.round(detalle.segundosTension / 60)} min bajo tensión{detalle.sensacion ? ` · ${TXT_SENSACION[detalle.sensacion]}` : ''}</p>
+            <p>{minutosTexto(detalle.segundos)} · {detalle.repsTotales} reps{detalle.kcal ? ` · ${detalle.kcal} kcal` : ''} · {Math.round(detalle.segundosTension / 60)} min bajo tensión{detalle.sensacion ? ` · ${TXT_SENSACION[detalle.sensacion]}` : ''}</p>
             <ul className="lista-simple">
               {Object.entries(detalle.porEjercicio).map(([id, c]) => {
                 const e = ejercicio(id);

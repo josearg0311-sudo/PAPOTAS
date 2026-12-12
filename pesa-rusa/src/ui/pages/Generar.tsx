@@ -1,16 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { generarRutina, sustituirEjercicio } from '../../core/generador';
-import type { DiaGym, Futbol, Nivel, Objetivo, OpcionesGenerador } from '../../core/types';
+import type { Enfoque, Nivel, OpcionesGenerador } from '../../core/types';
 import { guardarRutina } from '../../db/acciones';
 import { useAjustes } from '../../store/ajustes';
 import { useSesion } from '../../store/sesion';
-import { Chips, Dialogo, Encabezado, Icono } from '../components/comunes';
+import { Chips, Dialogo, Encabezado, Icono, Interruptor } from '../components/comunes';
 import { RutinaVista } from '../components/RutinaVista';
-import { DESC_OBJETIVO, TXT_DIA, TXT_FUTBOL, TXT_NIVEL, TXT_OBJETIVO } from '../formato';
+import { DESC_OBJETIVO, ENFOQUES, OBJETIVOS, TXT_ENFOQUE, TXT_NIVEL, TXT_OBJETIVO } from '../formato';
 import { nuevaSemilla, useEntrenar, useOpcionesBase } from '../hooks';
-
-const OBJETIVOS: Objetivo[] = ['completo', 'fuerza', 'hipertrofia', 'potencia', 'acondicionamiento', 'core', 'movilidad'];
 
 export default function Generar() {
   const ajustes = useAjustes();
@@ -21,6 +19,7 @@ export default function Generar() {
   const [guardando, setGuardando] = useState(false);
   const [nombre, setNombre] = useState('');
   const [aviso, setAviso] = useState('');
+  const [opciones, setOpciones] = useState(!generada);
 
   const regenerar = (cambios: Partial<OpcionesGenerador> = {}, semilla = opcionesGeneradas?.semilla ?? nuevaSemilla()) => {
     const op: OpcionesGenerador = { ...opBase, ...cambios, semilla };
@@ -28,13 +27,9 @@ export default function Generar() {
     setGenerada(r, op);
   };
 
-  const cambiar = <K extends 'objetivo' | 'minutos' | 'nivel'>(k: K, v: OpcionesGenerador[K]) => {
+  const cambiar = <K extends 'objetivo' | 'minutos' | 'nivel' | 'enfoque' | 'sinSaltos'>(k: K, v: OpcionesGenerador[K]) => {
     ajustes.cambiar(k, v as never);
     regenerar({ [k]: v });
-  };
-  const cambiarHoy = (p: { diaGym?: DiaGym; futbol?: Futbol }) => {
-    ajustes.setHoy(p);
-    regenerar(p);
   };
 
   const sustituir = (bloqueId: string, i: number) => {
@@ -52,31 +47,45 @@ export default function Generar() {
     navegar(`/rutinas/${g.id}`);
   };
 
+  const esPlan = !!generada?.planId;
+
   return (
     <div className="pagina">
-      <Encabezado titulo="Generar sesión" sub="Ajusta y la rutina se rehace al instante." />
+      <Encabezado titulo={esPlan ? 'Sesión del plan' : 'Tu entrenamiento'} sub={esPlan ? 'Generada para este día del plan.' : 'Elige zona, tipo y duración: la rutina se rehace al instante.'} />
 
-      <section className="tarjeta">
-        <h2 className="tarjeta-titulo">Objetivo</h2>
-        <Chips etiqueta="Objetivo" valor={ajustes.objetivo} onCambio={(v) => cambiar('objetivo', v)} columnas={2}
-          opciones={OBJETIVOS.map((o) => ({ valor: o, texto: TXT_OBJETIVO[o], sub: DESC_OBJETIVO[o] }))} />
+      {!esPlan && (
+        <section className="tarjeta">
+          <button type="button" className="fila-entre boton-plano" aria-expanded={opciones} onClick={() => setOpciones(!opciones)}>
+            <span className="tarjeta-titulo">
+              {TXT_OBJETIVO[ajustes.objetivo]} · {TXT_ENFOQUE[ajustes.enfoque]} · {ajustes.minutos} min
+            </span>
+            <span className="enlace">{opciones ? 'Ocultar' : 'Cambiar'}</span>
+          </button>
+          {opciones && (
+            <>
+              <h2 className="tarjeta-titulo">Zona</h2>
+              <Chips etiqueta="Zona" valor={ajustes.enfoque} onCambio={(v: Enfoque) => cambiar('enfoque', v)} columnas={2}
+                opciones={ENFOQUES.map((z) => ({ valor: z, texto: TXT_ENFOQUE[z] }))} />
 
-        <label className="control-rango">
-          <span className="fila-entre"><span className="tarjeta-titulo">Duración</span><strong>{ajustes.minutos} min</strong></span>
-          <input type="range" min={5} max={60} step={5} value={ajustes.minutos} onChange={(e) => cambiar('minutos', Number(e.target.value))} aria-label="Duración en minutos" />
-          <span className="fila-entre texto-suave"><small>5</small><small>60</small></span>
-        </label>
+              <h2 className="tarjeta-titulo">Tipo de entrenamiento</h2>
+              <Chips etiqueta="Tipo de entrenamiento" valor={ajustes.objetivo} onCambio={(v) => cambiar('objetivo', v)} columnas={2}
+                opciones={OBJETIVOS.map((o) => ({ valor: o, texto: TXT_OBJETIVO[o], sub: DESC_OBJETIVO[o] }))} />
 
-        <h2 className="tarjeta-titulo">Gym de hoy</h2>
-        <Chips etiqueta="Gym de hoy" valor={opBase.diaGym} onCambio={(v) => cambiarHoy({ diaGym: v })} columnas={2}
-          opciones={(Object.keys(TXT_DIA) as DiaGym[]).map((d) => ({ valor: d, texto: TXT_DIA[d] }))} />
-        <h2 className="tarjeta-titulo">Fútbol</h2>
-        <Chips etiqueta="Fútbol" valor={opBase.futbol} onCambio={(v) => cambiarHoy({ futbol: v })} columnas={3}
-          opciones={(Object.keys(TXT_FUTBOL) as Futbol[]).map((f) => ({ valor: f, texto: TXT_FUTBOL[f] }))} />
-        <h2 className="tarjeta-titulo">Nivel</h2>
-        <Chips etiqueta="Nivel" valor={ajustes.nivel} onCambio={(v) => cambiar('nivel', v)} columnas={3}
-          opciones={(Object.keys(TXT_NIVEL) as Nivel[]).map((n) => ({ valor: n, texto: TXT_NIVEL[n] }))} />
-      </section>
+              <label className="control-rango">
+                <span className="fila-entre"><span className="tarjeta-titulo">Duración</span><strong>{ajustes.minutos} min</strong></span>
+                <input type="range" min={5} max={60} step={5} value={ajustes.minutos} onChange={(e) => cambiar('minutos', Number(e.target.value))} aria-label="Duración en minutos" />
+                <span className="fila-entre texto-suave"><small>5</small><small>60</small></span>
+              </label>
+
+              <h2 className="tarjeta-titulo">Nivel</h2>
+              <Chips etiqueta="Nivel" valor={ajustes.nivel} onCambio={(v) => cambiar('nivel', v)} columnas={3}
+                opciones={(Object.keys(TXT_NIVEL) as Nivel[]).map((n) => ({ valor: n, texto: TXT_NIVEL[n] }))} />
+
+              <Interruptor activo={ajustes.sinSaltos} onCambio={(v) => cambiar('sinSaltos', v)} texto="Sin saltos" sub="Para departamento o para cuidar las rodillas." />
+            </>
+          )}
+        </section>
+      )}
 
       {!generada ? (
         <button type="button" className="boton boton-primario boton-grande boton-ancho" onClick={() => regenerar({}, nuevaSemilla())}>
@@ -84,15 +93,15 @@ export default function Generar() {
         </button>
       ) : (
         <>
-          <div className="fila-entre">
-            <h2 className="seccion-titulo">{generada.nombre}</h2>
-          </div>
+          <h2 className="seccion-titulo">{generada.nombre}</h2>
           <RutinaVista rutina={generada} onSustituir={sustituir} />
           {aviso && <p className="aviso" role="status" onClick={() => setAviso('')}>{aviso}</p>}
           <div className="barra-acciones">
-            <button type="button" className="boton boton-secundario" onClick={() => regenerar({}, nuevaSemilla())} title="Otra rutina con las mismas opciones">
-              <Icono n="dado" /> Otra
-            </button>
+            {!esPlan && (
+              <button type="button" className="boton boton-secundario" onClick={() => regenerar({}, nuevaSemilla())} title="Otra rutina con las mismas opciones">
+                <Icono n="dado" /> Otra
+              </button>
+            )}
             <button type="button" className="boton boton-secundario" onClick={() => { setNombre(generada.nombre); setGuardando(true); }}>
               <Icono n="guardar" /> Guardar
             </button>

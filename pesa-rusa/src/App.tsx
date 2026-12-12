@@ -9,6 +9,7 @@ import Editor from './ui/pages/Editor';
 import EjercicioDetalle from './ui/pages/EjercicioDetalle';
 import Generar from './ui/pages/Generar';
 import Inicio from './ui/pages/Inicio';
+import Planes, { PlanDetalle } from './ui/pages/Planes';
 import Progreso from './ui/pages/Progreso';
 import Reproductor from './ui/pages/Reproductor';
 import RutinaDetalle from './ui/pages/RutinaDetalle';
@@ -16,6 +17,7 @@ import Rutinas from './ui/pages/Rutinas';
 
 const NAV = [
   { a: '/', n: 'inicio', t: 'Inicio' },
+  { a: '/planes', n: 'planes', t: 'Planes' },
   { a: '/rutinas', n: 'rutinas', t: 'Rutinas' },
   { a: '/biblioteca', n: 'biblioteca', t: 'Ejercicios' },
   { a: '/progreso', n: 'progreso', t: 'Progreso' },
@@ -92,6 +94,8 @@ const router = createBrowserRouter([
       { path: '/rutinas', element: <Rutinas /> },
       { path: '/rutinas/editar/:id', element: <Editor /> },
       { path: '/rutinas/:id', element: <RutinaDetalle /> },
+      { path: '/planes', element: <Planes /> },
+      { path: '/planes/:id', element: <PlanDetalle /> },
       { path: '/biblioteca', element: <Biblioteca /> },
       { path: '/biblioteca/:id', element: <EjercicioDetalle /> },
       { path: '/progreso', element: <Progreso /> },

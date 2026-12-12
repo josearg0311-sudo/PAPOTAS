@@ -12,7 +12,7 @@ export default defineConfig({
       manifest: {
         name: 'Pesa Rusa — Entrena en casa',
         short_name: 'Pesa Rusa',
-        description: 'Rutinas con pesa rusa de 16 kg: reproductor guiado, generador y progreso. Funciona sin internet.',
+        description: 'Entrena con pesa rusa en casa: por zona muscular, HIIT, cardio, fuerza y planes. Coach por voz y funciona sin internet.',
         lang: 'es-PE',
         dir: 'ltr',
         start_url: '/',

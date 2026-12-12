@@ -1,5 +1,5 @@
 // Textos y formatos para la interfaz (es-PE).
-import type { DiaGym, Ejercicio, Equipo, Formato, Futbol, GrupoMuscular, Impacto, Nivel, Objetivo, Patron, Prescripcion, Tempo } from '../core/types';
+import type { Ejercicio, Enfoque, Equipo, Formato, GrupoMuscular, Impacto, Nivel, Objetivo, Patron, Prescripcion, Tempo } from '../core/types';
 import { ejercicio } from '../data/ejercicios';
 
 export function mmss(ms: number): string {
@@ -21,26 +21,27 @@ export function fechaHora(t: number): string {
 }
 
 export const TXT_OBJETIVO: Record<Objetivo, string> = {
-  fuerza: 'Fuerza', hipertrofia: 'Hipertrofia', potencia: 'Potencia', acondicionamiento: 'Cardio / acondicionamiento',
-  core: 'Core', movilidad: 'Movilidad', completo: 'Completo',
+  fuerza: 'Fuerza', hipertrofia: 'Hipertrofia', hiit: 'HIIT', cardio: 'Cardio', potencia: 'Potencia', mixto: 'Fuerza + HIIT', movilidad: 'Movilidad',
 };
 export const DESC_OBJETIVO: Record<Objetivo, string> = {
-  fuerza: 'Pocas reps, técnica impecable, descansos largos.',
-  hipertrofia: 'Superseries con tempo lento y pausas.',
-  potencia: 'EMOM de balísticos: explosivo y fresco.',
-  acondicionamiento: 'Intervalos o AMRAP para el fondo físico.',
-  core: 'Antirrotación, cargas y estabilidad.',
-  movilidad: 'Suave: recuperar caderas, espalda y hombros.',
-  completo: 'Fuerza + bloque metabólico.',
+  fuerza: 'Compuestos pesados, técnica impecable, descansos largos.',
+  hipertrofia: 'Superseries con tempo lento: construir y dar forma.',
+  hiit: 'Intervalos intensos (40/20, Tabata…): máxima quema.',
+  cardio: 'Ritmo sostenido y poco impacto para el corazón.',
+  potencia: 'EMOM de swings y cargadas: explosivo y fresco.',
+  mixto: 'Bloque de fuerza y remate de HIIT.',
+  movilidad: 'Suave: estirar caderas, espalda y hombros.',
 };
-export const TXT_DIA: Record<DiaGym, string> = {
-  ninguno: 'Sin gym', 'pecho-hombros': 'Pecho y hombros', 'espalda-biceps': 'Espalda y bíceps', piernas: 'Piernas',
+export const TXT_ENFOQUE: Record<Enfoque, string> = {
+  'cuerpo completo': 'Cuerpo completo', 'tren superior': 'Tren superior', 'tren inferior': 'Tren inferior',
+  pecho: 'Pecho', espalda: 'Espalda', hombros: 'Hombros', brazos: 'Brazos', piernas: 'Piernas', gluteos: 'Glúteos', core: 'Abdomen',
 };
-export const TXT_FUTBOL: Record<Futbol, string> = { no: 'Sin fútbol cerca', 'hoy-o-ayer': 'Jugué hoy o ayer', manana: 'Juego mañana' };
+export const ENFOQUES: Enfoque[] = ['cuerpo completo', 'tren superior', 'tren inferior', 'pecho', 'espalda', 'hombros', 'brazos', 'piernas', 'gluteos', 'core'];
+export const OBJETIVOS: Objetivo[] = ['fuerza', 'hipertrofia', 'hiit', 'cardio', 'mixto', 'potencia', 'movilidad'];
 export const TXT_NIVEL: Record<Nivel, string> = { basico: 'Básico', intermedio: 'Intermedio', avanzado: 'Avanzado' };
 export const TXT_IMPACTO: Record<Impacto, string> = { bajo: 'Bajo', medio: 'Medio', alto: 'Alto' };
 export const TXT_EQUIPO: Record<Equipo, string> = {
-  'pesa rusa': 'Pesa rusa', 'peso corporal': 'Peso corporal', mancuernas: 'Mancuernas', 'balon medicinal': 'Balón medicinal',
+  'pesa rusa': 'Pesa rusa',
 };
 export const TXT_PATRON: Record<Patron, string> = {
   bisagra: 'Bisagra', sentadilla: 'Sentadilla', 'empuje horizontal': 'Empuje horizontal', 'empuje vertical': 'Empuje vertical',

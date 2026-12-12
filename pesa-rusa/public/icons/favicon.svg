@@ -2,6 +2,6 @@
   <rect width="512" height="512" rx="112" fill="#0f1115"/>
   <path d="M176 210c-12-26-14-62 6-88 18-24 46-34 74-34s56 10 74 34c20 26 18 62 6 88" fill="none" stroke="#f26a22" stroke-width="40" stroke-linecap="round"/>
   <path d="M256 186c-92 0-150 62-150 140 0 46 22 82 48 102h204c26-20 48-56 48-102 0-78-58-140-150-140z" fill="#f26a22"/>
-  <rect x="196" y="300" width="120" height="70" rx="20" fill="#0f1115" opacity=".9"/>
-  <text x="256" y="350" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="46" fill="#f26a22">16</text>
+  <ellipse cx="200" cy="270" rx="34" ry="22" fill="#fff" opacity=".28" transform="rotate(-30 200 270)"/>
+  <rect x="166" y="420" width="180" height="16" rx="8" fill="#b4500f"/>
 </svg>

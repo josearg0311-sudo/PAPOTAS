@@ -1,11 +1,11 @@
-// Progresión con UNA sola pesa de 16 kg: en vez de subir el peso, se suben otras palancas
-// en este orden (escalera de progresión):
+// Progresión sin depender de comprar pesas más pesadas: en vez de subir el peso, se suben
+// otras palancas en este orden (escalera de progresión):
 //   0 base → 1 +reps → 2 +más reps → 3 tempo lento (3-1-1) → 4 pausa isométrica →
 //   5 densidad (−25 % de descanso) → 6 pasar a la variante más difícil.
 // Los balísticos no se hacen lentos: suben reps y densidad.
 import { ejercicio } from '../data/ejercicios';
 import { T } from '../data/ejercicios';
-import type { Ejercicio, Objetivo, Prescripcion, SesionRegistrada, Sensacion, GrupoMuscular } from './types';
+import type { Ejercicio, Enfoque, Objetivo, Prescripcion, SesionRegistrada, Sensacion, GrupoMuscular } from './types';
 
 export const NIVEL_MAX = 6;
 
@@ -32,17 +32,17 @@ const esBalistico = (e: Ejercicio) => e.patron === 'balistico';
 /** Repeticiones/segundos base según el objetivo de la sesión. */
 export function cantidadBase(e: Ejercicio, objetivo: Objetivo): number {
   if (e.modo === 'tiempo') {
-    const f: Record<Objetivo, number> = { fuerza: 1, hipertrofia: 1, potencia: 0.8, acondicionamiento: 0.8, core: 1, movilidad: 1, completo: 1 };
+    const f: Record<Objetivo, number> = { fuerza: 1, hipertrofia: 1, potencia: 0.8, hiit: 0.8, cardio: 1, mixto: 1, movilidad: 1 };
     return Math.round((e.base * f[objetivo]) / 5) * 5 || 5;
   }
   if (e.tempo === T.getup || e.base <= 3) return e.base;
-  const f: Record<Objetivo, number> = { fuerza: 0.7, hipertrofia: 1.15, potencia: 0.8, acondicionamiento: 1, core: 1, movilidad: 1, completo: 1 };
+  const f: Record<Objetivo, number> = { fuerza: 0.7, hipertrofia: 1.15, potencia: 0.8, hiit: 1, cardio: 1.2, mixto: 1, movilidad: 1 };
   return Math.max(3, Math.round(e.base * f[objetivo]));
 }
 
 /** Descanso base (s) entre series según objetivo. */
 export function descansoBase(objetivo: Objetivo): number {
-  const d: Record<Objetivo, number> = { fuerza: 75, hipertrofia: 50, potencia: 60, acondicionamiento: 20, core: 20, movilidad: 5, completo: 45 };
+  const d: Record<Objetivo, number> = { fuerza: 75, hipertrofia: 50, potencia: 60, hiit: 20, cardio: 15, mixto: 45, movilidad: 5 };
   return d[objetivo];
 }
 
@@ -204,4 +204,91 @@ export function mejoresMarcas(sesiones: SesionRegistrada[]): Record<string, { ca
     }
   }
   return m;
+}
+
+// ───────────── Calorías ─────────────
+
+/** MET aproximados por tipo de sesión (Compendium of Physical Activities, valores redondeados). */
+export const MET_OBJETIVO: Record<Objetivo, number> = {
+  fuerza: 5,
+  hipertrofia: 5,
+  potencia: 6,
+  mixto: 6.5,
+  cardio: 7,
+  hiit: 8,
+  movilidad: 2.5,
+};
+
+/** kcal estimadas = MET × kg × horas. Es una estimación, no una medición. */
+export function kcalEstimadas(objetivo: Objetivo | undefined, segundos: number, pesoCorporal: number): number {
+  const met = MET_OBJETIVO[objetivo ?? 'mixto'];
+  return Math.round(met * Math.max(30, pesoCorporal) * (segundos / 3600));
+}
+
+export function kcalSemana(sesiones: SesionRegistrada[], ahora = Date.now()): number {
+  const ini = inicioSemana(ahora);
+  return sesiones.filter((s) => s.fecha >= ini).reduce((t, s) => t + (s.kcal ?? 0), 0);
+}
+
+// ───────────── Peso de la pesa ─────────────
+
+type Carga = 'pesada' | 'media' | 'ligera';
+
+const LIGEROS = new Set([
+  'getup', 'media-getup', 'molino', 'press-inclinado', 'halo', 'alrededor-mundo', 'press-bottoms-up', 'paseo-bottoms-up', 'curl-bottoms-up',
+  'snatch', 'medio-snatch', 'paseo-camarero', 'abdominal-turco', 'sentadilla-overhead', 'elevacion-frontal-pesa', 'pajaro-pesa',
+  'triceps-tumbado-pesa', 'pullover', 'pullover-abdominal', 'giro-ruso-pesa', 'complejo-pesa',
+]);
+const PESADOS = new Set(['peso-muerto-pr', 'peso-muerto-sumo', 'swing-ruso', 'swing-desde-suelo', 'sentadilla-goblet', 'sentadilla-sumo', 'paseo-maleta', 'hip-thrust-pesa', 'buenos-dias', 'encogimiento-pesa', 'puente-gluteo-pesa']);
+
+/** Categoría de carga según el ejercicio: el criterio de un entrenador para elegir pesa. */
+export function cargaDe(e: Ejercicio): Carga {
+  if (LIGEROS.has(e.id)) return 'ligera';
+  if (PESADOS.has(e.id)) return 'pesada';
+  if (e.patron === 'empuje vertical' || e.principal === 'biceps' || e.principal === 'triceps' || e.principal === 'hombros') return 'ligera';
+  if ((e.patron === 'bisagra' || e.patron === 'sentadilla') && !e.unilateral) return 'pesada';
+  if (e.patron === 'balistico' && !e.unilateral) return 'pesada';
+  return 'media';
+}
+
+/**
+ * Pesa sugerida (kg) entre las que tiene el usuario. Con una sola pesa, siempre esa.
+ * Con varias: pesada → la más pesada, ligera → la más ligera, media → la del medio.
+ * Al tope de la escalera (nivel 6) se sugiere subir a la siguiente pesa, si existe.
+ */
+export function pesaSugerida(e: Ejercicio, pesas: number[], nivel = 0): number | undefined {
+  if (e.equipo !== 'pesa rusa') return undefined;
+  const orden = [...new Set(pesas.filter((x) => x > 0))].sort((a, b) => a - b);
+  if (orden.length === 0) return undefined;
+  const carga = cargaDe(e);
+  let i = carga === 'pesada' ? orden.length - 1 : carga === 'ligera' ? 0 : Math.floor((orden.length - 1) / 2);
+  if (nivel >= NIVEL_MAX && i < orden.length - 1) i++;
+  return orden[i];
+}
+
+// ───────────── Equilibrio por zonas ─────────────
+
+/** Grupos musculares que cuentan para cada enfoque. */
+export const GRUPOS_ENFOQUE: Record<Enfoque, GrupoMuscular[]> = {
+  'cuerpo completo': ['cuerpo completo'],
+  'tren superior': ['pecho', 'espalda', 'hombros', 'biceps', 'triceps', 'antebrazo'],
+  'tren inferior': ['cuadriceps', 'isquios', 'gluteos', 'pantorrillas', 'aductores'],
+  pecho: ['pecho'],
+  espalda: ['espalda'],
+  hombros: ['hombros'],
+  brazos: ['biceps', 'triceps', 'antebrazo'],
+  piernas: ['cuadriceps', 'isquios', 'pantorrillas', 'aductores'],
+  gluteos: ['gluteos'],
+  core: ['core', 'oblicuos'],
+};
+
+/** Zonas que se usan para equilibrar la semana (sin solapes entre ellas). */
+export const ZONAS_EQUILIBRIO: Enfoque[] = ['pecho', 'espalda', 'hombros', 'brazos', 'piernas', 'gluteos', 'core'];
+
+/** Volumen por zona en los últimos `dias`, a partir del volumen por grupo. */
+export function volumenPorZona(sesiones: SesionRegistrada[], dias = 7, ahora = Date.now()): Record<string, number> {
+  const vol = volumenPorGrupo(sesiones, dias, ahora);
+  const res: Record<string, number> = {};
+  for (const z of ZONAS_EQUILIBRIO) res[z] = GRUPOS_ENFOQUE[z].reduce((t, g) => t + (vol[g] ?? 0), 0);
+  return res;
 }

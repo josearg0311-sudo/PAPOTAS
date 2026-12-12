@@ -7,7 +7,9 @@ import type { Paso, Rutina, SesionRegistrada, Sensacion } from '../../core/types
 import { ejercicio } from '../../data/ejercicios';
 import { guardarSesion } from '../../db/acciones';
 import { callarVoz, decir, desbloquearAudio, mantenerPantalla, sonidos, vibrar } from '../../servicios/avisos';
-import { situacionHoy, useAjustes } from '../../store/ajustes';
+import { textoPesas, useAjustes } from '../../store/ajustes';
+import { kcalEstimadas, pesaSugerida } from '../../core/progreso';
+import { useNiveles } from '../hooks';
 import { useSesion } from '../../store/sesion';
 import { Dialogo, Icono, Vacio } from '../components/comunes';
 import { Figura } from '../components/Figura';
@@ -49,6 +51,7 @@ function textoAnuncio(p: Paso): string {
 
 function ReproductorRutina({ rutina }: { rutina: Rutina }) {
   const ajustes = useAjustes();
+  const niveles = useNiveles();
   const navegar = useNavigate();
   const [fase, setFase] = useState<Fase>('inicio');
   const [snap, setSnap] = useState<Instantanea | null>(null);
@@ -203,6 +206,7 @@ function ReproductorRutina({ rutina }: { rutina: Rutina }) {
   const amrap = paso?.amrap;
   const ejAmrap = amrap ? ejercicio(amrap[Math.min(amrapSel, amrap.length - 1)]?.ejercicioId ?? '') : undefined;
   const ejMostrar = amrap ? ejAmrap : ej;
+  const pesaActual = ejMostrar ? pesaSugerida(ejMostrar, ajustes.pesas, niveles[ejMostrar.id] ?? 0) : undefined;
   const sigEj = !esTrabajo ? siguienteEjercicio(pasos, snap.indice) : undefined;
   const tempo = paso?.tempo ?? ejMostrar?.tempo ?? [1, 0, 1, 0];
   const faseRep: FaseRep | null = esTrabajo && ejMostrar && paso?.reps ? poseEnRep(ejMostrar.animacion, snap.msEnRep, tempo, paso.isometrico ?? 0).fase : null;
@@ -231,10 +235,14 @@ function ReproductorRutina({ rutina }: { rutina: Rutina }) {
           <>
             <div className="rep-titulos">
               <h1>{amrap ? ejMostrar.nombre : ej?.nombre}</h1>
-              <p>{ejMostrar.alterno}{paso?.lado ? <span className="rep-lado"> · Lado {paso.lado}</span> : null}</p>
+              <p>
+                {ejMostrar.alterno}
+                {paso?.lado ? <span className="rep-lado"> · Lado {paso.lado}</span> : null}
+                {pesaActual ? <span className="rep-kg"> · {pesaActual} kg</span> : null}
+              </p>
             </div>
             <button type="button" className="rep-figura" onClick={() => setVerClaves(true)} aria-label="Ver claves de técnica">
-              <Figura animacion={ejMostrar.animacion} tempo={tempo} isometrico={paso?.isometrico ?? 0} ejercicioId={ejMostrar.id} equipo={ejMostrar.equipo}
+              <Figura animacion={ejMostrar.animacion} tempo={tempo} isometrico={paso?.isometrico ?? 0} ejercicioId={ejMostrar.id} kg={pesaActual}
                 ms={amrap ? undefined : snap.msEnRep} espejo={paso?.lado === 'izquierdo'} quieta={pausado} />
               <span className="rep-figura-info"><Icono n="info" tam={18} /></span>
             </button>
@@ -287,7 +295,7 @@ function ReproductorRutina({ rutina }: { rutina: Rutina }) {
             {sigEj && (
               <div className="rep-siguiente">
                 <div className="rep-siguiente-figura">
-                  <Figura animacion={sigEj.ej.animacion} tempo={sigEj.paso.tempo ?? sigEj.ej.tempo} ejercicioId={sigEj.ej.id} equipo={sigEj.ej.equipo} tenue espejo={sigEj.paso.lado === 'izquierdo'} />
+                  <Figura animacion={sigEj.ej.animacion} tempo={sigEj.paso.tempo ?? sigEj.ej.tempo} ejercicioId={sigEj.ej.id} kg={pesaSugerida(sigEj.ej, ajustes.pesas, niveles[sigEj.ej.id] ?? 0)} tenue espejo={sigEj.paso.lado === 'izquierdo'} />
                 </div>
                 <div>
                   <small>Siguiente</small>
@@ -401,11 +409,11 @@ function PantallaInicio({ rutina, pasos, onEmpezar }: { rutina: Rutina; pasos: P
       <main className="rep-centro">
         {primero && (
           <div className="rep-figura rep-figura-portada">
-            <Figura animacion={primero.animacion} tempo={primero.tempo} ejercicioId={primero.id} equipo={primero.equipo} />
+            <Figura animacion={primero.animacion} tempo={primero.tempo} ejercicioId={primero.id} kg={pesaSugerida(primero, ajustes.pesas)} />
           </div>
         )}
         <h1 className="rep-portada-titulo">{rutina.nombre}</h1>
-        <p className="texto-suave">{minutosTexto(duracionPasos(pasos) / 1000)} · {ejercicios.length} ejercicios · pesa de 16 kg</p>
+        <p className="texto-suave">{minutosTexto(duracionPasos(pasos) / 1000)} · {ejercicios.length} ejercicios · ~{kcalEstimadas(rutina.objetivo, duracionPasos(pasos) / 1000, ajustes.pesoCorporal)} kcal · pesa rusa {textoPesas(ajustes.pesas)}</p>
         <div className="rep-ajustes-rapidos">
           <button type="button" className={`chip ${ajustes.sonido ? 'chip-activo' : ''}`} onClick={() => ajustes.cambiar('sonido', !ajustes.sonido)}>
             <Icono n={ajustes.sonido ? 'sonido' : 'silencio'} tam={18} /> Sonido
@@ -454,6 +462,7 @@ function PantallaFinal({ rutina, tm, segundos, completada }: { rutina: Rutina; t
     tension += r.segundos;
   }
   const hayTrabajo = Object.keys(porEjercicio).length > 0;
+  const kcal = kcalEstimadas(rutina.objetivo, segundos, ajustes.pesoCorporal);
 
   const guardar = async () => {
     setGuardando(true);
@@ -469,7 +478,10 @@ function PantallaFinal({ rutina, tm, segundos, completada }: { rutina: Rutina; t
       porEjercicio,
       sensacion,
       nota: nota.trim() || undefined,
-      diaGym: situacionHoy(ajustes).diaGym,
+      enfoque: rutina.enfoque,
+      kcal,
+      planId: rutina.planId,
+      planSesion: rutina.planSesion,
     };
     await guardarSesion(s);
     limpiar();
@@ -486,7 +498,7 @@ function PantallaFinal({ rutina, tm, segundos, completada }: { rutina: Rutina; t
       <div className="final-stats">
         <div><strong>{mmss(segundos * 1000)}</strong><small>tiempo</small></div>
         <div><strong>{reps}</strong><small>repeticiones</small></div>
-        <div><strong>{Math.round(tension / 60)}′</strong><small>bajo tensión</small></div>
+        <div><strong>{kcal}</strong><small>kcal aprox.</small></div>
       </div>
       {hayTrabajo && (
         <section className="tarjeta">

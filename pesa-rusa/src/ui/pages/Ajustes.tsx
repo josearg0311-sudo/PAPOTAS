@@ -9,6 +9,8 @@ import { Chips, Dialogo, Encabezado, Icono, Interruptor } from '../components/co
 import { TXT_NIVEL } from '../formato';
 import { useInstalar } from '../pwa';
 
+const PESAS = [4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40];
+
 export default function Ajustes() {
   const a = useAjustes();
   const archivo = useRef<HTMLInputElement>(null);
@@ -61,10 +63,31 @@ export default function Ajustes() {
       </section>
 
       <section className="tarjeta">
-        <h2 className="tarjeta-titulo">Equipo</h2>
-        <Interruptor activo texto="Pesa rusa de 16 kg" sub="Equipo principal (siempre activo)" onCambio={() => undefined} />
-        <Interruptor activo={a.mancuernas} onCambio={(v) => a.cambiar('mancuernas', v)} texto="Mancuernas" sub="Si está apagado, esos ejercicios no aparecen." />
-        <Interruptor activo={a.balon} onCambio={(v) => a.cambiar('balon', v)} texto="Balón medicinal" sub="Lanzamientos a la pared o al suelo." />
+        <h2 className="tarjeta-titulo">Tus pesas rusas</h2>
+        <p className="texto-suave">Marca las que tienes. Con una sola basta: la dificultad sube con reps, tempo, pausas y descansos. Con varias, la app te dice cuál usar en cada ejercicio.</p>
+        <div className="chips chips-pesas" role="group" aria-label="Pesas rusas que tienes">
+          {PESAS.map((kg) => {
+            const activa = a.pesas.includes(kg);
+            return (
+              <button key={kg} type="button" aria-pressed={activa} className={`chip ${activa ? 'chip-activo' : ''}`}
+                onClick={() => {
+                  const nuevas = activa ? a.pesas.filter((x) => x !== kg) : [...a.pesas, kg].sort((x, y) => x - y);
+                  if (nuevas.length > 0) a.cambiar('pesas', nuevas);
+                }}>
+                {kg} kg
+              </button>
+            );
+          })}
+        </div>
+        <Interruptor activo={a.sinSaltos} onCambio={(v) => a.cambiar('sinSaltos', v)} texto="Sin saltos" sub="Para departamento o para cuidar las rodillas." />
+      </section>
+
+      <section className="tarjeta">
+        <h2 className="tarjeta-titulo">Tu peso corporal</h2>
+        <label className="control-rango">
+          <span className="fila-entre"><span>Para estimar calorías</span><strong>{a.pesoCorporal} kg</strong></span>
+          <input type="range" min={40} max={140} step={1} value={a.pesoCorporal} onChange={(e) => a.cambiar('pesoCorporal', Number(e.target.value))} aria-label="Peso corporal en kilos" />
+        </label>
       </section>
 
       <section className="tarjeta">

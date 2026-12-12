@@ -28,6 +28,8 @@ const RUTAS: Record<string, string> = {
   subir: 'M12 19V5M5 12l7-7 7 7',
   bajar: 'M12 5v14M19 12l-7 7-7-7',
   rayo: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  planes: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h3M8 17h6',
+  fuego: 'M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z',
 };
 
 export function Icono({ n, tam = 22, className }: { n: keyof typeof RUTAS | string; tam?: number; className?: string }) {
