@@ -497,7 +497,7 @@ export function generarRutina(entrada: OpcionesGenerador): Rutina {
     if (plancha) bloques.push({ id: idBloque(), titulo: 'Core', tipo: 'principal', formato: 'circuito', rondas: 3, descansoRonda: 30, ejercicios: [prescribir(plancha, 'core')] });
   }
 
-  const enfoqueTxt = op.diaGym === 'pecho-hombros' ? 'tracción y core' : op.diaGym === 'espalda-biceps' ? 'empuje y core' : op.diaGym === 'piernas' ? 'tren superior' : '';
+  const enfoqueTxt = op.objetivo === 'movilidad' || op.objetivo === 'core' ? '' : op.diaGym === 'pecho-hombros' ? 'tracción y core' : op.diaGym === 'espalda-biceps' ? 'empuje y core' : op.diaGym === 'piernas' ? 'tren superior' : '';
   const rutina: Rutina = {
     id: `gen-${op.semilla}-${op.objetivo}-${op.minutos}`,
     nombre: `${NOMBRE_OBJETIVO[op.objetivo]}${enfoqueTxt ? ` · ${enfoqueTxt}` : ''} · ${op.minutos} min`,

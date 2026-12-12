@@ -190,6 +190,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .boton-chico { min-height: 40px; padding: 0 14px; font-size: 14px; }
 .boton-ancho { width: 100%; }
 .boton-flex { flex: 1; }
+.barra-acciones .boton { min-width: 0; padding: 0 14px; white-space: nowrap; }
 .boton-icono-solo { padding: 0; width: 48px; }
 .boton-icono {
   display: inline-grid;
