@@ -7,15 +7,20 @@ R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..
 VL, TT = os.path.join(R, 'Vídeos listos'), os.path.join(R, 'Vídeos listos', 'TikTok')
 OUT = os.path.join(R, 'Entrega2', 'REPROGRAMACION')
 
-PLAN = [  # (carpeta, fecha legible, fecha ISO, [(hora, id)])
-    ('1 - lunes 14 dic', 'LUNES 14 DE DICIEMBRE', '2026-12-14', [('14:00', 'S22'), ('19:00', 'S23')]),
-    ('2 - martes 15 dic', 'MARTES 15 DE DICIEMBRE', '2026-12-15', [('14:00', 'S24'), ('19:00', 'S25')]),
-    ('3 - miercoles 16 dic', 'MIÉRCOLES 16 DE DICIEMBRE', '2026-12-16', [('14:00', 'S26'), ('18:00', 'L03')]),
-    ('4 - jueves 17 dic', 'JUEVES 17 DE DICIEMBRE', '2026-12-17', [('14:00', 'S27'), ('19:00', 'S28')]),
-    ('5 - viernes 18 dic', 'VIERNES 18 DE DICIEMBRE', '2026-12-18', [('14:00', 'S29'), ('19:00', 'S30')]),
-    ('6 - sabado 19 dic', 'SÁBADO 19 DE DICIEMBRE', '2026-12-19', [('13:00', 'S31'), ('18:00', 'L04')]),
-    ('7 - domingo 20 dic', 'DOMINGO 20 DE DICIEMBRE', '2026-12-20', [('19:00', 'S34')]),
+PLAN = [  # (carpeta, fecha legible, fecha ISO, [(hora, id)])  — 2ª reprogramación (15 dic)
+    ('1 - martes 15 dic', 'MARTES 15 DE DICIEMBRE', '2026-12-15', [('14:00', 'S22'), ('19:00', 'S23')]),
+    ('2 - miercoles 16 dic', 'MIÉRCOLES 16 DE DICIEMBRE', '2026-12-16', [('14:00', 'S24'), ('19:00', 'S25')]),
+    ('3 - jueves 17 dic', 'JUEVES 17 DE DICIEMBRE', '2026-12-17', [('14:00', 'S26'), ('18:00', 'L03')]),
+    ('4 - viernes 18 dic', 'VIERNES 18 DE DICIEMBRE', '2026-12-18', [('14:00', 'S27'), ('19:00', 'S28')]),
+    ('5 - sabado 19 dic', 'SÁBADO 19 DE DICIEMBRE', '2026-12-19', [('14:00', 'S29'), ('19:00', 'S30')]),
+    ('6 - domingo 20 dic', 'DOMINGO 20 DE DICIEMBRE', '2026-12-20', [('13:00', 'S31'), ('18:00', 'L04')]),
+    ('7 - jueves 24 dic (Nochebuena)', 'JUEVES 24 DE DICIEMBRE (NOCHEBUENA)', '2026-12-24', [('14:00', 'S34')]),
 ]
+PARTES = [('PARTE 1 de 4 (calendario, martes 15, miercoles 16 y Nochebuena)', ['00 CALENDARIO NUEVO.txt', '1 - martes 15 dic', '2 - miercoles 16 dic', '7 - jueves 24 dic (Nochebuena)']),
+          ('PARTE 2 de 4 (jueves 17)', ['3 - jueves 17 dic']),
+          ('PARTE 3 de 4 (viernes 18 y sabado 19)', ['4 - viernes 18 dic', '5 - sabado 19 dic']),
+          ('PARTE 4 de 4 (domingo 20)', ['6 - domingo 20 dic'])]
+RAIZ = 'REPROGRAMACION 15-24 DIC'
 
 
 def uno(p):
@@ -37,7 +42,7 @@ def texto(p, fecha, hora):
 
 
 shutil.rmtree(OUT, ignore_errors=True); os.makedirs(os.path.join(OUT, 'zips'))
-cal = ['REPROGRAMACION PARA PONERSE AL DIA (14 - 20 dic)', '=' * 48, '',
+cal = ['REPROGRAMACION PARA PONERSE AL DIA (15 - 24 dic)', '=' * 48, '',
        'Esta semana se suben 2 videos al dia para recuperar los que faltaron.', 'Cada video se sube en YouTube y en TikTok a la misma hora.', '']
 for car, legible, iso, items in PLAN:
     d = os.path.join(OUT, car); os.makedirs(d)
@@ -65,11 +70,19 @@ for car, legible, iso, items in PLAN:
             cal += [f'   {hora}  VIDEO LARGO en YouTube · 7 cosas que (seguro) no sabias', '   20:00  Recopilatorio en TikTok']
     cal.append('')
     open(os.path.join(d, '0 - QUE PUBLICAR HOY.txt'), 'w', encoding='utf-8-sig', newline='\r\n').write('\n'.join(hoy) + '\n')
-cal += ['Desde el lunes 21 dic vuelve lo normal: 1 Short al dia a las 19:00 (mes 2, en 3D).']
+cal += ['Del lunes 21 al 23 y desde el viernes 25: lo normal, 1 Short al dia a las 19:00 (mes 2, en 3D).', 'El jueves 24 hay 2: la Tregua de Navidad a las 14:00 y el Short del mes 2 a las 19:00.']
 open(os.path.join(OUT, '00 CALENDARIO NUEVO.txt'), 'w', encoding='utf-8-sig', newline='\r\n').write('\n'.join(cal) + '\n')
-for car, *_ in PLAN:
-    z = os.path.join(OUT, 'zips', f'{car}.zip')
+LEEME = ('COMO JUNTAR TODO EN UNA SOLA CARPETA\r\n====================================\r\n\r\n'
+         'Descarga las 4 partes y descomprimelas TODAS en el mismo sitio (por ejemplo, el Escritorio).\r\n'
+         f'Se juntan solas en una unica carpeta: "{RAIZ}", con una subcarpeta por dia.\r\n\r\n'
+         'Dentro de cada dia, abre primero "0 - QUE PUBLICAR HOY.txt". Los archivos estan numerados en el orden en que se suben.\r\n')
+for nom, items in PARTES:
+    z = os.path.join(OUT, 'zips', f'{nom}.zip')
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_STORED) as zf:
-        for f in sorted(os.listdir(os.path.join(OUT, car))): zf.write(os.path.join(OUT, car, f), os.path.join(car, f))
-    print(f'{car:22} {os.path.getsize(z) / 1e6:5.0f} MB')
-shutil.copy2(os.path.join(OUT, '00 CALENDARIO NUEVO.txt'), os.path.join(OUT, 'zips'))
+        zf.writestr(f'{RAIZ}/00 LEEME - como juntar las 4 partes.txt', '\ufeff' + LEEME)
+        for it in items:
+            src = os.path.join(OUT, it)
+            if os.path.isfile(src): zf.write(src, f'{RAIZ}/{it}')
+            else:
+                for f in sorted(os.listdir(src)): zf.write(os.path.join(src, f), f'{RAIZ}/{it}/{f}')
+    print(f'{nom:62} {os.path.getsize(z) / 2**20:5.0f} MiB')
