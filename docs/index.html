@@ -933,6 +933,7 @@ a.lb-btn:not([href]) { opacity: .35; pointer-events: none; }
 .reg-b .ic svg { width: 22px; height: 22px; }
 .reg-b b { font-size: 15px; } .reg-b small { color: var(--muted); font-size: 12.5px; line-height: 1.3; }
 .reg-b.hero { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: center; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--raise)), var(--raise)); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.reg-b:last-child:not(.hero) { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; } .reg-b:last-child:not(.hero) .ic { grid-row: span 2; }
 .reg-b.hero .ic { width: 52px; height: 52px; background: var(--accent); color: var(--accent-ink); grid-row: span 2; }
 .reg-b.scan2 .ic { background: var(--accent-soft); color: var(--accent); }
 .reg-b.out .ic { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red); }
@@ -3517,7 +3518,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         tc: "Dólar a soles", sincronizar: "Celular y laptop con los mismos datos", respaldo: "Copia de seguridad en archivo", instalar: "Tenerla como app", apariencia: "Claro, oscuro o automático", ayuda: "Qué puedo escribir" };
       const G = [["Registrar", ["gasto", "ingreso", "transferir", "voucher", "fotos", "fijos", "deshacer"]], ["Consultar", ["estadisticas", "buscar", "reportes"]], ["Organizar", ["cuentas", "presupuesto", "deudas", "metas", "topes", "recuentos"]], ["Ajustes", ["apariencia", "pin", "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
       body.innerHTML = G.map(([g, ks]) => `<div class="m-group"><h4>${g}</h4>${ks.filter((k) => k !== "instalar" || !standalone()).map((k) =>
-        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 31</p>`;
+        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 31.1</p>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
       body.innerHTML = libros.map((l) => {
@@ -4851,7 +4852,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   let pinBuf = "", pinFails = 0, pinWait = 0, hiddenAt = 0;
   function lockNow() {
     if (!pinCfg()) return;
-    document.documentElement.classList.add("locked"); $("lock").hidden = false; pinBuf = ""; paintPin(); closeSheet();
+    document.documentElement.classList.add("locked"); $("lock").hidden = false; pinBuf = ""; paintPin();   // an open sheet (a voucher being reviewed) stays as it was behind the lock
     try { document.activeElement && document.activeElement.blur(); } catch (e) {}
   }
   function unlock() { document.documentElement.classList.remove("locked"); $("lock").hidden = true; pinBuf = ""; pinFails = 0; $("lkMsg").textContent = ""; $("lkHelp").hidden = true; }
@@ -4883,10 +4884,16 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const iv = setInterval(() => { if ($("lock").hidden) return clearInterval(iv); n--; const c = $("lkCnt"); if (c) c.textContent = String(n); if (n <= 0) { clearInterval(iv); try { localStorage.removeItem("caja-pin"); } catch (e) {} unlock(); toast("PIN quitado"); } }, 1000);
     }
   });
+  // leaving on purpose from inside CAJA (camera, gallery, WhatsApp "Recordar", download) doesn't lock on the way back
+  let extAt = 0;
+  document.addEventListener("click", (e) => { const t = e.target; if (t && t.closest && (t.closest('input[type="file"]') || t.closest('a[target="_blank"], a[download]'))) extAt = Date.now(); }, true);
   document.addEventListener("visibilitychange", () => {
     const c = pinCfg(); if (!c) return;
-    if (document.visibilityState === "hidden") hiddenAt = Date.now();
-    else if (hiddenAt && Date.now() - hiddenAt >= (c.t || 0) * 60000) lockNow();
+    if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+    if (!hiddenAt || !$("lock").hidden) return;
+    const away = Date.now() - hiddenAt, own = extAt && hiddenAt - extAt < 5000 && away < 10 * 60000;
+    hiddenAt = 0; extAt = 0;
+    if (!own && away >= Math.max(1500, (c.t || 0) * 60000)) lockNow();
   });
   function pinSheet() {
     const c = pinCfg();

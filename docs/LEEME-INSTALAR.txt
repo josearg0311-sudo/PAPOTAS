@@ -155,3 +155,10 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
      Es solo de ese equipo (pon uno en el celular y otro en la laptop si quieres). Tus datos no cambian.
      Si lo olvidas: "Olvide mi PIN" te pide tu clave de JSONBin; sin sincronizacion, esperas 60 s.
    - Las deudas se guardan con tus ajustes y se sincronizan por JSONBin. Actualiza los dos equipos.
+
+15) VERSION 31.1: REVISION FINAL
+   - Con PIN en "Siempre", volver de la camara, la galeria o WhatsApp ("Recordar") ya no vuelve a pedir
+     el PIN. Salir de verdad a otra app si lo pide.
+   - Si CAJA se bloquea mientras revisas un voucher, la revision queda abierta detras del PIN.
+   - Probado: deudas y presupuesto se sincronizan entre celular y laptop; si anotas en los dos a la vez,
+     se juntan sin perder ninguna. Modo claro y oscuro revisados en celular y laptop.
