@@ -67,7 +67,9 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
    - Toca una foto: se abre grande. Desliza (o flechas del teclado) para pasar, doble toque para acercar,
      y botones para compartir, descargar o registrarla como movimiento.
    - Los tres puntitos del mensaje: ver fotos, registrar como movimiento, copiar texto o eliminar.
-   - Igual que los vouchers: el mensaje y el comentario se sincronizan, la imagen queda en el equipo donde la subiste.
+   - Con "Sincronizar" activado, las fotos tambien llegan a tus otros equipos (ver punto 10).
+   - Si mandas UNA foto y CAJA ve que es un comprobante (Yape, Plin, banco), el boton principal cambia a
+     "Registrar Yape - S/ 45.00": un toque y ya sale la revision llena.
 
 9) VOUCHERS CON FOTO (nuevo)
    - Boton "Voucher" en la barra de abajo (o Menu -> Leer voucher). Puedes elegir hasta 10 imagenes.
@@ -82,7 +84,18 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
    - La foto se guarda comprimida (maximo 1600 px, JPG) y se ve en el chat. Tocala para verla grande y descargarla.
    - Movimientos anteriores: abre el movimiento -> "Adjuntar voucher".
    - Al eliminar un movimiento con foto, CAJA avisa que tambien se borra la foto.
-   - Limite honesto: las FOTOS quedan solo en el equipo donde las subiste (en el navegador, base "caja-fotos").
-     JSONBin sincroniza el movimiento y su N de operacion, pero no la imagen (JSONBin no admite archivos grandes).
-     En el otro dispositivo veras "La foto quedo en el otro dispositivo". Si borras los datos del navegador
-     o desinstalas la app, las fotos se pierden: descargalas si las necesitas guardar.
+   - Si el lector no puede leer, la ventana dice el motivo ("Detalle: ...") y puedes registrar a mano.
+   - Si tu Netlify se publico sin la carpeta lib/ocr, CAJA descarga el lector desde internet (jsDelivr) solo.
+
+10) FOTOS EN TODOS TUS EQUIPOS (nuevo, por tu mismo JSONBin)
+   - Con "Sincronizar" activado, cada foto (vouchers y fotos del chat) se sube a TU JSONBin, cada una en su
+     propio bin privado, comprimida para caber en el limite de 100 KB del plan gratis (se lee bien un voucher).
+   - Tu bin principal solo guarda un indice chiquito por foto (documento "x" + clave de la foto). Los movimientos
+     y mensajes NO cambian de formato: siguen guardando solo la clave en "foto" / "fotos".
+   - En el otro equipo la foto se descarga sola y queda guardada ahi (luego abre sin internet).
+   - Las fotos que ya tenias antes de esta version tambien se suben solas (desde el equipo donde estan).
+   - Menu -> Sincronizar muestra cuantas fotos estan en tu JSONBin y cuantas faltan subir.
+   - Si una foto aun no llega dice "Aun no llega del otro equipo": abre CAJA con internet en el equipo
+     donde la tomaste y en un minuto aparece.
+   - Al borrar una foto (y nadie mas la usa) tambien se borra su bin.
+   - Cada foto usa 1 bin y unas pocas peticiones de JSONBin; tu copia local en el equipo nunca se toca.

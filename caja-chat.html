@@ -668,6 +668,12 @@ a.lb-btn:not([href]) { opacity: .35; pointer-events: none; }
 .theme-opt i.t-light { background: #f2f4f6; }
 .theme-opt i.t-dark { background: #14171b; }
 @media (min-width: 960px) { .to-bottom { right: 30px; bottom: 130px; } .summary { background: var(--surface); } }
+  .cmp-hint { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent, #2fbf71) 14%, transparent); font-size: 13.5px; line-height: 1.35; }
+  .cmp-hint svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+  .cmp-spin { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -1px; animation: cmpspin .8s linear infinite; opacity: .7; }
+  @keyframes cmpspin { to { transform: rotate(360deg); } }
+  #cmpVou svg { width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
+  .v-err { display: block; margin-top: 4px; font-style: normal; opacity: .75; font-size: 12px; word-break: break-word; }
 </style>
 
 
@@ -1926,6 +1932,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     });
     if (cands.length) { cands.sort((a, b) => b.score - a.score || a.i - b.i); out.monto = cands[0].v; out.cur = cands[0].cur; out.conf++; }
     if (!out.cur && /us\$|usd|dolares/.test(low)) out.cur = "USD";
+    // Yape and Plin only move soles: a small "S/" printed above the amount is often read as "$"
+    if ((out.banco === "Yape" || out.banco === "Plin") && !/us\$|usd|dolares/.test(low)) out.cur = out.monto != null ? "PEN" : out.cur;
 
     // operation number
     const opm = low.match(/(?:n(?:ro|ro\.|°|º|o|um|umero|\*)?\.?\s*(?:de\s*)?operacion|cod(?:igo)?\.?\s*(?:de\s*)?operacion|operacion\s*(?:n(?:ro|°|º|o|\*)?\.?)?|n(?:ro|°|º)?\.?\s*de\s*op\.?|id\s*de\s*(?:la\s*)?transaccion|codigo\s*de\s*transaccion)\s*[:#.]?\s*\n?\s*([0-9][0-9 ]{2,20}[0-9])/);
@@ -1937,7 +1945,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const dn = low.match(/(?<![\d.,])(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})(?![\d])/);
     if (dm) d = { d: +dm[1], m: V_MON[dm[2]], y: dm[3] ? +dm[3] : null };
     else if (dn && +dn[2] >= 1 && +dn[2] <= 12) d = { d: +dn[1], m: +dn[2] - 1, y: +dn[3] };
-    const tm = low.match(/(\d{1,2})\s?:\s?(\d{2})(?:\s?:\s?\d{2})?\s*(a\.?\s?m\.?|p\.?\s?m\.?|hrs?|h\b)?/);
+    // the time next to the date wins; the phone's own clock in the status bar (first line) never counts
+    const TM_RX = /(?<![\d.,])(\d{1,2})\s?:\s?(\d{2})(?:\s?:\s?\d{2})?(?![\d])\s*(a\.?\s?m\.?|p\.?\s?m\.?|hrs?|h\b)?/;
+    const dAt = dm ? dm.index + dm[0].length : dn ? dn.index + dn[0].length : -1;
+    let tm = dAt >= 0 ? low.slice(dAt, dAt + 60).match(TM_RX) : null;
+    if (!tm) {
+      const skip = lines.length && /^\d{1,2}:\d{2}\b/.test(lines[0]) && !/[a-z]{4}/i.test(lines[0].replace(/\d|:|%|\bl?te\b|\b[345]g\b/gi, "")) ? lines[0].length + 3 : 0;
+      tm = low.slice(skip).match(TM_RX);
+    }
     if (d) {
       const now = new Date();
       let y = d.y == null ? now.getFullYear() : d.y < 100 ? 2000 + d.y : d.y;
@@ -1989,7 +2004,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   const idbReq = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   async function fotoTx(store, mode, fn) { const d = await fdb(); return new Promise((res, rej) => { const tx = d.transaction(store, mode); let out; Promise.resolve(fn(tx.objectStore(store))).then((v) => { out = v; }); tx.oncomplete = () => res(out); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error("abort")); }); }
-  const fotoPut = (key, rec) => fotoTx("fotos", "readwrite", (s) => { s.put(rec, key); });
+  const fotoPut = (key, rec) => fotoTx("fotos", "readwrite", (s) => { s.put(rec, key); }).then((v) => { fcQueue(key); return v; });
   const fotoGetRaw = (key) => fotoTx("fotos", "readonly", (s) => idbReq(s.get(key)));
   const fotoDel = (key) => fotoTx("fotos", "readwrite", (s) => { s.delete(key); });
   // records written by any version: a Blob, a data: URL, or {blob|full, thumb}
@@ -2005,23 +2020,123 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const fotoUrls = new Map(), fotoMiss = new Set();
   async function fotoUrl(key, which = "thumb") {
     const k = key + "|" + which; if (fotoUrls.has(k)) return fotoUrls.get(k);
-    const r = await fotoGet(key); if (!r) { fotoMiss.add(key); return null; }
+    let r = await fotoGet(key);
+    if (!r && await fcFetch(key)) r = await fotoGet(key);
+    if (!r) { fotoMiss.add(key); return null; }
     fotoMiss.delete(key);
     const u = typeof r[which] === "string" ? r[which] : URL.createObjectURL(r[which]); fotoUrls.set(k, u); return u;
   }
   function fotoForget(key) { for (const w of ["thumb", "full"]) { const u = fotoUrls.get(key + "|" + w); if (u && u.startsWith("blob:")) URL.revokeObjectURL(u); fotoUrls.delete(key + "|" + w); } }
   // the same key may be shared by two movements (a copy): only delete the photo when nobody uses it
   const fotoUsers = (key) => Object.values({ ...data, [activo]: { movs, notas } }).reduce((n, d) => n + (d.movs || []).filter((m) => m.foto === key).length + (d.notas || []).filter((x) => x.fotos.includes(key)).length, 0);
-  async function dropFoto(key) { if (!key || /^data:/.test(key) || fotoUsers(key) > 0) return; try { await fotoDel(key); } catch (e) {} fotoForget(key); }
+  async function dropFoto(key) { if (!key || /^data:/.test(key) || fotoUsers(key) > 0) return; try { await fotoDel(key); } catch (e) {} fotoForget(key); fcDrop(key); }
   function hydrateFotos(root = document) {
     root.querySelectorAll("img[data-fimg]:not([src])").forEach(async (img) => {
       const k = img.dataset.fimg, u = await fotoUrl(k).catch(() => null);
       if (u) { img.src = u; return; }
       const b = img.closest(".v-ph"), a = img.closest(".alb-i");
-      if (b) { b.classList.add("missing"); b.innerHTML = `<span class="v-miss">🧾 Voucher adjunto<small>La foto quedó en el otro dispositivo</small></span>`; }
-      else if (a) { a.classList.add("missing"); img.remove(); a.insertAdjacentHTML("afterbegin", `<span class="v-miss">📷<small>En otro equipo</small></span>`); }
+      const why = fcOn() ? "Aún no llega del otro equipo" : "Está en el otro equipo";
+      if (b) { b.classList.add("missing"); b.dataset.fk = k; b.innerHTML = `<span class="v-miss">🧾 Voucher adjunto<small>${why}</small></span>`; }
+      else if (a) { a.classList.add("missing"); a.dataset.fk = k; img.remove(); a.insertAdjacentHTML("afterbegin", `<span class="v-miss">📷<small>${why}</small></span>`); }
     });
   }
+
+
+  // ---------- the same photos on every device, through your own JSONBin ----------
+  // Each photo goes to its own private bin in your JSONBin account (compressed to fit the free plan's 100 KB).
+  // Your main CAJA bin only gets a tiny index doc per photo, id "x"+photo key = {kind:"fotobin", k, bin}: movements and
+  // chat notes keep exactly the same format, and older versions simply ignore these docs.
+  // The local copy in IndexedDB "caja-fotos" is never changed: the cloud is a second copy.
+  let fotoBins = {}, fotoIdx = null, fcFails = 0, fcScanned = false;
+  const fcOn = () => { let c = null; try { c = getJb(); } catch (e) {} return !!(c && c.bin && c.key && fotoIdx); };
+  const blobToData = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+  const dataToBlob = (u) => fetch(u).then((r) => r.blob());
+  const JB_MAX = 98000;                                                     // free plan: 100 KB per bin
+  async function fcPayload(key, r) {
+    const big = (() => { try { return localStorage.getItem("caja-jb-grande") === "1"; } catch (e) { return false; } })();
+    const bmp = await loadBitmap(r.full);
+    try {
+      const t = await blobToData((await shrink(bmp, 320, 0.6)).blob);
+      if (big) { const f = await blobToData(r.full); return { app: "CAJA-FOTO", k: key, t, f }; }
+      for (const [mx, q] of [[1280, 0.72], [1100, 0.62], [960, 0.55], [820, 0.5], [700, 0.45], [600, 0.4]]) {
+        const f = await blobToData((await shrink(bmp, mx, q)).blob);
+        if (f.length + t.length + 200 < JB_MAX) return { app: "CAJA-FOTO", k: key, t, f };
+      }
+      return { app: "CAJA-FOTO", k: key, t, f: t };
+    } finally { try { bmp.close && bmp.close(); } catch (e) {} }
+  }
+  const fcQ = new Set(); let fcRun = false, fcT = null;
+  function fcQueue(key) { if (!key || typeof key !== "string" || /^data:/.test(key)) return; fcQ.add(key); clearTimeout(fcT); fcT = setTimeout(fcPump, 600); }
+  async function fcPump() {
+    if (fcRun || !fcQ.size || navigator.onLine === false || !fcOn()) return;
+    fcRun = true; paintFc();
+    try {
+      for (const key of [...fcQ]) {
+        if (!fcOn()) break;
+        if (fotoBins[key]) { fcQ.delete(key); continue; }
+        const r = await fotoGet(key).catch(() => null);
+        if (!r || typeof r.full === "string") { fcQ.delete(key); continue; }
+        try {
+          const cfg = getJb(), body = await fcPayload(key, r);
+          const res = await jb("POST", "/b", cfg, body, { "X-Bin-Private": "true", "X-Bin-Name": "CAJA foto" });
+          const bin = res && res.metadata && res.metadata.id; if (!bin) throw new Error("sin id");
+          fotoBins[key] = bin;
+          await fotoIdx.set("x" + key, { kind: "fotobin", k: key, bin, ts: Date.now() });
+          fcQ.delete(key); fcFails = 0; fcState.err = "";
+        } catch (e) { fcFails++; fcState.err = String(e && e.message || e); break; }
+      }
+    } finally { fcRun = false; paintFc(); }
+    if (fcQ.size) { clearTimeout(fcT); fcT = setTimeout(fcPump, Math.min(300000, 10000 * Math.max(1, fcFails))); }
+  }
+  // every photo your movements and chat use, from every book
+  const fotoKeysInUse = () => { const ks = new Set(); for (const d of Object.values({ ...data, [activo]: { movs, notas } })) { for (const m of d.movs || []) if (m.foto) ks.add(m.foto); for (const n of d.notas || []) for (const k of n.fotos || []) ks.add(k); } return [...ks].filter((k) => typeof k === "string" && !/^data:/.test(k)); };
+  // photos this device has that aren't in the cloud yet (also the ones from before this version)
+  async function fcScan() { if (!fcOn()) return; for (const k of fotoKeysInUse()) if (!fotoBins[k] && await fotoGetRaw(k).catch(() => null)) fcQueue(k); }
+  const fcState = { err: "" };
+  function paintFc() { const el = $("fcStat"); if (el) fcStatText().then((t) => { el.textContent = t; }).catch(() => {}); }
+  async function fcStatText() {
+    if (!fcOn()) return "";
+    const all = fotoKeysInUse(); let up = 0, wait = 0;
+    for (const k of all) { if (fotoBins[k]) up++; else if (await fotoGetRaw(k).catch(() => null)) wait++; }
+    if (wait) return `Fotos: ${up} en tu JSONBin, ${wait} por subir${navigator.onLine === false ? " (sin internet)" : fcState.err ? " (reintentando)" : "…"}`;
+    return all.length ? `Fotos: las ${up} están en tu JSONBin ✓` : "";
+  }
+  // a photo this device doesn't have: bring it from JSONBin and keep it here (so next time it opens offline)
+  const fcGetting = new Map(), fcNo = new Map();
+  function fcFetch(key) {
+    if (!key || typeof key !== "string" || /^data:/.test(key) || !fcOn() || !fotoBins[key]) return Promise.resolve(false);
+    if (fcGetting.has(key)) return fcGetting.get(key);
+    const pr = (async () => {
+      if (navigator.onLine === false) return false;
+      const last = fcNo.get(key); if (last && Date.now() - last < 40000) return false;
+      try {
+        const rec = await jb("GET", `/b/${fotoBins[key]}/latest`, getJb(), undefined, { "X-Bin-Meta": "false" });
+        if (!rec || typeof rec.f !== "string" || !/^data:image\//.test(rec.f)) { fcNo.set(key, Date.now()); return false; }
+        if (await fotoGetRaw(key).catch(() => null)) return true;      // never overwrite a local photo
+        const full = await dataToBlob(rec.f), thumb = /^data:image\//.test(rec.t || "") ? await dataToBlob(rec.t) : full;
+        await fotoTx("fotos", "readwrite", (st) => { st.put({ blob: full, thumb, ts: Date.now(), name: "", nube: 1 }, key); });
+        return true;
+      } catch (e) { fcNo.set(key, Date.now()); return false; }
+    })();
+    fcGetting.set(key, pr); pr.finally(() => fcGetting.delete(key));
+    return pr;
+  }
+  // deleting a photo (nobody uses it any more) also frees its bin
+  function fcDrop(key) {
+    const bin = fotoBins[key]; if (!bin || !fcOn()) return;
+    delete fotoBins[key];
+    fotoIdx.del("x" + key).catch(() => {});
+    jb("DELETE", `/b/${bin}`, getJb()).catch(() => {});
+  }
+  // photos that hadn't arrived yet: try again every minute while CAJA is open
+  setInterval(async () => {
+    if (document.hidden || navigator.onLine === false || !fcOn()) return;
+    const miss = [...document.querySelectorAll("[data-fk].missing")]; if (!miss.length) return;
+    let got = false; for (const el of miss.slice(0, 12)) if (await fcFetch(el.dataset.fk)) got = true;
+    if (got && typeof render === "function") render();
+  }, 60000);
+  window.addEventListener("online", () => { setTimeout(() => fcScan().catch(() => {}), 3000); });
+  setInterval(() => { if (!document.hidden && !fcRun) fcScan().catch(() => {}); }, 300000);
 
   // shrink to 1600 px JPG (and a small copy for the chat); keeps the photo upright
   async function loadBitmap(file) {
@@ -2044,40 +2159,82 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return { full: full.blob, thumb: thumb.blob, canvas: full.canvas, w: full.canvas.width, h: full.canvas.height };
   }
 
-  // Tesseract.js, Spanish, all files local (lib/ocr): works offline once downloaded, nothing is sent anywhere
+  // Tesseract.js, Spanish. Files are tried from this site first (lib/ocr, offline after the first time) and, if the
+  // site was published without that folder or a file fails, from the public CDN. Nothing but the library is
+  // downloaded: the photo never leaves the phone.
   let ocrW = null, ocrIdle = null, ocrProg = null;
   const absUrl = (p) => new URL(p, location.href).href;
+  const OCR_SRC = [
+    () => ({ lib: "lib/ocr/tesseract.min.js", workerPath: absUrl("lib/ocr/worker.min.js"), corePath: absUrl("lib/ocr/"), langPath: absUrl("lib/ocr") }),
+    () => ({ lib: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js", workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js", corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/", langPath: "https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa/4.0.0_best_int" }),
+  ];
+  const withTimeout = (pr, ms, msg) => Promise.race([pr, new Promise((_, ko) => setTimeout(() => ko(new Error(msg)), ms))]);
+  let ocrLastErr = "";
   async function ocrWorker() {
     clearTimeout(ocrIdle);
     if (ocrW) return ocrW;
     ocrW = (async () => {
-      await loadScript("lib/ocr/tesseract.min.js");
-      if (!window.Tesseract) throw new Error("El lector no cargó");
-      const w = await Tesseract.createWorker("spa", 1, {
-        workerPath: absUrl("lib/ocr/worker.min.js"), corePath: absUrl("lib/ocr/"), langPath: absUrl("lib/ocr"), gzip: true,
-        logger: (m) => { if (ocrProg && m && typeof m.progress === "number") ocrProg(m.status, m.progress); },
-      });
-      await w.setParameters({ tessedit_pageseg_mode: "3", preserve_interword_spaces: "1" });
-      return w;
+      let lastErr = null;
+      for (const src of OCR_SRC) {
+        const o = src();
+        try {
+          if (!window.Tesseract) await loadScript(o.lib);
+          if (!window.Tesseract || !Tesseract.createWorker) throw new Error("la librería no cargó");
+          const w = await withTimeout(Tesseract.createWorker("spa", 1, {
+            workerPath: o.workerPath, corePath: o.corePath, langPath: o.langPath, gzip: true,
+            cacheMethod: "none",        // the service worker keeps the files; a half-saved copy can never get stuck
+            logger: (m) => { if (ocrProg && m && typeof m.progress === "number") ocrProg(m.status, m.progress); },
+            errorHandler: (e) => { ocrLastErr = String(e && e.message || e); },
+          }), 120000, "tardó demasiado en prepararse");
+          await w.setParameters({ tessedit_pageseg_mode: "3", preserve_interword_spaces: "1" });
+          return w;
+        } catch (e) { lastErr = e; ocrLastErr = String(e && e.message || e); }
+      }
+      throw lastErr || new Error("no disponible");
     })();
     ocrW.catch(() => { ocrW = null; });
     return ocrW;
   }
   const ocrRelease = () => { clearTimeout(ocrIdle); ocrIdle = setTimeout(async () => { const w = ocrW; ocrW = null; try { (await w).terminate(); } catch (e) {} }, 90000); };
+  // gray, enlarged when small (720 px screenshots), and inverted when the receipt is light text on a dark/purple
+  // background, so Tesseract always sees dark text on white
+  function ocrCanvas(src, invert) {
+    const w0 = src.width, h0 = src.height, k = w0 < 1100 ? Math.min(2.2, 1400 / w0) : 1;
+    const c = document.createElement("canvas"); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+    const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height);
+    const im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) { const g = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114; d[i] = d[i + 1] = d[i + 2] = g; sum += g; }
+    const dark = sum / (d.length / 4) < 128, inv = invert == null ? dark : invert ? !dark : dark;
+    if (inv) for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = 255 - d[i];
+    x.putImageData(im, 0, 0); return c;
+  }
+  const VKEYS = ["monto", "cur", "fecha", "hora", "op", "quien", "banco", "tipo"];
+  const merge = (p, p2) => { for (const k of VKEYS) if ((p[k] == null || p[k] === "") && p2[k] != null && p2[k] !== "") p[k] = p2[k]; if (p2.banco && (p2.banco === "Yape" || p2.banco === "Plin") && p.cur === "USD" && !/us\$|usd|d[oó]lares/i.test(p.text || "")) p.cur = "PEN"; return p; };
   async function readVoucher(canvas, onProg) {
     ocrProg = onProg;
     try {
       const w = await ocrWorker();
-      let r = await w.recognize(canvas), text = r.data.text || "", p = parseVoucher(text);
-      if (p.monto == null || !p.op) {        // second pass reading scattered text: big amounts are sometimes skipped
+      const c1 = ocrCanvas(canvas);
+      let r = await withTimeout(w.recognize(c1), 90000, "la lectura tardó demasiado"), text = r.data.text || "", p = parseVoucher(text);
+      p.text = text;
+      if (p.monto == null || !p.op || !p.fecha) {       // scattered text: big amounts and side-by-side labels are sometimes skipped
         await w.setParameters({ tessedit_pageseg_mode: "11" });
-        const r2 = await w.recognize(canvas); await w.setParameters({ tessedit_pageseg_mode: "3" });
-        const p2 = parseVoucher(r2.data.text || "");
-        for (const k of ["monto", "cur", "fecha", "hora", "op", "quien", "banco", "tipo"]) if ((p[k] == null || p[k] === "") && p2[k] != null && p2[k] !== "") p[k] = p2[k];
-        text += "\n" + (r2.data.text || "");
+        try { const r2 = await w.recognize(c1); text += "\n" + (r2.data.text || ""); merge(p, parseVoucher(r2.data.text || "")); }
+        finally { await w.setParameters({ tessedit_pageseg_mode: "3" }); }
       }
-      p.text = text; return p;
+      if (p.monto == null || !p.op) {                   // white card on purple: the other polarity reads the other half
+        const r3 = await w.recognize(ocrCanvas(canvas, true)); text += "\n" + (r3.data.text || ""); merge(p, parseVoucher(r3.data.text || ""));
+      }
+      if (p.monto == null && text.trim()) { const all = parseVoucher(text); merge(p, all); }
+      p.text = text; window.__lastOcr = text; return p;
     } finally { ocrProg = null; ocrRelease(); }
+  }
+  // quick look used by "Enviar al chat": is this photo a payment receipt?
+  const ocrPeek = new WeakMap();
+  function peekVoucher(file) {
+    if (!ocrPeek.has(file)) ocrPeek.set(file, preparePhoto(file).then((ph) => readVoucher(ph.canvas, null)).catch(() => null));
+    return ocrPeek.get(file);
   }
 
   // ---------- queue of images to review (camera button, "Voucher" chip, paste, drag, shared from Yape/Plin) ----------
@@ -2105,7 +2262,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     vBusy = true; vDone++;
     let ph = null;
     try { ph = await preparePhoto(f); } catch (e) { say(`No pude abrir una imagen (${esc(e.message || "error")}). Sigo con las demás.`); return nextVoucher(); }
-    reviewSheet(ph, f.name || "");
+    reviewSheet(ph, f.name || "", ocrPeek.get(f));
   }
 
   function guessAccount(p) {
@@ -2122,7 +2279,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return tipo === "in" ? `${app} recibido` : `Pago con ${app}`;
   }
 
-  function reviewSheet(ph, name) {
+  function reviewSheet(ph, name, pre) {
     clearTimeout(sheetT);
     const thumbUrl = URL.createObjectURL(ph.thumb);
     let p = { monto: null, cur: null, fecha: null, op: "", quien: "", banco: "", tipo: null }, dupOk = false, done = false;
@@ -2179,7 +2336,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const finish = () => { done = true; URL.revokeObjectURL(thumbUrl); closeSheet(); setTimeout(nextVoucher, 260); };
     $("vSkip").onclick = () => { if (!vQueue.length) { vQueue = []; } finish();  };
     // read it
-    readVoucher(ph.canvas, (st, pr) => { if (done || !$("vBarI")) return; $("vBarI").style.width = Math.round((/recogn/.test(st) ? 0.35 + pr * 0.65 : pr * 0.35) * 100) + "%"; $("vReadTxt").textContent = /recogn/.test(st) ? "Buscando monto, fecha y operación…" : /load|init/.test(st) ? "Preparando el lector…" : $("vReadTxt").textContent; })
+    const prog = (st, pr) => { if (done || !$("vBarI")) return; $("vBarI").style.width = Math.round((/recogn/.test(st) ? 0.35 + pr * 0.65 : pr * 0.35) * 100) + "%"; $("vReadTxt").textContent = /recogn/.test(st) ? "Buscando monto, fecha y operación…" : /load|init/.test(st) ? "Preparando el lector…" : $("vReadTxt").textContent; };
+    (pre ? pre.then((r) => r || readVoucher(ph.canvas, prog)) : readVoucher(ph.canvas, prog))
       .then((r) => {
         if (done || !$("vRead")) return; p = r;
         const got = [p.monto != null && "monto", p.fecha && "fecha", p.op && "operación", p.quien && (p.tipo === "in" ? "quién te pagó" : "a quién")].filter(Boolean);
@@ -2194,7 +2352,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (p.op && !$("vOp").value) $("vOp").value = p.op;
         autoCat(); upd();
       })
-      .catch((e) => { if (done || !$("vRead")) return; $("vRead").classList.add("bad"); $("vRead").innerHTML = `<b>El lector no está disponible</b><small>${navigator.onLine === false ? "Sin internet la primera vez no se puede descargar. " : ""}Completa los datos a mano; la foto se guarda igual.</small>`; if (!descTouched) $("vDesc").value = "Voucher"; });
+      .catch((e) => { if (done || !$("vRead")) return; $("vRead").classList.add("bad"); $("vRead").innerHTML = `<b>El lector no pudo leer esta foto</b><small>${navigator.onLine === false ? "Sin internet la primera vez no se puede descargar. " : ""}Completa los datos a mano; la foto se guarda igual.${(e && e.message) || ocrLastErr ? `<br><i class="v-err">Detalle: ${esc(String((e && e.message) || ocrLastErr).slice(0, 140))}</i>` : ""}</small>`; if (!descTouched) $("vDesc").value = "Voucher"; });
     $("vCuenta").addEventListener("change", () => { $("vCuenta").dataset.touched = "1"; });
     $("vSave").onclick = async () => {
       if (!cuentas.length) await ensureDefault();
@@ -2256,7 +2414,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const urlOf = async (i) => { const it = items[i]; if (it.url) return it.url; return fotoUrl(it.key, "full").catch(() => null); };
     const load = async (i) => {
       if (i < 0 || i >= N) return; const img = slides[i].querySelector("img"); if (img.src) return;
-      const u = await urlOf(i); if (u) img.src = u; else slides[i].innerHTML = `<span class="lb-miss">Esta foto quedó en el otro dispositivo</span>`;
+      const u = await urlOf(i); if (u) img.src = u; else slides[i].innerHTML = `<span class="lb-miss">${fcOn() ? "Esta foto todavía no llega. Abre CAJA con internet en el equipo donde la tomaste para que se suba." : "Esta foto está en el otro dispositivo. Activa “Sincronizar” en los dos para verla aquí."}</span>`;
     };
     const paint = () => {
       lb.querySelector(".lb-t b").textContent = N > 1 ? `${cur + 1} de ${N}` : (opts.title || "Foto");
@@ -2365,9 +2523,24 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     $("sheetBody").innerHTML = `<div class="cmp-grid" id="cmpGrid"></div>
       <textarea id="cmpTxt" rows="2" maxlength="4000" placeholder="Añade un comentario…"></textarea>
       <div class="cmp-acts"><button class="opt" type="button" id="cmpVou"></button><button class="opt primary" type="button" id="cmpSend"></button></div>
+      <p class="cmp-hint" id="cmpHint" hidden>${svgI("voucher", 2)}<span>Parece un comprobante de pago. Puedes registrarlo como movimiento o solo enviarlo al chat.</span></p>
       <p class="sheet-note">“Enviar” las deja en el chat como mensaje, sin tocar tus saldos. “Leer como voucher” lee el monto y la operación para registrarlo como movimiento.</p>`;
     $("cmpTxt").value = (keepTxt || (text ? String(text) : "")).slice(0, 4000);
     paint();
+    // a single photo is checked in the background: if it is a Yape/Plin/bank receipt, registering it becomes the main button
+    if (cmp.items.length === 1) {
+      const it = cmp.items[0];
+      $("cmpVou").insertAdjacentHTML("afterbegin", `<span class="cmp-spin" aria-hidden="true"></span>`);
+      peekVoucher(it.f).then((p) => {
+        const v = $("cmpVou"); if (!cmp || cmp.items.length !== 1 || cmp.items[0] !== it || !v) return;
+        const sp = v.querySelector(".cmp-spin"); if (sp) sp.remove();
+        if (p && p.monto != null && (p.banco || p.op || p.tipo)) {
+          v.classList.add("primary"); $("cmpSend").classList.remove("primary");
+          v.innerHTML = `${svgI("voucher", 2.2)}<span>Registrar ${esc(p.banco || "voucher")} · ${esc(fmt(p.monto, p.cur || "PEN"))}</span>`;
+          $("cmpHint").hidden = false;
+        }
+      });
+    }
     $("cmpGrid").onclick = (e) => {
       const x = e.target.closest("[data-cmpx]"); if (x) { const it = cmp.items.splice(+x.dataset.cmpx, 1)[0]; URL.revokeObjectURL(it.u); if (!cmp.items.length) { cmp = null; return closeSheet(); } return paint(); }
       if (e.target.closest("#cmpAdd")) { const i = $("pFile"); i.value = ""; i.click(); }
@@ -3492,11 +3665,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       };
     } else if (cfg) {
       b.innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Este dispositivo guarda tus cuentas en tu JSONBin (bin <b>${esc(cfg.bin)}</b>).</p>
+        <p class="sheet-note fc-stat" id="fcStat"></p>
         <p class="sheet-note">Para conectar otro dispositivo, abre CAJA allí, toca “Sincronizar”, pega este código y escribe el PIN.</p>
         <div class="code-box small" id="codeBox">${canLock() ? "Generando código protegido…" : esc(linkCode(cfg))}</div>
         <div class="pin-box" id="pinWrap" ${canLock() ? "" : "hidden"}><span>PIN</span><b id="pinBox">······</b><small>Escríbelo a mano en el otro dispositivo. No lo envíes junto con el código.</small></div>
         <div class="opts row"><button class="opt primary" type="button" id="copyCode">Copiar código</button><button class="opt" type="button" id="unlink">Desconectar</button></div>
         <p class="sheet-note">El código va cifrado con el PIN: sin el PIN no sirve. ${canLock() ? `<button type="button" class="linkish" id="classicCode">Usar código clásico</button> (solo para versiones antiguas de CAJA; no lleva PIN).` : ""}</p>`;
+      paintFc();
       let shown = linkCode(cfg);
       if (canLock()) {
         const pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
@@ -3548,10 +3723,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (!db && syncReady() && getJb()) { db = remoteDb(getJb()); uid = "sync"; }
     if (!db || !uid) { store = localStore(); if (!window.claude) setSync("local", "Solo este equipo"); render(); return; }
     const col = db.collection("data/users/" + uid);
+    if (uid === "sync") fotoIdx = { set: (id, v) => col.doc(id).set(v), del: (id) => col.doc(id).delete() };
     const timer = setTimeout(() => setSync("err", "Sin conexión"), 10000);
     col.onSnapshot((snap) => {
       clearTimeout(timer);
-      const d = {}; let ls = null, t = null;
+      const d = {}, bins = {}; let ls = null, t = null;
       const book = (id) => (d[id] = d[id] || emptyBook());
       for (const doc of snap.docs) {
         const v = doc.data() || {};
@@ -3559,10 +3735,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         else if (doc.id === "libros") ls = readLibros(v);
         else if (doc.id === "ajustes") Object.assign(book("principal"), readAjustes(v));
         else if (doc.id.startsWith("ajustes-")) Object.assign(book(doc.id.slice(8)), readAjustes(v));
+        else if (/^x[\w-]+$/.test(doc.id) && v.kind === "fotobin") { if (typeof v.k === "string" && typeof v.bin === "string") bins[v.k] = v.bin; }
         else { const m = readMov(doc.id, v), lb = typeof v.libro === "string" ? v.libro : "principal"; if (m) book(lb).movs.push(m); else { const n = readNota(doc.id, v); if (n) book(lb).notas.push(n); } }
       }
       if (ls && ls.length) libros = ls;
       data = d; tc = t; loadActive();
+      if (uid === "sync") { fotoBins = bins; for (const k of fotoMiss) if (bins[k]) fcFetch(k).then((got) => { if (got) { fotoMiss.delete(k); render(); } }); if (!fcScanned) { fcScanned = true; setTimeout(() => fcScan().catch(() => {}), 2500); } }   // the index includes this device's unsent writes
       setSync("on", "Sincronizado"); syncInfo.last = Date.now();
       render();
     }, (e) => { clearTimeout(timer); setSync("err", "Sin conexión (" + ((e && e.code) || "error") + ")"); });

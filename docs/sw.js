@@ -1,6 +1,6 @@
 // CAJA: opens without internet, keeps PDF/Excel working offline, and never leaves anyone stuck on an old version.
 // Data sync (JSONBin) always goes straight to the network.
-const CACHE = "caja-v25";
+const CACHE = "caja-v26";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-maskable-192.png", "icon-96.png", "apple-touch-icon.png", "favicon-48.png", "favicon-32.png", "icon.svg"];
 const LIBS = ["lib/jspdf.umd.min.js", "lib/jspdf.plugin.autotable.min.js", "lib/exceljs.min.js"];
 self.addEventListener("install", (e) => {
@@ -14,7 +14,7 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== OCR).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // voucher reader (Tesseract, ~10 MB): cached the first time it is used, so it then works offline
-const OCR = "caja-ocr-v1";
+const OCR = "caja-ocr-v2";   // v2: drops any copy saved by older versions (a bad one could break the reader for good)
 // Android "Compartir → CAJA" from Yape, Plin or the gallery: park the images in IndexedDB ("caja-fotos" / "share")
 // and open CAJA, which shows them for review. Nothing is saved as a movement until the person taps "Registrar".
 function fotoDb() {
@@ -41,7 +41,7 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method === "POST" && u.origin === location.origin && /\/share\/?$/.test(u.pathname)) { e.respondWith(parkShared(e.request)); return; }
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
   if (u.pathname.includes("/lib/ocr/")) {
-    e.respondWith(caches.open(OCR).then((c) => c.match(e.request).then((r) => r || fetch(e.request).then((res) => { if (res.ok) c.put(e.request, res.clone()); return res; }))));
+    e.respondWith(caches.open(OCR).then((c) => c.match(e.request).then((r) => (r && !/text\/html/.test(r.headers.get("content-type") || "") ? r : fetch(e.request).then((res) => { if (res.ok && !/text\/html/.test(res.headers.get("content-type") || "")) c.put(e.request, res.clone()); return res; })))));
     return;
   }           // JSONBin, fonts: straight to the network
   // libraries never change for a given version: cache first, instant and offline
