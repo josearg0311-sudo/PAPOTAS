@@ -254,7 +254,7 @@ textarea.in { min-height: 70px; resize: vertical; }
 .focus-on b { color: var(--ink); }
 
 /* toast + confetti */
-.toast { position: fixed; z-index: 40; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: #15171b; font-weight: 800; font-size: 14px; border-radius: 99px; padding: 10px 16px; box-shadow: 0 12px 30px -10px rgb(0 0 0 / .8); display: flex; gap: 12px; align-items: center; white-space: nowrap; animation: toastIn .3s cubic-bezier(.3, 1.4, .5, 1); }
+.toast { max-width: calc(100vw - 24px); text-align: center; position: fixed; z-index: 40; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: #15171b; font-weight: 800; font-size: 14px; border-radius: 99px; padding: 10px 16px; box-shadow: 0 12px 30px -10px rgb(0 0 0 / .8); display: flex; gap: 12px; align-items: center; white-space: nowrap; animation: toastIn .3s cubic-bezier(.3, 1.4, .5, 1); }
 .toast button { border: 0; background: none; color: var(--accent-2); font-weight: 900; padding: 0; }
 @keyframes toastIn { from { transform: translate(-50%, 20px); opacity: 0; } }
 .confetti { position: fixed; z-index: 45; pointer-events: none; width: 0; height: 0; }
@@ -949,6 +949,81 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
 .pay-g.late span, .pay-g.late em { color: var(--red); } .pay-g.soon span { color: var(--amber); }
 .pk-next { display: block; margin-top: 4px; color: var(--faint) !important; font-size: 11.5px !important; }
 .pay-paid { margin-top: 14px; } .pay-paid summary { cursor: pointer; font-size: 13px; font-weight: 900; color: var(--muted); padding: 6px 0; }
+/* ===== v24: forms with personality ===== */
+.dstrip-wrap { margin-top: 2px; min-width: 0; max-width: 100%; overflow: hidden; }
+#sheetBody .field { min-width: 0; }
+.dstrip { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 8px; scrollbar-width: none; align-items: stretch; mask-image: linear-gradient(90deg, #000 88%, transparent); }
+.dstrip::-webkit-scrollbar { display: none; }
+.ds { flex: 0 0 54px; scroll-snap-align: start; display: grid; justify-items: center; gap: 1px; padding: 8px 2px 7px; border-radius: 16px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font: inherit; cursor: pointer; transition: transform .15s ease, background .15s ease, border-color .15s ease; }
+.ds span { font-size: 11px; font-weight: 800; text-transform: capitalize; color: var(--muted); }
+.ds b { font-size: 19px; font-weight: 900; line-height: 1.15; }
+.ds small { font-size: 10px; font-weight: 800; color: var(--faint); letter-spacing: 1px; min-height: 13px; }
+.ds small.ld { color: var(--amber, #f5b14c); }
+.ds.we span { color: var(--accent-hi, var(--accent)); }
+.ds:active { transform: scale(.94); }
+.ds[aria-selected="true"] { background: linear-gradient(160deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #000)); border-color: transparent; color: #fff; box-shadow: 0 6px 18px -6px var(--accent); transform: translateY(-2px); }
+.ds[aria-selected="true"] span, .ds[aria-selected="true"] small { color: rgba(255,255,255,.88); }
+.ds.none b, .ds.other b { font-size: 14px; padding-top: 3px; }
+.ds-m { flex: 0 0 auto; writing-mode: vertical-rl; transform: rotate(180deg); font-style: normal; font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 1.5px; color: var(--faint); align-self: center; }
+.ds-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--faint); font-weight: 700; margin: 0 2px; }
+.ds-native { position: relative; height: 0; overflow: hidden; } .ds-native.show { height: auto; margin-top: 6px; } .ds-native input { width: 100%; }
+.cur-sel { display: none !important; }
+.cur-tg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--raise); }
+.cur-tg button { border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; cursor: pointer; display: grid; line-height: 1.1; padding: 5px 2px; }
+.cur-tg button b { font-size: 15px; font-weight: 900; } .cur-tg button small { font-size: 10.5px; font-weight: 700; }
+.cur-tg button[aria-pressed="true"] { background: var(--accent); color: #fff; box-shadow: 0 4px 12px -5px var(--accent); }
+.in.big-amt { font-size: 24px; font-weight: 900; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.pay-ticket { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin: 0 0 14px; border-radius: 18px; color: #fff; background: radial-gradient(120% 140% at 0% 0%, #2f7dff 0%, #1846e0 45%, #0e1a33 100%); box-shadow: 0 10px 26px -12px #1846e0; overflow: hidden; }
+.pay-ticket::after { content: ""; position: absolute; right: 92px; top: 0; bottom: 0; border-left: 2px dashed rgba(255,255,255,.28); }
+.pt-ic { font-size: 28px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; background: rgba(255,255,255,.14); flex: 0 0 auto; }
+.pt-main { display: grid; min-width: 0; flex: 1; } .pt-main b { font-size: 16px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pt-main small { font-size: 12px; opacity: .85; font-weight: 700; }
+.pt-amt { width: 84px; text-align: right; font-size: 15.5px; font-weight: 900; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+.pay-sug { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .pay-sug[hidden], .pay-sug button[hidden] { display: none; }
+.pay-sug button { border: 1px solid var(--line); background: var(--raise); color: var(--ink); border-radius: 99px; padding: 6px 11px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.pay-sug button small { color: var(--muted); font-weight: 700; margin-left: 2px; }
+.pay-sug button:active { transform: scale(.95); }
+.pay-hint { display: block; margin: 8px 2px 0; font-size: 12.5px; color: var(--muted); font-weight: 700; } .pay-hint:empty { display: none; } .pay-hint .lnk { margin-left: 6px; color: var(--accent-hi, var(--accent)); font-weight: 900; border: 0; background: none; cursor: pointer; font: inherit; }
+/* Armar mi día */
+.plan-cta { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 13px 14px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, #a77bff 16%, transparent)); color: var(--ink); font: inherit; cursor: pointer; }
+.plan-cta .pc-ic { font-size: 24px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: color-mix(in srgb, var(--accent) 30%, transparent); }
+.plan-cta b { display: block; font-size: 15px; } .plan-cta small { color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.plan-cta .go { margin-left: auto; font-weight: 900; font-size: 13px; padding: 7px 13px; border-radius: 99px; background: var(--accent); color: #fff; }
+.plan-list { display: grid; gap: 0; margin-top: 6px; position: relative; }
+.pl-row { display: grid; grid-template-columns: 58px 1fr auto auto; gap: 8px; align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.pl-h { font-size: 12.5px; font-weight: 900; color: var(--accent-hi, var(--accent)); font-variant-numeric: tabular-nums; }
+.pl-t { font-weight: 800; font-size: 14px; min-width: 0; } .pl-t small { display: block; font-size: 11.5px; color: var(--faint); font-weight: 700; }
+.pl-row.fixed { grid-template-columns: 58px 1fr; opacity: .6; } .pl-row.fixed .pl-h { color: var(--muted); }
+.pl-d { display: flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 99px; padding: 2px; }
+.pl-d button, .pl-x { width: 28px; height: 28px; border-radius: 50%; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 900; cursor: pointer; }
+.pl-d em { font-style: normal; font-size: 12px; font-weight: 800; min-width: 44px; text-align: center; }
+.pl-x { color: var(--faint); }
+.pl-left { margin-top: 10px; font-size: 12.5px; color: var(--amber, #f5b14c); font-weight: 700; } .pl-left.off { color: var(--muted); } .pl-left .lnk { border: 0; background: none; color: var(--accent-hi, var(--accent)); font: inherit; font-weight: 800; cursor: pointer; }
+/* Revisar atrasadas */
+.tri-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; } .tri-top small { font-size: 12px; font-weight: 900; color: var(--muted); white-space: nowrap; }
+.tri-bar { flex: 1; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; } .tri-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), #3fc6ff); border-radius: 99px; transition: width .3s ease; }
+.tri-card { position: relative; display: grid; gap: 6px; padding: 20px 18px 16px; border-radius: 22px; border: 1px solid var(--line); border-top: 5px solid var(--lc); background: var(--raise); box-shadow: 0 16px 34px -18px rgba(0,0,0,.6); touch-action: pan-y; user-select: none; cursor: grab; transition: transform .2s ease, opacity .2s ease, box-shadow .2s; min-height: 150px; }
+.tri-card b { font-size: 20px; font-weight: 900; line-height: 1.2; } .tri-card .tc-list { font-size: 12px; font-weight: 800; color: var(--muted); }
+.tri-card .tc-late { font-size: 13px; font-weight: 800; color: var(--red, #ff6b6b); } .tri-card p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); } .tc-sub { font-size: 12px; color: var(--faint); font-weight: 700; }
+.tc-swipe { display: flex; justify-content: space-between; margin-top: auto; padding-top: 8px; font-size: 11px; font-weight: 800; color: var(--faint); }
+.tri-card[data-dir="r"] { box-shadow: 0 0 0 2px var(--mint, #6fe3b5), 0 16px 34px -18px rgba(0,0,0,.6); } :root[data-theme="claro"] .tri-card { background: #fff; box-shadow: 0 14px 30px -18px rgb(20 30 60 / .35); }
+.tri-card[data-dir="l"] { box-shadow: 0 0 0 2px #a77bff, 0 16px 34px -18px rgba(0,0,0,.6); }
+.tri-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.ta { padding: 12px 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+.ta.main { background: var(--accent); color: #fff; border-color: transparent; } .ta.ok { color: var(--mint, #6fe3b5); } .ta.del { color: var(--red, #ff6b6b); }
+.ta:active { transform: scale(.95); }
+.tri-done { text-align: center; display: grid; gap: 8px; justify-items: center; padding: 8px 0; } .tri-done .td-ic { font-size: 46px; } .tri-done b { font-size: 19px; }
+.tri-done ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; } .tri-done li { font-size: 13px; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); font-weight: 700; } .tri-done li b { font-size: 13px; color: var(--ink); }
+.tri-done .actions { width: 100%; }
+h3 .late-all.two { margin-left: 12px; }
+/* Pregúntale a FOCO */
+.ask-sug { display: flex; flex-wrap: wrap; gap: 6px; } .ask-sug button { border: 1px dashed var(--line-2); background: none; color: var(--ink); border-radius: 99px; padding: 7px 12px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.ask-card { display: flex; gap: 12px; padding: 14px; border-radius: 18px; background: linear-gradient(140deg, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); margin-bottom: 10px; }
+.ask-ic { font-size: 26px; line-height: 1; } .ask-b { flex: 1; min-width: 0; display: grid; gap: 2px; } .ask-b > b { font-size: 15.5px; font-weight: 900; margin-bottom: 6px; line-height: 1.3; }
+.ask-l { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 700; text-align: left; width: 100%; cursor: pointer; } div.ask-l { cursor: default; }
+.ask-l em { font-style: normal; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.ask-day { font-size: 11.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .8px; color: var(--accent-hi, var(--accent)); margin-top: 8px; }
+.ask-s { color: var(--muted); font-size: 12.5px; font-weight: 700; }
+:root[data-theme="claro"] .ds[aria-selected="true"], :root[data-theme="claro"] .cur-tg button[aria-pressed="true"] { color: #fff; }
 /* ---------- tema Claro ---------- */
 :root[data-theme="claro"] { --bg: #f2f4f9; --surface: #ffffff; --raise: #f3f5fa; --raise-2: #e9edf5; --line: #e1e6ef; --line-2: #cdd5e3; --ink: #151b2c; --muted: #4c586f; --faint: #7a8499; --accent: #2f5bea; --accent-2: #1d46cf; --accent-hi: #4f78f5; --accent-ink: #ffffff; --acc: 47 91 234; --glow2: 120 150 255; --hl: 40 60 120; --mint: #0d9165; --sky: #1971c2; --amber: #b26a00; --red: #d6334a; --violet: #6741d9; --glass: rgb(255 255 255 / .86); --glass-2: rgb(243 245 250 / .9); --edge: rgb(30 45 90 / .10); --grad: linear-gradient(135deg, #3a64f0, #1d46cf); --ring-edge: linear-gradient(140deg, rgb(47 91 234 / .25), rgb(40 60 120 / .06) 40%, rgb(40 60 120 / .05) 65%, rgb(47 91 234 / .18)); color-scheme: light; }
 :root[data-theme="claro"] body { background: var(--bg); }
@@ -1351,7 +1426,7 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
         <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div>
         ${(() => { const L = xpInfo(); return `<button class="lvl" type="button" data-progress="1" aria-label="Nivel ${L.lvl}, ver tu progreso"><span class="lv-b">Nv ${L.lvl}</span><span class="lv-bar"><i style="width:${L.pct}%"></i></span><span class="lv-t">${esc(L.title)}</span></button>`; })()}</div>${ribbon(t)}</div>`;
     const todayHtml = todays.length ? todayBlock(todays) : `<section class="card empty slim">${late.length ? "Nada con fecha de hoy. Empieza por una atrasada 👇" : `Nada para hoy todavía. Escribe abajo, por ejemplo <b>“comprar pan mañana 8am #compras”</b>.`}</section>`;
-    const lateHtml = foldBlock("Atrasadas", late, "late", "late", 3, "secLate", late.length > 1 ? `<button class="lnk late-all" type="button" data-latetoday="1">Pasar todas a hoy</button>` : "");
+    const lateHtml = foldBlock("Atrasadas", late, "late", "late", 3, "secLate", late.length > 1 ? `<button class="lnk late-all" type="button" data-triage="1">Revisar una por una</button><button class="lnk late-all two" type="button" data-latetoday="1">Todas a hoy</button>` : late.length ? `<button class="lnk late-all" type="button" data-triage="1">Decidir</button>` : "");
     const habitHtml = `${habits.length ? `<section style="display:grid;gap:10px" id="secHabits"><h3>Hábitos de hoy</h3>${S.hs.length ? `<div class="hab-strip">${S.hs.map(habitBubble).join("")}</div>` : `<p class="muted" style="margin:0;font-size:13.5px">Hoy no toca ningún hábito. Descansa 😌</p>`}</section>`
         : `<section class="card"><h3>Empieza un hábito</h3><p class="muted" style="margin:8px 0 10px;font-size:14px">Toca uno para agregarlo, o crea el tuyo.</p><div class="seg">${[["💧", "Tomar agua"], ["📖", "Leer 20 min"], ["🏃", "Ejercicio"], ["🧘", "Meditar"], ["📵", "Sin celular antes de dormir"]].map(([e, n]) => `<button type="button" data-quickhab="${esc(e)}|${esc(n)}">${e} ${esc(n)}</button>`).join("")}<button type="button" data-newhab="1">+ Otro</button></div></section>`}`;
     const bento = [nextUpCard(), diasCard(), pagosCard()].filter(Boolean).join("");
@@ -1359,12 +1434,13 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
     const duoHtml = `<div class="duo"><button class="focus-card" type="button" data-focus="1"><span class="fi">${svgI("timer")}</span><span><b>Modo foco</b><small>${S.focus ? `Hoy llevas ${S.focus} min concentrado` : "25 minutos sin distracciones"}</small></span><span class="go">Empezar</span></button><button class="pick-btn" type="button" data-pick="1"><span class="dice">🎲</span>Elige por mí</button></div>`;
     const later = foldBlock("Próximos días", soon, "", "soon", 4) + foldBlock("Importantes sin fecha", nodate, "", "nodate", 4);
     if (wide) return `<div class="view hoy2">
-      <div class="hcol hcol-a">${glance()}${topSet ? topCard() : ""}${todayHtml}${lateHtml}${todaySchedule()}${later}${topSet ? "" : topCard()}</div>
+      <div class="hcol hcol-a">${glance()}${planCta()}${topSet ? topCard() : ""}${todayHtml}${lateHtml}${todaySchedule()}${later}${topSet ? "" : topCard()}</div>
       <div class="hcol hcol-b">${hero}${habitHtml}${bentoHtml}${moodRow()}${duoHtml}</div>
     </div>`;
     return `<div class="view hoy1">
       ${hero}
       ${glance()}
+      ${planCta()}
       ${topSet ? topCard() : ""}
       ${todayHtml}
       ${lateHtml}
@@ -1726,7 +1802,7 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
     const B = (b, cont) => { const s0 = toMin(b.start), e0 = toMin(b.end), over = e0 < s0; return { kind: "b", id: b.id, title: b.title, s: cont ? 0 : s0, e: cont ? e0 : over ? 1440 : e0, endTxt: over && !cont ? b.end : "", cont, color: b.color, place: b.place }; };
     const ev = blocksOn(dstr).map((b) => B(b, false));
     for (const b of blocksOn(prev)) if (toMin(b.end) < toMin(b.start)) ev.push(B(b, true));
-    const T = (x, cont) => { const s0 = toMin(x.time), e0 = x.end ? toMin(x.end) : null, over = e0 != null && e0 < s0; return { kind: "t", id: x.id, title: x.title, s: cont ? 0 : s0, e: cont ? e0 : e0 == null ? Math.min(s0 + 45, 1440) : over ? 1440 : e0, endTxt: over && !cont ? x.end : "", cont, open: !x.end, color: x.list ? listColor(x.list) : "var(--accent)", done: x.done, prio: x.prio, place: x.place || "" }; };
+    const T = (x, cont) => { const s0 = toMin(x.time), e0 = x.end ? toMin(x.end) : null, over = e0 != null && e0 < s0; return { kind: "t", id: x.id, title: x.title, s: cont ? 0 : s0, e: cont ? e0 : e0 == null ? Math.min(s0 + (x.dur || 45), 1440) : over ? 1440 : e0, endTxt: over && !cont ? x.end : "", cont, open: !x.end, color: x.list ? listColor(x.list) : "var(--accent)", done: x.done, prio: x.prio, place: x.place || "" }; };
     for (const x of tasks) { if (x.due === dstr && x.time) ev.push(T(x, false)); else if (x.due === prev && x.time && x.end && x.end < x.time) ev.push(T(x, true)); }
     ev.sort((a, b) => a.s - b.s || b.e - a.e);
     // side-by-side columns for overlaps
@@ -2060,6 +2136,7 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
     return { item: { id: uid("d"), title, date: p.due, yearly: kind === "cumple" || kind === "aniv" || kind === "feriado", kind } };
   }
   async function quickAdd(text) {
+    if (/^\s*¿|\?\s*$/.test(text)) { let a = ""; try { a = askFoco(text); } catch (e) {} if (a) return searchSheet(text.trim()); }
     const p = parseQuick(text, view === "agenda" ? calSel : null);
     // never save a date or hour that does not exist: give the text back to fix it
     if (p.bad) { $("qaIn").value = text; preview(); buzz([30, 40, 30]); return toast(`⚠ ${p.bad}. Corrígelo y envía otra vez.`); }
@@ -2084,6 +2161,171 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
     toast(cl ? `Agregada${cl}` : `${isPago(x) ? "Pago guardado en Pagos" : isEvento(x) ? "Agendado" : "Agregada"}${x.due ? " para " + nice(x.due).toLowerCase() : ""}${x.time ? " a las " + x.time : ""}${x.end && x.time && x.end < x.time ? " (termina mañana " + x.end + ")" : ""}${list ? " en " + listOf(list).name : ""} ✓`);
   }
 
+
+  // ---------- 🪄 Armar mi día: fits what's pending into today's free time ----------
+  function planPool() {
+    const t = today(), sc = (x) => (x.urg ? 8 : 0) + (x.prio ? 4 : 0) + (x.due < t ? 2 : 0);
+    return tasks.filter((x) => isTodo(x) && !x.done && !x.time && x.due && x.due <= t).sort((a, b) => sc(b) - sc(a) || (a.created || 0) - (b.created || 0));
+  }
+  function planCta() {
+    const n = planPool().length, h = new Date().getHours();
+    if (n < 2 || h >= 21 || !freeGaps(today(), eventsOn(today())).length) return "";
+    return `<button class="plan-cta" type="button" data-plan="1"><span class="pc-ic">🪄</span><span><b>Armar mi día</b><small>Acomodo tus ${n} pendientes en tus horas libres</small></span><span class="go">Armar</span></button>`;
+  }
+  function planSheet() {
+    const t = today(), pool = planPool().map((x) => ({ x, dur: x.dur || (x.prio || x.urg ? 45 : 30), on: true }));
+    let pause = 10;
+    openSheet("🪄 Armar mi día", `<p class="muted" style="margin:0 0 10px;font-size:13.5px">Puse tus pendientes de hoy (y las atrasadas) en tus horas libres, sin chocar con tu horario. Lo importante va primero. Ajusta el tiempo o quita lo que hoy no harás.</p>
+      <div class="field"><span class="lbl">Respiro entre una y otra</span>${segBtns("plp", [["0", "Nada"], ["5", "5 min"], ["10", "10 min"], ["15", "15 min"]], "10")}</div>
+      <div id="plB" class="plan-list"></div>
+      <div class="actions"><button class="btn" type="button" id="plNo">Cancelar</button><button class="btn primary" type="button" id="plGo">Poner en mi agenda</button></div>`, () => {
+      const root = $("sheetBody"); bindSeg(root, "plp", false, () => { pause = +segVal(root, "plp"); draw(); });
+      let placed = [];
+      const draw = () => {
+        const gaps = freeGaps(t, eventsOn(t)).map(([a, b]) => ({ a, b, cur: a })); placed = []; const left = [];
+        for (const it of pool) { if (!it.on) continue; const g = gaps.find((g) => g.cur + it.dur <= g.b); if (!g) { left.push(it); continue; } placed.push({ ...it, s: g.cur }); g.cur += it.dur + pause; }
+        const fixed = eventsOn(t).filter((e) => !e.done && e.e > (gaps[0] ? gaps[0].a : 0)).map((e) => ({ fixed: true, s: e.s, e: e.e, title: e.title }));
+        const rows = [...placed, ...fixed].sort((a, b) => a.s - b.s);
+        const H = (m) => { const h = Math.floor(m / 60), mm = m % 60; return `${h > 12 ? h - 12 : h || 12}${mm ? ":" + pad(mm) : ""} ${h >= 12 ? "pm" : "am"}`; };
+        $("plB").innerHTML = rows.map((r) => r.fixed ? `<div class="pl-row fixed"><span class="pl-h">${H(r.s)}</span><span class="pl-t">🔒 ${esc(r.title)}<small>ya en tu horario · hasta ${H(r.e)}</small></span></div>`
+          : `<div class="pl-row" data-pi="${pool.indexOf(pool.find((p) => p.x.id === r.x.id))}"><span class="pl-h">${H(r.s)}</span><span class="pl-t">${r.x.urg ? "🔥 " : r.x.prio ? "⭐ " : ""}${esc(r.x.title)}<small>${r.x.due < t ? "atrasada · " : ""}hasta ${H(r.s + r.dur)}</small></span><span class="pl-d"><button type="button" data-pd="-15" aria-label="Menos tiempo">−</button><em>${esc(durTxt(r.dur))}</em><button type="button" data-pd="15" aria-label="Más tiempo">+</button></span><button type="button" class="pl-x" data-px="1" aria-label="Quitar de hoy">✕</button></div>`).join("")
+          + (left.length ? `<div class="pl-left">⏳ No entran hoy: ${left.map((it) => esc(it.x.title)).join(", ")}. Quita algo o acórtalo.</div>` : "")
+          + (pool.some((p) => !p.on) ? `<div class="pl-left off">Quitaste: ${pool.filter((p) => !p.on).map((p) => `<button type="button" class="lnk" data-pback="${pool.indexOf(p)}">${esc(p.x.title)} ↺</button>`).join(" ")}</div>` : "");
+        $("plGo").disabled = !placed.length; $("plGo").textContent = placed.length ? `Poner ${placed.length} en mi agenda` : "Nada que poner";
+      };
+      $("plB").addEventListener("click", (e) => {
+        const b = e.target.closest("button"); if (!b) return; buzz(6);
+        if (b.dataset.pback) { pool[+b.dataset.pback].on = true; return draw(); }
+        const it = pool[+b.closest("[data-pi]").dataset.pi];
+        if (b.dataset.pd) it.dur = Math.max(15, Math.min(240, it.dur + +b.dataset.pd)); if (b.dataset.px) it.on = false; draw();
+      });
+      $("plNo").onclick = closeSheet;
+      $("plGo").onclick = async () => {
+        const before = placed.map((p) => ({ ...p.x }));
+        for (const p of placed) { const cur = tasks.find((y) => y.id === p.x.id); if (cur) await store.setTask({ ...cur, due: t, time: fromMin(p.s), dur: p.dur }); }
+        closeSheet(); buzz([15, 30, 15]); blip("done");
+        toast(`Tu día quedó armado: ${placed.length} con hora 🪄`, async () => { for (const x of before) { const cur = tasks.find((y) => y.id === x.id); if (cur) await store.setTask({ ...cur, due: x.due, time: x.time, dur: x.dur }); } });
+      };
+      draw();
+    });
+  }
+
+  // ---------- 🗂 Revisar atrasadas una por una ----------
+  function triageSheet() {
+    const t0 = today(), queue = tasks.filter((x) => isTodo(x) && !x.done && x.due && x.due < t0).sort((a, b) => a.due.localeCompare(b.due)).map((x) => x.id);
+    const log = []; let i = 0;
+    const nd = new Date(), mon = ymd(addDays(nd, ((8 - nd.getDay()) % 7) || 7)), tom = ymd(addDays(nd, 1));
+    openSheet("Revisar atrasadas", `<div class="tri-top"><div class="tri-bar"><i id="triBar"></i></div><small id="triN"></small></div><div id="triBox"></div>`, () => {
+      const draw = () => {
+        const box = $("triBox"); if (!box) return;
+        while (i < queue.length && !tasks.some((x) => x.id === queue[i] && !x.done && x.due && x.due < t0)) i++;
+        $("triBar").style.width = `${Math.round((i / Math.max(1, queue.length)) * 100)}%`; $("triN").textContent = i < queue.length ? `${i + 1} de ${queue.length}` : "¡Listo!";
+        if (i >= queue.length) {
+          const c = (k) => log.filter((l) => l.k === k).length, parts = [["hoy", "para hoy"], ["man", "para mañana"], ["lun", "para el lunes"], ["sin", "sin fecha"], ["hecha", "hechas"], ["borrar", "borradas"]].filter(([k]) => c(k)).map(([k, l]) => `<li><b>${c(k)}</b> ${l}</li>`).join("");
+          box.innerHTML = `<div class="tri-done"><div class="td-ic">🧹</div><b>${log.length ? "Atrasadas al día" : "No hay atrasadas"}</b>${parts ? `<ul>${parts}</ul>` : ""}<div class="actions">${log.length ? `<button class="btn" type="button" id="triUndo">Deshacer todo</button>` : ""}<button class="btn primary" type="button" id="triOk">Listo</button></div></div>`;
+          if (log.length) confetti(innerWidth / 2, innerHeight / 2, 18);
+          $("triOk").onclick = closeSheet;
+          if ($("triUndo")) $("triUndo").onclick = async () => { for (const l of log.reverse()) { const cur = tasks.find((y) => y.id === l.x.id); if (l.k === "hecha") { if (cur && cur.done) await toggleTask(cur.id); } else await store.setTask({ ...(cur || {}), ...l.x }); } closeSheet(); toast("Todo quedó como antes ↺"); };
+          return;
+        }
+        const x = tasks.find((y) => y.id === queue[i]), n = -daysTo(x.due), L = listOf(x.list);
+        box.innerHTML = `<div class="tri-card" id="triCard" style="--lc:${L ? L.color : "var(--accent)"}"><span class="tc-list">${L ? esc(L.emoji + " " + L.name) : "Sin lista"}</span><b>${x.urg ? "🔥 " : x.prio ? "⭐ " : ""}${esc(x.title)}</b><span class="tc-late">Era para ${esc(nice(x.due).toLowerCase())} · hace ${n} día${n === 1 ? "" : "s"}</span>${x.notes ? `<p>${esc(x.notes.slice(0, 160))}</p>` : ""}${(x.sub || []).length ? `<small class="tc-sub">${x.sub.filter((s2) => s2.d).length}/${x.sub.length} pasos</small>` : ""}<div class="tc-swipe"><span>← mañana</span><span>hoy →</span></div></div>
+          <div class="tri-acts"><button type="button" class="ta main" data-tr="hoy">☀️ Hoy</button><button type="button" class="ta" data-tr="man">🌙 Mañana</button><button type="button" class="ta" data-tr="lun">📅 Lunes</button><button type="button" class="ta" data-tr="sin">🗃 Algún día</button><button type="button" class="ta ok" data-tr="hecha">✓ Ya la hice</button><button type="button" class="ta del" data-tr="borrar">🗑 Ya no va</button></div>`;
+        const card = $("triCard"); let sx = null, dx = 0;
+        card.addEventListener("pointerdown", (e) => { sx = e.clientX; dx = 0; card.setPointerCapture(e.pointerId); card.style.transition = "none"; });
+        card.addEventListener("pointermove", (e) => { if (sx == null) return; dx = e.clientX - sx; card.style.transform = `translateX(${dx}px) rotate(${dx / 25}deg)`; card.dataset.dir = dx > 40 ? "r" : dx < -40 ? "l" : ""; });
+        const end = () => { if (sx == null) return; sx = null; card.style.transition = ""; if (dx > 90) act("hoy"); else if (dx < -90) act("man"); else { card.style.transform = ""; card.dataset.dir = ""; } };
+        card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end);
+      };
+      const act = async (k) => {
+        const x = tasks.find((y) => y.id === queue[i]); if (!x) { i++; return draw(); }
+        log.push({ k, x: { ...x } }); buzz(10);
+        const card = $("triCard"); if (card) { card.style.transition = "transform .22s ease, opacity .22s ease"; card.style.transform = `translateX(${k === "man" || k === "borrar" ? -120 : 120}%) rotate(${k === "man" ? -8 : 8}deg)`; card.style.opacity = "0"; }
+        if (k === "hoy") await store.setTask({ ...x, due: t0 }); else if (k === "man") await store.setTask({ ...x, due: tom }); else if (k === "lun") await store.setTask({ ...x, due: mon });
+        else if (k === "sin") await store.setTask({ ...x, due: null, time: null, end: null }); else if (k === "hecha") await toggleTask(x.id); else if (k === "borrar") await store.delTask(x.id);
+        i++; sheetDirty = false; setTimeout(draw, reduced() ? 0 : 200);
+      };
+      $("triBox").addEventListener("click", (e) => { const b = e.target.closest("[data-tr]"); if (b) act(b.dataset.tr); });
+      draw();
+    });
+  }
+
+  // ---------- 💬 Pregúntale a FOCO (sin internet, con tus datos) ----------
+  function askRange(q, raw, def) {
+    const T = new Date(), t = today(), mon = (d) => addDays(d, -((d.getDay() + 6) % 7));
+    if (/pasado manana/.test(q)) { const d = ymd(addDays(T, 2)); return [d, d, "pasado mañana"]; }
+    if (/\bmanana\b/.test(q)) { const d = ymd(addDays(T, 1)); return [d, d, "mañana"]; }
+    if (/\bayer\b/.test(q)) { const d = ymd(addDays(T, -1)); return [d, d, "ayer"]; }
+    if (/\bhoy\b/.test(q)) return [t, t, "hoy"];
+    if (/(proxima|siguiente) semana|semana que viene/.test(q)) { const m = addDays(mon(T), 7); return [ymd(m), ymd(addDays(m, 6)), "la próxima semana"]; }
+    if (/(esta|la) semana|semana/.test(q)) return def === "past" ? [ymd(mon(T)), t, "esta semana"] : [t, ymd(addDays(mon(T), 6)), "esta semana"];
+    if (/(proximo|siguiente) mes|mes que viene/.test(q)) { const a = new Date(T.getFullYear(), T.getMonth() + 1, 1); return [ymd(a), ymd(new Date(a.getFullYear(), a.getMonth() + 1, 0)), MONTHS[a.getMonth()]]; }
+    if (/(este|el) mes/.test(q)) return [ymd(new Date(T.getFullYear(), T.getMonth(), 1)), ymd(new Date(T.getFullYear(), T.getMonth() + 1, 0)), "este mes"];
+    const mi = MONTHS.findIndex((m) => new RegExp("\\b" + m + "\\b").test(q));
+    if (mi >= 0 && !/\b\d{1,2}\s+de\s+/.test(q)) { const y = T.getFullYear() + (def !== "past" && mi < T.getMonth() ? 1 : 0); return [ymd(new Date(y, mi, 1)), ymd(new Date(y, mi + 1, 0)), MONTHS[mi]]; }
+    const one = (d) => [d, d, "el " + sayDate(d).split(" · ")[0].toLowerCase()];
+    const wd = DAYS.findIndex((n) => new RegExp("\\b" + norm(n) + "\\b").test(q));
+    if (wd >= 0 && !/\d/.test(q)) return one(ymd(addDays(T, (wd - T.getDay() + 7) % 7)));
+    try { const p = parseQuick("algo " + raw.replace(/[¿?]/g, ""), t); if (p.due && !p.bad) return one(p.due); } catch (e) {}
+    return def === "past" ? [t, t, "hoy"] : def === "month" ? [ymd(new Date(T.getFullYear(), T.getMonth(), 1)), ymd(new Date(T.getFullYear(), T.getMonth() + 1, 0)), "este mes"] : [t, t, "hoy"];
+  }
+  const eachDay = (a, b, max = 31) => { const out = []; let d = parseYmd(a); for (let k = 0; k < max && ymd(d) <= b; k++, d = addDays(d, 1)) out.push(ymd(d)); return out; };
+  function askFoco(raw) {
+    const q = norm(raw).replace(/[¿?¡!.,]/g, " ").replace(/\s+/g, " ").trim();
+    if (!q || !(/[¿?]/.test(raw) || /^(que|qué|cuanto|cuanta|cuantos|cuantas|cuando|tengo|estoy|hay|debo|me toca)\b/.test(q))) return "";
+    const card = (ic, head, body) => `<div class="ask-card"><span class="ask-ic">${ic}</span><div class="ask-b"><b>${head}</b>${body || ""}</div></div>`;
+    const line = (a, b, id) => id ? `<button type="button" class="ask-l" data-edit="${esc(id)}"><span>${a}</span><em>${b}</em></button>` : `<div class="ask-l"><span>${a}</span><em>${b}</em></div>`;
+    // money
+    if (/cuanto|plata|dinero|gasto|pago|pagar|debo/.test(q) && /cuanto|debo|gasto/.test(q)) {
+      const [a, b, lab] = askRange(q, raw, "month"), inR = (x) => x.due && x.due >= a && x.due <= b;
+      const open = tasks.filter((x) => x.monto && !x.done && inR(x)), paid = tasks.filter((x) => x.monto && x.done && inR(x));
+      // monthly payments also count in the months ahead, before FOCO creates them
+      for (const x of tasks.filter((x) => x.monto && !x.done && x.rep && x.due)) { let d = x.due, g = 0; while ((d = nextDue(d, x.rep, x.rday)) && d <= b && g++ < 60) if (d >= a && !tasks.some((y) => y.monto && norm(y.title) === norm(x.title) && y.due === d)) open.push({ ...x, id: "", due: d, proj: true }); }
+      open.sort((x, y) => x.due.localeCompare(y.due));
+      const sum = (arr) => { const o = {}; for (const x of arr) o[x.moneda] = (o[x.moneda] || 0) + x.monto; return sumTxt(o); };
+      if (!open.length && !paid.length) return card("💰", `No tienes pagos para ${esc(lab)}.`);
+      return card("💰", `${esc(cap1(lab))}: te falta pagar ${esc(open.length ? sum(open) : money(0))}${paid.length ? ` · ya pagaste ${esc(sum(paid))}` : ""}`, open.map((x) => line(`${payIcon(x.title)} ${esc(x.title)}${x.proj ? " 🔁" : ""}`, `${esc(money(x.monto, x.moneda))} · ${esc(nice(x.due))}`, x.id || null)).join(""));
+    }
+    // what did I do
+    if (/que (hice|termine|complete|avance|logre)|hice/.test(q)) {
+      const [a, b, lab] = askRange(q, raw, "past"), done = tasks.filter((x) => x.done && x.doneAt && x.doneAt.slice(0, 10) >= a && x.doneAt.slice(0, 10) <= b);
+      let hc = 0; for (const h of habits) for (const d of eachDay(a, b)) if (doneOn(h, d)) hc++;
+      if (!done.length && !hc) return card("🌱", `${esc(cap1(lab))} todavía no marcaste nada como hecho.`, `<small class="ask-s">Cuando completes algo, aparece aquí.</small>`);
+      return card("🏆", `${esc(cap1(lab))} hiciste ${done.length} tarea${done.length === 1 ? "" : "s"}${hc ? ` y ${hc} check${hc === 1 ? "" : "s"} de hábitos` : ""}`, done.slice(0, 12).map((x) => line("✓ " + esc(x.title), esc(nice(x.doneAt.slice(0, 10))), x.id)).join(""));
+    }
+    // when is X
+    if (/^cuando\b|\bcuando (es|vence|toca|pago|tengo)/.test(q)) {
+      const subj = q.replace(/\b(cuando|es|son|vence|vencen|toca|tengo|hay|el|la|los|las|de|del|mi|mis|pago|pagar|cumple|cumpleanos|que|un|una|proximo|proxima)\b/g, " ").trim().split(" ").filter((w) => w.length > 1);
+      if (!subj.length) return card("🤔", "¿Cuándo es qué? Escribe por ejemplo: <i>¿cuándo es el cumple de Ana?</i>");
+      const has = (t) => subj.every((w) => norm(t).includes(w));
+      const ds = dias.filter((x) => has(x.title)).map((x) => ({ ...x, on: nextOcc(x) })).sort((a, b) => a.on.localeCompare(b.on));
+      const ts = tasks.filter((x) => !x.done && x.due && x.due >= today() && has(x.title)).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 5);
+      const bs = blocks.filter((x) => has(x.title));
+      if (!ds.length && !ts.length && !bs.length) return card("🔎", `No encontré “${esc(subj.join(" "))}” con fecha.`);
+      return card("📅", ds[0] ? `${esc(ds[0].title)}: ${esc(sayDate(ds[0].on))}` : ts[0] ? `${esc(ts[0].title)}: ${esc(sayDate(ts[0].due))}${ts[0].time ? " · " + ts[0].time : ""}` : `${esc(bs[0].title)}: ${WEEK_ORDER.filter((d) => bs[0].days.includes(d)).map((d) => DAYS[d]).join(", ")} de ${bs[0].start} a ${bs[0].end}`,
+        [...ds.slice(1).map((x) => line(`${KIND[x.kind] ? KIND[x.kind][0] : "⭐"} ${esc(x.title)}`, esc(whenTxt(daysTo(x.on))))), ...ts.slice(ds[0] ? 0 : 1).map((x) => line(esc(x.title), esc(nice(x.due)) + (x.time ? " · " + x.time : ""), x.id))].join(""));
+    }
+    // how many pending
+    if (/cuant[ao]s? (tareas|pendientes|cosas)|cuanto me falta/.test(q)) {
+      const t = today(), late = tasks.filter((x) => isTodo(x) && !x.done && x.due && x.due < t).length, tod = tasks.filter((x) => isTodo(x) && !x.done && x.due === t).length, all = tasks.filter((x) => isTodo(x) && !x.done).length;
+      return card("📋", `Hoy te faltan ${tod}${late ? ` y tienes ${late} atrasada${late === 1 ? "" : "s"}` : ""}.`, `<small class="ask-s">En total hay ${all} pendiente${all === 1 ? "" : "s"} en tus listas.</small>`);
+    }
+    // what do I have / am I free
+    if (/que tengo|tengo algo|que hay|me toca|estoy libre|tengo libre|agenda|que hago/.test(q) || /[¿?]/.test(raw)) {
+      const [a, b, lab] = askRange(q, raw, "day"), days = eachDay(a, b, 14), out = [];
+      let total = 0;
+      for (const d of days) {
+        const ev = eventsOn(d).filter((e) => !e.cont && !e.done), todo = tasks.filter((x) => !x.done && x.due === d && !x.time), di = diasOn(d);
+        const items = [...di.map((x) => line(`${KIND[x.kind] ? KIND[x.kind][0] : "⭐"} ${esc(x.title)}`, "todo el día")), ...ev.map((e) => line(`${e.kind === "b" ? "🗓" : "•"} ${esc(e.title)}`, fromMin(e.s) + (e.e && e.e < 1440 ? "–" + fromMin(e.e) : ""), e.kind === "t" ? e.id : null)), ...todo.map((x) => line(`${x.monto ? "💰" : "○"} ${esc(x.title)}`, x.monto ? esc(money(x.monto, x.moneda)) : "sin hora", x.id))];
+        total += items.length;
+        if (items.length) out.push((days.length > 1 ? `<div class="ask-day">${esc(cap1(sayDate(d).split(" · ")[0]))}</div>` : "") + items.join(""));
+      }
+      if (/libre/.test(q) && days.length === 1) { const g = freeGaps(a, eventsOn(a)); return card("🕊", g.length ? `${esc(cap1(lab))} estás libre:` : `${esc(cap1(lab))} no te queda tiempo libre entre 7 am y 10 pm.`, g.map(([x, y]) => line(`${fromMin(x)} – ${fromMin(y)}`, durTxt(y - x))).join("")); }
+      if (!total) return card("🌤", `${esc(cap1(lab))} no tienes nada agendado.`, `<small class="ask-s">Día libre. ¿Aprovechas para adelantar algo?</small>`);
+      return card("🗓", `${esc(cap1(lab))} tienes ${total} cosa${total === 1 ? "" : "s"}`, out.join(""));
+    }
+    return "";
+  }
   // ---------- actions ----------
   async function toggleTask(id, el) {
     const x = tasks.find((t) => t.id === id); if (!x) return;
@@ -2318,6 +2560,7 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
       const say = document.createElement("small"); say.className = "date-say"; row.after(say);
       const upd = () => { say.textContent = di.value ? "📅 " + sayDate(di.value) : ""; say.hidden = !di.value || row.hidden; };
       ["input", "change"].forEach((ev) => di.addEventListener(ev, upd)); root.addEventListener("click", () => setTimeout(upd, 0)); upd();
+      if (row.classList.contains("when-row") && !root.querySelector(".dstrip")) { dayStrip(root, di, row, fire, upd); return; }
       if (di.id === "etDate" || /^(ev|pg)/.test(di.id) || root.querySelector('[data-seg="when"], [data-seg="pgw"], [data-seg="evw"]')) {
         if (root.querySelector(".quick-d")) return;
         const t0 = new Date(), nextDow = (dw) => { const k = (dw - t0.getDay() + 7) % 7 || 7; return ymd(addDays(t0, k)); };
@@ -2344,6 +2587,16 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
       mi.addEventListener("input", upd); if (sel) sel.addEventListener("change", upd);
       mi.addEventListener("blur", () => { const v = parseMoney(mi.value); if (v) mi.value = String(v).includes(".") ? (+v).toFixed(2) : v; upd(); });
     });
+    // currency: a two-way switch instead of a dropdown
+    root.querySelectorAll("select").forEach((sel) => {
+      if (![...sel.options].some((o) => o.value === "USD") || sel.options.length !== 2) return;
+      sel.classList.add("cur-sel"); const tg = document.createElement("div"); tg.className = "cur-tg"; tg.setAttribute("role", "group"); tg.setAttribute("aria-label", "Moneda");
+      tg.innerHTML = `<button type="button" data-cur="PEN"><b>S/</b><small>soles</small></button><button type="button" data-cur="USD"><b>US$</b><small>dólares</small></button>`;
+      sel.after(tg); const paint = () => tg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cur === sel.value)));
+      tg.addEventListener("click", (e) => { const b = e.target.closest("[data-cur]"); if (!b) return; sel.value = b.dataset.cur; buzz(6); sheetDirty = true; fire(sel); paint(); });
+      sel.addEventListener("change", paint); paint();
+    });
+    if ($("pgT") && root.contains($("pgT"))) pagoMagic(root, fire);
     // habits: quick day presets
     const dseg = root.querySelector('[data-seg="days"]');
     if (dseg && !root.querySelector(".quick-days")) {
@@ -2358,11 +2611,77 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
     const mark = (e) => { if (e.target.closest("input, textarea, select, .seg button, [data-qd], [data-qt]")) sheetDirty = true; };
     root.addEventListener("input", mark); root.addEventListener("click", mark);
   }
+
+  // ---------- creative forms: day strip, live ticket, smart pago suggestions ----------
+  const PAY_ICONS = [[/luz|electr|enel|luz del sur/, "💡"], [/agua|sedapal/, "💧"], [/internet|wifi|fibra|movistar|claro|entel|bitel/, "🌐"], [/celular|telefono|plan|recarga/, "📱"], [/alquiler|renta|depa|departamento|cuarto/, "🏠"], [/tarjeta|visa|bcp|bbva|interbank|scotia|credito|prestamo|cuota/, "💳"], [/netflix|disney|hbo|max|prime|youtube|cine|stream/, "📺"], [/spotify|musica|deezer/, "🎵"], [/gas|cal(i|e)dda/, "🔥"], [/gym|gimnasio|smart ?fit/, "🏋️"], [/colegio|universidad|pension|matricula|curso|clase/, "🎓"], [/seguro|eps|salud|clinica|rimac|pacifico/, "🛡️"], [/carro|auto|soat|gasolina|grifo|taxi/, "🚗"], [/mantenimiento|condominio|edificio/, "🏢"], [/ahorro|inversion/, "🐷"], [/icloud|google|drive|dropbox|chatgpt|claude|app/, "☁️"]];
+  const payIcon = (t) => { const n = norm(t); for (const [re, e] of PAY_ICONS) if (re.test(n)) return e; return "🧾"; };
+  const EV_ICONS = [[/cumple|fiesta|celebra/, "🎂"], [/doctor|medic|dentista|clinica|cita|control|analisis/, "🩺"], [/gym|gimnasio|correr|futbol|entren|yoga|piscina|nadar/, "🏋️"], [/clase|examen|parcial|curso|estudi|tarea|exposicion/, "📚"], [/viaje|vuelo|aeropuerto|bus/, "✈️"], [/almuerzo|cena|desayuno|cafe|comida/, "🍽️"], [/reunion|junta|llamada|zoom|meet|entrevista|trabajo|oficina/, "💼"], [/pago|pagar|banco/, "💰"], [/cine|concierto|teatro|partido/, "🎟️"], [/misa|iglesia/, "⛪"]];
+  const evIcon = (t) => { const n = norm(t); for (const [re, e] of EV_ICONS) if (re.test(n)) return e; return "📌"; };
+  const dayLoadN = (d) => tasks.filter((x) => !x.done && x.due === d).length + blocksOn(d).length + diasOn(d).length;
+  function dayStrip(root, di, row, fire, say) {
+    row.hidden = true; row.style.display = "none"; const hasNone = !!row.querySelector('[data-wq=""]');
+    const t0 = new Date(), N = 35, wrap = document.createElement("div"); wrap.className = "dstrip-wrap";
+    let html = hasNone ? `<button type="button" class="ds none" data-ds=""><span>—</span><b>Sin</b><small>fecha</small></button>` : "";
+    let lastM = -1;
+    for (let i = 0; i < N; i++) {
+      const d = addDays(t0, i), v = ymd(d), n = dayLoadN(v), pay = tasks.some((x) => !x.done && x.monto && x.due === v), dia = diasOn(v)[0];
+      const m = d.getMonth() !== lastM && i > 0 ? `<em class="ds-m">${MONTHS[d.getMonth()].slice(0, 3)}</em>` : ""; lastM = d.getMonth();
+      html += `${m}<button type="button" class="ds${d.getDay() === 0 || d.getDay() === 6 ? " we" : ""}" data-ds="${v}" title="${esc(sayDate(v))}${n ? ` · ${n} cosa${n === 1 ? "" : "s"}` : " · libre"}"><span>${i === 0 ? "Hoy" : i === 1 ? "Mañ" : DAYS[d.getDay()].slice(0, 3)}</span><b>${d.getDate()}</b><small class="ld">${dia ? (KIND[dia.kind] || ["⭐"])[0] : pay ? "💰" : n ? "•".repeat(Math.min(n, 4)) : "libre"}</small></button>`;
+    }
+    html += `<button type="button" class="ds other" data-ds="other"><span>📅</span><b>Otra</b><small id="dsOther">fecha</small></button>`;
+    wrap.innerHTML = `<div class="dstrip" role="listbox" aria-label="Elige el día">${html}</div><div class="ds-legend"><span>• = cosas ese día</span><span>💰 pago · 🎂 fecha importante</span></div>`;
+    row.after(wrap);
+    // the real date field moves next to the strip so "Otra fecha" can open its calendar
+    const holder = document.createElement("div"); holder.className = "ds-native"; wrap.appendChild(holder); holder.appendChild(di);
+    const strip = wrap.querySelector(".dstrip");
+    const paint = (scroll) => {
+      let hit = null; strip.querySelectorAll(".ds").forEach((b) => { const on = b.dataset.ds !== "other" && b.dataset.ds === di.value; b.setAttribute("aria-selected", String(on)); if (on) hit = b; });
+      const oth = strip.querySelector(".ds.other"), far = di.value && !hit; oth.setAttribute("aria-selected", String(far)); $("dsOther").textContent = far ? `${parseYmd(di.value).getDate()} ${MONTHS[parseYmd(di.value).getMonth()].slice(0, 3)}` : "fecha";
+      if (scroll) { const tgt = hit || oth; strip.scrollLeft = Math.max(0, tgt.offsetLeft - strip.clientWidth / 2 + tgt.offsetWidth / 2); }
+      say();
+    };
+    strip.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ds]"); if (!b) return; buzz(6); sheetDirty = true;
+      if (b.dataset.ds === "other") { try { di.showPicker(); } catch (er) { holder.classList.add("show"); di.focus(); } return; }
+      di.value = b.dataset.ds; fire(di); paint(false);
+    });
+    di.addEventListener("change", () => paint(false)); requestAnimationFrame(() => paint(true));
+  }
+  function pagoMagic(root, fire) {
+    // live ticket on top
+    const tk = document.createElement("div"); tk.className = "pay-ticket"; root.prepend(tk);
+    const draw = () => {
+      if (!$("pgT") || !tk.isConnected) return;
+      const tt = $("pgT").value.trim(), m = parseMoney($("pgM").value), d = $("pgD").value, rep = segVal(root, "pgr");
+      tk.innerHTML = `<span class="pt-ic">${payIcon(tt)}</span><div class="pt-main"><b>${esc(tt ? cap1(tt) : "¿Qué vas a pagar?")}</b><small>${d ? esc(sayDate(d)) : "Sin fecha"}${d && rep ? " · 🔁 cada mes" : ""}</small></div><div class="pt-amt">${m ? esc(money(+m, $("pgMon").value)) : "S/ —"}</div>`;
+    };
+    ["input", "change", "click"].forEach((ev) => root.addEventListener(ev, () => setTimeout(draw, 0))); draw();
+    // what you paid before, newest first, plus the usual ones
+    const seen = new Map();
+    for (const x of tasks.filter((x) => x.monto).sort((a, b) => String(b.due || "").localeCompare(String(a.due || "")))) { const k = norm(x.title); if (!seen.has(k)) seen.set(k, x); }
+    const mine = [...seen.values()].slice(0, 6), base = ["Luz", "Agua", "Internet", "Celular", "Alquiler", "Tarjeta"].filter((n) => !seen.has(norm(n)));
+    const sg = document.createElement("div"); sg.className = "pay-sug";
+    sg.innerHTML = mine.map((x) => `<button type="button" data-ps="${esc(x.id)}">${payIcon(x.title)} ${esc(x.title)} <small>${esc(money(x.monto, x.moneda))}</small></button>`).join("") + base.map((n) => `<button type="button" data-pn="${esc(n)}">${payIcon(n)} ${esc(n)}</button>`).join("");
+    $("pgT").after(sg);
+    const nextDay = (day) => { const t = new Date(); let y = t.getFullYear(), mo = t.getMonth(); if (day < t.getDate()) mo++; const dd = Math.min(day, daysIn(y + Math.floor(mo / 12), mo % 12)); return ymd(new Date(y, mo, dd)); };
+    const useOld = (x) => { $("pgT").value = x.title; $("pgM").value = String(x.monto.toFixed(2)).replace(/\.00$/, ""); $("pgMon").value = x.moneda; fire($("pgMon")); fire($("pgM")); if (x.due) { $("pgD").value = nextDay(+x.due.slice(8)); fire($("pgD")); } fire($("pgT")); };
+    sg.addEventListener("click", (e) => { const b = e.target.closest("[data-ps], [data-pn]"); if (!b) return; buzz(8); sheetDirty = true; if (b.dataset.ps) useOld(tasks.find((x) => x.id === b.dataset.ps)); else { $("pgT").value = b.dataset.pn; fire($("pgT")); $("pgM").focus(); } });
+    // typing a name you already paid shows the last time
+    const hint = document.createElement("small"); hint.className = "pay-hint"; sg.after(hint);
+    $("pgT").addEventListener("input", () => {
+      const k = norm($("pgT").value); sg.hidden = k.length > 0 && !mine.some((x) => norm(x.title).startsWith(k)) && !base.some((n) => norm(n).startsWith(k));
+      sg.querySelectorAll("button").forEach((b) => { b.hidden = k.length > 0 && !norm(b.textContent).includes(k); });
+      const old = k.length >= 3 ? seen.get(k) || [...seen.values()].find((x) => norm(x.title).startsWith(k)) : null;
+      hint.innerHTML = old ? `La última vez: <b>${esc(money(old.monto, old.moneda))}</b>${old.due ? ` · el ${+old.due.slice(8)} de ${MONTHS[+old.due.slice(5, 7) - 1]}` : ""} <button type="button" class="lnk" id="pgUse">Usar lo mismo</button>` : "";
+      if (old) $("pgUse").onclick = () => { useOld(old); buzz(8); hint.innerHTML = ""; };
+    });
+    $("pgM").classList.add("big-amt");
+  }
   // tapping outside a half-filled form asks first (one more tap closes it)
   function closeSheetSafe() {
     if (sheetDirty && !sheetWarned && $("sheetBody").querySelector(".btn.primary")) {
       sheetWarned = true; buzz([20, 40, 20]); $("sheet").classList.remove("shake"); void $("sheet").offsetWidth; $("sheet").classList.add("shake");
-      toast("Tienes cambios sin guardar · toca afuera otra vez para descartarlos", null, 3200); return;
+      toast("¿Salir sin guardar? Toca afuera otra vez", null, 3200); return;
     }
     closeSheet();
   }
@@ -2586,11 +2905,12 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
     const inst = !standalone() ? `<button class="more-row" type="button" data-more="install"><span class="mi">⬇</span><span><b>Instalar FOCO</b><small>Tenla como app en tu pantalla de inicio</small></span></button>` : "";
     openSheet("Más", `${inst}
       <button class="more-row" type="button" data-more="brief"><span class="mi">🔔</span><span><b>Resumen para hoy</b><small>Vencimientos, pagos de mañana y atrasadas</small></span></button>
+      <button class="more-row" type="button" data-more="search"><span class="mi">💬</span><span><b>Pregúntale a FOCO</b><small>“¿Qué tengo el viernes?”, “¿cuánto pago en enero?”</small></span></button>
+      <button class="more-row" type="button" data-plan="1"><span class="mi">🪄</span><span><b>Armar mi día</b><small>Acomoda tus pendientes en tus horas libres</small></span></button>
       <button class="more-row" type="button" data-bulk="1"><span class="mi">✍️</span><span><b>Escribir mi semana</b><small>Agrega muchos horarios de una vez</small></span></button>
       <button class="more-row" type="button" data-dias="1"><span class="mi">⭐</span><span><b>Días importantes</b><small>Cumpleaños, entregas, feriados con cuenta regresiva</small></span></button>
       <button class="more-row" type="button" data-pagos="1"><span class="mi">💰</span><span><b>Pagos y vencimientos</b><small>Lo que debes pagar este mes</small></span></button>
       <button class="more-row" type="button" data-more="horario"><span class="mi">🗓</span><span><b>Mi horario</b><small>Clases, trabajo y actividades fijas de la semana</small></span></button>
-      <button class="more-row" type="button" data-more="search"><span class="mi">${svgI("search")}</span><span><b>Buscar</b><small>Encuentra cualquier tarea, nota o hábito</small></span></button>
       <button class="more-row" type="button" data-more="notif"><span class="mi">${svgI("bell")}</span><span><b>Recordatorios ${notifOn ? "· activados" : ""}</b><small>${notifOn ? (notifPerm() === "granted" ? "Con notificaciones · toca para apagarlos" : notifPerm() === "denied" ? "Notificaciones bloqueadas: solo avisos dentro de FOCO" : "Solo avisos dentro de FOCO") : "Aviso antes y a la hora de tus tareas (con FOCO abierta)"}</small></span></button>
       <button class="more-row" type="button" data-more="theme"><span class="mi">🎨</span><span><b>Apariencia</b><small>Cambia el tema de colores y los sonidos</small></span></button>
       <button class="more-row" type="button" data-more="progress"><span class="mi">🏅</span><span><b>Tu progreso</b><small>Nivel ${xpInfo().lvl} · logros desbloqueados</small></span></button>
@@ -2900,10 +3220,12 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
 
   // ---------- search ----------
   function searchSheet(q0 = "") {
-    openSheet("Buscar", `<div class="srch">${svgI("search")}<input class="in" id="sIn" placeholder="Tareas, notas, pasos, hábitos…" value="${esc(q0)}" autocomplete="off" aria-label="Buscar"></div><div class="sres" id="sRes"></div>`, () => {
+    openSheet("Buscar o preguntar", `<div class="srch">${svgI("search")}<input class="in" id="sIn" placeholder="Busca o pregunta: ¿qué tengo el viernes?" value="${esc(q0)}" autocomplete="off" aria-label="Buscar"></div><div class="sres" id="sRes"></div>`, () => {
       const run = () => {
         const q = norm($("sIn").value); const box = $("sRes"); if (!box) return;
-        if (!q) { box.innerHTML = `<p class="muted" style="font-size:13.5px;margin:4px 2px">Escribe para buscar en todo FOCO.</p>`; return; }
+        if (!q) { box.innerHTML = `<p class="muted" style="font-size:13.5px;margin:4px 2px 8px">Busca cualquier cosa, o pregúntale a FOCO:</p><div class="ask-sug">${["¿Qué tengo mañana?", "¿Cuánto pago este mes?", "¿Qué hice esta semana?", "¿Estoy libre el sábado?", "¿Cuántas tareas me faltan?"].map((x) => `<button type="button" data-ask="${esc(x)}">${esc(x)}</button>`).join("")}</div>`; return; }
+        let ans = ""; try { ans = askFoco($("sIn").value); } catch (e) { ans = ""; }
+        if (ans && /[¿?]|^(que|cuanto|cuanta|cuantas|cuantos|cuando|estoy|tengo)\b/.test(q)) { box.innerHTML = ans; return; }
         const hl = (t) => { const n = norm(t), i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length)); };
         const ts = tasks.filter((x) => norm(x.title).includes(q) || norm(x.notes).includes(q) || (x.sub || []).some((s2) => norm(s2.t).includes(q)) || norm((listOf(x.list) || {}).name).includes(q)).sort(sortTasks).slice(0, 30);
         const hs = habits.filter((h) => norm(h.name).includes(q));
@@ -2912,6 +3234,7 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
           : `<p class="muted" style="font-size:13.5px;margin:4px 2px">Nada con “${esc($("sIn").value)}”.</p>`;
       };
       $("sIn").addEventListener("input", run); run(); setTimeout(() => $("sIn") && $("sIn").focus(), 250);
+      $("sRes").addEventListener("click", (e) => { const b = e.target.closest("[data-ask]"); if (b) { $("sIn").value = b.dataset.ask; run(); buzz(6); } });
       $("sheetBody").addEventListener("click", (e) => { const b = e.target.closest("[data-toggle]"); if (b) setTimeout(run, 60); });
     });
   }
@@ -3359,6 +3682,8 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
     if (d.back) { openList = null; return render(); }
     if (d.newlist) return listSheet(null);
     if (d.editlist) return listSheet(d.editlist);
+    if (d.plan) return planSheet();
+    if (d.triage) return triageSheet();
     if (d.latetoday) {
       const t0 = today(), late = tasks.filter((x) => isTodo(x) && !x.done && x.due && x.due < t0), before = late.map((x) => ({ ...x }));
       if (!late.length) return; buzz(12);

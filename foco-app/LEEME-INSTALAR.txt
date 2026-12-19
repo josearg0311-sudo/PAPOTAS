@@ -1,5 +1,29 @@
 FOCO - publicar en Netlify, instalar y sincronizar con JSONBin
 
+=== VERSION 24 (dic 2026) - FOCO PIENSA CONTIGO ===
+   - ARMAR MI DIA (boton en Hoy y en Mas): FOCO acomoda tus pendientes de hoy y las atrasadas en tus horas
+     libres, sin chocar con tu horario. Lo urgente e importante va primero. Puedes subir/bajar el tiempo
+     de cada una, quitar lo que hoy no haras y elegir un respiro entre una y otra. "Poner en mi agenda"
+     les pone hora (con Deshacer).
+   - REVISAR ATRASADAS UNA POR UNA (en Atrasadas -> "Revisar una por una"): una tarjeta a la vez y decides:
+     Hoy, Manana, Lunes, Algun dia, Ya la hice o Ya no va. En el celular desliza: derecha = hoy,
+     izquierda = manana. Al final ves el resumen y puedes "Deshacer todo".
+   - PREGUNTALE A FOCO (sin internet, con tus datos): escribe una pregunta en la barra o en Buscar:
+     "que tengo manana?", "que tengo el lunes?", "cuanto pago este mes?", "cuanto pago en enero?"
+     (cuenta tambien los pagos mensuales que se repiten), "que hice esta semana?",
+     "estoy libre el sabado?", "cuando es el cumple de Ana?", "cuantas tareas me faltan?".
+     Una pregunta (con ? o empezando con que/cuanto/cuando) ya no se guarda como tarea.
+   - FORMULARIOS NUEVOS:
+     * Tira de dias para elegir fecha: ves los proximos 5 semanas y cuanto tienes cada dia
+       (puntitos = cosas ese dia, 💰 = pago, 🎂 = fecha importante). "Otra" abre el calendario.
+     * Nuevo pago: un "ticket" arriba que se arma mientras escribes (icono segun lo que pagas: 💡 luz,
+       💧 agua, 🌐 internet, 🏠 alquiler...). Debajo, tus pagos de antes como botones: un toque llena
+       nombre, monto, moneda y el mismo dia del mes. Si escribes un pago que ya hiciste te dice
+       "La ultima vez: S/ 118.40 el 15 de nov · Usar lo mismo".
+     * Moneda con un interruptor S/ | US$ en vez de lista desplegable. Monto en grande.
+   TUS DATOS: no se agregan campos nuevos. "Armar mi dia" usa la hora y la duracion que las tareas ya tenian.
+   Para actualizar: igual que abajo (Netlify -> arrastra foco-app; en el celular y la laptop toca "Actualizar").
+
 === VERSION 23 (dic 2026) - FORMULARIOS Y PANTALLA DE PAGOS ===
    - FECHAS EN PALABRAS: debajo de cada fecha dice "Jueves 31 de diciembre - en 12 dias" (el selector
      del celular a veces muestra 12/31/2026 y confunde dia y mes).
