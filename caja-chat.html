@@ -925,6 +925,47 @@ body { background: radial-gradient(120% 60% at 85% -10%, rgb(var(--acc) / .13), 
 .month-box { display: none; }
 .rc-actions.three { grid-template-columns: 1fr 1fr 1fr; }
 .ed-form { display: grid; gap: 10px; }
+/* ===== vouchers ===== */
+#form .cam { width: 38px; height: 38px; border-radius: 13px; border: 0; background: transparent; color: var(--muted); }
+#form .cam:hover, #form .cam:focus-visible { color: var(--gold); background: rgb(255 200 61 / .08); }
+#form .cam svg { width: 21px; height: 21px; }
+.chip.v-chip svg { color: var(--gold); }
+.msg.me.photo { padding: 4px 4px 7px; max-width: min(300px, 78%); white-space: normal; }
+.v-ph { display: block; width: 100%; padding: 0; border: 0; border-radius: 13px 13px 4px 4px; overflow: hidden; cursor: zoom-in; background: #111317; min-height: 120px; }
+.v-ph img { display: block; width: 100%; max-height: 340px; object-fit: cover; object-position: top; }
+.v-ph.missing { cursor: default; min-height: 0; padding: 14px; text-align: left; }
+.v-miss { display: grid; gap: 2px; font-weight: 700; color: var(--ink); } .v-miss small { font-weight: 500; color: var(--muted); font-size: 12px; }
+.v-cap { display: block; padding: 7px 9px 0; white-space: pre-wrap; font-size: 14px; }
+.msg.me.photo .meta { padding: 0 9px; }
+.v-clip { font-size: 13px; filter: saturate(.8); }
+.v-acts { grid-template-columns: 1fr 1fr; margin-bottom: 7px; } .v-acts .opt:only-child { grid-column: 1 / -1; }
+.v-warn { margin-top: 8px; padding: 8px 10px; border-radius: 11px; background: rgb(255 122 134 / .1); border: 1px solid rgb(255 122 134 / .35); color: var(--ink); font-size: 13px; }
+.v-count { margin-left: 8px; font: 700 12px var(--font-mono); color: var(--muted); background: var(--raise); border: 1px solid var(--line-2); border-radius: 99px; padding: 2px 8px; vertical-align: middle; }
+.v-form { gap: 11px; }
+.v-top { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; }
+.v-prev { padding: 0; border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; height: 112px; background: #111317; cursor: zoom-in; }
+.v-prev img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.v-read { display: grid; gap: 6px; font-size: 13.5px; color: var(--ink); } .v-read small { color: var(--muted); font-size: 12px; font-weight: 500; }
+.v-read.ok b { color: var(--green); } .v-read.bad b { color: var(--red); }
+.v-bar { height: 6px; border-radius: 99px; background: var(--raise); overflow: hidden; } .v-bar i { display: block; height: 100%; width: 4%; border-radius: inherit; background: linear-gradient(90deg, var(--gold), #ffe08a); transition: width .3s; }
+.v-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.v-amt { font: 800 20px var(--font-mono, inherit); letter-spacing: -.01em; }
+.v-bal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding: 11px 13px; border-radius: 14px; background: linear-gradient(180deg, rgb(255 200 61 / .09), rgb(255 200 61 / .03)); border: 1px solid rgb(255 200 61 / .28); font-size: 13.5px; color: var(--muted); }
+.v-bal b { color: var(--ink); font-variant-numeric: tabular-nums; } .v-bal b.neg { color: var(--red); } .v-bal .v-arrow { color: var(--gold); font-weight: 800; }
+.v-bal small { flex-basis: 100%; font-size: 12px; } .v-bal .warn { color: var(--red); }
+.v-dup { padding: 10px 12px; border-radius: 12px; background: rgb(255 122 134 / .1); border: 1px solid rgb(255 122 134 / .4); font-size: 13px; color: var(--ink); }
+.v-btns .opt.primary.warn { background: var(--red); border-color: var(--red); }
+.v-btns .opt { min-height: 46px; }
+#app.v-drag::after { content: "Suelta aquí la foto del voucher"; position: fixed; inset: 12px; z-index: 80; display: grid; place-items: center; border: 2px dashed var(--gold); border-radius: 24px; background: rgb(5 5 6 / .82); color: var(--gold); font-weight: 800; font-size: 18px; pointer-events: none; }
+.lightbox { position: fixed; inset: 0; z-index: 9000; display: grid; grid-template-rows: auto 1fr; background: #050506; opacity: 0; transition: opacity .18s; }
+.lightbox.open { opacity: 1; }
+.lb-bar { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; color: #fff; background: #000; border-bottom: 1px solid rgb(255 255 255 / .1); }
+.lb-t { font-weight: 800; flex: 1; }
+.lb-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; min-width: 40px; justify-content: center; padding: 0 12px; border-radius: 12px; border: 1px solid rgb(255 255 255 / .2); background: rgb(255 255 255 / .08); color: #fff; font: 700 14px system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.lb-btn.dl { background: #f2c45c; color: #1a1204; border-color: #f2c45c; } .lb-btn svg { width: 18px; height: 18px; }
+.lb-img { display: grid; place-items: center; overflow: auto; padding: 8px 8px calc(16px + env(safe-area-inset-bottom)); }
+.lb-img img { max-width: 100%; max-height: calc(100dvh - 90px); object-fit: contain; border-radius: 6px; }
+@media (max-width: 420px) { .v-row2 { grid-template-columns: 1fr 1fr; gap: 8px; } .v-top { grid-template-columns: 72px 1fr; } .v-prev { height: 96px; } }
 .ed-form label { display: grid; gap: 5px; font-size: 12.5px; font-weight: 800; color: var(--muted); }
 .ed-in { font: inherit; font-size: 15px; color: var(--ink); background: var(--raise); border: 1px solid var(--line-2); border-radius: 12px; padding: 10px 12px; width: 100%; box-sizing: border-box; }
 .ed-in:focus { outline: none; border-color: var(--accent); }
@@ -1407,6 +1448,8 @@ form:focus-within { border-color: transparent !important; box-shadow: 0 0 0 1.5p
   <form id="form" autocomplete="off">
     <button class="icon-btn" id="plus" type="button" aria-label="Más acciones"></button>
     <input id="entrada" placeholder="Ej: pagué 18 de menú" aria-label="Mensaje">
+    <button class="icon-btn cam" id="cam" type="button" aria-label="Subir voucher (foto)" title="Subir voucher"></button>
+    <input type="file" id="vFile" accept="image/*" multiple hidden>
     <button class="icon-btn" id="mic" type="button" aria-label="Dictar" hidden></button>
     <button class="send" type="submit" aria-label="Enviar"></button>
   </form>
@@ -2179,8 +2222,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         case "undo": {
           const last = movs.filter((m) => sel === "all" || touches(m, sel)).sort((a, b) => b.ts - a.ts)[0];
           if (!last) { say("No hay nada que deshacer aquí."); break; }
-          await store.remove(last.id); await releaseFijo(last);
-          say(`Borrado: ${esc(last.texto)}`);
+          await store.remove(last.id); await releaseFijo(last); if (last.foto) await dropFoto(last.foto);
+          say(`Borrado: ${esc(last.texto)}${last.foto ? " (y la foto de su voucher)" : ""}`);
           break;
         }
         case "ren": {
@@ -2552,6 +2595,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
 
   // ---------- icons ----------
   const ICONS = {
+    voucher: '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.4-2h4.8l1.4 2h1.7A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.4"/>',
     gasto: '<path d="M7 17 17 7M9 7h8v8"/>',
     ingreso: '<path d="M17 7 7 17M15 17H7V9"/>',
     transferir: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
@@ -2591,10 +2635,400 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const svgI = (k, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
   const LOGO = `<img class="logo-mini" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJiZyIgY3g9Ii41IiBjeT0iLjM4IiByPSIuODUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzI2MjYyYyIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMTAxMDEzIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDUwNTA2Ii8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJyaW0iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmUyYTAiIHN0b3Atb3BhY2l0eT0iLjM1Ii8+PHN0b3Agb2Zmc2V0PSIuMzUiIHN0b3AtY29sb3I9IiNmZmUyYTAiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0iZ2xvdyIgY3g9Ii41IiBjeT0iLjUiIHI9Ii41Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmM1NGEiIHN0b3Atb3BhY2l0eT0iLjUiLz48c3RvcCBvZmZzZXQ9Ii42IiBzdG9wLWNvbG9yPSIjZmZjNTRhIiBzdG9wLW9wYWNpdHk9Ii4wOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmYzU0YSIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJjZ2xvdyIgY3g9Ii41IiBjeT0iLjUiIHI9Ii41Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYxYjgiIHN0b3Atb3BhY2l0eT0iLjkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmQyNWEiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0iY29pbiIgY3g9Ii4zNCIgY3k9Ii4yOCIgcj0iLjkiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmRmMCIvPjxzdG9wIG9mZnNldD0iLjM1IiBzdG9wLWNvbG9yPSIjZmZlMDdhIi8+PHN0b3Agb2Zmc2V0PSIuNzUiIHN0b3AtY29sb3I9IiNlOWE1MWMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5YTYyMDIiLz48L3JhZGlhbEdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImNlZGdlIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYzk4NjBhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNmU0MzAwIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnQSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjhkNiIvPjxzdG9wIG9mZnNldD0iLjQ1IiBzdG9wLWNvbG9yPSIjZmZkNzY4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZTlhNTIzIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnQiIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmY2Y1NSIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiNlYmE5MmEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhODZiMDQiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImdDIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZDk5NjBmIi8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI2E2NmEwNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzZhNDAwMSIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iZ0wiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmU0OTAiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjZjZiZDNhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYzQ4NDBiIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnSW4iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0YTMwMDUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwZjA5MDAiLz48L2xpbmVhckdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InNoaW5lIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9Ii41NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJyYXkiIHgxPSIwIiB5MT0iMSIgeDI9IjAiIHkyPSIwIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmUwOGEiIHN0b3Atb3BhY2l0eT0iLjc1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZlMDhhIiBzdG9wLW9wYWNpdHk9IjAiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9InNwb3QiIGN4PSIuNSIgY3k9Ii41IiByPSIuNSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZlN2E4IiBzdG9wLW9wYWNpdHk9Ii4yMiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZTdhOCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJmbG9vciIgY3g9Ii41IiBjeT0iLjUiIHI9Ii41Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmI1MmUiIHN0b3Atb3BhY2l0eT0iLjM1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZiNTJlIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9ImVkZ2VMIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9Ii45NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD4KPGZpbHRlciBpZD0iYmx1ciIgeD0iLTUwJSIgeT0iLTUwJSIgd2lkdGg9IjIwMCUiIGhlaWdodD0iMjAwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTYiLz48L2ZpbHRlcj4KPGZpbHRlciBpZD0idGlueSIgeD0iLTUwJSIgeT0iLTUwJSIgd2lkdGg9IjIwMCUiIGhlaWdodD0iMjAwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMiIvPjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJzb2Z0IiB4PSItNTAlIiB5PSItNTAlIiB3aWR0aD0iMjAwJSIgaGVpZ2h0PSIyMDAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI2Ii8+PC9maWx0ZXI+PC9kZWZzPjxjbGlwUGF0aCBpZD0iY2xpcCI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTQiLz48L2NsaXBQYXRoPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE0IiBmaWxsPSJ1cmwoI2JnKSIvPjxyZWN0IHg9IjIuNSIgeT0iMi41IiB3aWR0aD0iNTA3IiBoZWlnaHQ9IjUwNyIgcng9IjExMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI3JpbSkiIHN0cm9rZS13aWR0aD0iNSIvPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwKSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC4wIDAuMCkgc2NhbGUoMS4wKSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjU2IDI4MCkgc2NhbGUoMS4xMykgdHJhbnNsYXRlKC0yNTYgLTI4MCkiPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjIwIiByPSI0MDAiIGZpbGw9InVybCgjc3BvdCkiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyOTAiIHI9IjIxNSIgZmlsbD0idXJsKCNnbG93KSIvPgo8ZWxsaXBzZSBjeD0iMjU2IiBjeT0iNDM4IiByeD0iMTkwIiByeT0iMzQiIGZpbGw9InVybCgjZmxvb3IpIi8+CjxlbGxpcHNlIGN4PSIyNTYiIGN5PSI0NDQiIHJ4PSIxNjAiIHJ5PSIyMCIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iLjciIGZpbHRlcj0idXJsKCNibHVyKSIvPgo8cGF0aCBkPSJNMTQyIDI1OCAyNTYgMjAwIDIyNiAxNTAgMTA4IDIwOHoiIGZpbGw9InVybCgjZ0IpIiBzdHJva2U9IiMyNDE2MGEiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMjU2IDIwMCAzNzAgMjU4IDQwNCAyMDggMjg2IDE1MHoiIGZpbGw9InVybCgjZ0MpIiBzdHJva2U9IiMyNDE2MGEiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNMTE2IDIwNiAyMjYgMTUyIiBzdHJva2U9IiNmZmY2Y2YiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNiIvPgo8cGF0aCBkPSJNMTQyIDI1OCAyNTYgMjAwIDM3MCAyNTggMjU2IDMxNnoiIGZpbGw9InVybCgjZ0luKSIgc3Ryb2tlPSIjMjQxNjBhIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTE0MiAyNTggMjU2IDIwMCAyNTYgMjYyIDE0MiAzMjB6IiBmaWxsPSIjMDAwIiBvcGFjaXR5PSIuMjgiLz4KPGcgb3BhY2l0eT0iLjg1IiBmaWx0ZXI9InVybCgjc29mdCkiPjxwYXRoIGQ9Ik0yMjIgMjUwIDE1MCA2MCAyMDAgNTIgMjQ2IDI0OHoiIGZpbGw9InVybCgjcmF5KSIvPjxwYXRoIGQ9Ik0yNDYgMjQ4IDIzNiAzNCAyODAgMzYgMjY4IDI0OHoiIGZpbGw9InVybCgjcmF5KSIvPjxwYXRoIGQ9Ik0yNjggMjQ4IDMzMCA1MiAzNzggNjYgMjkyIDI1MnoiIGZpbGw9InVybCgjcmF5KSIvPjwvZz4KPGVsbGlwc2UgY3g9IjI1NiIgY3k9IjIxMCIgcng9IjkyIiByeT0iODQiIGZpbGw9InVybCgjY2dsb3cpIiBvcGFjaXR5PSIuNzUiIGZpbHRlcj0idXJsKCNzb2Z0KSIvPgo8ZyBjbGFzcz0iY29pbiIgaWQ9ImNvaW4iPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI1NiAyMDUpIHNjYWxlKDEuMjIpIHRyYW5zbGF0ZSgtMjU2IC0yMzIpIj48ZWxsaXBzZSBjeD0iMjU2IiBjeT0iMjMyIiByeD0iNDQiIHJ5PSI0NCIgZmlsbD0idXJsKCNjZWRnZSkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgOCkiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyMzIiIHI9IjQ0IiBmaWxsPSJ1cmwoI2NvaW4pIiBzdHJva2U9IiM1YTM4MDAiIHN0cm9rZS13aWR0aD0iMy41Ii8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjMyIiByPSI0MC41IiBmaWxsPSJub25lIiBzdHJva2U9IiNhODZkMDQiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iMS42IDMuMiIgb3BhY2l0eT0iLjYiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyMzIiIHI9IjMyIiBmaWxsPSJub25lIiBzdHJva2U9IiNiMDc0MDUiIHN0cm9rZS13aWR0aD0iMi41IiBvcGFjaXR5PSIuOCIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjIzMiIgcj0iMzIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjhkYyIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9Ii42IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMSAtMS41KSIvPjx0ZXh0IHg9IjI1NiIgeT0iMjQ3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwgQmxhY2ssRGVqYVZ1IFNhbnMsQXJpYWwiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iNDAiIGZpbGw9IiM2YjQzMDAiIGxldHRlci1zcGFjaW5nPSItMiI+Uy88L3RleHQ+PHBhdGggZD0iTTIyNiAyMTBhNDAgNDAgMCAwIDEgMjYtMTYiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIG9wYWNpdHk9Ii44NSIvPjwvZz48L2c+CjxwYXRoIGQ9Ik0xNDIgMjU4IDI1NiAzMTZ2MTEyTDE0MiAzNzB6IiBmaWxsPSJ1cmwoI2dCKSIgc3Ryb2tlPSIjMjQxNjBhIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTM3MCAyNTggMjU2IDMxNnYxMTJsMTE0LTU4eiIgZmlsbD0idXJsKCNnQykiIHN0cm9rZT0iIzI0MTYwYSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik0xNDIgMzM4IDI1NiAzOTYiIHN0cm9rZT0iIzI0MTYwYSIgc3Ryb2tlLXdpZHRoPSIzIiBvcGFjaXR5PSIuMzUiLz48cGF0aCBkPSJNMzcwIDMzOCAyNTYgMzk2IiBzdHJva2U9IiMyNDE2MGEiIHN0cm9rZS13aWR0aD0iMyIgb3BhY2l0eT0iLjQ1Ii8+CjxwYXRoIGQ9Ik0yNTYgMzE2djExMiIgc3Ryb2tlPSIjZmZlOWE2IiBzdHJva2Utd2lkdGg9IjMiIG9wYWNpdHk9Ii41Ii8+CjxwYXRoIGQ9Ik0xNDIgMjU4IDI1NiAzMTYgMjEwIDM1MiA5MiAyOTJ6IiBmaWxsPSJ1cmwoI2dBKSIgc3Ryb2tlPSIjMjQxNjBhIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTM3MCAyNTggMjU2IDMxNiAzMDIgMzUyIDQyMCAyOTJ6IiBmaWxsPSJ1cmwoI2dMKSIgc3Ryb2tlPSIjMjQxNjBhIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTEwNCAyOTIgMjA2IDM0NCIgc3Ryb2tlPSJ1cmwoI2VkZ2VMKSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTQ2IDI2MiAyNTIgMzE2IiBzdHJva2U9IiNmZmY4ZDgiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNiIvPjxwYXRoIGQ9Ik0xNDIgMzcwIDI1NiA0MjggMzcwIDM3MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZjZjVjIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIG9wYWNpdHk9Ii41NSIgZmlsdGVyPSJ1cmwoI3RpbnkpIi8+CjxwYXRoIGQ9Ik0zMDIgMzQ0IDQwOCAyOTIiIHN0cm9rZT0iI2ZmZjZjZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii40NSIvPgo8cGF0aCBkPSJNMTU4IDMwMHY1OCIgc3Ryb2tlPSJ1cmwoI3NoaW5lKSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuOSIvPgo8cGF0aCBkPSJNMTU2IDMwMHY2MiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjUiLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzcyIDE1MCkgcm90YXRlKDI0KSI+PGVsbGlwc2Ugcng9IjIwIiByeT0iMjAiIGZpbGw9IiM5YTYyMDIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgNCkiLz48ZWxsaXBzZSByeD0iMjAiIHJ5PSIyMCIgZmlsbD0idXJsKCNjb2luKSIgc3Ryb2tlPSIjNWEzODAwIiBzdHJva2Utd2lkdGg9IjIuNSIvPjxlbGxpcHNlIHJ4PSIxMyIgcnk9IjEzIiBmaWxsPSJub25lIiBzdHJva2U9IiNiMDc0MDUiIHN0cm9rZS13aWR0aD0iMiIvPjwvZz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNTYgMTA4KSBzY2FsZSgyLjIpIiBkPSJNMC0xMEMxLTMgMy0xIDEwIDAgMyAxIDEgMyAwIDEwLTEgMy0zIDEtMTAgMC0zLTEtMS0zIDAtMTB6IiBmaWxsPSIjZmZmMmMyIiBvcGFjaXR5PSIuOTUiLz48ZyBmaWxsPSIjZmZmMGI4Ij48Y2lyY2xlIGN4PSIyMTQiIGN5PSIxMjAiIHI9IjMiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSI5NiIgcj0iMi40Ii8+PGNpcmNsZSBjeD0iMjM2IiBjeT0iNzgiIHI9IjIiLz48Y2lyY2xlIGN4PSIzMzAiIGN5PSIxMjAiIHI9IjIuNiIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSIxODgiIGN5PSI5NiIgcj0iMS44IiBvcGFjaXR5PSIuNyIvPjxjaXJjbGUgY3g9IjI3NiIgY3k9IjY0IiByPSIxLjYiIG9wYWNpdHk9Ii43Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE1MCAxMzIpIHJvdGF0ZSgtMzUpIj48ZWxsaXBzZSByeD0iMTQiIHJ5PSIxNCIgZmlsbD0iIzlhNjIwMiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAzKSIvPjxlbGxpcHNlIHJ4PSIxNCIgcnk9IjE0IiBmaWxsPSJ1cmwoI2NvaW4pIiBzdHJva2U9IiM1YTM4MDAiIHN0cm9rZS13aWR0aD0iMiIvPjxlbGxpcHNlIHJ4PSI5IiByeT0iOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjA3NDA1IiBzdHJva2Utd2lkdGg9IjEuNiIvPjwvZz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxOTggMTUwKSBzY2FsZSgxLjEpIiBkPSJNMC0xMEMxLTMgMy0xIDEwIDAgMyAxIDEgMyAwIDEwLTEgMy0zIDEtMTAgMC0zLTEtMS0zIDAtMTB6IiBmaWxsPSIjZmZlMDhhIiBvcGFjaXR5PSIuOCIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQxMCAxMTgpIHNjYWxlKDEuNCkiIGQ9Ik0wLTEwQzEtMyAzLTEgMTAgMCAzIDEgMSAzIDAgMTAtMSAzLTMgMS0xMCAwLTMtMS0xLTMgMC0xMHoiIGZpbGw9IiNmZmY2ZGMiIG9wYWNpdHk9Ii43Ii8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTYgMTQwKSBzY2FsZSgwLjkpIiBkPSJNMC0xMEMxLTMgMy0xIDEwIDAgMyAxIDEgMyAwIDEwLTEgMy0zIDEtMTAgMC0zLTEtMS0zIDAtMTB6IiBmaWxsPSIjZmZmNmRjIiBvcGFjaXR5PSIuNSIvPjwvZz48L2c+PC9nPjwvc3ZnPg==">`;
   const ACTIONS = {
-    gasto: "Registrar gasto", ingreso: "Registrar ingreso", transferir: "Transferir", cuentas: "Mis cuentas",
+    gasto: "Registrar gasto", ingreso: "Registrar ingreso", voucher: "Subir voucher", transferir: "Transferir", cuentas: "Mis cuentas",
     resumen: "Resumen", estadisticas: "Estadísticas", fijos: "Pagos fijos", buscar: "Buscar", respaldo: "Respaldo", tema: "Colores", mas: "Más", aprende: "Aprende", logros: "Logros", tour: "Tour guiado", reportes: "PDF y Excel", metas: "Metas", topes: "Topes", recuentos: "Recuentos",
     tc: "Tipo de cambio", sincronizar: "JSONBin", nuevacuenta: "Nueva cuenta", gcuentas: "Editar o eliminar cuentas", nuevameta: "Nueva meta", nuevorecuento: "Nuevo recuento", deshacer: "Deshacer", ayuda: "Ayuda",
   };
+
+  // ---------- vouchers: read the text Tesseract found on a payment receipt ----------
+  // Works on the usual Peruvian receipts: Yape, Plin, BCP, Interbank, BBVA, Scotiabank. Never guesses silently:
+  // whatever it can't read stays empty and the review window asks for it.
+  const V_MON = { ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, set: 8, sep: 8, oct: 9, nov: 10, dic: 11 };
+  function parseVoucher(raw) {
+    const text = String(raw || "").replace(/\r/g, "");
+    const lines = text.split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+    const flat = " " + lines.join(" \n ") + " ";
+    const low = flat.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const out = { monto: null, cur: null, fecha: null, op: "", quien: "", banco: "", tipo: null, conf: 0 };
+
+    // which app or bank
+    const BANKS = [["Yape", /\byap(e|ea|easte|earon|eo)\b|yapeaste|yapearon/], ["Plin", /\bplin(easte|earon)?\b/], ["Interbank", /interbank/], ["BBVA", /\bbbva\b|continental/], ["Scotiabank", /scotia/], ["BCP", /\bbcp\b|banco de credito|viabcp/]];
+    for (const [n, rx] of BANKS) if (rx.test(low)) { out.banco = n; break; }
+
+    // sent or received
+    if (/te yapearon|te plinearon|recibiste|has recibido|te (enviaron|transfirieron|pagaron)|abono recibido|dinero recibido|deposito recibido|recibido de/.test(low)) out.tipo = "in";
+    else if (/yapeaste|plineaste|pagaste|enviaste|transferiste|pago (exitoso|realizado)|constancia de (pago|transferencia)|operacion exitosa|transferencia (exitosa|realizada)|enviado a|pagado a|compra/.test(low)) out.tipo = "out";
+
+    // amount: prefer one with a currency mark; on "monto/importe/total" lines first; ignore commissions
+    const amt = (s) => {
+      let v = s.replace(/\s/g, "").replace(/[oO]/g, "0");
+      if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(v)) v = v.replace(/,/g, "");
+      else if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(v)) v = v.replace(/\./g, "").replace(",", ".");
+      else v = v.replace(",", ".");
+      const n = parseFloat(v); return n > 0 && n < 1e7 ? Math.round(n * 100) / 100 : null;
+    };
+    const cands = [];
+    const CUR_RX = /(us\s?\$|usd|\$|s\s?[\/|Il!]\s?\.?|5\s?\/\s?\.?|pen\b|soles)\s*([0-9oO](?:[0-9oO.,\s]{0,12}[0-9oO])?)(?![0-9])/gi;
+    lines.forEach((l, i) => {
+      const ll = l.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (/comision|itf|cargo|saldo disponible|saldo:/.test(ll)) return;
+      let m; CUR_RX.lastIndex = 0;
+      while ((m = CUR_RX.exec(l))) {
+        const v = amt(m[2].replace(/\s+(?=\d{2}$)/, ".")); if (v == null) continue;
+        const usd = /us|\$/i.test(m[1]) && !/s\s?[\/|Il!]/i.test(m[1]);
+        let score = 2 + (/monto|importe|total|pagaste|enviaste|yapeaste|recibiste|transferido/.test(ll) ? 3 : 0) + (i < 6 ? 1 : 0);
+        cands.push({ v, cur: usd ? "USD" : "PEN", score, i });
+      }
+    });
+    if (!cands.length) lines.forEach((l, i) => {      // "Monto 45.50" without a currency mark
+      const ll = l.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const m = ll.match(/(monto|importe|total)[^0-9]{0,12}([0-9][0-9.,]*[0-9])/);
+      if (m) { const v = amt(m[2]); if (v != null) cands.push({ v, cur: null, score: 1, i }); }
+    });
+    if (cands.length) { cands.sort((a, b) => b.score - a.score || a.i - b.i); out.monto = cands[0].v; out.cur = cands[0].cur; out.conf++; }
+    if (!out.cur && /us\$|usd|dolares/.test(low)) out.cur = "USD";
+
+    // operation number
+    const opm = low.match(/(?:n(?:ro|ro\.|°|º|o|um|umero|\*)?\.?\s*(?:de\s*)?operacion|cod(?:igo)?\.?\s*(?:de\s*)?operacion|operacion\s*(?:n(?:ro|°|º|o|\*)?\.?)?|n(?:ro|°|º)?\.?\s*de\s*op\.?|id\s*de\s*(?:la\s*)?transaccion|codigo\s*de\s*transaccion)\s*[:#.]?\s*\n?\s*([0-9][0-9 ]{2,20}[0-9])/);
+    if (opm) { out.op = opm[1].replace(/\s/g, ""); out.conf++; }
+
+    // date and time: "17 dic. 2026 01:05 p. m.", "17/12/2026 13:05", "17 de diciembre de 2026, 1:05 pm"
+    let d = null;
+    const dm = low.match(/(?<![\d.,])(\d{1,2})\s*(?:de\s*)?(ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)(?:ero|rero|zo|il|o|io|osto|iembre|tiembre|ubre)?\b\.?\s*(?:de\s*|del\s*)?,?\s*(\d{4}|\d{2})?/);
+    const dn = low.match(/(?<![\d.,])(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})(?![\d])/);
+    if (dm) d = { d: +dm[1], m: V_MON[dm[2]], y: dm[3] ? +dm[3] : null };
+    else if (dn && +dn[2] >= 1 && +dn[2] <= 12) d = { d: +dn[1], m: +dn[2] - 1, y: +dn[3] };
+    const tm = low.match(/(\d{1,2})\s?:\s?(\d{2})(?:\s?:\s?\d{2})?\s*(a\.?\s?m\.?|p\.?\s?m\.?|hrs?|h\b)?/);
+    if (d) {
+      const now = new Date();
+      let y = d.y == null ? now.getFullYear() : d.y < 100 ? 2000 + d.y : d.y;
+      let hh = 12, mi = 0;
+      if (tm) { hh = +tm[1]; mi = +tm[2]; const ap = (tm[3] || "").replace(/[\s.]/g, ""); if (ap === "pm" && hh < 12) hh += 12; if (ap === "am" && hh === 12) hh = 0; if (hh > 23 || mi > 59) { hh = 12; mi = 0; } }
+      const dt = new Date(y, d.m, d.d, hh, mi);
+      if (dt.getDate() === d.d && dt.getMonth() === d.m) {                    // never a date that doesn't exist (31/11)
+        if (d.y == null && dt.getTime() > Date.now() + 864e5) dt.setFullYear(y - 1);
+        out.fecha = dt.getTime(); out.hora = !!tm; out.conf++;
+      }
+    }
+
+    // who: labelled first ("Para", "Destino", "Enviado a", "De", "Origen"…), then Yape/Plin's bare name line
+    const LABEL = /^(?:para|destino|destinatario|beneficiario|enviado a|pagado a|nombre(?: del (?:beneficiario|destinatario|titular))?|titular|de|origen|ordenante|remitente|comercio|empresa)\s*[:.]?\s*(.*)$/i;
+    const bad = /operacion|fecha|hora|monto|importe|celular|cuenta|numero|nro|destino:? *yape|yape$|plin$|codigo|cci|comision|total|tarjeta|\d{3}/i;
+    const clean = (s) => s.replace(/[*•·|"“”]+/g, " ").replace(/\s+/g, " ").trim();
+    for (let i = 0; i < lines.length && !out.quien; i++) {
+      const m = lines[i].match(LABEL); if (!m) continue;
+      let v = clean(m[1]); if (!v && lines[i + 1]) v = clean(lines[i + 1]);
+      if (v && /[a-záéíóúñ]{2}/i.test(v) && !bad.test(v)) out.quien = v.slice(0, 40);
+    }
+    if (!out.quien && (out.banco === "Yape" || out.banco === "Plin")) {
+      const ai = cands.length ? cands[0].i : -1;
+      for (let i = Math.max(0, ai + 1); i < Math.min(lines.length, ai + 5); i++) {
+        const v = clean(lines[i]);
+        if (/^[a-záéíóúñ][a-záéíóúñ.' ]{3,40}$/i.test(v) && v.split(" ").length >= 2 && !bad.test(v) && !/yapeaste|yapearon|plineaste|exitos|compart|datos|transacci|constancia|^te |^\w+ \d/i.test(v)) { out.quien = v; break; }
+      }
+    }
+    if (out.quien) out.quien = out.quien.replace(/\b([a-záéíóúñ])([a-záéíóúñ]*)/gi, (_, a, b) => a.toUpperCase() + b.toLowerCase()).replace(/\s*\*+\s*$/, "");
+    return out;
+  }
+
+  // ======================= vouchers: photo + reading + review before saving =======================
+  // Photos live only on this device, in IndexedDB "caja-fotos" (store "fotos"; "share" receives images shared
+  // from other apps). A movement keeps only the photo's key in "foto", so JSONBin never carries images.
+  const FOTO_DB = "caja-fotos";
+  let fdbP = null;
+  function fdb() {
+    if (fdbP) return fdbP;
+    const open = (ver) => new Promise((res, rej) => {
+      const r = ver ? indexedDB.open(FOTO_DB, ver) : indexedDB.open(FOTO_DB);
+      r.onupgradeneeded = () => { const d = r.result; for (const s of ["fotos", "share"]) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error("blocked"));
+    });
+    // open whatever version exists (never a lower one); add a missing store with a version bump, never touching data
+    fdbP = open().then((d) => { if (d.objectStoreNames.contains("fotos") && d.objectStoreNames.contains("share")) return d; const v = d.version + 1; d.close(); return open(v); });
+    fdbP.catch(() => { fdbP = null; });
+    return fdbP;
+  }
+  const idbReq = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  async function fotoTx(store, mode, fn) { const d = await fdb(); return new Promise((res, rej) => { const tx = d.transaction(store, mode); let out; Promise.resolve(fn(tx.objectStore(store))).then((v) => { out = v; }); tx.oncomplete = () => res(out); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error("abort")); }); }
+  const fotoPut = (key, rec) => fotoTx("fotos", "readwrite", (s) => { s.put(rec, key); });
+  const fotoGetRaw = (key) => fotoTx("fotos", "readonly", (s) => idbReq(s.get(key)));
+  const fotoDel = (key) => fotoTx("fotos", "readwrite", (s) => { s.delete(key); });
+  // records written by any version: a Blob, a data: URL, or {blob|full, thumb}
+  async function fotoGet(key) {
+    if (!key) return null;
+    if (/^data:image\//.test(key)) return { full: key, thumb: key };
+    let v = null; try { v = await fotoGetRaw(key); } catch (e) { return null; }
+    if (!v) return null;
+    if (v instanceof Blob) return { full: v, thumb: v };
+    if (typeof v === "string") return { full: v, thumb: v };
+    const full = v.blob || v.full || v.data || null; return full ? { full, thumb: v.thumb || full, name: v.name } : null;
+  }
+  const fotoUrls = new Map(), fotoMiss = new Set();
+  async function fotoUrl(key, which = "thumb") {
+    const k = key + "|" + which; if (fotoUrls.has(k)) return fotoUrls.get(k);
+    const r = await fotoGet(key); if (!r) { fotoMiss.add(key); return null; }
+    fotoMiss.delete(key);
+    const u = typeof r[which] === "string" ? r[which] : URL.createObjectURL(r[which]); fotoUrls.set(k, u); return u;
+  }
+  function fotoForget(key) { for (const w of ["thumb", "full"]) { const u = fotoUrls.get(key + "|" + w); if (u && u.startsWith("blob:")) URL.revokeObjectURL(u); fotoUrls.delete(key + "|" + w); } }
+  // the same key may be shared by two movements (a copy): only delete the photo when nobody uses it
+  const fotoUsers = (key) => Object.values({ ...data, [activo]: { movs } }).reduce((n, d) => n + (d.movs || []).filter((m) => m.foto === key).length, 0);
+  async function dropFoto(key) { if (!key || /^data:/.test(key) || fotoUsers(key) > 0) return; try { await fotoDel(key); } catch (e) {} fotoForget(key); }
+  function hydrateFotos(root = document) {
+    root.querySelectorAll("img[data-fimg]:not([src])").forEach(async (img) => {
+      const k = img.dataset.fimg, u = await fotoUrl(k).catch(() => null);
+      if (u) img.src = u; else { const b = img.closest(".v-ph"); if (b) { b.classList.add("missing"); b.innerHTML = `<span class="v-miss">🧾 Voucher adjunto<small>La foto quedó en el otro dispositivo</small></span>`; } }
+    });
+  }
+
+  // shrink to 1600 px JPG (and a small copy for the chat); keeps the photo upright
+  async function loadBitmap(file) {
+    try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) {}
+    return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("No pude abrir esa imagen")); }; im.src = u; });
+  }
+  async function shrink(bmp, max, q) {
+    const w0 = bmp.width || bmp.naturalWidth, h0 = bmp.height || bmp.naturalHeight, k = Math.min(1, max / Math.max(w0, h0));
+    const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", q));
+    if (!blob) throw new Error("No pude comprimir la imagen");
+    return { blob, canvas: c };
+  }
+  async function preparePhoto(file) {
+    if (!file || !/^image\//.test(file.type || "image/")) throw new Error("Ese archivo no es una imagen");
+    const bmp = await loadBitmap(file);
+    const full = await shrink(bmp, 1600, 0.85), thumb = await shrink(bmp, 520, 0.72);
+    try { bmp.close && bmp.close(); } catch (e) {}
+    return { full: full.blob, thumb: thumb.blob, canvas: full.canvas, w: full.canvas.width, h: full.canvas.height };
+  }
+
+  // Tesseract.js, Spanish, all files local (lib/ocr): works offline once downloaded, nothing is sent anywhere
+  let ocrW = null, ocrIdle = null, ocrProg = null;
+  const absUrl = (p) => new URL(p, location.href).href;
+  async function ocrWorker() {
+    clearTimeout(ocrIdle);
+    if (ocrW) return ocrW;
+    ocrW = (async () => {
+      await loadScript("lib/ocr/tesseract.min.js");
+      if (!window.Tesseract) throw new Error("El lector no cargó");
+      const w = await Tesseract.createWorker("spa", 1, {
+        workerPath: absUrl("lib/ocr/worker.min.js"), corePath: absUrl("lib/ocr/"), langPath: absUrl("lib/ocr"), gzip: true,
+        logger: (m) => { if (ocrProg && m && typeof m.progress === "number") ocrProg(m.status, m.progress); },
+      });
+      await w.setParameters({ tessedit_pageseg_mode: "3", preserve_interword_spaces: "1" });
+      return w;
+    })();
+    ocrW.catch(() => { ocrW = null; });
+    return ocrW;
+  }
+  const ocrRelease = () => { clearTimeout(ocrIdle); ocrIdle = setTimeout(async () => { const w = ocrW; ocrW = null; try { (await w).terminate(); } catch (e) {} }, 90000); };
+  async function readVoucher(canvas, onProg) {
+    ocrProg = onProg;
+    try {
+      const w = await ocrWorker();
+      let r = await w.recognize(canvas), text = r.data.text || "", p = parseVoucher(text);
+      if (p.monto == null || !p.op) {        // second pass reading scattered text: big amounts are sometimes skipped
+        await w.setParameters({ tessedit_pageseg_mode: "11" });
+        const r2 = await w.recognize(canvas); await w.setParameters({ tessedit_pageseg_mode: "3" });
+        const p2 = parseVoucher(r2.data.text || "");
+        for (const k of ["monto", "cur", "fecha", "hora", "op", "quien", "banco", "tipo"]) if ((p[k] == null || p[k] === "") && p2[k] != null && p2[k] !== "") p[k] = p2[k];
+        text += "\n" + (r2.data.text || "");
+      }
+      p.text = text; return p;
+    } finally { ocrProg = null; ocrRelease(); }
+  }
+
+  // ---------- queue of images to review (camera button, "Voucher" chip, paste, drag, shared from Yape/Plin) ----------
+  let vQueue = [], vBusy = false, vTotal = 0, vAttach = null, vDone = 0;
+  const vInput = () => $("vFile");
+  function pickVouchers(attachId) {
+    vAttach = attachId || null;
+    const i = vInput(); i.multiple = !attachId; i.value = ""; i.click();
+  }
+  function queueVouchers(files, from) {
+    const imgs = [...files].filter((f) => f && /^image\//.test(f.type || ""));
+    if (!imgs.length) { if (files.length) say("Ese archivo no es una imagen. Sube la foto o captura del voucher (JPG o PNG)."); return; }
+    if (!store) return;
+    if (vAttach) { const id = vAttach; vAttach = null; return attachVoucher(id, imgs[0]); }
+    const room = 10 - vQueue.length;
+    if (room <= 0) return say("Ya tienes 10 vouchers en espera. Termina de revisarlos y luego sube más.");
+    if (imgs.length > room) say(`Tomé ${room} de ${imgs.length} imágenes: puedo revisar hasta 10 a la vez.`);
+    vQueue.push(...imgs.slice(0, room)); vTotal = vBusy ? vTotal + Math.min(room, imgs.length) : vQueue.length; if (!vBusy) vDone = 0;
+    buzz(10); void from;
+    if (!vBusy) nextVoucher();
+  }
+  async function nextVoucher() {
+    const f = vQueue.shift();
+    if (!f) { vBusy = false; vTotal = 0; return; }
+    vBusy = true; vDone++;
+    let ph = null;
+    try { ph = await preparePhoto(f); } catch (e) { say(`No pude abrir una imagen (${esc(e.message || "error")}). Sigo con las demás.`); return nextVoucher(); }
+    reviewSheet(ph, f.name || "");
+  }
+
+  function guessAccount(p) {
+    if (p.banco) { const b = norm(p.banco); const a = cuentas.find((c) => norm(c.nombre).includes(b) || (b === "bcp" && /credito/.test(norm(c.nombre)))); if (a) return a.id; }
+    if (p.cur) { const s = sel !== "all" && acc(sel) && accCur(sel) === p.cur ? sel : null; if (s) return s; const a = cuentas.find((c) => c.moneda === p.cur); if (a) return a.id; }
+    return sel !== "all" && acc(sel) ? sel : (cuentas[0] || {}).id;
+  }
+  const allMovs = () => { const out = []; for (const [id, d] of Object.entries({ ...data, [activo]: { movs } })) for (const m of d.movs || []) out.push({ ...m, _libro: id }); return out; };
+  const findOp = (op, except) => (op ? allMovs().find((m) => m.op && m.op === op && m.id !== except) : null);
+  const toLocalInput = (t) => { const d = new Date(t - new Date(t).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+  function defaultDesc(p, tipo) {
+    const app = p.banco || "Voucher";
+    if (p.quien) return `${app} ${tipo === "in" ? "de" : "a"} ${p.quien}`.slice(0, 60);
+    return tipo === "in" ? `${app} recibido` : `Pago con ${app}`;
+  }
+
+  function reviewSheet(ph, name) {
+    clearTimeout(sheetT);
+    const thumbUrl = URL.createObjectURL(ph.thumb);
+    let p = { monto: null, cur: null, fecha: null, op: "", quien: "", banco: "", tipo: null }, dupOk = false, done = false;
+    const catList = [...new Set([...CATS.map((c) => c.n), "Otros"])];
+    const count = vTotal > 1 ? `<span class="v-count">${vDone} de ${vTotal}</span>` : "";
+    $("sheetTitle").innerHTML = `Revisa el voucher ${count}`;
+    $("sheetBody").innerHTML = `<div class="ed-form v-form">
+      <div class="v-top"><button type="button" class="v-prev" id="vPrev" aria-label="Ver la foto grande"><img src="${thumbUrl}" alt="Voucher"></button>
+        <div class="v-read" id="vRead"><b>Leyendo el voucher…</b><div class="v-bar"><i id="vBarI"></i></div><small id="vReadTxt">La primera vez descarga el lector (unos 6 MB); luego funciona sin internet.</small></div></div>
+      <label>Tipo<div class="ed-seg" id="vTipo"><button type="button" data-v="out" aria-pressed="true">Gasto</button><button type="button" data-v="in" aria-pressed="false">Ingreso</button></div></label>
+      <div class="v-row2"><label>Monto<input class="ed-in v-amt" id="vMonto" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00"></label>
+        <label>Moneda<select class="ed-in" id="vCur"><option value="PEN">S/ soles</option><option value="USD">US$ dólares</option></select></label></div>
+      <label>Descripción<input class="ed-in" id="vDesc" maxlength="60" placeholder="Ej: Yape a Juan Pérez"></label>
+      <div class="v-row2"><label>Cuenta<select class="ed-in" id="vCuenta">${cuentas.map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)} (${c.moneda === "USD" ? "US$" : "S/"})</option>`).join("")}</select></label>
+        <label>Categoría<select class="ed-in" id="vCat">${["Ingreso", ...catList.filter((c) => c !== "Ingreso")].map((c) => `<option>${esc(c)}</option>`).join("")}</select></label></div>
+      <div class="v-row2"><label>Fecha y hora<input class="ed-in" id="vFecha" type="datetime-local" max="${toLocalInput(Date.now())}" value="${toLocalInput(Date.now())}"></label>
+        <label>N° de operación<input class="ed-in" id="vOp" inputmode="numeric" maxlength="30" placeholder="Opcional"></label></div>
+      <div class="v-bal" id="vBal"></div>
+      <div class="v-dup" id="vDup" hidden></div>
+      <p class="sheet-note" id="vMsg"></p>
+      <div class="opts row v-btns"><button class="opt" type="button" id="vSkip">${vQueue.length ? "Omitir este" : "Cancelar"}</button><button class="opt primary" type="button" id="vSave">Registrar</button></div></div>`;
+    $("sheet").hidden = false; $("scrim").hidden = false;
+    requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+    const tipo = () => $("vTipo").querySelector('[aria-pressed="true"]').dataset.v;
+    const setTipo = (v) => { $("vTipo").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === v))); };
+    let descTouched = false, catTouched = false;
+    const autoCat = () => { if (catTouched) return; $("vCat").value = tipo() === "in" ? "Ingreso" : (() => { const c = catOf($("vDesc").value || "", "out"); return c === "Ingreso" ? "Otros" : c; })(); };
+    const upd = () => {
+      const m = Math.round(parseFloat(String($("vMonto").value).replace(",", ".")) * 100) / 100, cur = $("vCur").value, id = $("vCuenta").value;
+      const a = acc(id), ac = accCur(id), now = (balances()[id] || 0);
+      let line = "";
+      if (!a) line = `<span class="warn">Primero crea una cuenta.</span>`;
+      else if (!(m > 0)) line = `Saldo actual <b>${esc(fmt(now, ac))}</b>`;
+      else {
+        const v = cur === ac ? m : convert(m, cur, ac);
+        if (v == null) line = `Saldo actual <b>${esc(fmt(now, ac))}</b> · <span class="warn">para pasar ${cur === "USD" ? "dólares a soles" : "soles a dólares"} pon el tipo de cambio (escribe “tc 3.75”).</span>`;
+        else { const after = now + (tipo() === "in" ? v : -v); line = `Saldo actual <b>${esc(fmt(now, ac))}</b> <span class="v-arrow">→</span> ${tipo() === "in" ? "Quedará" : "Te queda"} <b class="${after < 0 ? "neg" : ""}">${esc(fmt(after, ac))}</b>${cur !== ac ? `<small>${esc(fmt(m, cur))} = ${esc(fmt(v, ac))} · TC ${esc(rate().toFixed(3))}</small>` : ""}`; }
+      }
+      $("vBal").innerHTML = line;
+      const op = $("vOp").value.trim(), dup = findOp(op);
+      $("vDup").hidden = !dup;
+      if (dup) $("vDup").innerHTML = `⚠ <b>Ya registraste esta operación</b> (${esc(dup.desc || "movimiento")}, ${esc(fmt(dup.monto, accCur(dup.cuenta || dup.desde)))}, ${esc(new Date(dup.ts).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" }))}${dup._libro !== activo ? ` · en el recuento ${esc((libro(dup._libro) || {}).nombre || "")}` : ""}).`;
+      if (!dup) dupOk = false;
+      $("vSave").textContent = dup && !dupOk ? "Registrar igual" : "Registrar";
+      $("vSave").classList.toggle("warn", !!dup);
+    };
+    $("vTipo").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; setTipo(b.dataset.v); if (!descTouched && (p.quien || p.banco)) $("vDesc").value = defaultDesc(p, tipo()); autoCat(); upd(); };
+    $("vDesc").addEventListener("input", () => { descTouched = true; autoCat(); });
+    $("vCat").addEventListener("change", () => { catTouched = true; });
+    ["vMonto", "vCur", "vCuenta", "vOp"].forEach((k) => $(k).addEventListener("input", upd));
+    $("vCuenta").addEventListener("change", () => { upd(); });
+    $("vPrev").onclick = () => viewPhoto(URL.createObjectURL(ph.full), `voucher-${Date.now()}.jpg`, true);
+    autoCat(); upd();
+    const finish = () => { done = true; URL.revokeObjectURL(thumbUrl); closeSheet(); setTimeout(nextVoucher, 260); };
+    $("vSkip").onclick = () => { if (!vQueue.length) { vQueue = []; } finish();  };
+    // read it
+    readVoucher(ph.canvas, (st, pr) => { if (done || !$("vBarI")) return; $("vBarI").style.width = Math.round((/recogn/.test(st) ? 0.35 + pr * 0.65 : pr * 0.35) * 100) + "%"; $("vReadTxt").textContent = /recogn/.test(st) ? "Buscando monto, fecha y operación…" : /load|init/.test(st) ? "Preparando el lector…" : $("vReadTxt").textContent; })
+      .then((r) => {
+        if (done || !$("vRead")) return; p = r;
+        const got = [p.monto != null && "monto", p.fecha && "fecha", p.op && "operación", p.quien && (p.tipo === "in" ? "quién te pagó" : "a quién")].filter(Boolean);
+        $("vRead").innerHTML = got.length ? `<b>${p.banco ? esc(p.banco) + " · " : ""}Leí: ${esc(got.join(", "))}</b><small>Revisa y corrige lo que haga falta antes de registrar.</small>` : `<b>No pude leer este voucher</b><small>Completa los datos a mano. Una foto más nítida y derecha ayuda.</small>`;
+        $("vRead").classList.add(got.length ? "ok" : "bad");
+        if (p.tipo) setTipo(p.tipo);
+        if (p.monto != null && !$("vMonto").value) $("vMonto").value = p.monto.toFixed(2);
+        if (p.cur) $("vCur").value = p.cur;
+        const g = guessAccount(p); if (g && !$("vCuenta").dataset.touched) $("vCuenta").value = g;
+        if (!descTouched) $("vDesc").value = defaultDesc(p, tipo());
+        if (p.fecha) $("vFecha").value = toLocalInput(Math.min(p.fecha, Date.now()));
+        if (p.op && !$("vOp").value) $("vOp").value = p.op;
+        autoCat(); upd();
+      })
+      .catch((e) => { if (done || !$("vRead")) return; $("vRead").classList.add("bad"); $("vRead").innerHTML = `<b>El lector no está disponible</b><small>${navigator.onLine === false ? "Sin internet la primera vez no se puede descargar. " : ""}Completa los datos a mano; la foto se guarda igual.</small>`; if (!descTouched) $("vDesc").value = "Voucher"; });
+    $("vCuenta").addEventListener("change", () => { $("vCuenta").dataset.touched = "1"; });
+    $("vSave").onclick = async () => {
+      if (!cuentas.length) await ensureDefault();
+      const monto = Math.round(parseFloat(String($("vMonto").value).replace(",", ".")) * 100) / 100, cur = $("vCur").value, cuenta = $("vCuenta").value || (cuentas[0] || {}).id;
+      if (!(monto > 0)) { $("vMsg").textContent = "Escribe el monto."; $("vMonto").focus(); return; }
+      if (!acc(cuenta)) { $("vMsg").textContent = "Elige una cuenta."; return; }
+      const op = $("vOp").value.trim().replace(/\s+/g, "");
+      if (findOp(op) && !dupOk) { dupOk = true; $("vMsg").textContent = "Esta operación ya está registrada. Si de verdad es otra, toca “Registrar igual”."; upd(); $("vSave").textContent = "Sí, registrar igual"; return; }
+      const ac = accCur(cuenta); let amount = monto, orig = null;
+      if (cur !== ac) { const v = convert(monto, cur, ac); if (v == null) { $("vMsg").textContent = "Para convertir la moneda pon primero el tipo de cambio (escribe “tc 3.75” en el chat)."; return; } amount = Math.round(v * 100) / 100; orig = { monto, moneda: cur, tc: rate() }; }
+      let ts = $("vFecha").value ? new Date($("vFecha").value).getTime() : Date.now();
+      if (!(ts > 0)) ts = Date.now(); ts = Math.min(ts, Date.now());
+      const t = tipo(), desc = cap($("vDesc").value.trim()) || defaultDesc(p, t);
+      const cat = t === "in" ? "Ingreso" : $("vCat").value === "Ingreso" ? "Otros" : $("vCat").value;
+      $("vSave").disabled = true; $("vSave").textContent = "Guardando…";
+      const key = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      try { await fotoPut(key, { blob: ph.full, thumb: ph.thumb, w: ph.w, h: ph.h, ts: Date.now(), name: String(name || "").slice(0, 80) }); }
+      catch (e) { $("vSave").disabled = false; $("vSave").textContent = "Registrar"; $("vMsg").textContent = "No pude guardar la foto en este equipo (¿memoria llena?). Libera espacio e intenta de nuevo."; return; }
+      const texto = `🧾 ${p.banco || "Voucher"}: ${desc} · ${fmt(monto, cur)}${op ? " · Op. " + op : ""}`;
+      const mov = { ts, tipo: t, monto: amount, orig, desc, cat, texto, cuenta, op, foto: key };
+      try { await store.add(mov); }
+      catch (e) { await dropFoto(key).catch(() => {}); $("vSave").disabled = false; $("vSave").textContent = "Registrar"; $("vMsg").textContent = "No se pudo registrar. Intenta de nuevo."; return; }
+      buzz(15); finish();
+      if (sel !== cuenta) { filterCat = null; setSel(cuenta); }
+      const after = (balances()[cuenta] || 0);
+      // a voucher from an earlier day lands higher in the chat: take the person to it
+      setTimeout(() => { const nm = movs.find((x) => x.foto === key); const el = nm && document.querySelector(`.rc[data-rc="${CSS.escape(nm.id)}"]`); if (el) { const row = el.closest(".row"); const me = row && row.previousElementSibling; (me || el).scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("flash"); } }, 700);
+      say(`${t === "in" ? "Ingreso" : "Gasto"} registrado con su voucher: <b>${esc(desc)}</b> ${esc(fmt(t === "in" ? amount : -amount, ac))}. ${esc(accName(cuenta))} queda en <b>${esc(fmt(after, ac))}</b>.`);
+    };
+  }
+
+  // attach a photo to a movement that already exists (same id, nothing else changes)
+  async function attachVoucher(id, file) {
+    const m = movs.find((x) => x.id === id); if (!m) return say("Ese movimiento ya no existe.");
+    let ph; try { ph = await preparePhoto(file); } catch (e) { return say(`No pude abrir esa imagen (${esc(e.message || "error")}).`); }
+    const key = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), old = m.foto;
+    try { await fotoPut(key, { blob: ph.full, thumb: ph.thumb, w: ph.w, h: ph.h, ts: Date.now(), name: String(file.name || "").slice(0, 80) }); }
+    catch (e) { return say("No pude guardar la foto en este equipo (¿memoria llena?)."); }
+    await store.put({ ...m, foto: key });
+    if (old && old !== key) await dropFoto(old);
+    expanded.add(id); keepScroll = true; buzz(12);
+    say(`Listo, el voucher quedó adjunto a <b>${esc(m.desc || "la transferencia")}</b>. Toca la foto para verla grande.`);
+    // fill the operation number if the movement had none
+    if (!m.op) readVoucher(ph.canvas, null).then(async (p) => { const cur = movs.find((x) => x.id === id); if (p.op && cur && !cur.op && cur.foto === key) { const dup = findOp(p.op, id); if (!dup) await store.put({ ...cur, op: p.op }); } }).catch(() => {});
+  }
+
+  // full-size viewer with download (like WhatsApp)
+  function viewPhoto(url, fname, revoke) {
+    const old = $("lightbox"); if (old) old.remove();
+    const lb = document.createElement("div"); lb.id = "lightbox"; lb.className = "lightbox"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Voucher");
+    lb.innerHTML = `<div class="lb-bar"><button type="button" class="lb-btn" data-lbclose="1" aria-label="Cerrar">✕</button><span class="lb-t">Voucher</span><a class="lb-btn dl" href="${url}" download="${esc(fname)}"><span aria-hidden="true">⤓</span><span>Descargar</span></a></div><div class="lb-img"><img src="${url}" alt="Voucher"></div>`;
+    const close = () => { lb.classList.remove("open"); setTimeout(() => { lb.remove(); if (revoke) URL.revokeObjectURL(url); }, 180); document.removeEventListener("keydown", key); };
+    const key = (e) => { if (e.key === "Escape") close(); };
+    lb.addEventListener("click", (e) => { if (e.target.closest("[data-lbclose]") || e.target === lb || e.target.classList.contains("lb-img")) close(); });
+    document.addEventListener("keydown", key);
+    document.body.append(lb); requestAnimationFrame(() => lb.classList.add("open"));
+  }
+  async function openFoto(key, movId) {
+    const u = await fotoUrl(key, "full").catch(() => null);
+    if (!u) return say("La foto de este voucher no está en este equipo (se tomó en otro dispositivo).");
+    const m = movs.find((x) => x.id === movId), d = m ? new Date(m.ts) : new Date();
+    const fn = `voucher-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}${m && m.op ? "-op" + m.op : ""}.jpg`;
+    viewPhoto(u, fn, false);
+  }
+  function fotoBubble(m) {
+    const k = m.foto, u = fotoUrls.get(k + "|thumb");
+    return `<button type="button" class="v-ph" data-foto="${esc(k)}" data-fotomov="${esc(m.id)}" aria-label="Ver voucher"><img data-fimg="${esc(k)}" alt="Voucher"${u ? ` src="${u}"` : ""}></button>`;
+  }
+
+  // images shared to CAJA from Yape/Plin/the gallery (Android "Compartir"), parked by the service worker
+  async function takeShared() {
+    let files = [];
+    try { files = await fotoTx("share", "readwrite", async (s) => { const all = await idbReq(s.getAll()); s.clear(); return all; }); } catch (e) { return; }
+    files = (files || []).flat().filter((f) => f instanceof Blob).map((b, i) => (b instanceof File ? b : new File([b], `compartido-${i + 1}.jpg`, { type: b.type || "image/jpeg" })));
+    if (files.length) queueVouchers(files, "share");
+  }
 
   // ---------- receipts ----------
   const opCode = (ts) => String((Math.imul(Math.floor(ts / 7) ^ 0x5bd1e995, 2654435761) >>> 0) % 1000000).padStart(6, "0");
@@ -2608,13 +3042,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const when = new Date(m.ts).toLocaleString("es-PE", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
     const details = open ? `<div class="rc-more-info"><div class="tk-foot"><span>Fecha</span><b>${esc(when)}</b></div>` +
       (m.orig ? `<div class="tk-foot"><span>Monto original</span><b>${esc(fmt(m.orig.monto, m.orig.moneda))} · TC ${esc(m.orig.tc.toFixed(3))}</b></div>` : "") +
-      `<div class="tk-foot"><span>Operación</span><b>${opCode(m.ts)}</b></div>` +
+      (m.op ? `<div class="tk-foot"><span>N° de operación</span><b>${esc(m.op)}</b></div>` : `<div class="tk-foot"><span>Código CAJA</span><b>${opCode(m.ts)}</b></div>`) +
+      `<div class="rc-actions v-acts">${m.foto ? `<button class="opt" type="button" data-foto="${esc(m.foto)}" data-fotomov="${esc(m.id)}">🧾 Ver voucher</button><button class="opt" type="button" data-attach="${esc(m.id)}">📎 Cambiar foto</button>` : `<button class="opt" type="button" data-attach="${esc(m.id)}">📎 Adjuntar voucher</button>`}</div>` +
       `<div class="rc-actions three"><button class="opt" type="button" data-editmov="${esc(m.id)}">✎ Editar</button><button class="opt" type="button" data-dup="${esc(m.id)}">↻ Repetir hoy</button><button class="opt danger" type="button" data-mov="${esc(m.id)}">Eliminar</button></div></div>` : "";
     if (m.tipo === "tr") {
       const cd = accCur(m.desde), ch = accCur(m.hacia);
       return `<div class="rc${open ? " open" : ""}" data-rc="${esc(m.id)}"><div class="rc-head"><span class="rc-ic">🔁</span><span class="rc-t"><b>Transferencia</b><small>${accTag(m.desde)} → ${accTag(m.hacia)}</small></span><span class="rc-amt">${esc(fmt(m.monto, cd))}</span></div>` +
         (cd !== ch && m.montoDest != null ? `<div class="tk-sub">Llegan ${esc(fmt(m.montoDest, ch))} · TC ${esc(m.orig && m.orig.tc ? m.orig.tc.toFixed(3) : "")}</div>` : "") +
-        `<div class="rc-foot">${ok}<span class="sal">${esc(accName(m.hacia))} <b>${esc(fmt(b[m.hacia] || 0, ch))}</b></span>${more}</div>${details}</div>`;
+        `<div class="rc-foot">${ok}${m.foto ? `<span class="v-clip" title="Con voucher">🧾</span>` : ""}<span class="sal">${esc(accName(m.hacia))} <b>${esc(fmt(b[m.hacia] || 0, ch))}</b></span>${more}</div>${details}</div>`;
     }
     const cur = accCur(m.cuenta);
     const label = m.desc || (m.tipo === "in" ? "Ingreso" : "Gasto");
@@ -2622,7 +3057,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return `<div class="rc${open ? " open" : ""}" data-rc="${esc(m.id)}"><div class="rc-head"><span class="rc-ic">${catEmoji(m.cat)}</span><span class="rc-t"><b>${esc(label)}</b><small>${esc(m.cat)} ${accTag(m.cuenta)}</small></span>` +
       `<span class="rc-amt ${m.tipo}">${m.tipo === "out" ? "−" : "+"}${esc(fmt(m.monto, cur))}</span></div>${conv}` +
       (m.tipo === "out" ? limitLine(m.cat, m.ts, m.cuenta).replace('<div class="tk-hr"></div>', "") : "") +
-      `<div class="rc-foot">${ok}<span class="sal">Saldo <b>${esc(fmt(b[m.cuenta] || 0, cur))}</b></span>${more}</div>${details}</div>`;
+      `<div class="rc-foot">${ok}${m.foto ? `<span class="v-clip" title="Con voucher">🧾</span>` : ""}<span class="sal">Saldo <b>${esc(fmt(b[m.cuenta] || 0, cur))}</b></span>${more}</div>${details}</div>`;
   }
 
   // ---------- guided flows (bank-style) ----------
@@ -2751,9 +3186,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       next(f) {
         const m = movs.find((x) => x.id === f.d.id);
         if (!m) { endFlow(); return say("Ese movimiento ya no existe."); }
-        return ask(`¿Eliminar este movimiento?<div class="tk-sub">${esc(m.texto)} · Op. ${opCode(m.ts)}</div>`, [{ label: "Eliminar", val: "ok", primary: true }, { label: "Cancelar", val: "no" }], "row");
+        return ask(`¿Eliminar este movimiento?<div class="tk-sub">${esc(m.texto)} · Op. ${esc(m.op || opCode(m.ts))}</div>${m.foto ? `<div class="v-warn">🧾 También se borrará la foto de su voucher de este equipo.</div>` : ""}`, [{ label: "Eliminar", val: "ok", primary: true }, { label: "Cancelar", val: "no" }], "row");
       },
-      async commit(f) { const id = f.d.id; const m = movs.find((x) => x.id === id); endFlow(); await store.remove(id); if (m) await releaseFijo(m); say("Movimiento eliminado. El saldo ya se recalculó."); },
+      async commit(f) { const id = f.d.id; const m = movs.find((x) => x.id === id); endFlow(); await store.remove(id); if (m) { await releaseFijo(m); if (m.foto) await dropFoto(m.foto); } say(`Movimiento eliminado${m && m.foto ? " junto con la foto de su voucher" : ""}. El saldo ya se recalculó.`); },
     },
   };
   function startFlow(kind, extra = {}) {
@@ -2834,6 +3269,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (!store) return;
     const say2 = (label, pre) => { flow = null; handle(label, null, pre); };
     switch (a) {
+      case "voucher": closeSheet(); return pickVouchers();
       case "gasto": return cuentas.length || true ? startFlow("mov", { tipo: "out" }) : null;
       case "ingreso": return startFlow("mov", { tipo: "in" });
       case "transferir":
@@ -2873,7 +3309,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const body = $("sheetBody");
     if (kind === "acciones") {
       $("sheetTitle").textContent = "¿Qué quieres hacer?";
-      body.innerHTML = `<div class="opts grid">${["gasto", "ingreso", "transferir", "estadisticas", "fijos", "buscar", "cuentas", "resumen", "reportes", "metas", "nuevameta", "topes", "recuentos", "nuevacuenta", "gcuentas", "aprende", "logros", "tour", "tc", "tema", "respaldo", "sincronizar"].map((k) =>
+      body.innerHTML = `<div class="opts grid">${["gasto", "ingreso", "voucher", "transferir", "estadisticas", "fijos", "buscar", "cuentas", "resumen", "reportes", "metas", "nuevameta", "topes", "recuentos", "nuevacuenta", "gcuentas", "aprende", "logros", "tour", "tc", "tema", "respaldo", "sincronizar"].map((k) =>
         `<button class="opt" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span>${esc(ACTIONS[k])}</span></button>`).join("")}</div>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
@@ -3151,7 +3587,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const q = norm($("srchIn").value);
       const out = $("srchOut");
       if (q.length < 2) { out.innerHTML = `<p class="sheet-note">Escribe al menos 2 letras. Busco en todas las cuentas de ${esc(libro(activo).nombre)}.</p>`; return; }
-      const hits = movs.filter((x) => norm(`${x.texto} ${x.desc} ${x.cat} ${num(x.monto)} ${accName(x.cuenta || x.desde)}`).includes(q)).sort((a, b) => b.ts - a.ts).slice(0, 40);
+      const hits = movs.filter((x) => norm(`${x.texto} ${x.desc} ${x.cat} ${num(x.monto)} ${accName(x.cuenta || x.desde)} ${x.op || ""}`).includes(q)).sort((a, b) => b.ts - a.ts).slice(0, 40);
       const per = {}; for (const x of hits) if (x.tipo === "out") per[x.cuenta] = (per[x.cuenta] || 0) + x.monto;
       const sumTxt = Object.entries(per).map(([id, v]) => `${accName(id)} ${fmt(v, accCur(id))}`).join(" · ");
       out.innerHTML = hits.length ? `<p class="sheet-note">${hits.length} resultado${hits.length === 1 ? "" : "s"}${sumTxt ? ` · gastos: ${esc(sumTxt)}` : ""}</p>` + hits.map((x) => {
@@ -3182,6 +3618,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       ${isTr ? "" : `<label>Categoría<select class="ed-in" id="edCat">${["Ingreso", ...catList.filter((c) => c !== "Ingreso")].map((c) => `<option${c === m.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
       <label>Cuenta<select class="ed-in" id="edCuenta">${cuentas.map((c) => `<option value="${esc(c.id)}"${c.id === m.cuenta ? " selected" : ""}>${esc(c.nombre)} (${c.moneda === "USD" ? "US$" : "S/"})</option>`).join("")}</select></label>`}
       <label>Fecha<input class="ed-in" id="edFecha" type="date" value="${ymdv}" max="${today()}"></label>
+      <label>N° de operación<input class="ed-in" id="edOp" inputmode="numeric" maxlength="30" value="${esc(m.op || "")}" placeholder="Opcional"></label>
+      ${m.foto ? `<p class="sheet-note">🧾 La foto del voucher se mantiene.</p>` : ""}
       <p class="sheet-note" id="edMsg"></p>
       <div class="opts row"><button class="opt" type="button" id="edCancel">Cancelar</button><button class="opt primary" type="button" id="edSave">Guardar cambios</button></div></div>`;
     $("sheet").hidden = false; $("scrim").hidden = false;
@@ -3194,8 +3632,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const f = $("edFecha").value; if (!f) { $("edMsg").textContent = "Elige la fecha."; return; }
       const [yy, mm, dd] = f.split("-").map(Number), nd = new Date(m.ts); nd.setFullYear(yy, mm - 1, dd);
       let ts = Math.min(nd.getTime(), Date.now()); while (ts !== m.ts && movs.some((x) => x.ts === ts)) ts += 1;
-      const next = { ...m, ts, monto };
+      const next = { ...m, ts, monto, op: $("edOp").value.trim().replace(/\s+/g, "") };
       delete next.id;
+      const dupOp = findOp(next.op, m.id);
+      if (dupOp && $("edSave").dataset.okdup !== "1") { $("edSave").dataset.okdup = "1"; $("edMsg").textContent = `Ese N° de operación ya está en “${dupOp.desc || "otro movimiento"}”. Toca otra vez para guardar igual.`; return; }
       if (isTr) { if (m.montoDest != null && m.monto) next.montoDest = Math.round(m.montoDest * (monto / m.monto) * 100) / 100; }
       else {
         const tipo = $("edTipo").querySelector('[aria-pressed="true"]').dataset.v, desc = cap($("edDesc").value.trim()) || m.desc;
@@ -3204,7 +3644,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (m.orig && (cuenta !== m.cuenta || monto !== m.monto)) next.orig = null;
       }
       $("edSave").textContent = "Guardando…";
-      await store.remove(m.id); await store.add(next); closeSheet(); buzz(15);
+      // the new version is saved first: if the connection drops in between, nothing is lost (at worst a copy remains)
+      await store.add(next); await store.remove(m.id); closeSheet(); buzz(15);
       say(`Movimiento actualizado: <b>${esc(next.desc || "Transferencia")}</b> ${esc(fmt(next.tipo === "out" ? -monto : monto, accCur(next.cuenta || next.desde)))} · ${esc(new Date(ts).toLocaleDateString("es-PE", { day: "numeric", month: "short" }))}. Los saldos se recalcularon.`);
     };
   }
@@ -3383,9 +3824,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (flow) { add(svgI("x") + "Cancelar", { cancel: "1" }, "cancel"); return commit(); }
     if (window.__cajaInstall && window.__cajaInstall()) add(svgI("down", 2) + "Instalar app", { install: "1" }, "install");
     if (filterCat) add(`${catEmoji(filterCat)} Solo ${esc(filterCat.toLowerCase())} · ver todo ✕`, { clearfilter: "1" }, "filter");
-    const list = cuentas.length ? ["gasto", "ingreso", "transferir", "estadisticas", "fijos", "buscar", "reportes", "deshacer"] : ["nuevacuenta", "recuentos", "ayuda"];
-    const SHORT = { gasto: "Gasto", ingreso: "Ingreso", transferir: "Transferir", nuevacuenta: "Cuenta", recuentos: "Recuentos", ayuda: "Ayuda" };
-    list.forEach((k, i) => add(svgI(k) + `<span class="lg">${esc(ACTIONS[k])}</span><span class="sh">${esc(SHORT[k] || ACTIONS[k])}</span>`, { action: k }, i >= 3 ? "extra" : "main"));
+    const list = cuentas.length ? ["gasto", "ingreso", "voucher", "transferir", "estadisticas", "fijos", "buscar", "reportes", "deshacer"] : ["nuevacuenta", "recuentos", "ayuda"];
+    const SHORT = { gasto: "Gasto", ingreso: "Ingreso", voucher: "Voucher", transferir: "Transferir", nuevacuenta: "Cuenta", recuentos: "Recuentos", ayuda: "Ayuda" };
+    list.forEach((k, i) => add(svgI(k) + `<span class="lg">${esc(ACTIONS[k])}</span><span class="sh">${esc(SHORT[k] || ACTIONS[k])}</span>`, { action: k }, (i >= 3 && k !== "voucher" ? "extra" : "main") + (k === "voucher" ? " v-chip" : "")));
     add(svgI("more", 2.4) + `<span class="lg">Más</span><span class="sh">Más</span>`, { action: "mas" }, "more");
     commit();
   }
@@ -3405,7 +3846,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const mine = movs.filter((m) => (sel === "all" || touches(m, sel)) && (!filterCat || m.cat === filterCat)).sort((a, b) => a.ts - b.ts);
     const older = Math.max(0, mine.length - chatLimit);
     for (const m of older ? mine.slice(older) : mine) {
-      items.push({ ts: m.ts, who: "me", html: esc(m.texto) });
+      items.push({ ts: m.ts, who: "me", html: m.foto ? fotoBubble(m) + `<span class="v-cap">${esc(m.texto)}</span>` : esc(m.texto), photo: !!m.foto });
       items.push({ ts: m.ts + 0.5, who: "bot", html: movReply(m), pending: m.ts === freshTs && Date.now() - freshTs < 420 });
     }
     for (const e of ephemeral) items.push(e);
@@ -3423,7 +3864,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const day = diff === 0 ? "Hoy" : diff === -1 ? "Ayer" : dd.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
       if (day !== lastDay) { html += `<div class="day">${esc(day)}</div>`; lastDay = day; prev = ""; }
       const anim = it.ts > seenTs ? " enter" : "";
-      if (it.who === "me") html += `<div class="row me${anim}"><div class="msg me">${it.html}<span class="meta">${esc(hhmm(it.ts))}</span></div></div>`;
+      if (it.who === "me") html += `<div class="row me${anim}"><div class="msg me${it.photo ? " photo" : ""}">${it.html}<span class="meta">${esc(hhmm(it.ts))}</span></div></div>`;
       else {
         const lead = prev !== "bot" ? `<span class="mini">${LOGO}</span>` : `<span class="gap"></span>`;
         const body = it.pending ? `<span class="typing"><i></i><i></i><i></i></span>` : `${it.html}${optsHtml(it)}<span class="meta">${esc(hhmm(it.ts))}</span>`;
@@ -3436,6 +3877,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const prevTop = chat.scrollTop;
     chat.innerHTML = html;
     seenTs = maxTs;
+    hydrateFotos(chat);
     if (keepBottomGap != null) { chat.scrollTop = chat.scrollHeight - keepBottomGap; keepBottomGap = null; keepScroll = false; }
     else if (keepScroll) { chat.scrollTop = prevTop; keepScroll = false; } else chat.scrollTop = chat.scrollHeight;
     if (store && !flow) setTimeout(checkFijos, 0);
@@ -3461,7 +3903,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       cat: typeof v.cat === "string" ? v.cat : tipo === "tr" ? "Transferencia" : catOf(desc, tipo),
       cuenta: typeof v.cuenta === "string" ? v.cuenta : "general",
       desde: v.desde ? String(v.desde) : undefined, hacia: v.hacia ? String(v.hacia) : undefined,
-      montoDest: typeof v.montoDest === "number" ? v.montoDest : null };
+      montoDest: typeof v.montoDest === "number" ? v.montoDest : null,
+      op: typeof v.op === "string" || typeof v.op === "number" ? String(v.op).trim().slice(0, 40) : "",
+      foto: typeof v.foto === "string" && v.foto.length < 3e6 ? v.foto : "" };
   }
   const readTc = (v) => (v && typeof v.valor === "number" ? { valor: v.valor, fecha: String(v.fecha || ""), fuente: String(v.fuente || "") } : null);
   const readLibros = (v) => (v && Array.isArray(v.lista) ? v.lista.filter((x) => x && typeof x.id === "string").map((x) => ({ id: x.id, nombre: String(x.nombre || "Recuento") })) : []);
@@ -3473,6 +3917,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const d = { kind: "mov", ts: m.ts, tipo: m.tipo, monto: m.monto, desc: m.desc, cat: m.cat, texto: m.texto };
     if (m.orig) d.orig = m.orig;
     if (m.tipo === "tr") { d.desde = m.desde; d.hacia = m.hacia; if (m.montoDest != null) d.montoDest = m.montoDest; } else d.cuenta = m.cuenta;
+    if (m.op) d.op = m.op;
+    if (m.foto) d.foto = m.foto;
     return d;
   }
   // two movements must never share an id (the id comes from the timestamp)
@@ -3524,6 +3970,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       async deleteLibro(id) { delete data[id]; libros = libros.filter((x) => x.id !== id); persist(); render(); },
       async add(m) { m = { ...m, ts: freeTs(m.ts) }; movs.push({ ...m, id: "m" + m.ts }); persist(); render(); },
       async remove(id) { movs = movs.filter((m) => m.id !== id); persist(); render(); },
+      async put(m) { movs = movs.map((x) => (x.id === m.id ? { ...m } : x)); persist(); render(); },
     };
   }
   // ---------- sync outside claude.ai: JSONBin.io (the key stays only on this device) ----------
@@ -3785,6 +4232,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       },
       async add(m) { m = { ...m, ts: freeTs(m.ts) }; const doc = movDoc(m); if (activo !== "principal") doc.libro = activo; await col.doc("m" + m.ts).set(doc); },
       async remove(id) { await col.doc(id).delete(); },
+      async put(m) { const doc = movDoc(m); if (activo !== "principal") doc.libro = activo; await col.doc(m.id).set(doc); },
     };
   }
 
@@ -3801,6 +4249,23 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     $("eye").setAttribute("aria-pressed", String(privacy)); $("eye").setAttribute("aria-label", privacy ? "Mostrar saldos" : "Ocultar saldos");
     $("summary").classList.toggle("collapsed", collapsed || !!flow);
   }
+  $("cam").innerHTML = svgI("voucher", 1.9);
+  $("cam").addEventListener("click", () => pickVouchers());
+  $("vFile").addEventListener("change", () => { const fs = [...$("vFile").files]; $("vFile").value = ""; $("vFile").multiple = true; if (fs.length) queueVouchers(fs, "file"); else vAttach = null; });
+  // laptop: Ctrl+V a screenshot of the voucher, or drop the image on the window
+  document.addEventListener("paste", (e) => {
+    const fs = [...((e.clipboardData && e.clipboardData.files) || [])].filter((f) => /^image\//.test(f.type));
+    if (!fs.length) return; e.preventDefault(); queueVouchers(fs, "paste");
+  });
+  let dragN = 0;
+  const hasFiles = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
+  document.addEventListener("dragenter", (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragN++; $("app").classList.add("v-drag"); });
+  document.addEventListener("dragover", (e) => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
+  document.addEventListener("dragleave", (e) => { if (!hasFiles(e)) return; dragN = Math.max(0, dragN - 1); if (!dragN) $("app").classList.remove("v-drag"); });
+  document.addEventListener("drop", (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragN = 0; $("app").classList.remove("v-drag"); queueVouchers([...e.dataTransfer.files], "drop"); });
+  // shared from another app (Android): the service worker parked the images in "share"
+  (function waitShare() { if (!store) return setTimeout(waitShare, 300); if (/[?&]share=/.test(location.search)) { try { history.replaceState(null, "", location.pathname); } catch (e) {} } takeShared(); })();
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data === "caja-share") takeShared(); });
   $("eye").addEventListener("click", () => { privacy = !privacy; try { localStorage.setItem("caja-priv", privacy ? "1" : "0"); } catch (e) {} applyPrefs(); });
   $("collapse").addEventListener("click", () => { collapsed = !collapsed; try { localStorage.setItem("caja-col", collapsed ? "1" : "0"); } catch (e) {} applyPrefs(); });
   $("plus").addEventListener("click", () => ($("sheet").hidden ? openSheet("acciones") : closeSheet()));
@@ -3874,6 +4339,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     }
     if (t.dataset.filtercat) { filterCat = t.dataset.filtercat; closeSheet(); return render(); }
     if (t.dataset.editmov) return editMovSheet(t.dataset.editmov);
+    if (t.dataset.foto) return openFoto(t.dataset.foto, t.dataset.fotomov);
+    if (t.dataset.attach) return pickVouchers(t.dataset.attach);
     if (t.dataset.mkmeta) { closeSheet(); return handle(`meta Emergencias ${t.dataset.mkmeta}`); }
     if (t.dataset.dup) {
       const m = movs.find((x) => x.id === t.dataset.dup); if (!m || !store) return;

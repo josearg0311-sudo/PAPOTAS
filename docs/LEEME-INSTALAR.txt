@@ -49,3 +49,21 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
    - Boton + -> "Colores": Grafito, Medianoche, Esmeralda, Vino o Dorado.
    - Boton + -> "Tour guiado" y "Aprende".
    - Toca el fuego de la tarjeta: tu racha, el reto de la semana y tus insignias.
+
+9) VOUCHERS CON FOTO (nuevo)
+   - Camara junto a la caja de texto, o boton "Voucher" en la barra de abajo. Puedes elegir hasta 10 imagenes.
+   - En la laptop: pega una captura con Ctrl+V o arrastra la imagen a la ventana.
+   - En Android: desde Yape, Plin o la galeria toca Compartir -> CAJA (con CAJA instalada).
+   - CAJA lee la imagen EN TU EQUIPO (Tesseract, espanol, gratis, sin enviar nada a internet): monto, moneda,
+     fecha y hora, numero de operacion, a quien pagaste o quien te pago, y si fue Yape, Plin, BCP, Interbank,
+     BBVA o Scotiabank. La primera vez descarga el lector (unos 10 MB); despues funciona sin internet.
+   - SIEMPRE ves una ventana para revisar antes de guardar: Gasto/Ingreso, monto, moneda, descripcion, cuenta,
+     categoria, fecha y N de operacion, y "Saldo actual -> Te queda". Nada se registra hasta tocar "Registrar".
+   - Si el N de operacion ya existe, avisa "Ya registraste esta operacion" y pide confirmar.
+   - La foto se guarda comprimida (maximo 1600 px, JPG) y se ve en el chat. Tocala para verla grande y descargarla.
+   - Movimientos anteriores: abre el movimiento -> "Adjuntar voucher".
+   - Al eliminar un movimiento con foto, CAJA avisa que tambien se borra la foto.
+   - Limite honesto: las FOTOS quedan solo en el equipo donde las subiste (en el navegador, base "caja-fotos").
+     JSONBin sincroniza el movimiento y su N de operacion, pero no la imagen (JSONBin no admite archivos grandes).
+     En el otro dispositivo veras "La foto quedo en el otro dispositivo". Si borras los datos del navegador
+     o desinstalas la app, las fotos se pierden: descargalas si las necesitas guardar.
