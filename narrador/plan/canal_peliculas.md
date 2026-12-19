@@ -47,5 +47,5 @@ Escenas: Short de 40 s = 4–5 escenas (gancho animado y el resto por capas). Ho
 
 ## Pasos
 1. Que el usuario elija el nombre y cree el canal de YouTube y la cuenta de TikTok (solo él puede hacerlo).
-2. Por mi parte: logo, banner, descripción del canal y el primer guion (Titanic en 3 partes), sin gastar créditos.
+2. Por mi parte: logo, banner, descripción del canal y los primeros guiones (Titanic: 1 vídeo horizontal y 2 Shorts), sin gastar créditos.
 3. Mes 3: generar y publicar.
