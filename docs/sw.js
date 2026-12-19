@@ -1,6 +1,6 @@
 // CAJA: opens without internet, keeps PDF/Excel working offline, and never leaves anyone stuck on an old version.
 // Data sync (JSONBin) always goes straight to the network.
-const CACHE = "caja-v32";
+const CACHE = "caja-v33";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-maskable-192.png", "icon-96.png", "apple-touch-icon.png", "favicon-48.png", "favicon-32.png", "icon.svg"];
 const LIBS = ["lib/jspdf.umd.min.js", "lib/jspdf.plugin.autotable.min.js", "lib/exceljs.min.js", "lib/pdf/pdf.min.js", "lib/pdf/pdf.worker.min.js"];
 self.addEventListener("install", (e) => {
@@ -29,7 +29,7 @@ async function parkShared(req) {
     if (files.length || text) {
       const d = await fotoDb();
       await new Promise((res, rej) => { const tx = d.transaction("share", "readwrite"); const st = tx.objectStore("share"); files.forEach((f, i) => st.put(f, "s" + Date.now() + "-" + i)); if (text) st.put(text, "t" + Date.now()); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
-      const cl = await self.clients.matchAll({ type: "window" }); cl.forEach((c) => c.postMessage("caja-share"));
+      // no message to the windows already open: the redirect below opens CAJA with ?share=1 and that one takes them
     }
   } catch (e) {}
   return Response.redirect(new URL("./?share=1", self.registration.scope).href, 303);

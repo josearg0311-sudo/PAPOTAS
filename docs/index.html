@@ -2334,14 +2334,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const n = parseFloat(v); return n > 0 && n < 1e7 ? Math.round(n * 100) / 100 : null;
     };
     const cands = [];
-    const CUR_RX = /(us\s?\$|usd|\$|s\s?[\/|Il!]\s?\.?|5\s?\/\s?\.?|pen\b|soles)\s*([0-9oO](?:[0-9oO.,\s]{0,12}[0-9oO])?)(?![0-9])/gi;
+    const CUR_RX = /(us\s?\$|usd|\$|s\s?[\/|Il!]\s?\.?|(?<![a-z])s[\]jJ)](?=\s*\d)|5\s?\/\s?\.?|pen\b|soles)\s*([0-9oO](?:[0-9oO.,\s]{0,12}[0-9oO])?)(?![0-9])/gi;
     lines.forEach((l, i) => {
       const ll = l.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       if (/comision|itf|cargo|saldo disponible|saldo:/.test(ll)) return;
       let m; CUR_RX.lastIndex = 0;
       while ((m = CUR_RX.exec(l))) {
         const v = amt(m[2].replace(/\s+(?=\d{2}$)/, ".")); if (v == null) continue;
-        const usd = /us|\$/i.test(m[1]) && !/s\s?[\/|Il!]/i.test(m[1]);
+        const usd = /us|\$/i.test(m[1]) && !/s\s?[\/|Il!\]jJ)]/i.test(m[1]);
         let score = 2 + (/monto|importe|total|pagaste|enviaste|yapeaste|recibiste|transferido/.test(ll) ? 3 : 0) + (i < 6 ? 1 : 0);
         cands.push({ v, cur: usd ? "USD" : "PEN", score, i });
       }
@@ -2352,7 +2352,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       if (m) { const v = amt(m[2]); if (v != null) cands.push({ v, cur: null, score: 1, i }); }
     });
     if (!cands.length) lines.forEach((l, i) => {      // "S/" on one line and "45.50" on the next
-      if (/^(s\s?[\/|Il!]\s?\.?|5\/|us\s?\$|\$)$/i.test(l) && /^[0-9][0-9.,\s]*$/.test(lines[i + 1] || "")) { const v = amt(lines[i + 1]); if (v != null) cands.push({ v, cur: /\$/.test(l) && !/s/i.test(l) ? "USD" : "PEN", score: 3, i: i + 1 }); }
+      if (/^(s\s?[\/|Il!\]jJ)]\s?\.?|5\/|us\s?\$|\$)$/i.test(l) && /^[0-9][0-9.,\s]*$/.test(lines[i + 1] || "")) { const v = amt(lines[i + 1]); if (v != null) cands.push({ v, cur: /\$/.test(l) && !/s/i.test(l) ? "USD" : "PEN", score: 3, i: i + 1 }); }
     });
     if (!cands.length) lines.forEach((l, i) => {      // the big number alone, under "¡Yapeaste!", "Pago exitoso"…
       if (i > 12 || !/^\d{1,5}([.,]\d{2})$/.test(l.replace(/\s/g, ""))) return;
@@ -2372,10 +2372,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     // operation number
     const opm = low.match(/(?:n(?:ro|ro\.|°|º|o|um|umero|\*)?\.?\s*(?:de\s*)?operacion|cod(?:igo)?\.?\s*(?:de\s*)?operacion|operacion\s*(?:n(?:ro|°|º|o|\*)?\.?)?|n(?:ro|°|º)?\.?\s*de\s*op\.?|id\s*de\s*(?:la\s*)?transaccion|codigo\s*de\s*transaccion)\s*[:#.]?\s*\n?\s*([0-9][0-9 ]{2,20}[0-9])/);
     if (opm) { out.op = opm[1].replace(/\s/g, ""); out.conf++; }
+    // blurry photo: the "Nro. de operación" label can vanish, but the number stays alone on its line (never a phone)
+    if (!out.op && out.monto != null) { const lone = lines.filter((l) => /^\d{6,12}$/.test(l) && !/^9\d{8}$/.test(l)); if (lone.length === 1) out.op = lone[0]; }
 
     // date and time: "17 dic. 2026 01:05 p. m.", "17/12/2026 13:05", "17 de diciembre de 2026, 1:05 pm"
     let d = null;
-    const dm = low.match(/(?<![\d.,])(\d{1,2})\s*(?:de\s*)?(ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)(?:ero|rero|zo|il|o|io|osto|iembre|tiembre|ubre)?\b\.?\s*(?:de\s*|del\s*)?,?\s*(\d{4}|\d{2})?/);
+    const dm = low.match(/(?<![\d.,])(\d{1,2})\s*(?:de\s*)?(ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)(?:ero|rero|zo|il|o|io|osto|iembre|tiembre|ubre)?\b\.?[ \t]*(?:de[ \t]*|del[ \t]*)?,?[ \t]*(?:(\d{4}|\d{2})(?!\d))?/);
     const dn = low.match(/(?<![\d.,])(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})(?![\d])/);
     if (dm) d = { d: +dm[1], m: V_MON[dm[2]], y: dm[3] ? +dm[3] : null };
     else if (dn && +dn[2] >= 1 && +dn[2] <= 12) d = { d: +dn[1], m: +dn[2] - 1, y: +dn[3] };
@@ -2723,7 +2725,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         const v = parseFloat(raw.replace(/,(?=\d{3}\b)/g, "").replace(",", "."));
         if (!(v > 0 && v < 1e6)) continue;
         const cur = /us\$|\$/i.test(m[1] || pre) && !/s/i.test(m[1] || "") ? "USD" : "PEN";
-        nums.push({ bbox: w.bbox, v: Math.round(v * 100) / 100, h, cur, mark: !!(lead || m[1] || /^(s\/?\.?|5\/|us\$|\$)$/i.test(pre)) });
+        nums.push({ bbox: w.bbox, v: Math.round(v * 100) / 100, h, cur, clean: /^\d{1,3}(?:,\d{3})*\.\d{2}$|^\d{1,6}\.\d{2}$/.test(raw) && !lead, mark: !!(lead || m[1] || /^(s\/?\.?|s[\]jJ)]|5\/|us\$|\$)$/i.test(pre)) });
       }
     }
     if (!nums.length) return null;
@@ -2783,7 +2785,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       let r = await withTimeout(w.recognize(c1), 90000, "la lectura tardó demasiado"), text = r.data.text || "", p = parseVoucher(text);
       p.text = text;
       const big = bigAmount(r.data);
-      if (big && big.bbox) { try { const rb = await refineBig(w, c1, big.bbox); if (rb) { big.v = rb.v; if (rb.dropped) big.mark = true; } } catch (e) {} }
+      if (big && big.bbox) { try { const rb = await refineBig(w, c1, big.bbox); if (rb && (rb.dropped || !big.clean || rb.v === big.v)) { big.v = rb.v; if (rb.dropped) big.mark = true; } } catch (e) {} }
       // no amount in the text, or only a weak guess: take the biggest number on the receipt
       if (big && (p.monto == null || ((p.mscore || 0) <= 1 && big.v !== p.monto))) { p.monto = big.v; if (!p.cur || p.cur === "USD" && big.cur === "PEN") p.cur = big.cur; p.big = true; }
       if ((p.banco === "Yape" || p.banco === "Plin") && p.monto != null && !/us\$|usd|d[oó]lares/i.test(text)) p.cur = "PEN";
@@ -3547,7 +3549,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         tc: "Dólar a soles", sincronizar: "Celular y laptop con los mismos datos", respaldo: "Copia de seguridad en archivo", instalar: "Tenerla como app", apariencia: "Claro, oscuro o automático", ayuda: "Qué puedo escribir" };
       const G = [["Registrar", ["gasto", "ingreso", "transferir", "voucher", "fotos", "fijos", "deshacer"]], ["Consultar", ["estadisticas", "buscar", "reportes"]], ["Organizar", ["cuentas", "presupuesto", "deudas", "metas", "topes", "recuentos"]], ["Ajustes", ["apariencia", "pin", "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
       body.innerHTML = G.map(([g, ks]) => `<div class="m-group"><h4>${g}</h4>${ks.filter((k) => k !== "instalar" || !standalone()).map((k) =>
-        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 32</p>`;
+        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 33</p>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
       body.innerHTML = libros.map((l) => {
@@ -4468,7 +4470,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   document.addEventListener("drop", (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragN = 0; $("app").classList.remove("v-drag"); inbound([...e.dataTransfer.files]); });
   // shared from another app (Android): the service worker parked the images in "share"
   (function waitShare() { if (!store) return setTimeout(waitShare, 300); if (/[?&]share=/.test(location.search)) { try { history.replaceState(null, "", location.pathname); } catch (e) {} } takeShared(); })();
-  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data === "caja-share") takeShared(); });
+  // an older service worker also pings the windows already open: wait, because that window is usually being
+  // replaced by the new one (?share=1), and taking the images here would leave the new one empty
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data === "caja-share") setTimeout(() => { if (document.visibilityState === "visible") takeShared(); }, 2500); });
   $("eye").addEventListener("click", () => { privacy = !privacy; try { localStorage.setItem("caja-priv", privacy ? "1" : "0"); } catch (e) {} applyPrefs(); });
   $("collapse").addEventListener("click", (e) => { e.stopPropagation(); collapsed = !collapsed; try { localStorage.setItem("caja-col2", collapsed ? "1" : "0"); } catch (er) {} applyPrefs(); });
   // compact balance in the chat: tap it to open the full card

@@ -171,3 +171,14 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
      esta en el boton +.
    - En la laptop las pestanas estan en la barra de arriba (una fila menos) e Inicio usa dos columnas
      parejas, sin espacios vacios.
+
+17) VERSION 33: LECTOR ARREGLADO Y LOGO NUEVO
+   - Compartir un voucher desde Yape/Plin con CAJA ya abierta en segundo plano: antes la ventana vieja
+     se quedaba con la foto y la nueva abria vacia (sin monto). Ahora siempre abre la revision ya leida,
+     tambien con PIN (pones el PIN y la revision esta ahi).
+   - Fotos con camara (voucher impreso o en otra pantalla, chuecas o un poco movidas):
+     reconoce "S/" aunque salga como "S]" o "SJ", ya no deforma montos como 1,250.00,
+     toma bien fechas tipo "13 dic" sin ano y encuentra el numero de operacion aunque se borre su etiqueta.
+   - Logo nuevo: caja de acero con filos dorados y la moneda de S/ saliendo con luz.
+     NO desinstales CAJA para verlo: Chrome cambia el icono de la pantalla de inicio solo, en uno o dos
+     dias. Dentro de la app (barra de arriba y pantalla del PIN) se ve apenas actualizas.
