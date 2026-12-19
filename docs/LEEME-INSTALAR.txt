@@ -56,13 +56,18 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
      porque cambia como se publica la app; se puede agregar despues si lo quieres.
 
 8) FOTOS Y VOUCHERS DIRECTO A CAJA (como WhatsApp)
-   - Desde Yape, Plin, tu banco o la galeria: Compartir -> CAJA (CAJA debe estar INSTALADA).
-     Te pregunta: "Leer como voucher" (lo registra tras revisarlo) o "Enviar" (foto al chat).
+   - COMPARTIR UN VOUCHER (version 27): desde Yape, Plin, tu banco, la galeria o la vista previa de una
+     CAPTURA DE PANTALLA: Compartir -> CAJA. CAJA abre directo la lectura, ya llena (monto, fecha,
+     operacion, a quien, cuenta). Revisas y tocas "Registrar": un toque. Tambien acepta PDF del banco.
+     Si no era un voucher, toca "No es un voucher: enviarla al chat como foto".
+   - Para que CAJA aparezca en "Compartir" tiene que estar INSTALADA (Chrome -> menu -> Instalar app).
+     Despues de actualizar, Android puede tardar unas horas en refrescar la lista de "Compartir".
+   - Para saber que tienes la version nueva: Menu (las tres rayas) -> abajo dice "CAJA - version 27".
+   - En la revision, "Ver lo que leyo" muestra el texto que el lector saco de la imagen.
    - Clip junto a la caja de texto: elige una o varias fotos (hasta 10), escribe un comentario y "Enviar".
      Quedan como mensaje en el chat (album), SIN tocar tus saldos.
    - Camara: toma la foto y elige "Enviar" o "Leer como voucher".
-   - Compartir desde Android (galeria, WhatsApp, Yape, Plin) -> CAJA: te pregunta si enviarla al chat o
-     leerla como voucher. Si compartes un texto, queda escrito en la caja para enviarlo.
+   - Si compartes un texto a CAJA, queda escrito en la caja para enviarlo.
    - En la laptop: Ctrl+V o arrastrar la imagen hace lo mismo.
    - Toca una foto: se abre grande. Desliza (o flechas del teclado) para pasar, doble toque para acercar,
      y botones para compartir, descargar o registrarla como movimiento.

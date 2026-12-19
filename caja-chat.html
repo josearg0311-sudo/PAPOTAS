@@ -673,6 +673,10 @@ a.lb-btn:not([href]) { opacity: .35; pointer-events: none; }
   .cmp-spin { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -1px; animation: cmpspin .8s linear infinite; opacity: .7; }
   @keyframes cmpspin { to { transform: rotate(360deg); } }
   #cmpVou svg { width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
+  .v-raw { margin: 8px 0 4px; font-size: 13px; color: var(--muted, #9aa3ad); }
+  .v-raw summary { cursor: pointer; padding: 4px 0; }
+  .v-raw pre { white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; margin: 6px 0; padding: 10px; border-radius: 10px; background: var(--hover, rgba(127,127,127,.12)); font: 12px/1.4 ui-monospace, monospace; color: var(--ink); }
+  .v-chat { display: block; margin: 14px auto 2px; font-size: 13.5px; }
   .v-err { display: block; margin-top: 4px; font-style: normal; opacity: .75; font-size: 12px; word-break: break-word; }
 </style>
 
@@ -713,8 +717,8 @@ a.lb-btn:not([href]) { opacity: .35; pointer-events: none; }
       <button class="icon-btn" id="clip" type="button" aria-label="Enviar fotos al chat" title="Fotos"></button>
       <button class="icon-btn cam" id="cam" type="button" aria-label="Tomar foto" title="Cámara"></button>
     </div>
-    <input type="file" id="vFile" accept="image/*" multiple hidden>
-    <input type="file" id="pFile" accept="image/*" multiple hidden>
+    <input type="file" id="vFile" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp" multiple hidden>
+    <input type="file" id="pFile" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp" multiple hidden>
     <input type="file" id="cFile" accept="image/*" capture="environment" hidden>
     <button class="icon-btn" id="mic" type="button" aria-label="Dictar" hidden></button>
     <button class="send" type="submit" aria-label="Enviar"></button>
@@ -2233,6 +2237,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // quick look used by "Enviar al chat": is this photo a payment receipt?
   const ocrPeek = new WeakMap();
   function peekVoucher(file) {
+    if (!ocrPeek.has(file) && pdfText.has(file)) { const t = pdfText.get(file), p = parseVoucher(t); if (p.monto != null) { p.text = t; p.pdf = true; ocrPeek.set(file, Promise.resolve(p)); } }
     if (!ocrPeek.has(file)) ocrPeek.set(file, preparePhoto(file).then((ph) => readVoucher(ph.canvas, null)).catch(() => null));
     return ocrPeek.get(file);
   }
@@ -2244,10 +2249,46 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     vAttach = attachId || null;
     const i = vInput(); i.multiple = !attachId; i.value = ""; i.click();
   }
+  // what people actually upload: photos, screenshots, files with no type (some file managers), and bank PDFs
+  const isPdf = (f) => f && (/pdf/i.test(f.type || "") || /\.pdf$/i.test(f.name || ""));
+  const isImg = (f) => f && (/^image\//.test(f.type || "") || (!f.type && /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name || "")));
+  const pdfText = new WeakMap();
+  const needsNorm = (fs) => [...fs].some((f) => isPdf(f) || (isImg(f) && !f.type));
+  async function pdfToImage(f) {
+    if (!window.pdfjsLib) await loadScript("lib/pdf/pdf.min.js").catch(() => loadScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"));
+    const lib = window.pdfjsLib; if (!lib) throw new Error("no pude abrir el PDF");
+    lib.GlobalWorkerOptions.workerSrc = absUrl("lib/pdf/pdf.worker.min.js");
+    const doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+    const page = await doc.getPage(1);
+    const tc = await page.getTextContent();
+    // rebuild lines from the PDF's own text (exact, no OCR needed)
+    const rows = []; for (const it of tc.items) { if (!it.str || !it.str.trim()) continue; const y = Math.round(it.transform[5]); let r = rows.find((x) => Math.abs(x.y - y) < 4); if (!r) rows.push(r = { y, parts: [] }); r.parts.push([it.transform[4], it.str]); }
+    const text = rows.sort((a, b) => b.y - a.y).map((r) => r.parts.sort((a, b) => a[0] - b[0]).map((x) => x[1]).join(" ")).join("\n");
+    const v0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(3, 1400 / v0.width) });
+    const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: x, viewport: vp }).promise;
+    try { doc.destroy(); } catch (e) {}
+    const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.9));
+    const out = new File([blob], String(f.name || "voucher").replace(/\.pdf$/i, "") + ".jpg", { type: "image/jpeg" });
+    if (text.trim()) pdfText.set(out, text);
+    return out;
+  }
+  async function normFiles(fs) {
+    const out = [];
+    for (const f of fs) {
+      try {
+        if (isPdf(f)) out.push(await pdfToImage(f));
+        else if (isImg(f)) out.push(f.type ? f : new File([f], f.name || "foto.jpg", { type: /png$/i.test(f.name) ? "image/png" : "image/jpeg" }));
+      } catch (e) { say(`No pude abrir “${esc(f.name || "el archivo")}” (${esc(e.message || "error")}).`); }
+    }
+    return out;
+  }
   function queueVouchers(files, from) {
+    if (needsNorm(files)) return normFiles([...files]).then((fs) => { if (fs.length) queueVouchers(fs, from); else vAttach = null; });
     const imgs = [...files].filter((f) => f && /^image\//.test(f.type || ""));
-    if (!imgs.length) { if (files.length) say("Ese archivo no es una imagen. Sube la foto o captura del voucher (JPG o PNG)."); return; }
-    if (!store) return;
+    if (!imgs.length) { if (files.length) say("Ese archivo no es una imagen ni un PDF. Sube la foto, captura o PDF del voucher."); return; }
+    if (!store) return void setTimeout(() => queueVouchers(imgs, from), 300);     // opened by "Compartir": wait for the data
     if (vAttach) { const id = vAttach; vAttach = null; return attachVoucher(id, imgs[0]); }
     const room = 10 - vQueue.length;
     if (room <= 0) return say("Ya tienes 10 vouchers en espera. Termina de revisarlos y luego sube más.");
@@ -2262,7 +2303,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     vBusy = true; vDone++;
     let ph = null;
     try { ph = await preparePhoto(f); } catch (e) { say(`No pude abrir una imagen (${esc(e.message || "error")}). Sigo con las demás.`); return nextVoucher(); }
-    reviewSheet(ph, f.name || "", ocrPeek.get(f));
+    reviewSheet(ph, f.name || "", pdfText.has(f) ? peekVoucher(f) : ocrPeek.get(f));
   }
 
   function guessAccount(p) {
@@ -2300,7 +2341,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       <div class="v-bal" id="vBal"></div>
       <div class="v-dup" id="vDup" hidden></div>
       <p class="sheet-note" id="vMsg"></p>
-      <div class="opts row v-btns"><button class="opt" type="button" id="vSkip">${vQueue.length ? "Omitir este" : "Cancelar"}</button><button class="opt primary" type="button" id="vSave">Registrar</button></div></div>`;
+      <div class="opts row v-btns"><button class="opt" type="button" id="vSkip">${vQueue.length ? "Omitir este" : "Cancelar"}</button><button class="opt primary" type="button" id="vSave">Registrar</button></div>
+      <button type="button" class="linkish v-chat" id="vChat">No es un voucher: enviarla al chat como foto</button></div>`;
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
     const tipo = () => $("vTipo").querySelector('[aria-pressed="true"]').dataset.v;
@@ -2335,6 +2377,16 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     autoCat(); upd();
     const finish = () => { done = true; URL.revokeObjectURL(thumbUrl); closeSheet(); setTimeout(nextVoucher, 260); };
     $("vSkip").onclick = () => { if (!vQueue.length) { vQueue = []; } finish();  };
+    // shared something that isn't a receipt (a photo for the group): keep it in the chat, no movement
+    $("vChat").onclick = async () => {
+      const b = $("vChat"); if (b.disabled) return; b.disabled = true;
+      const key = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      try {
+        await fotoPut(key, { blob: ph.full, thumb: ph.thumb, w: ph.w, h: ph.h, ts: Date.now(), name: String(name || "").slice(0, 80) });
+        await store.addNota({ id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), texto: "", fotos: [key] });
+        buzz(12); finish();
+      } catch (e) { b.disabled = false; $("vMsg").textContent = "No se pudo enviar. Intenta de nuevo."; }
+    };
     // read it
     const prog = (st, pr) => { if (done || !$("vBarI")) return; $("vBarI").style.width = Math.round((/recogn/.test(st) ? 0.35 + pr * 0.65 : pr * 0.35) * 100) + "%"; $("vReadTxt").textContent = /recogn/.test(st) ? "Buscando monto, fecha y operación…" : /load|init/.test(st) ? "Preparando el lector…" : $("vReadTxt").textContent; };
     (pre ? pre.then((r) => r || readVoucher(ph.canvas, prog)) : readVoucher(ph.canvas, prog))
@@ -2343,6 +2395,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         const got = [p.monto != null && "monto", p.fecha && "fecha", p.op && "operación", p.quien && (p.tipo === "in" ? "quién te pagó" : "a quién")].filter(Boolean);
         $("vRead").innerHTML = got.length ? `<b>${p.banco ? esc(p.banco) + " · " : ""}Leí: ${esc(got.join(", "))}</b><small>Revisa y corrige lo que haga falta antes de registrar.</small>` : `<b>No pude leer este voucher</b><small>Completa los datos a mano. Una foto más nítida y derecha ayuda.</small>`;
         $("vRead").classList.add(got.length ? "ok" : "bad");
+        $("vRead").insertAdjacentHTML("afterend", `<details class="v-raw"><summary>Ver lo que leyó${p.pdf ? " del PDF" : ""}</summary><pre>${esc(String(p.text || "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 3000) || "(no encontró texto)")}</pre><button type="button" class="linkish" data-copyraw="1">Copiar texto</button></details>`);
+        const cr = document.querySelector("[data-copyraw]"); if (cr) cr.onclick = () => { try { navigator.clipboard.writeText(String(p.text || "")); cr.textContent = "Copiado ✓"; } catch (e) {} };
         if (p.tipo) setTipo(p.tipo);
         if (p.monto != null && !$("vMonto").value) $("vMonto").value = p.monto.toFixed(2);
         if (p.cur) $("vCur").value = p.cur;
@@ -2482,7 +2536,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const all = (files || []).flat();
     const text = all.filter((x) => typeof x === "string").join("\n").trim();
     files = all.filter((f) => f instanceof Blob).map((b, i) => (b instanceof File ? b : new File([b], `compartido-${i + 1}.jpg`, { type: b.type || "image/jpeg" })));
-    if (files.length) composeSheet(files, text);
+    if (files.length) { closeSheet(); queueVouchers(files, "share"); }   // straight to reading: one tap to register
     else if (text) { $("entrada").value = text.slice(0, 500); $("entrada").dispatchEvent(new Event("input")); $("entrada").focus(); }
   }
 
@@ -2498,13 +2552,15 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // images from paste, drag & drop or Android "Compartir": ask what to do with them
   function inbound(fs) {
     if (vAttach) return queueVouchers(fs, "attach");
+    if (needsNorm(fs)) return normFiles([...fs]).then((n) => { if (n.length) inbound(n); });
     const imgs = [...fs].filter((f) => f && /^image\//.test(f.type || ""));
-    if (!imgs.length) return say("Por ahora solo puedo recibir imágenes (JPG o PNG).");
+    if (!imgs.length) return say("Solo puedo recibir imágenes o PDF.");
     composeSheet(imgs);
   }
   let cmp = null;
   function composeSheet(files, text = "") {
     if (!store) return setTimeout(() => composeSheet(files, text), 300);
+    if (needsNorm(files)) return normFiles([...files]).then((n) => { if (n.length) composeSheet(n, text); });
     const take = (fs) => { for (const f of [...fs].filter((x) => x && /^image\//.test(x.type || ""))) if (cmp.items.length < 10) cmp.items.push({ f, u: URL.createObjectURL(f) }); };
     const keepTxt = cmp && $("cmpTxt") ? $("cmpTxt").value : "";
     if (!cmp) cmp = { items: [] };
@@ -2902,7 +2958,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         tc: "Dólar a soles", sincronizar: "Celular y laptop con los mismos datos", respaldo: "Copia de seguridad en archivo", instalar: "Tenerla como app", apariencia: "Claro, oscuro o automático", ayuda: "Qué puedo escribir" };
       const G = [["Registrar", ["gasto", "ingreso", "transferir", "voucher", "fotos", "fijos", "deshacer"]], ["Consultar", ["estadisticas", "buscar", "reportes"]], ["Organizar", ["cuentas", "metas", "topes", "recuentos"]], ["Ajustes", ["apariencia", "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
       body.innerHTML = G.map(([g, ks]) => `<div class="m-group"><h4>${g}</h4>${ks.filter((k) => k !== "instalar" || !standalone()).map((k) =>
-        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("");
+        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 27 (vouchers en PDF)</p>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
       body.innerHTML = libros.map((l) => {
@@ -3791,7 +3847,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   $("vFile").addEventListener("change", () => { const fs = [...$("vFile").files]; $("vFile").value = ""; $("vFile").multiple = true; if (fs.length) queueVouchers(fs, "file"); else vAttach = null; });
   // laptop: Ctrl+V a screenshot of the voucher, or drop the image on the window
   document.addEventListener("paste", (e) => {
-    const fs = [...((e.clipboardData && e.clipboardData.files) || [])].filter((f) => /^image\//.test(f.type));
+    const fs = [...((e.clipboardData && e.clipboardData.files) || [])].filter((f) => isImg(f) || isPdf(f));
     if (!fs.length) return; e.preventDefault(); inbound(fs);
   });
   let dragN = 0;
