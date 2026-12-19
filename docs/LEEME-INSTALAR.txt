@@ -24,6 +24,11 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
    - Estadisticas: categorias, promedio diario, cierre estimado, 6 meses de ingresos/gastos, evolucion,
      este anio vs el anterior, topes, metas y pagos fijos pendientes.
 
+   - Ultimas mejoras: tema claro u oscuro (Menu -> Apariencia; "Automatico" sigue a tu celular),
+     palomitas en tus mensajes (✓ guardado en este equipo, ✓✓ sincronizado con tus otros equipos),
+     boton para bajar al ultimo mensaje con el numero de mensajes nuevos (si estas leyendo arriba
+     ya no te mueve la vista), y mantener presionado un mensaje (o clic derecho en la laptop) abre sus opciones.
+
 4) FECHAS (corregidas)
    - "ayer pague 20 de taxi", "anteayer", "el lunes almuerzo 18", "el 3 luz 120", "15/02 cine 30", "28 de febrero agua 40".
    - "el 31" en un mes sin dia 31 o "30 de febrero" -> CAJA te avisa, no guarda una fecha equivocada.
@@ -50,7 +55,9 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
      una Netlify Function (servidor intermedio) con la llave como variable de entorno. No se instalo
      porque cambia como se publica la app; se puede agregar despues si lo quieres.
 
-8) FOTOS AL CHAT (como WhatsApp)
+8) FOTOS Y VOUCHERS DIRECTO A CAJA (como WhatsApp)
+   - Desde Yape, Plin, tu banco o la galeria: Compartir -> CAJA (CAJA debe estar INSTALADA).
+     Te pregunta: "Leer como voucher" (lo registra tras revisarlo) o "Enviar" (foto al chat).
    - Clip junto a la caja de texto: elige una o varias fotos (hasta 10), escribe un comentario y "Enviar".
      Quedan como mensaje en el chat (album), SIN tocar tus saldos.
    - Camara: toma la foto y elige "Enviar" o "Leer como voucher".
