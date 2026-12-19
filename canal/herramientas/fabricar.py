@@ -145,6 +145,8 @@ def main():
     if neutra:
         del fx['sello'], fx['salto']; fx['neutra'] = True
         if g.get('logo'): fx['logo'] = os.path.join(RAIZ, g['logo'])
+        ip = next((w for w, n in zip(words, a) if n.startswith('spoiler')), None)  # presentación del canal ("¡Esto es Spoilerazo!")
+        if ip: fx['intro'] = {'t': round(ip['s'] - .25, 3), 'e': round(ip['e'] + .9, 3)}
         fx['fin1'], _, fx['fin2'] = g.get('cierre', '¿CÓMO SIGUE? | PARTE 2').partition('|'); fx['fin1'] = fx['fin1'].strip(); fx['fin2'] = fx['fin2'].strip()
     if g.get('lugar'):
         l1, _, l2 = g['lugar'].partition('|'); fx['lugar'] = {'t': round(salto + .65, 3), 'l1': l1.strip(), 'l2': l2.strip()}

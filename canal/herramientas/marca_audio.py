@@ -27,6 +27,9 @@ if fx.get('lugar'):
 for sc in TL['scenes'][1:]:
     if abs(sc['t'] - fx.get('salto', -9)) > .05: add(swish(), sc['t'] - .1, .45)
 for sh in fx.get('shake', []): add(golpe(1.2), sh - .02, 1.1)
+if fx.get('intro'):
+    I = fx['intro']['t']; add(swish(.5), I - .2, .9); add(golpe(), I + .12, 1.2)
+    for k, f in enumerate([659.25, 987.77]): add(campana(f, 1.0), I + .2 + k * .09, .45)
 if fx.get('fin') and fx.get('neutra'): add(swish(.7), fx['fin'] - .1, .8); add(golpe(), fx['fin'] + .5, 1.0)
 elif fx.get('fin'): logo_sonoro(fx['fin'] + .12, .55)
 sfx = np.clip(sfx, -1, 1); st = np.stack([sfx, sfx], 1)

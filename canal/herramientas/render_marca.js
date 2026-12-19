@@ -105,7 +105,7 @@ function lugar(t) { const L = TL.fx.lugar; if (!L || t < L.t || t > L.t + 3.6) r
   if (Math.floor(t * 3) % 2 === 0 && n1 < L.l1.length + L.l2.length + 6) { X.fillStyle = CREAM; X.fillRect(40 + X.measureText(l2).width + 6, 92, 22, 38); } X.restore(); }
 // Subtítulos de marca: cinta negra ligeramente inclinada, palabra activa en dorado
 function wd(words, size) { X.font = '900 ' + size + 'px Mont'; return words.map(w => X.measureText(w.w.toUpperCase()).width); }
-function subs(t) { if (t > TL.fx.sello - .05 && t < TL.fx.sello + 1.4) return; if (TL.fx.fin && t > TL.fx.fin) return;
+function subs(t) { const I = TL.fx.intro; if (I && t > I.t && t < I.e) return; if (t > TL.fx.sello - .05 && t < TL.fx.sello + 1.4) return; if (TL.fx.fin && t > TL.fx.fin) return;
   const c = TL.chunks.find(c => t >= c.s - .05 && t <= c.e + .25); if (!c) return;
   const pop = ease(prog(t, c.s - .05, c.s + .12)), size = 80, ws = wd(c.w, size), sp = 28, tot = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1), sc = Math.min(1, 900 / tot);
   X.save(); X.translate(W / 2, 1460); X.rotate(-.022); X.scale(sc * (.9 + .1 * pop), sc * (.9 + .1 * pop));
@@ -134,6 +134,15 @@ function finNeutro(t, f) { const C = TL.fx.color; const k = ease(prog(t, f, f + 
   const w = X.measureText(TL.fx.fin2).width + 90; X.fillStyle = C; X.fillRect(-w / 2, -95, w, 190); X.fillStyle = CREAM; X.fillText(TL.fx.fin2, 0, 8); X.restore();
   const c = back(prog(t, f + .9, f + 1.3)); X.save(); X.translate(W / 2, 1400); X.scale(c, c); X.strokeStyle = CREAM; X.lineWidth = 8; X.beginPath(); X.roundRect(-240, -58, 480, 116, 58); X.stroke();
   X.fillStyle = CREAM; X.font = '900 52px Mont'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('SÍGUEME', 0, 4); X.restore(); }
+// Presentación del canal: el logo entra rebotando con destello y anillo de color (≈1.5 s)
+function intro(t) { const I = TL.fx.intro; if (!I || t < I.t || t > I.e) return; const C = TL.fx.color, lt = t - I.t, d = I.e - I.t;
+  const a = Math.min(prog(t, I.t, I.t + .12), 1 - prog(t, I.e - .2, I.e)); X.save(); X.globalAlpha = a * .78; X.fillStyle = INK; X.fillRect(0, 0, W, H); X.restore();
+  const r = prog(t, I.t + .1, I.t + .7); if (r > 0 && r < 1) { X.save(); X.globalAlpha = (1 - r) * a; X.strokeStyle = C; X.lineWidth = 40 * (1 - r) + 6; X.beginPath(); X.arc(W / 2, H * .45, 300 + 420 * ease(r), 0, 7); X.stroke(); X.restore(); }
+  const fl = 1 - prog(t, I.t + .1, I.t + .35); if (fl > 0 && lt > .1) { X.save(); X.globalAlpha = fl * .55 * a; X.fillStyle = CREAM; X.fillRect(0, 0, W, H); X.restore(); }
+  const s = back(prog(t, I.t, I.t + .4)) * (1 + .04 * Math.sin(lt * 14) * (1 - prog(t, I.t + .4, I.t + 1))) * (1 - .3 * prog(t, I.e - .2, I.e));
+  X.save(); X.globalAlpha = a; X.translate(W / 2, H * .45); X.rotate(.12 * Math.sin(lt * 9) * (1 - prog(t, I.t, I.t + 1))); X.scale(s, s); X.drawImage(LOGO, -330, -330, 660, 660); X.restore();
+  const b = back(prog(t, I.t + .3, I.t + .65)); X.save(); X.globalAlpha = a; X.translate(W / 2, H * .45 + 430); X.rotate(-.03); X.scale(b, b); X.font = '900 64px Mont'; X.textAlign = 'center'; X.textBaseline = 'middle';
+  const tx = 'LA PELI COMPLETA, RAPIDITO', w = X.measureText(tx).width + 60; X.fillStyle = C; X.fillRect(-w / 2, -50, w, 100); X.fillStyle = CREAM; X.fillText(tx, 0, 4); X.restore(); }
 function barra(t) { const p = t / TL.dur; X.fillStyle = 'rgba(243,233,210,.2)'; X.fillRect(26, H - 40, W - 52, 10); X.fillStyle = TL.fx.neutra ? TL.fx.color : GOLD; X.fillRect(26, H - 40, (W - 52) * p, 10); }
 // STOP-MOTION: la imagen avanza "a pasos" (12 por segundo) con un leve temblor de cámara hecho a mano;
 // los textos de marca y subtítulos siguen fluidos para leerse bien.
@@ -141,7 +150,7 @@ function paso(t) { return TL.estilo === 'stopmotion' ? Math.floor(t * 12) / 12 :
 function frame(t) { X.fillStyle = INK; X.fillRect(0, 0, W, H); const tq = paso(t);
   X.save(); if (TL.estilo === 'stopmotion') { const R = rng(Math.floor(t * 12) + 7); X.translate(W / 2 + (R() - .5) * 5, H / 2 + (R() - .5) * 5); X.rotate((R() - .5) * .004); X.translate(-W / 2, -H / 2); }
   scenes(tq); ambiente(tq); X.restore(); texture(t);
-  if (!(TL.fx.fin && t > TL.fx.fin + .35)) { serie(t); lugar(t); sello(t, W / 2, H * .42); subs(t); } salto(t); fin(t); if (!TL.fx.neutra) panel(); barra(t);
+  if (!(TL.fx.fin && t > TL.fx.fin + .35)) { serie(t); lugar(t); sello(t, W / 2, H * .42); subs(t); } salto(t); intro(t); fin(t); if (!TL.fx.neutra) panel(); barra(t);
   const a = Math.min(prog(t, 0, .25), 1 - prog(t, TL.dur - .4, TL.dur)); if (a < 1) { X.fillStyle = 'rgba(0,0,0,' + (1 - a) + ')'; X.fillRect(0, 0, W, H); } }
 `;
 
