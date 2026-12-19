@@ -3782,7 +3782,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       <div class="opts"><button class="opt primary" type="button" id="bkDown">Descargar respaldo</button></div>
       <h4 class="sheet-h4">Restaurar</h4>
       <p class="sheet-note" style="margin-top:0">Elige un archivo de respaldo de CAJA (.json). Reemplaza todo lo que tienes ahora.</p>
-      <input type="file" id="bkFile" accept=".json,application/json" class="bk-file">
+      <input type="file" id="bkFile" class="bk-file">
       <p class="sheet-note" id="bkMsg"></p>${preRestore() ? `<h4 class="sheet-h4">Copia automática</h4><p class="sheet-note" style="margin-top:0">Antes de tu última restauración (${esc(new Date(preRestore().fecha).toLocaleString("es-PE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }))}) CAJA guardó tus datos de ese momento.</p><div class="opts"><button class="opt" type="button" id="bkUndo">Volver a los datos de antes de restaurar</button></div>` : ""}`;
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
@@ -3807,7 +3807,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     $("bkFile").onchange = async () => {
       const f = $("bkFile").files[0]; if (!f) return;
       try {
-        const j = JSON.parse(await f.text());
+        const j = JSON.parse((await f.text()).replace(/^\uFEFF/, "").trim());   // any file type: Android often labels .json as unknown
         if (!j || j.app !== "CAJA" || !j.docs || typeof j.docs !== "object") throw new Error("x");
         pendingDocs = j.docs;
         const n = Object.keys(j.docs).filter((k) => k.startsWith("m")).length;

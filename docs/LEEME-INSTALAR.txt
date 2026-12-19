@@ -184,3 +184,6 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
      botones principales (+, enviar, Definir presupuesto, Registrar) llevan el mismo degradado del logo. El aviso "Deshacer" ya no sale angosto en el celular.
      NO desinstales CAJA para verlo: Chrome cambia el icono de la pantalla de inicio solo, en uno o dos
      dias. Dentro de la app (barra de arriba y pantalla del PIN) se ve apenas actualizas.
+   - RESTAURAR UN RESPALDO EN EL CELULAR: ahora el boton "Restaurar" deja elegir el archivo aunque Android
+     no lo reconozca como .json (antes salia en gris y no se podia tocar). CAJA revisa por dentro que sea
+     un respaldo valido antes de reemplazar nada, y guarda una copia automatica de lo que tenias.
