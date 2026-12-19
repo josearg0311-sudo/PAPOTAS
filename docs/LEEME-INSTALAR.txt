@@ -187,3 +187,7 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
    - RESTAURAR UN RESPALDO EN EL CELULAR: ahora el boton "Restaurar" deja elegir el archivo aunque Android
      no lo reconozca como .json (antes salia en gris y no se podia tocar). CAJA revisa por dentro que sea
      un respaldo valido antes de reemplazar nada, y guarda una copia automatica de lo que tenias.
+   - SI CAJA ABRE VACIA (direccion nueva de Netlify u otro navegador): el chat muestra
+     "¿Ya usabas CAJA en otro lado?" con "Restaurar mi respaldo" (abre directo el selector de archivos)
+     y "Conectar mi JSONBin". En la laptop tambien puedes arrastrar el archivo del respaldo a la ventana,
+     o mandarlo con el clip del chat.

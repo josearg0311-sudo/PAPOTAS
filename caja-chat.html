@@ -1089,6 +1089,11 @@ html.locked .app { visibility: hidden; }
 .toast button { color: #a9c3fb; }
 /* primary buttons share the logo's blue gradient */
 .opt.primary, .acc-edit button, .dl, .h-fijo.due .go, .reg-b.hero .ic, .dd-b.ok, .lk-help button, .send { background: linear-gradient(140deg, #2b4fae, #142c70 55%, #070f29) !important; color: #fff; border-color: transparent; }
+.recover { margin-top: 12px; padding: 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background: var(--accent-soft); display: grid; gap: 6px; }
+.recover span, .recover small { color: var(--muted); font-size: 13.5px; }
+.recover .rc-b { display: flex; flex-wrap: wrap; gap: 8px; }
+.recover .rc-b .opt { flex: 1 1 160px; justify-content: center; }
+.d-note [data-recover] { color: #fff; font-weight: 700; text-decoration: underline; }
 </style>
 
 
@@ -1154,7 +1159,7 @@ html.locked .app { visibility: hidden; }
       <button class="icon-btn cam" id="cam" type="button" aria-label="Tomar foto" title="Cámara"></button>
     </div>
     <input type="file" id="vFile" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp" multiple hidden>
-    <input type="file" id="pFile" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp" multiple hidden>
+    <input type="file" id="pFile" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp,.json,application/json" multiple hidden>
     <input type="file" id="cFile" accept="image/*" capture="environment" hidden>
     <input type="file" id="vcFile" accept="image/*" capture="environment" hidden>
     <button class="icon-btn" id="mic" type="button" aria-label="Dictar" hidden></button>
@@ -3162,7 +3167,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   function pickPhotos() { const i = $("pFile"); i.value = ""; i.click(); }
   // images from paste, drag & drop or Android "Compartir": ask what to do with them
-  function inbound(fs) {
+  async function inbound(fs) {
+    if (await tryBackup(fs)) return;
     if (vAttach) return queueVouchers(fs, "attach");
     if (needsNorm(fs)) return normFiles([...fs]).then((n) => { if (n.length) inbound(n); });
     const imgs = [...fs].filter((f) => f && /^image\//.test(f.type || ""));
@@ -3774,7 +3780,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
 
   // ---------- backup: download everything / restore from a file ----------
   const preRestore = () => { try { const j = JSON.parse(localStorage.getItem("caja-pre-restore") || "null"); return j && j.docs ? j : null; } catch (e) { return null; } };
-  function backupSheet() {
+  function backupSheet(preFile) {
     clearTimeout(sheetT);
     $("sheetTitle").textContent = "Respaldo de tus datos";
     const nMov = libros.reduce((a, l) => a + (l.id === activo ? movs.length : withLibro(l.id, () => movs.length)), 0);
@@ -3804,8 +3810,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       catch (e) { $("bkMsg").textContent = "No se pudo volver atrás (" + ((e && e.message) || "error") + ")."; }
     };
     let pendingDocs = null;
-    $("bkFile").onchange = async () => {
-      const f = $("bkFile").files[0]; if (!f) return;
+    const bkLoad = async (f) => {
       try {
         const j = JSON.parse((await f.text()).replace(/^\uFEFF/, "").trim());   // any file type: Android often labels .json as unknown
         if (!j || j.app !== "CAJA" || !j.docs || typeof j.docs !== "object") throw new Error("x");
@@ -3822,8 +3827,24 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         };
       } catch (e) { $("bkMsg").textContent = "Ese archivo no es un respaldo de CAJA."; }
     };
+    $("bkFile").onchange = () => { const f = $("bkFile").files[0]; if (f) bkLoad(f); };
+    if (preFile) bkLoad(preFile);
+  }
+  // a CAJA backup (.json) dropped on the window, attached with the clip or picked anywhere: go straight to Restaurar
+  const maybeBackup = (f) => f && (/json|text\/plain|octet-stream/i.test(f.type || "") || /\.(json|txt)$/i.test(f.name || "") || !f.type) && f.size < 30e6 && !/^image\/|pdf/i.test(f.type || "");
+  async function isBackup(f) { try { const j = JSON.parse((await f.text()).replace(/^\uFEFF/, "").trim()); return !!(j && j.app === "CAJA" && j.docs); } catch (e) { return false; } }
+  async function tryBackup(fs) {
+    for (const f of [...fs]) if (maybeBackup(f) && await isBackup(f)) { closeSheet(); backupSheet(f); return true; }
+    return false;
   }
 
+
+  // ---------- an empty CAJA (new device, new web address): bring the data back in one tap ----------
+  const noData = () => !cuentas.length && !libros.some((l) => (l.id === activo ? movs : withLibro(l.id, () => movs)).length);
+  const recoverBox = () => `<div class="recover"><b>¿Ya usabas CAJA en otro lado?</b><span>Tus datos no se pasan solos a una dirección nueva. Recupéralos aquí:</span>
+    <div class="rc-b"><button class="opt primary" type="button" data-recover="1">Restaurar mi respaldo</button><button class="opt" type="button" data-action="sincronizar">Conectar mi JSONBin</button></div>
+    <small>En la laptop también puedes arrastrar el archivo del respaldo a esta ventana.</small></div>`;
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-recover]"); if (!b) return; e.preventDefault(); e.stopPropagation(); closeSheet(); backupSheet(); setTimeout(() => { try { $("bkFile").click(); } catch (er) {} }, 60); }, true);
   // ---------- pro: search ----------
   function searchSheet() {
     clearTimeout(sheetT);
@@ -3965,7 +3986,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (empty) { shown = null; paintBig(0, T.cur); } else countTo(dv, dc);
     drawSpark();
     const daily = $("daily");
-    if (empty) daily.innerHTML = `<span class="d-note">Crea tu primera cuenta para empezar</span>`;
+    if (empty) daily.innerHTML = noData() ? `<span class="d-note">¿Ya usabas CAJA? <button type="button" class="linkish" data-recover="1">Recupera tus datos</button></span>` : `<span class="d-note">Crea tu primera cuenta para empezar</span>`;
     else {
       const ms = monthStart(); let mi = 0, mo = 0;
       for (const m of movs) { if (m.ts < ms || m.cuenta !== sel) continue; if (m.tipo === "in") mi += m.monto; else if (m.tipo === "out") mo += m.monto; }
@@ -4053,7 +4074,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const L = libro(activo);
     const menu = `<div class="opts grid menu">${["gasto", "ingreso", "voucher", "transferir"].map((k) =>
       `<button class="opt" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span>${esc(ACTIONS[k])}</span></button>`).join("")}</div>`;
-    let html = `<div class="row"><div class="msg bot welcome"><b>Hola, soy CAJA.</b>Escríbeme como en un chat: <i>“pagué 18 de menú con BCP”</i>, <i>“me pagaron 1800”</i>, <i>“ayer taxi 12”</i>. También puedes mandarme fotos de tus vouchers.${menu}</div></div>`;
+    let html = `<div class="row"><div class="msg bot welcome"><b>Hola, soy CAJA.</b>Escríbeme como en un chat: <i>“pagué 18 de menú con BCP”</i>, <i>“me pagaron 1800”</i>, <i>“ayer taxi 12”</i>. También puedes mandarme fotos de tus vouchers.${menu}${noData() ? recoverBox() : ""}</div></div>`;
     if (older) html += `<div class="older"><button class="older-btn" type="button" data-older="1">Ver ${Math.min(older, 100)} movimientos anteriores <small>(${older} en total)</small></button></div>`;
     let lastDay = "", prev = "bot", fresh = 0;
     let maxTs = seenTs;
@@ -4481,7 +4502,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   $("cam").innerHTML = svgI("camera", 2);
   $("cam").addEventListener("click", () => { const i = $("cFile"); i.value = ""; i.click(); });
   $("clip").addEventListener("click", () => pickPhotos());
-  $("pFile").addEventListener("change", () => { const fs = [...$("pFile").files]; $("pFile").value = ""; if (fs.length) composeSheet(fs); });
+  $("pFile").addEventListener("change", async () => { const fs = [...$("pFile").files]; $("pFile").value = ""; if (!fs.length) return; if (await tryBackup(fs)) return; composeSheet(fs); });
   $("cFile").addEventListener("change", () => { const fs = [...$("cFile").files]; $("cFile").value = ""; if (fs.length) composeSheet(fs); });
   $("vFile").addEventListener("change", () => { const fs = [...$("vFile").files]; $("vFile").value = ""; $("vFile").multiple = true; if (fs.length) queueVouchers(fs, "file"); else vAttach = null; });
   // laptop: Ctrl+V a screenshot of the voucher, or drop the image on the window
