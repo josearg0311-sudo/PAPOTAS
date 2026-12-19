@@ -927,6 +927,13 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
 .br-ic { font-size: 20px; text-align: center; } .br-go { color: var(--faint); font-size: 22px; font-weight: 800; }
 .br-row.bad { border-color: color-mix(in srgb, var(--red) 50%, var(--line-2)); } .br-row.bad b { color: var(--red); }
 .br-row.warn { border-color: color-mix(in srgb, var(--amber) 50%, var(--line-2)); } .br-row.warn b { color: var(--amber); }
+#sheetBody .sheet-sub { margin: 22px 0 10px !important; display: block; }
+#sheetBody > .sheet-sub:first-child { margin-top: 0 !important; }
+.file-btn { display: flex; justify-content: center; align-items: center; gap: 8px; cursor: pointer; }
+h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: var(--accent-hi, var(--accent)); text-transform: none; letter-spacing: 0; border: 0; background: none; cursor: pointer; padding: 4px 0; }
+:root[data-theme="claro"] h3 .late-all { color: var(--accent); }
+@media (min-width: 960px) { .tasks.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; } .tasks.two-col > h3 { grid-column: 1 / -1; } }
+.lhead .more ~ .more { margin-left: 0; }
 /* ---------- tema Claro ---------- */
 :root[data-theme="claro"] { --bg: #f2f4f9; --surface: #ffffff; --raise: #f3f5fa; --raise-2: #e9edf5; --line: #e1e6ef; --line-2: #cdd5e3; --ink: #151b2c; --muted: #4c586f; --faint: #7a8499; --accent: #2f5bea; --accent-2: #1d46cf; --accent-hi: #4f78f5; --accent-ink: #ffffff; --acc: 47 91 234; --glow2: 120 150 255; --hl: 40 60 120; --mint: #0d9165; --sky: #1971c2; --amber: #b26a00; --red: #d6334a; --violet: #6741d9; --glass: rgb(255 255 255 / .86); --glass-2: rgb(243 245 250 / .9); --edge: rgb(30 45 90 / .10); --grad: linear-gradient(135deg, #3a64f0, #1d46cf); --ring-edge: linear-gradient(140deg, rgb(47 91 234 / .25), rgb(40 60 120 / .06) 40%, rgb(40 60 120 / .05) 65%, rgb(47 91 234 / .18)); color-scheme: light; }
 :root[data-theme="claro"] body { background: var(--bg); }
@@ -963,7 +970,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
 
 <div class="app" id="app">
   <header class="top">
-    <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTYyNzRhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMGExMjI0Ii8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJyaW5nIiB4MT0iMCIgeTE9IjEiIHgyPSIxIiB5Mj0iMCI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWQ0ZmU2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2Q4YmZmIi8+PC9saW5lYXJHcmFkaWVudD4KPGZpbHRlciBpZD0ic2giIHg9Ii0yMCUiIHk9Ii0yMCUiIHdpZHRoPSIxNDAlIiBoZWlnaHQ9IjE0MCUiPjxmZURyb3BTaGFkb3cgZHg9IjAiIGR5PSI2IiBzdGREZXZpYXRpb249IjgiIGZsb29kLWNvbG9yPSIjMDMwNzEyIiBmbG9vZC1vcGFjaXR5PSIuNDUiLz48L2ZpbHRlcj4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0idXJsKCNiZykiLz4KPHJlY3QgeD0iMS41IiB5PSIxLjUiIHdpZHRoPSI1MDkiIGhlaWdodD0iNTA5IiByeD0iMTEwLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4wOCIgc3Ryb2tlLXdpZHRoPSIzIi8+CjxnIGZpbHRlcj0idXJsKCNzaCkiPgo8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNjIiIHI9IjEzNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI3JpbmcpIiBzdHJva2Utd2lkdGg9IjQwIiBzdHJva2UtZGFzaGFycmF5PSI3MDAgMTAwMCIgdHJhbnNmb3JtPSJyb3RhdGUoLTggMjU2IDI2MikiLz4KPHBhdGggZD0iTTE3MiAyNjAgTDIzNiAzMjQgTDQwMiAxNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI1MCIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz4KPC9nPgo8L3N2Zz4K" alt="">
+    <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTgyYzU0Ii8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiMwZTFhMzMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwODBmMWYiLz48L2xpbmVhckdyYWRpZW50Pgo8cmFkaWFsR3JhZGllbnQgaWQ9ImxpZ2h0IiBjeD0iLjUiIGN5PSIuMTgiIHI9Ii43Ij48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1YThjZmYiIHN0b3Atb3BhY2l0eT0iLjI4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNWE4Y2ZmIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50Pgo8bGluZWFyR3JhZGllbnQgaWQ9InJpbmciIHgxPSIuMSIgeTE9IjEiIHgyPSIuOSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzE4NDZlMCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMmY3ZGZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjM2ZjNmZmIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJjaGsiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmZmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlM2ViZmEiLz48L2xpbmVhckdyYWRpZW50Pgo8ZmlsdGVyIGlkPSJzaCIgeD0iLTIwJSIgeT0iLTIwJSIgd2lkdGg9IjE0MCUiIGhlaWdodD0iMTQwJSI+PGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjgiIHN0ZERldmlhdGlvbj0iOSIgZmxvb2QtY29sb3I9IiMwMjA2MGYiIGZsb29kLW9wYWNpdHk9Ii41NSIvPjwvZmlsdGVyPgo8L2RlZnM+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0idXJsKCNsaWdodCkiLz4KPHJlY3QgeD0iMS41IiB5PSIxLjUiIHdpZHRoPSI1MDkiIGhlaWdodD0iNTA5IiByeD0iMTEwLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii4wOSIgc3Ryb2tlLXdpZHRoPSIzIi8+CjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI2MiIgcj0iMTM2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS1vcGFjaXR5PSIuMDciIHN0cm9rZS13aWR0aD0iNDAiLz4KPGcgZmlsdGVyPSJ1cmwoI3NoKSI+CjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI2MiIgcj0iMTM2IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcmluZykiIHN0cm9rZS13aWR0aD0iNDAiIHN0cm9rZS1kYXNoYXJyYXk9IjcwMCAxMDAwIiB0cmFuc2Zvcm09InJvdGF0ZSgtOCAyNTYgMjYyKSIvPgo8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNjIiIHI9IjE1MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utb3BhY2l0eT0iLjE4IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1kYXNoYXJyYXk9IjcwMCAxMDAwIiB0cmFuc2Zvcm09InJvdGF0ZSgtOCAyNTYgMjYyKSIvPgo8cGF0aCBkPSJNMTcyIDI2MCBMMjM2IDMyNCBMNDAyIDE1MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2NoaykiIHN0cm9rZS13aWR0aD0iNTAiIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+CjwvZz4KPC9zdmc+Cg==" alt="">
     <div class="hello"><b id="hello">Hola</b><span><span class="sync" id="sync" role="button" tabindex="0">Conectando…</span></span></div>
     <button class="pill-install" id="installBtn" type="button" hidden>Instalar</button>
     <button class="icon-btn" id="focusBtn" type="button" aria-label="Modo foco"></button>
@@ -1308,10 +1315,10 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   // ---------- views ----------
   let hoyMore = {};
   // a task block that shows the first few and folds the rest behind one button
-  function foldBlock(title, arr, cls, key, n, id) {
+  function foldBlock(title, arr, cls, key, n, id, extra = "") {
     if (!arr.length) return "";
     const open = hoyMore[key] || arr.length <= n + 1, shown = open ? arr : arr.slice(0, n);
-    return `<section class="tasks"${id ? ` id="${id}"` : ""}><h3 class="${cls}">${title}<span class="n">${arr.length}</span></h3>${shown.map(taskRow).join("")}${arr.length > n + 1 ? `<button class="fold-btn" type="button" data-hoymore="${key}">${open ? "Mostrar menos" : `Ver ${arr.length - n} más`}</button>` : ""}</section>`;
+    return `<section class="tasks"${id ? ` id="${id}"` : ""}><h3 class="${cls}">${title}<span class="n">${arr.length}</span>${extra}</h3>${shown.map(taskRow).join("")}${arr.length > n + 1 ? `<button class="fold-btn" type="button" data-hoymore="${key}">${open ? "Mostrar menos" : `Ver ${arr.length - n} más`}</button>` : ""}</section>`;
   }
   function viewHoy() {
     const S = todayStats(), t = today(), d = new Date(), wide = innerWidth >= 960;
@@ -1329,7 +1336,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
         <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div>
         ${(() => { const L = xpInfo(); return `<button class="lvl" type="button" data-progress="1" aria-label="Nivel ${L.lvl}, ver tu progreso"><span class="lv-b">Nv ${L.lvl}</span><span class="lv-bar"><i style="width:${L.pct}%"></i></span><span class="lv-t">${esc(L.title)}</span></button>`; })()}</div>${ribbon(t)}</div>`;
     const todayHtml = todays.length ? todayBlock(todays) : `<section class="card empty slim">${late.length ? "Nada con fecha de hoy. Empieza por una atrasada 👇" : `Nada para hoy todavía. Escribe abajo, por ejemplo <b>“comprar pan mañana 8am #compras”</b>.`}</section>`;
-    const lateHtml = foldBlock("Atrasadas", late, "late", "late", 3, "secLate");
+    const lateHtml = foldBlock("Atrasadas", late, "late", "late", 3, "secLate", late.length > 1 ? `<button class="lnk late-all" type="button" data-latetoday="1">Pasar todas a hoy</button>` : "");
     const habitHtml = `${habits.length ? `<section style="display:grid;gap:10px" id="secHabits"><h3>Hábitos de hoy</h3>${S.hs.length ? `<div class="hab-strip">${S.hs.map(habitBubble).join("")}</div>` : `<p class="muted" style="margin:0;font-size:13.5px">Hoy no toca ningún hábito. Descansa 😌</p>`}</section>`
         : `<section class="card"><h3>Empieza un hábito</h3><p class="muted" style="margin:8px 0 10px;font-size:14px">Toca uno para agregarlo, o crea el tuyo.</p><div class="seg">${[["💧", "Tomar agua"], ["📖", "Leer 20 min"], ["🏃", "Ejercicio"], ["🧘", "Meditar"], ["📵", "Sin celular antes de dormir"]].map(([e, n]) => `<button type="button" data-quickhab="${esc(e)}|${esc(n)}">${e} ${esc(n)}</button>`).join("")}<button type="button" data-newhab="1">+ Otro</button></div></section>`}`;
     const bento = [nextUpCard(), diasCard(), pagosCard()].filter(Boolean).join("");
@@ -1369,7 +1376,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       return `<div class="view" style="--lc:${L.color}">
         <button class="back" type="button" data-back="1">${svgI("left")} Listas</button>
         <div class="lhead"><span class="e">${esc(L.emoji)}</span><h2>${esc(L.name)}</h2><span class="lring" title="${pct}% hecho"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="val" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - pct / 100)).toFixed(1)}"/></svg><b>${pct}%</b></span><button class="icon-btn more" type="button" data-boardtoggle="${esc(L.id)}" aria-label="Vista tablero" title="Ver como tablero">${svgI("board", 1.9)}</button><button class="icon-btn more" type="button" data-editlist="${esc(L.id)}" aria-label="Editar lista">${svgI("more")}</button></div>
-        ${pend.length ? `<section class="tasks">${pend.map(taskRow).join("")}</section>` : `<section class="card empty">Lista vacía. Escribe abajo y se agrega a <b>${esc(L.name)}</b>.</section>`}
+        ${pend.length ? `<section class="tasks two-col">${pend.map(taskRow).join("")}</section>` : `<section class="card empty">Lista vacía. Escribe abajo y se agrega a <b>${esc(L.name)}</b>.</section>`}
         ${done.length ? `<button class="done-toggle" type="button" data-showdone="${esc(L.id)}">${sd ? "▾" : "▸"} Hechas (${done.length})</button>${sd ? `<section class="tasks">${done.map(taskRow).join("")}</section><button class="done-toggle" type="button" data-cleardone="${esc(L.id)}" style="color:var(--red)">Borrar las hechas</button>` : ""}` : ""}
       </div>`;
     }
@@ -2498,7 +2505,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     openSheet("Respaldo", `<p class="muted" style="margin-top:0;font-size:14px;color:var(--ink)">Guarda una copia de todo: ${lists.length} listas, ${tasks.length} tareas y ${habits.length} hábitos con sus rachas.</p>
       <button class="btn primary wide" type="button" id="bkDown" style="width:100%">Descargar respaldo</button>
       <h4 class="sheet-sub">Restaurar</h4><p class="muted" style="margin:0 0 8px;font-size:13px">Elige un archivo de respaldo de FOCO (.json). Reemplaza todo lo que tienes ahora.</p>
-      <input type="file" id="bkFile" accept=".json,application/json" class="in"><p class="muted" id="bkMsg" style="font-size:13px"></p>
+      <label class="btn wide file-btn" style="width:100%;box-sizing:border-box">📂 Elegir archivo de respaldo<input type="file" id="bkFile" accept=".json,application/json" hidden></label><p class="muted" id="bkMsg" style="font-size:13px"></p>
       ${(() => { try { const o = JSON.parse(localStorage.getItem("foco-pre-restore") || "null"); return o && o.docs ? `<button class="btn wide" type="button" id="bkUndo" style="width:100%">Volver a mis datos de antes de restaurar <small>(${esc(new Date(o.fecha).toLocaleDateString("es-PE", { day: "numeric", month: "short" }))})</small></button>` : ""; } catch (e) { return ""; } })()}`, () => {
       if ($("bkUndo")) $("bkUndo").onclick = async () => {
         if ($("bkUndo").dataset.armed !== "1") { $("bkUndo").dataset.armed = "1"; $("bkUndo").textContent = "¿Seguro? Toca otra vez para volver"; return; }
@@ -3252,6 +3259,12 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (d.back) { openList = null; return render(); }
     if (d.newlist) return listSheet(null);
     if (d.editlist) return listSheet(d.editlist);
+    if (d.latetoday) {
+      const t0 = today(), late = tasks.filter((x) => isTodo(x) && !x.done && x.due && x.due < t0), before = late.map((x) => ({ ...x }));
+      if (!late.length) return; buzz(12);
+      for (const x of late) await store.setTask({ ...x, due: t0 });
+      return toast(`${late.length} tarea${late.length === 1 ? "" : "s"} pasada${late.length === 1 ? "" : "s"} a hoy ↷`, async () => { for (const x of before) { const cur = tasks.find((y) => y.id === x.id); if (cur && cur.due === t0 && !cur.done) await store.setTask({ ...cur, due: x.due }); } });
+    }
     if (d.hoymore) { hoyMore[d.hoymore] = !hoyMore[d.hoymore]; return render(true); }
     if (d.showdone) { showDone[d.showdone] = !showDone[d.showdone]; return render(true); }
     if (d.cleardone) { const gone = tasks.filter((x) => x.list === d.cleardone && x.done && isTodo(x)); for (const x of gone) await store.delTask(x.id); return toast(`${gone.length} tarea${gone.length === 1 ? "" : "s"} borrada${gone.length === 1 ? "" : "s"}`, async () => { for (const x of gone) await store.setTask(x); }); }

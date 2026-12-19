@@ -1,7 +1,15 @@
 FOCO - publicar en Netlify, instalar y sincronizar con JSONBin
 
+=== VERSION 22 (dic 2026) - ULTIMOS RETOQUES ===
+   - Logo pulido: anillo de progreso azul (casi completo) que el check blanco termina de cerrar, sobre azul marino.
+   - Atrasadas: boton "Pasar todas a hoy" (con Deshacer de 5 segundos, vuelven a su fecha de antes).
+   - Laptop: una lista abierta muestra sus tareas en dos columnas.
+   - Ventanas (Respaldo, Progreso, Estadisticas, Pagos): titulos con aire, sin quedar pegados.
+   - Respaldo: boton "Elegir archivo de respaldo" en espanol (antes salia "Choose File").
+   Para actualizar: igual que abajo (Netlify -> arrastra foco-app; en el celular y la laptop toca "Actualizar").
+
 === VERSION 21 (dic 2026) - QUE HAY DE NUEVO ===
-   - LOGO NUEVO: sobrio y profesional: fondo azul marino, anillo azul y un check blanco de puntas rectas.
+   - LOGO NUEVO: sobrio y profesional (ver version 22).
      En el celular Chrome cambia el icono solo en uno o dos dias (a veces pregunta "Actualizar app": acepta).
    - HOY primero: arriba lo de hoy ("Para hoy"), luego las atrasadas (se ven 3 y "Ver N mas"). Se quitaron los bloques
      vacios ("Terminaste tu horario", "Tiempo libre", "N ya terminaron"). La tarjeta del dia es mas pequena en el celular.
