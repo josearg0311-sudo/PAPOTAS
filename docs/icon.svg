@@ -1,63 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-<defs>
-<radialGradient id="bg" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#22303e"/><stop offset=".6" stop-color="#111821"/><stop offset="1" stop-color="#070a0e"/></radialGradient>
-<clipPath id="cl"><rect width="512" height="512" rx="112"/></clipPath>
-<linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffcf5a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf5a" stop-opacity="0"/></linearGradient>
-<linearGradient id="lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b4857"/><stop offset="1" stop-color="#1a222c"/></linearGradient>
-<linearGradient id="rf" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55657a"/><stop offset="1" stop-color="#2a3542"/></linearGradient>
-<linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4a5a6c"/><stop offset="1" stop-color="#2b3644"/></linearGradient>
-<linearGradient id="fr" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5f7085"/><stop offset="1" stop-color="#36424f"/></linearGradient>
-<radialGradient id="inner" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#ffcf5a" stop-opacity=".95"/><stop offset=".45" stop-color="#b9781a" stop-opacity=".9"/><stop offset="1" stop-color="#0d1218"/></radialGradient>
-<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a1"/><stop offset=".5" stop-color="#e8b43c"/><stop offset="1" stop-color="#a8701a"/></linearGradient>
-<radialGradient id="coin" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff4c4"/><stop offset=".4" stop-color="#f6c844"/><stop offset=".85" stop-color="#d4921c"/><stop offset="1" stop-color="#8f5a0c"/></radialGradient>
-<linearGradient id="cedge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b87a14"/><stop offset="1" stop-color="#5e3a06"/></linearGradient>
-<filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#000" flood-opacity=".55"/></filter>
-<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
-</defs>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16233a"/><stop offset="1" stop-color="#0b1220"/></linearGradient></defs>
 <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<g clip-path="url(#cl)">
-<path d="M0 512 L512 0" stroke="#fff" stroke-opacity=".03" stroke-width="140"/>
-<rect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="#9fb3c8" stroke-opacity=".22" stroke-width="6"/>
-<ellipse cx="256" cy="452" rx="170" ry="26" fill="#000" opacity=".45" filter="url(#glow)"/>
+<g transform="">
+<!-- cube -->
+<path d="M256 196 L382 268 L256 340 L130 268 Z" fill="#f4cd57"/>
+<path d="M130 268 L256 340 V470 L130 398 Z" fill="#dba932"/>
+<path d="M256 340 L382 268 V398 L256 470 Z" fill="#b8871f"/>
+<!-- slot -->
+<path d="M214 244 L298 292" stroke="#0b1220" stroke-width="18" stroke-linecap="round"/>
+<!-- coin going in -->
+<g>
+<circle cx="256" cy="118" r="66" fill="#f4cd57"/>
+<circle cx="256" cy="118" r="53" fill="none" stroke="#b8871f" stroke-width="7"/>
+<g transform="translate(256 118) scale(.55) translate(-368 -151)" fill="none" stroke="#0b1220" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"><path d="M362 110 C350 98 314 98 314 125 C314 150 362 147 362 174 C362 201 324 203 308 188"/><path d="M430 100 L393 202"/></g>
 </g>
-<g transform="translate(256 268) scale(1.07) translate(-256 -278)">
-<!-- light beam out of the box -->
-<path d="M150 248 L256 196 L362 248 L430 40 L82 40 Z" fill="url(#beam)" opacity=".9"/>
-<g filter="url(#sh)">
-<!-- back flaps -->
-<path d="M136 250 L256 190 L232 112 L104 172 Z" fill="url(#fl)"/>
-<path d="M256 190 L376 250 L412 174 L286 112 Z" fill="url(#fr)"/>
-<path d="M136 250 L256 190 L232 112 L104 172 Z M256 190 L376 250 L412 174 L286 112 Z" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round"/>
-<!-- inside -->
-<path d="M136 250 L256 190 L376 250 L256 310 Z" fill="url(#inner)"/>
-<!-- body -->
-<path d="M136 250 L256 310 L256 448 L136 388 Z" fill="url(#lf)"/>
-<path d="M256 310 L376 250 L376 388 L256 448 Z" fill="url(#rf)"/>
-<!-- front flaps folded open -->
-<path d="M136 250 L256 310 L224 352 L96 290 Z" fill="#2c3744"/>
-<path d="M256 310 L376 250 L418 292 L292 354 Z" fill="#435264"/>
-<!-- gold trim -->
-<g fill="none" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-<path d="M136 250 L256 310 L376 250"/><path d="M256 310 V448"/><path d="M136 388 L256 448 L376 388"/><path d="M136 250 V388"/><path d="M376 250 V388"/>
-<path d="M136 250 L96 290 L224 352 L256 310"/><path d="M256 310 L292 354 L418 292 L376 250"/>
-</g>
-<!-- strap / emblem on the front -->
-<path d="M302 336 L340 317 V355 L302 374 Z" fill="url(#gold)"/>
-<path d="M309 345 L333 333 M309 357 L333 345" stroke="#6b4408" stroke-width="4" stroke-linecap="round"/>
-</g>
-<!-- coin -->
-<g transform="rotate(-10 256 128)">
-<circle cx="256" cy="128" r="84" fill="#ffcf5a" opacity=".35" filter="url(#glow)"/>
-<ellipse cx="256" cy="138" rx="70" ry="70" fill="url(#cedge)"/>
-<circle cx="256" cy="128" r="70" fill="url(#coin)"/>
-<circle cx="256" cy="128" r="55" fill="none" stroke="#8f5a0c" stroke-opacity=".5" stroke-width="4"/>
-<g transform="translate(256 128) scale(.74) translate(-368 -151)" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<g stroke="#fff1b8" stroke-width="24" transform="translate(2 4)" opacity=".7"><path d="M362 110 C350 98 314 98 314 125 C314 150 362 147 362 174 C362 201 324 203 308 188"/><path d="M430 100 L393 202"/></g>
-<g stroke="#6b3a06" stroke-width="24"><path d="M362 110 C350 98 314 98 314 125 C314 150 362 147 362 174 C362 201 324 203 308 188"/><path d="M430 100 L393 202"/></g>
-</g>
-<path d="M200 100 A60 60 0 0 1 236 66" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>
-</g>
-<!-- sharp sparks -->
-<g fill="#ffe08a"><path d="M392 92 l5 15 15 5 -15 5 -5 15 -5 -15 -15 -5 15 -5z"/><path d="M118 118 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z" opacity=".8"/></g>
+
 </g>
 </svg>
