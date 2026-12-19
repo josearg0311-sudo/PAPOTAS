@@ -78,6 +78,8 @@ def buscar(words, frase, desde_t):
 
 def main():
     ruta = sys.argv[1]; g = leer_guion(ruta); vid = g['id']
+    neutra = g.get('marca', '').lower() == 'neutra'  # canal de películas: sin sello ni frases de "¿Acaso lo sabías?"
+    RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(ruta)))  # carpeta del canal al que pertenece el guion
     trabajo = os.path.join(RAIZ, 'En proceso', vid); os.makedirs(trabajo, exist_ok=True)
     voces = glob.glob(os.path.join(RAIZ, 'Pon aquí tu voz', vid + '.*')) + glob.glob(os.path.join(trabajo, 'voz.*'))
     voces = [v for v in voces if v.lower().endswith(('.mp3', '.wav', '.m4a'))]
@@ -109,8 +111,11 @@ def main():
         else: unidas.append(w)
     words = unidas
     a =[norm(w['w']) for w in words]
-    sello = next(w['s'] for w, n in zip(words, a) if n == 'acaso')
-    salto = next(w['e'] for w, n in zip(words, a) if n == 'cuento' and w['s'] > sello) + .05
+    if neutra:
+        sello = salto = -99
+    else:
+        sello = next(w['s'] for w, n in zip(words, a) if n == 'acaso')
+        salto = next(w['e'] for w, n in zip(words, a) if n == 'cuento' and w['s'] > sello) + .05
     fin = words[-1]['e'] + .35
     scenes, t_prev, shakes = [], 0, []
     for e in g['escenas']:
@@ -137,6 +142,9 @@ def main():
             shakes.append(sc['t'])
         scenes.append(sc)
     fx = {'sello': sello, 'salto': salto, 'serie': g.get('serie', ''), 'color': g.get('color', '#FFC93C'), 'shake': shakes, 'fin': round(fin, 3)}
+    if neutra:
+        del fx['sello'], fx['salto']; fx['neutra'] = True
+        fx['fin1'], _, fx['fin2'] = g.get('cierre', '¿CÓMO SIGUE? | PARTE 2').partition('|'); fx['fin1'] = fx['fin1'].strip(); fx['fin2'] = fx['fin2'].strip()
     if g.get('lugar'):
         l1, _, l2 = g['lugar'].partition('|'); fx['lugar'] = {'t': round(salto + .65, 3), 'l1': l1.strip(), 'l2': l2.strip()}
     chunks, cur = [], []
@@ -159,6 +167,8 @@ def main():
         subprocess.run([sys.executable, os.path.join(HERR, 'marca_miniatura.py'), os.path.join(trabajo, scenes[0]['img']), m1.strip(), m2.strip(),
                         g.get('serie', ''), g.get('color', '#FFC93C'), os.path.join(listos, f'{vid} - miniatura.jpg')], check=True)
     # portada vertical del Short (gancho en 2 líneas): usa la primera escena con personaje si existe
+    if neutra:
+        print('✅ Listo:', os.path.relpath(salida, RAIZ)); return
     pj = next((sc for sc in scenes if sc.get('pj')), None); base = scenes[0]['img'] if not pj else pj['fondo']
     p1, _, p2 = (g.get('portada') or g.get('miniatura') or g['titulo']).partition('|')
     subprocess.run([sys.executable, os.path.join(HERR, 'marca_portada.py'), os.path.join(trabajo, base), p1.strip(), (p2 or '').strip() or p1.strip(),

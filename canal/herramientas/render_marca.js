@@ -83,7 +83,7 @@ function texture(t) { if (!HALF) { HALF = document.createElement('canvas'); HALF
 // Marco de viñeta de cómic (firma visual permanente)
 function panel() { X.save(); X.strokeStyle = CREAM; X.globalAlpha = .9; X.lineWidth = 5; X.strokeRect(26, 26, W - 52, H - 52); X.globalAlpha = 1; X.strokeStyle = INK; X.lineWidth = 26; X.strokeRect(13, 13, W - 26, H - 26); X.restore(); }
 // SELLO "¿?" que golpea la pantalla con la frase de marca
-function sello(t, cx, cy, sc0) { const t0 = TL.fx.sello, t1 = TL.fx.salto; if (t < t0 || t > t1 + .15) return; const out = prog(t, t1 - .05, t1 + .15);
+function sello(t, cx, cy, sc0) { if (TL.fx.neutra) return; const t0 = TL.fx.sello, t1 = TL.fx.salto; if (t < t0 || t > t1 + .15) return; const out = prog(t, t1 - .05, t1 + .15);
   const k = prog(t, t0, t0 + .28), s = (k < 1 ? lerp(2.4, 1, ease(k)) : 1) * (sc0 || 1), rot = -.21 + .06 * ease(k);
   X.save(); X.translate(cx, cy); X.rotate(rot); X.scale(s, s); X.globalAlpha = clamp(k * 3) * (1 - out); X.scale(1 + out * .6, 1 + out * .6);
   const r = 230; X.fillStyle = GOLD; X.beginPath(); X.arc(0, 0, r, 0, 6.283); X.fill();
@@ -93,7 +93,7 @@ function sello(t, cx, cy, sc0) { const t0 = TL.fx.sello, t1 = TL.fx.salto; if (t
   X.font = '900 230px Mont'; X.fillText('¿?', 0, 12); X.restore();
   if (k > 0 && k < 1) SHAKE = Math.max(SHAKE, 0); const imp = prog(t, t0 + .24, t0 + .5); if (imp > 0 && imp < 1) { X.save(); X.globalAlpha = (1 - imp) * .5; X.fillStyle = GOLD; X.fillRect(0, 0, W, H); X.restore(); } }
 // SALTO: entramos por el punto del "?" (transición de marca hacia la historia)
-function salto(t) { const t0 = TL.fx.salto, lt = t - t0; if (lt < -.05 || lt > .9) return;
+function salto(t) { if (TL.fx.neutra) return; const t0 = TL.fx.salto, lt = t - t0; if (lt < -.05 || lt > .9) return;
   const k = prog(lt, 0, .55); X.save(); X.translate(W / 2, H * .42); const s = lerp(1, 40, Math.pow(k, 2.2)); X.scale(s, s);
   X.fillStyle = GOLD; X.font = '900 420px Mont'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.globalAlpha = clamp(lt * 8) * (1 - prog(lt, .55, .9)); X.fillText('?', 0, 0); X.restore();
   const f = lt < .5 ? prog(lt, .35, .5) : 1 - prog(lt, .5, .9); X.fillStyle = 'rgba(255,201,60,' + f + ')'; X.fillRect(0, 0, W, H); }
@@ -109,14 +109,14 @@ function subs(t) { if (t > TL.fx.sello - .05 && t < TL.fx.sello + 1.4) return; i
   const c = TL.chunks.find(c => t >= c.s - .05 && t <= c.e + .25); if (!c) return;
   const pop = ease(prog(t, c.s - .05, c.s + .12)), size = 80, ws = wd(c.w, size), sp = 28, tot = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1), sc = Math.min(1, 900 / tot);
   X.save(); X.translate(W / 2, 1460); X.rotate(-.022); X.scale(sc * (.9 + .1 * pop), sc * (.9 + .1 * pop));
-  X.fillStyle = 'rgba(13,12,11,.92)'; X.fillRect(-tot / 2 - 36, -66, tot + 72, 132); X.fillStyle = GOLD; X.fillRect(-tot / 2 - 36, 56, tot + 72, 10);
+  X.fillStyle = 'rgba(13,12,11,.92)'; X.fillRect(-tot / 2 - 36, -66, tot + 72, 132); X.fillStyle = TL.fx.neutra ? TL.fx.color : GOLD; X.fillRect(-tot / 2 - 36, 56, tot + 72, 10);
   let x = -tot / 2; c.w.forEach((w, i) => { const on = t >= w.s && t < w.e + .08; X.font = '900 ' + size + 'px Mont'; X.textBaseline = 'middle'; X.textAlign = 'left';
-    X.fillStyle = on ? GOLD : CREAM; X.fillText(w.w.toUpperCase(), x, 4); x += ws[i] + sp; }); X.restore(); }
-function serie(t) { const S = TL.fx.serie; if (!S) return; X.save(); X.font = '900 34px Mont'; const w = X.measureText(S).width + 50; X.translate(W - 60 - w, 70);
+    X.fillStyle = on ? (TL.fx.neutra ? TL.fx.color : GOLD) : CREAM; X.fillText(w.w.toUpperCase(), x, 4); x += ws[i] + sp; }); X.restore(); }
+function serie(t) { const S = TL.fx.serie; if (!S || TL.fx.neutra) return; X.save(); X.font = '900 34px Mont'; const w = X.measureText(S).width + 50; X.translate(W - 60 - w, 70);
   X.fillStyle = 'rgba(13,12,11,.85)'; X.fillRect(0, 0, w, 64); X.fillStyle = TL.fx.color || GOLD; X.fillRect(0, 58, w, 6); X.fillStyle = CREAM; X.textBaseline = 'middle'; X.fillText(S, 25, 33); X.restore();
   X.save(); X.globalAlpha = .95; X.drawImage(LOGO, 52, 52, 120, 120); X.restore(); }
 // Cierre de marca
-function fin(t) { const f = TL.fx.fin; if (!f || t < f) return; const k = ease(prog(t, f, f + .35));
+function fin(t) { const f = TL.fx.fin; if (!f || t < f) return; if (TL.fx.neutra) return finNeutro(t, f); const k = ease(prog(t, f, f + .35));
   X.save(); X.globalAlpha = k; X.fillStyle = INK; X.fillRect(0, 0, W, H); X.restore(); if (k < .05) return;
   X.save(); X.globalAlpha = k; X.drawImage(HALF, 0, 0); X.restore();
   const s = back(prog(t, f + .15, f + .6)); X.save(); X.translate(W / 2, 760); X.scale(s, s); X.drawImage(LOGO, -230, -230, 460, 460); X.restore();
@@ -124,14 +124,23 @@ function fin(t) { const f = TL.fx.fin; if (!f || t < f) return; const k = ease(p
   X.font = '800 44px Mont'; X.fillStyle = CREAM; X.fillText('Te leo en los comentarios', W / 2, 1390); X.restore();
   const b = back(prog(t, f + .9, f + 1.3)); X.save(); X.translate(W / 2, 1560); X.scale(b, b); X.fillStyle = GOLD; X.beginPath(); X.roundRect(-250, -60, 500, 120, 60); X.fill();
   X.fillStyle = INK; X.font = '900 54px Mont'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('SUSCRÍBETE', 0, 4); X.restore(); }
-function barra(t) { const p = t / TL.dur; X.fillStyle = 'rgba(243,233,210,.2)'; X.fillRect(26, H - 40, W - 52, 10); X.fillStyle = GOLD; X.fillRect(26, H - 40, (W - 52) * p, 10); }
+// Cierre neutro (canal de películas): sin logo ni frases del otro canal
+function finNeutro(t, f) { const C = TL.fx.color; const k = ease(prog(t, f, f + .35));
+  X.save(); X.globalAlpha = k * .82; X.fillStyle = INK; X.fillRect(0, 0, W, H); X.restore(); if (k < .05) return;
+  const a = back(prog(t, f + .1, f + .5)); X.save(); X.translate(W / 2, 820); X.scale(a, a); X.textAlign = 'center'; X.textBaseline = 'middle';
+  X.font = '900 96px Mont'; X.fillStyle = CREAM; X.fillText(TL.fx.fin1, 0, 0); X.restore();
+  const b = back(prog(t, f + .4, f + .8)); X.save(); X.translate(W / 2, 1010); X.rotate(-.03); X.scale(b, b); X.font = '900 150px Mont'; X.textAlign = 'center'; X.textBaseline = 'middle';
+  const w = X.measureText(TL.fx.fin2).width + 90; X.fillStyle = C; X.fillRect(-w / 2, -95, w, 190); X.fillStyle = INK; X.fillText(TL.fx.fin2, 0, 8); X.restore();
+  const c = back(prog(t, f + .9, f + 1.3)); X.save(); X.translate(W / 2, 1300); X.scale(c, c); X.strokeStyle = CREAM; X.lineWidth = 8; X.beginPath(); X.roundRect(-240, -58, 480, 116, 58); X.stroke();
+  X.fillStyle = CREAM; X.font = '900 52px Mont'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('SÍGUEME', 0, 4); X.restore(); }
+function barra(t) { const p = t / TL.dur; X.fillStyle = 'rgba(243,233,210,.2)'; X.fillRect(26, H - 40, W - 52, 10); X.fillStyle = TL.fx.neutra ? TL.fx.color : GOLD; X.fillRect(26, H - 40, (W - 52) * p, 10); }
 // STOP-MOTION: la imagen avanza "a pasos" (12 por segundo) con un leve temblor de cámara hecho a mano;
 // los textos de marca y subtítulos siguen fluidos para leerse bien.
 function paso(t) { return TL.estilo === 'stopmotion' ? Math.floor(t * 12) / 12 : t; }
 function frame(t) { X.fillStyle = INK; X.fillRect(0, 0, W, H); const tq = paso(t);
   X.save(); if (TL.estilo === 'stopmotion') { const R = rng(Math.floor(t * 12) + 7); X.translate(W / 2 + (R() - .5) * 5, H / 2 + (R() - .5) * 5); X.rotate((R() - .5) * .004); X.translate(-W / 2, -H / 2); }
   scenes(tq); ambiente(tq); X.restore(); texture(t);
-  if (!(TL.fx.fin && t > TL.fx.fin + .35)) { serie(t); lugar(t); sello(t, W / 2, H * .42); subs(t); } salto(t); fin(t); panel(); barra(t);
+  if (!(TL.fx.fin && t > TL.fx.fin + .35)) { serie(t); lugar(t); sello(t, W / 2, H * .42); subs(t); } salto(t); fin(t); if (!TL.fx.neutra) panel(); barra(t);
   const a = Math.min(prog(t, 0, .25), 1 - prog(t, TL.dur - .4, TL.dur)); if (a < 1) { X.fillStyle = 'rgba(0,0,0,' + (1 - a) + ')'; X.fillRect(0, 0, W, H); } }
 `;
 
