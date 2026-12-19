@@ -18,7 +18,7 @@ comentario: ¿Te gustaría ver la Tierra desde el espacio? 👇
 [serious] Diciembre de 1968. Tres astronautas despegan en el Apolo 8 rumbo a la Luna.
 [tense] Nadie había salido nunca de la órbita de la Tierra. Tardan unos tres días en llegar.
 [amazed] El 24 de diciembre se convierten en los primeros humanos en dar vueltas a la Luna... y en ver su cara oculta con sus propios ojos.
-[amazed] De pronto, por la ventanilla, la Tierra asoma por el horizonte lunar, azul y pequeñita. Anders saca la cámara: esa foto se llamó "Salida de la Tierra".
+[amazed] De pronto, por la ventanilla, la Tierra asoma por el horizonte lunar, azul y pequeñita. Uno de ellos saca la cámara: esa foto se llamó "Salida de la Tierra".
 [warm] Pero espera... esa misma Nochebuena hablaron en directo por televisión desde la Luna. Fue una de las emisiones más vistas de la historia.
 [playful] ¿Te gustaría ver la Tierra desde el espacio? Te leo en los comentarios. [warm] Esto es... ¿Acaso lo sabías?
 
