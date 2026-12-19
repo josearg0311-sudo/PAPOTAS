@@ -1,5 +1,22 @@
 FOCO - publicar en Netlify, instalar y sincronizar con JSONBin
 
+=== VERSION 23 (dic 2026) - FORMULARIOS Y PANTALLA DE PAGOS ===
+   - FECHAS EN PALABRAS: debajo de cada fecha dice "Jueves 31 de diciembre - en 12 dias" (el selector
+     del celular a veces muestra 12/31/2026 y confunde dia y mes).
+   - BOTONES RAPIDOS de fecha: Pasado manana, Sabado, Lunes, En 1 semana, Fin de mes.
+     Y de hora en eventos y tareas: 8 am, 9 am, 12 pm, 3 pm, 6 pm, 8 pm.
+   - MONTOS COMO LOS ESCRIBES: acepta 1,530.50 / 1530,50 / 1.530 / S/ 120. Abajo ves como se va a guardar
+     ("= S/ 1,530.50") y si algo no se entiende te avisa. Antes "1,530.50" se guardaba vacio sin decir nada.
+   - HABITOS: atajos de dias (Todos, Lun a vie, Fin de semana, L-X-V).
+   - NO PIERDES LO QUE ESTABAS LLENANDO: si tocas afuera de un formulario a medio llenar, te avisa;
+     un segundo toque afuera lo cierra.
+   - LAPTOP: Ctrl + Enter guarda el formulario.
+   - PANTALLA PAGOS reordenada: Vencidos, Esta semana, Resto del mes, y cada mes que viene (Enero, Febrero...),
+     cada grupo con su total. Antes un pago del mes siguiente NO aparecia en ningun lado hasta que llegaba su mes.
+     Los pagados del mes quedan plegados abajo.
+   TUS DATOS: no cambia nada del formato (los montos se siguen guardando como numero, igual que siempre).
+   Para actualizar: igual que abajo (Netlify -> arrastra foco-app; en el celular y la laptop toca "Actualizar").
+
 === VERSION 22 (dic 2026) - ULTIMOS RETOQUES ===
    - Logo pulido: anillo de progreso azul (casi completo) que el check blanco termina de cerrar, sobre azul marino.
    - Atrasadas: boton "Pasar todas a hoy" (con Deshacer de 5 segundos, vuelven a su fecha de antes).

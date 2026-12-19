@@ -917,6 +917,21 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
 :root[data-theme="claro"] h3 .late-all { color: var(--accent); }
 @media (min-width: 960px) { .tasks.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; } .tasks.two-col > h3 { grid-column: 1 / -1; } }
 .lhead .more ~ .more { margin-left: 0; }
+/* forms: date in words, quick dates/hours, amount preview */
+.date-say { display: block; margin: 6px 2px 0; font-size: 12.5px; font-weight: 800; color: var(--accent-hi, var(--accent)); }
+:root[data-theme="claro"] .date-say { color: var(--accent); }
+.quick-d, .quick-t { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.quick-d button, .quick-t button { border: 1px dashed var(--line-2); background: none; color: var(--muted); border-radius: 99px; padding: 5px 11px; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.quick-d button:hover, .quick-t button:hover, .quick-d button:active, .quick-t button:active { color: var(--ink); border-style: solid; border-color: var(--accent); }
+.quick-t span { font-size: 12px; font-weight: 800; color: var(--faint); }
+.quick-d[hidden], .quick-t[hidden], .date-say[hidden] { display: none; }
+.money-say { display: block; margin: 6px 2px 0; font-size: 12.5px; font-weight: 800; color: var(--mint); } .money-say.bad { color: var(--amber); } .money-say:empty { display: none; }
+.sheet.shake { animation: shake .35s ease; } @keyframes shake { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
+/* pagos grouped */
+.pay-g { display: flex !important; align-items: baseline; gap: 8px; } .pay-g em { margin-left: auto; font-style: normal; font-size: 12.5px; color: var(--muted); font-weight: 800; }
+.pay-g.late span, .pay-g.late em { color: var(--red); } .pay-g.soon span { color: var(--amber); }
+.pk-next { display: block; margin-top: 4px; color: var(--faint) !important; font-size: 11.5px !important; }
+.pay-paid { margin-top: 14px; } .pay-paid summary { cursor: pointer; font-size: 13px; font-weight: 900; color: var(--muted); padding: 6px 0; }
 /* ---------- tema Claro ---------- */
 :root[data-theme="claro"] { --bg: #f2f4f9; --surface: #ffffff; --raise: #f3f5fa; --raise-2: #e9edf5; --line: #e1e6ef; --line-2: #cdd5e3; --ink: #151b2c; --muted: #4c586f; --faint: #7a8499; --accent: #2f5bea; --accent-2: #1d46cf; --accent-hi: #4f78f5; --accent-ink: #ffffff; --acc: 47 91 234; --glow2: 120 150 255; --hl: 40 60 120; --mint: #0d9165; --sky: #1971c2; --amber: #b26a00; --red: #d6334a; --violet: #6741d9; --glass: rgb(255 255 255 / .86); --glass-2: rgb(243 245 250 / .9); --edge: rgb(30 45 90 / .10); --grad: linear-gradient(135deg, #3a64f0, #1d46cf); --ring-edge: linear-gradient(140deg, rgb(47 91 234 / .25), rgb(40 60 120 / .06) 40%, rgb(40 60 120 / .05) 65%, rgb(47 91 234 / .18)); color-scheme: light; }
 :root[data-theme="claro"] body { background: var(--bg); }
@@ -1470,7 +1485,7 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
     });
   }
   function viewPagos() {
-    return `<div class="view sec-view"><div class="sec-head"><span class="sec-ic">${svgI("pagos")}</span><div><h2>Pagos</h2><small>Vencimientos y lo que te falta pagar este mes</small></div><button class="btn primary" type="button" data-newpago="1">+ Pago</button></div>${pagosParts()}</div>`;
+    return `<div class="view sec-view"><div class="sec-head"><span class="sec-ic">${svgI("pagos")}</span><div><h2>Pagos</h2><small>Lo vencido, esta semana y los meses que vienen</small></div><button class="btn primary" type="button" data-newpago="1">+ Pago</button></div>${pagosParts()}</div>`;
   }
   function viewFechas() {
     const list = dias.map((x) => ({ ...x, on: nextOcc(x) })).sort((a, b) => a.on.localeCompare(b.on));
@@ -1602,12 +1617,23 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
     const row = (x) => `<div class="pay-row${x.done ? " paid" : ""}${!x.done && x.due && x.due < today() ? " late" : ""}"><button type="button" class="check" data-toggle="${esc(x.id)}" aria-label="Marcar pagado">${svgI("check", 3)}</button><button type="button" class="pay-t" data-edit="${esc(x.id)}"><b>${esc(x.title)}</b><small>${!x.done && x.due && x.due < today() ? "⚠ Vencido · " : ""}${x.due ? esc(nice(x.due)) : "Sin fecha"}${x.rep ? " · 🔁 " + esc(REP_LABEL[x.rep]) : ""}</small></button><b class="pay-m">${esc(money(x.monto, x.moneda))}</b></div>`;
     openSheet("Pagos y vencimientos", pagosInner(P, all, row));
   }
+  // pagos grouped by when they're due, each group with its total; later months are shown too
   function pagosInner(P, all, row) {
-    return `<div class="pay-kpis"><div><small>Por pagar este mes</small><b>${esc(sumTxt(P.porPagar))}</b></div><div><small>Ya pagado</small><b class="ok">${esc(sumTxt(P.pagado))}</b></div></div>
-      ${all.length ? `<h4 class="sheet-sub">Pendientes</h4>${all.map(row).join("")}` : !P.nodate.length ? `<div class="card empty">Nada pendiente este mes 🎉</div>` : ""}
-      ${P.nodate.length ? `<h4 class="sheet-sub">Sin fecha</h4>${P.nodate.map(row).join("")}` : ""}
-      ${P.paid.length ? `<h4 class="sheet-sub">Pagados</h4>${P.paid.map(row).join("")}` : ""}
-      <p class="muted" style="font-size:12.5px;margin:12px 2px 0">Escribe por ejemplo <b>pagar luz 120 soles el 15 cada mes</b> y queda como pago con su vencimiento. Al marcarlo, se pasa a “pagados”.</p>`;
+    const t = today(), wk = ymd(addDays(parseYmd(t), 7)), ms = t.slice(0, 7);
+    const cap1 = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+    const open = tasks.filter((x) => x.monto && !x.done).sort((a, b) => String(a.due || "9").localeCompare(String(b.due || "9")));
+    const sum = (arr) => { const o = {}; for (const x of arr) o[x.moneda] = (o[x.moneda] || 0) + x.monto; return sumTxt(o); };
+    const groups = [["⚠ Vencidos", open.filter((x) => x.due && x.due < t), "late"], ["Esta semana", open.filter((x) => x.due && x.due >= t && x.due <= wk), "soon"], ["Resto del mes", open.filter((x) => x.due && x.due > wk && x.due.slice(0, 7) === ms), ""]];
+    const later = open.filter((x) => x.due && x.due > wk && x.due.slice(0, 7) > ms), byMonth = {};
+    for (const x of later) (byMonth[x.due.slice(0, 7)] = byMonth[x.due.slice(0, 7)] || []).push(x);
+    for (const [k, arr] of Object.entries(byMonth).sort()) groups.push([cap1(MONTHS[+k.slice(5) - 1]) + (k.slice(0, 4) !== ms.slice(0, 4) ? " " + k.slice(0, 4) : ""), arr, "later"]);
+    groups.push(["Sin fecha", open.filter((x) => !x.due), ""]);
+    const nm = Object.keys(byMonth).sort()[0];
+    const g = groups.filter(([, arr]) => arr.length).map(([name, arr, cls]) => `<h4 class="sheet-sub pay-g ${cls}"><span>${esc(name)}</span><em>${arr.length} · ${esc(sum(arr))}</em></h4>${arr.map(row).join("")}`).join("");
+    return `<div class="pay-kpis"><div><small>Por pagar este mes</small><b>${esc(sumTxt(P.porPagar))}</b>${nm ? `<small class="pk-next">${esc(cap1(MONTHS[+nm.slice(5) - 1]))}: ${esc(sum(byMonth[nm]))}</small>` : ""}</div><div><small>Ya pagado este mes</small><b class="ok">${esc(sumTxt(P.pagado))}</b><small class="pk-next">${P.paid.length} pago${P.paid.length === 1 ? "" : "s"} hecho${P.paid.length === 1 ? "" : "s"}</small></div></div>
+      ${g || `<div class="card empty">Nada pendiente 🎉</div>`}
+      ${P.paid.length ? `<details class="pay-paid"><summary>Pagados este mes · ${P.paid.length}</summary>${P.paid.map(row).join("")}</details>` : ""}
+      <p class="muted" style="font-size:12.5px;margin:12px 2px 0">Escribe por ejemplo <b>pagar luz 120 soles el 15 cada mes</b> y queda como pago con su vencimiento. Al marcarlo, se pasa a “pagados” y, si se repite, aparece el del mes siguiente.</p>`;
   }
   // ---------- escribir la semana de una vez ----------
   const DAYW = { lun: 1, mar: 2, mie: 3, mié: 3, jue: 4, vie: 5, sab: 6, sáb: 6, dom: 0 };
@@ -2247,7 +2273,79 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
     clearTimeout(sheetT); $("sheetTitle").textContent = title; $("sheetBody").innerHTML = html;
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+    sheetDirty = false; sheetWarned = false;
     if (after) after();
+    try { enhanceForm($("sheetBody")); } catch (e) {}
+  }
+  // ---------- forms: easier to fill (same helpers for every form) ----------
+  let sheetDirty = false, sheetWarned = false;
+  const sayDate = (v) => { if (!/^\d{4}-\d\d-\d\d$/.test(v || "")) return ""; const d = parseYmd(v), n = daysTo(v); return `${cap1(DAYS[d.getDay()])} ${d.getDate()} de ${MONTHS[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? " de " + d.getFullYear() : ""} · ${n === 0 ? "hoy" : n === 1 ? "mañana" : n === -1 ? "ayer" : n > 0 ? `en ${n} días` : `hace ${-n} días`}`; };
+  // "1,530.50", "1530,50", "1.530", "S/ 120" -> "1530.5"
+  function parseMoney(raw) {
+    let t = String(raw || "").replace(/[^\d.,]/g, ""); if (!t) return "";
+    const lc = t.lastIndexOf(","), ld = t.lastIndexOf(".");
+    if (lc > -1 && ld > -1) { const dec = lc > ld ? "," : "."; t = t.split(dec === "," ? "." : ",").join(""); if (dec === ",") t = t.replace(",", "."); }
+    else if (lc > -1) t = /,\d{1,2}$/.test(t) && t.split(",").length === 2 ? t.replace(",", ".") : t.split(",").join("");
+    else if (ld > -1 && t.split(".").length > 2) t = t.split(".").join("");
+    else if (ld > -1 && /^\d{1,3}\.\d{3}$/.test(t)) t = t.replace(".", "");
+    const v = Math.round(parseFloat(t) * 100) / 100; return v > 0 ? String(v) : "";
+  }
+  function enhanceForm(root) {
+    if (!root || !root.querySelector(".btn.primary")) return;
+    const fire = (el) => { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
+    // every date says itself in Spanish, and gets quick buttons
+    root.querySelectorAll('input[type="date"]').forEach((di) => {
+      const row = di.closest(".row2, .when-row") || di;
+      const say = document.createElement("small"); say.className = "date-say"; row.after(say);
+      const upd = () => { say.textContent = di.value ? "📅 " + sayDate(di.value) : ""; say.hidden = !di.value || row.hidden; };
+      ["input", "change"].forEach((ev) => di.addEventListener(ev, upd)); root.addEventListener("click", () => setTimeout(upd, 0)); upd();
+      if (di.id === "etDate" || /^(ev|pg)/.test(di.id) || root.querySelector('[data-seg="when"], [data-seg="pgw"], [data-seg="evw"]')) {
+        if (root.querySelector(".quick-d")) return;
+        const t0 = new Date(), nextDow = (dw) => { const k = (dw - t0.getDay() + 7) % 7 || 7; return ymd(addDays(t0, k)); };
+        const opts = [["Pasado mañana", ymd(addDays(t0, 2))], [t0.getDay() === 6 ? "Próx. sábado" : "Sábado", nextDow(6)], ["Lunes", nextDow(1)], ["En 1 semana", ymd(addDays(t0, 7))], ["Fin de mes", ymd(new Date(t0.getFullYear(), t0.getMonth() + 1, 0))]];
+        const q = document.createElement("div"); q.className = "quick-d"; q.innerHTML = opts.map(([l, v]) => `<button type="button" data-qd="${v}">${l}</button>`).join("");
+        say.after(q);
+        q.addEventListener("click", (e) => { const b = e.target.closest("[data-qd]"); if (!b) return; buzz(6); di.value = b.dataset.qd; if (row.classList.contains("row2")) row.hidden = false; root.querySelectorAll('.seg button[data-v="pick"]').forEach((x) => { const sg = x.closest(".seg"); sg.querySelectorAll("button").forEach((y) => y.setAttribute("aria-pressed", String(y === x))); }); fire(di); upd(); });
+      }
+    });
+    // quick hours for the first time field (start)
+    const ti = root.querySelector('input[type="time"]');
+    if (ti && !root.querySelector(".quick-t")) {
+      const row = ti.closest(".row2") || ti, q = document.createElement("div"); q.className = "quick-t";
+      q.innerHTML = '<span>Hora:</span>' + ["08:00", "09:00", "12:00", "15:00", "18:00", "20:00"].map((h) => `<button type="button" data-qt="${h}">${+h.slice(0, 2) > 12 ? +h.slice(0, 2) - 12 + " pm" : +h.slice(0, 2) + (+h.slice(0, 2) === 12 ? " pm" : " am")}</button>`).join("");
+      const say = row.nextElementSibling && row.nextElementSibling.classList.contains("date-say") ? row.nextElementSibling : row; (say.nextElementSibling && say.nextElementSibling.classList.contains("quick-d") ? say.nextElementSibling : say).after(q);
+      q.addEventListener("click", (e) => { const b = e.target.closest("[data-qt]"); if (!b) return; buzz(6); ti.value = b.dataset.qt; fire(ti); });
+      const vis = () => { q.hidden = !!row.hidden; }; root.addEventListener("click", () => setTimeout(vis, 0)); vis();
+    }
+    // amounts: accept 1,530.50 / 1530,50 / 1.530 and show how it will be saved
+    root.querySelectorAll('input[inputmode="decimal"]').forEach((mi) => {
+      mi.type = "text"; mi.autocomplete = "off";
+      const sel = mi.parentElement.querySelector("select"), prev = document.createElement("small"); prev.className = "money-say"; (mi.closest(".row2") || mi).after(prev);
+      const upd = () => { const v = parseMoney(mi.value); prev.textContent = mi.value.trim() ? (v ? "= " + money(+v, sel ? sel.value : "PEN") : "⚠ Escribe solo el número, ej: 120 o 1,530.50") : ""; prev.classList.toggle("bad", !!mi.value.trim() && !v); };
+      mi.addEventListener("input", upd); if (sel) sel.addEventListener("change", upd);
+      mi.addEventListener("blur", () => { const v = parseMoney(mi.value); if (v) mi.value = String(v).includes(".") ? (+v).toFixed(2) : v; upd(); });
+    });
+    // habits: quick day presets
+    const dseg = root.querySelector('[data-seg="days"]');
+    if (dseg && !root.querySelector(".quick-days")) {
+      const q = document.createElement("div"); q.className = "quick-d quick-days";
+      q.innerHTML = [["Todos", "0,1,2,3,4,5,6"], ["Lun a vie", "1,2,3,4,5"], ["Fin de semana", "0,6"], ["L · X · V", "1,3,5"]].map(([l, v]) => `<button type="button" data-qdays="${v}">${l}</button>`).join("");
+      dseg.after(q);
+      q.addEventListener("click", (e) => { const b = e.target.closest("[data-qdays]"); if (!b) return; const v = b.dataset.qdays.split(","); dseg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(v.includes(x.dataset.v)))); buzz(6); sheetDirty = true; });
+    }
+    // before saving, clean the amounts
+    root.querySelectorAll(".btn.primary").forEach((b) => b.addEventListener("click", () => root.querySelectorAll('input[inputmode="decimal"]').forEach((mi) => { const v = parseMoney(mi.value); if (v) mi.value = v; }), true));
+    // anything typed or chosen = there is something to lose
+    const mark = (e) => { if (e.target.closest("input, textarea, select, .seg button, [data-qd], [data-qt]")) sheetDirty = true; };
+    root.addEventListener("input", mark); root.addEventListener("click", mark);
+  }
+  // tapping outside a half-filled form asks first (one more tap closes it)
+  function closeSheetSafe() {
+    if (sheetDirty && !sheetWarned && $("sheetBody").querySelector(".btn.primary")) {
+      sheetWarned = true; buzz([20, 40, 20]); $("sheet").classList.remove("shake"); void $("sheet").offsetWidth; $("sheet").classList.add("shake");
+      toast("Tienes cambios sin guardar · toca afuera otra vez para descartarlos", null, 3200); return;
+    }
+    closeSheet();
   }
   function closeSheet() {
     if ($("sheet").hidden) return; stopTimerView();
@@ -3192,8 +3290,10 @@ h3 .late-all { margin-left: auto; font-size: 12.5px; font-weight: 800; color: va
     h.style.transform = `perspective(800px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 7).toFixed(2)}deg)`;
   });
   $("main").addEventListener("pointerleave", () => document.querySelectorAll(".dayhead").forEach((x) => (x.style.transform = "")));
-  $("scrim").addEventListener("click", closeSheet);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (ctxEl) return closeCtx(); closeSheet(); } });
+  $("scrim").addEventListener("click", closeSheetSafe);
+  // laptop: Ctrl + Enter saves the open form
+  document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !$("sheet").hidden) { const b = $("sheetBody").querySelector(".actions .btn.primary"); if (b) { e.preventDefault(); b.click(); } } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (ctxEl) return closeCtx(); closeSheetSafe(); } });
   function go(v) { agSlot = null; if (v !== "listas" || v === view) openList = null; view = v; try { history.replaceState(null, "", "#" + v); } catch (e) {} render(); $("main").scrollTop = 0; }
   window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (SEC_KEYS.includes(h) && h !== view) go(h); });
   document.addEventListener("click", async (e) => {
