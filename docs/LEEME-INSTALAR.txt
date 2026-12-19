@@ -140,3 +140,18 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
    - DESHACER: al registrar o eliminar algo aparece un aviso abajo con "Deshacer" por 5 segundos. Si
      deshaces un eliminado vuelve igual, con su foto.
    - Tus datos no cambian de formato: el presupuesto es un dato nuevo que solo se guarda si lo defines.
+
+14) VERSION 31: ME DEBEN / DEBO, AVISOS Y PIN
+   - ME DEBEN / DEBO (Menu > Organizar, el boton + > Prestamo, o la tarjeta en Inicio):
+     anota quien te debe o a quien le debes, cuanto y para que. Si le prestaste de una cuenta, marca
+     "Le preste de mi cuenta" y CAJA registra la salida (no cuenta para el presupuesto).
+     "Recordar" abre WhatsApp con el mensaje listo (si pones su celular, le llega directo).
+     "Me pago" / "Pague" registra el cobro o pago en tu cuenta; acepta abonos parciales.
+     En el chat: "Juan me debe 50" > "Todavia no, anotalo" lo guarda en la lista.
+   - AVISOS AL ABRIR (tarjeta "Para hoy" en Inicio): resumen de la semana pasada (lunes a miercoles),
+     pagos fijos que tocan manana, deudas de mas de 7 dias y si vas por el 80% del presupuesto.
+     Toca "Listo" para ocultarlos hasta manana.
+   - BLOQUEO CON PIN (Menu > Ajustes > Bloqueo con PIN): 4 numeros, siempre o tras 1 o 5 minutos fuera.
+     Es solo de ese equipo (pon uno en el celular y otro en la laptop si quieres). Tus datos no cambian.
+     Si lo olvidas: "Olvide mi PIN" te pide tu clave de JSONBin; sin sincronizacion, esperas 60 s.
+   - Las deudas se guardan con tus ajustes y se sincronizan por JSONBin. Actualiza los dos equipos.
