@@ -62,7 +62,7 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
      Si no era un voucher, toca "No es un voucher: enviarla al chat como foto".
    - Para que CAJA aparezca en "Compartir" tiene que estar INSTALADA (Chrome -> menu -> Instalar app).
      Despues de actualizar, Android puede tardar unas horas en refrescar la lista de "Compartir".
-   - Para saber que tienes la version nueva: Menu (las tres rayas) -> abajo dice "CAJA - version 27".
+   - Para saber que tienes la version nueva: Menu (las tres rayas) -> abajo dice "CAJA - version 28".
    - En la revision, "Ver lo que leyo" muestra el texto que el lector saco de la imagen.
    - Clip junto a la caja de texto: elige una o varias fotos (hasta 10), escribe un comentario y "Enviar".
      Quedan como mensaje en el chat (album), SIN tocar tus saldos.
@@ -104,3 +104,15 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
      donde la tomaste y en un minuto aparece.
    - Al borrar una foto (y nadie mas la usa) tambien se borra su bin.
    - Cada foto usa 1 bin y unas pocas peticiones de JSONBin; tu copia local en el equipo nunca se toca.
+
+11) VERSION 28: MEJOR LECTURA DE "A QUIEN" Y DISENO NUEVO
+   - El lector ahora encuentra a la PERSONA, EMPRESA o COMERCIO en muchos formatos: "Yapeaste" + nombre,
+     "Te yapeo ...", "Pagaste a ...", "Beneficiario", "Para", "Enviado a", "Empresa / Servicio" (luz, agua),
+     "De / Remitente / Ordenante" en ingresos, nombres en MAYUSCULAS y empresas (SAC, SRL, EIRL, S.A.C.).
+   - En la revision hay un campo propio: "A quien le pagaste?" o "Quien te pago?", con sugerencias de los
+     nombres que ya usaste. Al cambiarlo, la descripcion se arma sola (ej. "BCP a Juan Perez").
+   - Si ya le pagaste antes a esa persona o empresa, CAJA pone la misma categoria que usaste esa vez.
+   - Los campos que el lector leyo se marcan en VERDE; los que faltan, en NARANJA.
+   - Diseno: tarjeta de saldo con el color de la cuenta (Yape morado, BCP azul, Plin turquesa, Interbank
+     verde, BBVA azul, Scotiabank rojo, Efectivo verde...), cuentas con su insignia, movimientos con color,
+     botones con color y, en la laptop, un panel "Este mes" con en que se fue la plata.
