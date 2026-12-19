@@ -180,5 +180,7 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
      reconoce "S/" aunque salga como "S]" o "SJ", ya no deforma montos como 1,250.00,
      toma bien fechas tipo "13 dic" sin ano y encuentra el numero de operacion aunque se borre su etiqueta.
    - Logo nuevo estilo app de banco: la caja dibuja una "C" blanca sobre azul y la moneda de S/ entra por el lado abierto.
+   - Colores de la app iguales al logo: azul marino y azul de banco (tema oscuro y claro); los botones + y enviar
+     son azules. El aviso "Deshacer" ya no sale angosto en el celular.
      NO desinstales CAJA para verlo: Chrome cambia el icono de la pantalla de inicio solo, en uno o dos
      dias. Dentro de la app (barra de arriba y pantalla del PIN) se ve apenas actualizas.

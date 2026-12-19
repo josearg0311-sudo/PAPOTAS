@@ -1044,6 +1044,49 @@ html.locked .app { visibility: hidden; }
   .chips:empty { display: none; }
 }
 @media (min-width: 960px) and (max-width: 1180px) { .tb-pl { display: none; } .tb-plus { padding: 0 10px; } .tb { padding: 7px 10px; } .bar .book-t .sync { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+
+/* ===== v33: colores del logo (azul de banco, blanco y dorado) ===== */
+:root {
+  --bg: #060c1a; --wall: #08101f; --surface: #0c1630; --raise: #122041; --raise-2: #1a2b52; --line: #1b2b4f; --line-2: #283d68;
+  --ink: #eef3ff; --muted: #a0b1d2; --faint: #6c7fa6;
+  --accent: #4f8aff; --accent-2: #1450f0; --accent-ink: #ffffff; --accent-soft: rgb(79 138 255 / .14); --gold: #f5c242;
+  --blue: #6fa2ff; --me: #163a94; --me-line: #2149ad; --me-ink: #ffffff; --meta-me: rgb(255 255 255 / .6);
+  --day-bg: rgb(18 32 65 / .92); --opt-bg: rgb(120 160 255 / .06); --tick: #9cc2ff; --bubble: var(--raise);
+  --c1: #4f8aff; --c2: #f5c242; --c3: #3fcf8e; --c4: #ff8f6b; --c5: #b39dff; --c6: #7fd3ff;
+}
+:root[data-theme="light"] {
+    --bg: #edf1f9; --wall: #eef2fa; --surface: #ffffff; --raise: #f3f6fc; --raise-2: #e5ebf7; --line: #dfe6f2; --line-2: #cad5e9;
+    --ink: #0b1630; --muted: #4f5f80; --faint: #8796b3;
+    --accent: #1450f0; --accent-2: #0a2fa8; --accent-ink: #ffffff; --accent-soft: rgb(20 80 240 / .09); --gold: #d99a00;
+    --blue: #1450f0; --me: #dbe6ff; --me-line: #c2d4ff; --me-ink: #0b1630; --meta-me: rgb(11 22 48 / .5);
+    --day-bg: rgb(255 255 255 / .94); --opt-bg: #f2f5fb; --tick: #1450f0; --bubble: #ffffff;
+    --c1: #1450f0; --c2: #d99a00; --c3: #0f9d58; --c4: #e8643c; --c5: #7a5cf0; --c6: #0aa2c0;
+    color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #edf1f9; --wall: #eef2fa; --surface: #ffffff; --raise: #f3f6fc; --raise-2: #e5ebf7; --line: #dfe6f2; --line-2: #cad5e9;
+    --ink: #0b1630; --muted: #4f5f80; --faint: #8796b3;
+    --accent: #1450f0; --accent-2: #0a2fa8; --accent-ink: #ffffff; --accent-soft: rgb(20 80 240 / .09); --gold: #d99a00;
+    --blue: #1450f0; --me: #dbe6ff; --me-line: #c2d4ff; --me-ink: #0b1630; --meta-me: rgb(11 22 48 / .5);
+    --day-bg: rgb(255 255 255 / .94); --opt-bg: #f2f5fb; --tick: #1450f0; --bubble: #ffffff;
+    --c1: #1450f0; --c2: #d99a00; --c3: #0f9d58; --c4: #e8643c; --c5: #7a5cf0; --c6: #0aa2c0;
+    color-scheme: light;
+  }
+}
+.tc.stale, .chip.install, .chip.filter { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.v-bal { border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
+#form .send, .tb-plus { background: linear-gradient(140deg, #6b9dff, #1450f0 60%, #0a2fa8); color: #fff; box-shadow: 0 6px 18px -6px rgb(20 80 240 / .75); }
+@media (min-width: 960px) { .tb-plus { box-shadow: 0 6px 18px -8px rgb(20 80 240 / .8); } }
+.msg.me { background: linear-gradient(160deg, color-mix(in srgb, var(--me) 86%, #4f8aff 14%), var(--me)); }
+.theme-opt i.t-auto { background: linear-gradient(135deg, #f3f6fc 50%, #0c1630 50%); }
+.theme-opt i.t-dark { background: #0c1630; }
+/* the money itself stays gold, like the coin in the logo */
+.book-t b { background: linear-gradient(90deg, var(--ink), color-mix(in srgb, var(--gold) 75%, var(--ink))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.toast { width: max-content; max-width: min(92vw, 520px); background: #13244a; color: #fff; border: 1px solid rgb(120 160 255 / .25); }
+:root[data-theme="light"] .toast { background: #0c1a3d; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .toast { background: #0c1a3d; } }
+.toast button { color: #8fb4ff; }
 </style>
 
 
@@ -1153,7 +1196,7 @@ html.locked .app { visibility: hidden; }
     const r = document.documentElement;
     if (tema === "claro") r.dataset.theme = "light"; else if (tema === "oscuro") r.dataset.theme = "dark"; else delete r.dataset.theme;
     const light = tema === "claro" || (tema === "auto" && matchMedia("(prefers-color-scheme: light)").matches);
-    const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = light ? "#ffffff" : "#14171b";
+    const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = light ? "#ffffff" : "#0c1630";
   }
   applyTema();
   try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", applyTema); } catch (e) {}
