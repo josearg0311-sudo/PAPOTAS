@@ -125,3 +125,18 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
      arriba) se leen como 135.50.
    - Si aun asi no lo encuentra, el cursor queda en "Monto" para que lo escribas al toque.
    - Siempre puedes cambiarlo antes de tocar "Registrar".
+
+13) VERSION 30: INICIO, MOVIMIENTOS, BOTON + Y PRESUPUESTO
+   - Abajo hay pestanas: INICIO, MOVIMIENTOS, + (Registrar), CHAT y MENU. En la laptop estan arriba.
+   - INICIO: tu saldo, botones rapidos (Voucher, Gasto, Ingreso, Transferir), el presupuesto del mes,
+     en que se fue la plata, los pagos fijos que tocan (con boton "Pagado") y los ultimos movimientos.
+     Abajo dice cuando se respaldo en la nube por ultima vez.
+   - MOVIMIENTOS: lista tipo banco agrupada por dia, con buscador y filtros por mes, cuenta, categoria y
+     tipo. Toca uno para ver su detalle y su voucher, editarlo, repetirlo o eliminarlo.
+   - Boton +: "Escanear voucher" abre la camara para tomarle foto a un voucher (impreso o en otra
+     pantalla). Tambien: subir captura o PDF, gasto, ingreso, transferir, foto al chat o escribir.
+   - PRESUPUESTO: en Inicio toca "Definir presupuesto" (o Menu > Presupuesto del mes). Cuenta los gastos
+     de todas tus cuentas del recuento. Te dice cuanto te queda por dia y te avisa al 80% y si te pasas.
+   - DESHACER: al registrar o eliminar algo aparece un aviso abajo con "Deshacer" por 5 segundos. Si
+     deshaces un eliminado vuelve igual, con su foto.
+   - Tus datos no cambian de formato: el presupuesto es un dato nuevo que solo se guarda si lo defines.
