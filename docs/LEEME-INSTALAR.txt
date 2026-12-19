@@ -62,7 +62,7 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
      Si no era un voucher, toca "No es un voucher: enviarla al chat como foto".
    - Para que CAJA aparezca en "Compartir" tiene que estar INSTALADA (Chrome -> menu -> Instalar app).
      Despues de actualizar, Android puede tardar unas horas en refrescar la lista de "Compartir".
-   - Para saber que tienes la version nueva: Menu (las tres rayas) -> abajo dice "CAJA - version 28".
+   - Para saber que tienes la version nueva: Menu (las tres rayas) -> abajo dice "CAJA - version 29".
    - En la revision, "Ver lo que leyo" muestra el texto que el lector saco de la imagen.
    - Clip junto a la caja de texto: elige una o varias fotos (hasta 10), escribe un comentario y "Enviar".
      Quedan como mensaje en el chat (album), SIN tocar tus saldos.
@@ -116,3 +116,12 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
    - Diseno: tarjeta de saldo con el color de la cuenta (Yape morado, BCP azul, Plin turquesa, Interbank
      verde, BBVA azul, Scotiabank rojo, Efectivo verde...), cuentas con su insignia, movimientos con color,
      botones con color y, en la laptop, un panel "Este mes" con en que se fue la plata.
+
+12) VERSION 29: EL MONTO SE PONE SOLO
+   - Si el texto no deja claro el monto, CAJA toma el NUMERO MAS GRANDE del voucher (en Yape, Plin y los
+     bancos el monto siempre es lo mas grande de la pantalla).
+   - Si el "S/" sale chiquito y pegado al numero (ej. Plin "S/20"), CAJA lo separa midiendo los pixeles y
+     lee solo los digitos: antes podia salir "740", ahora sale 20.00. Los centimos chiquitos (135 con 50
+     arriba) se leen como 135.50.
+   - Si aun asi no lo encuentra, el cursor queda en "Monto" para que lo escribas al toque.
+   - Siempre puedes cambiarlo antes de tocar "Registrar".
