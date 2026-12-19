@@ -144,6 +144,7 @@ def main():
     fx = {'sello': sello, 'salto': salto, 'serie': g.get('serie', ''), 'color': g.get('color', '#FFC93C'), 'shake': shakes, 'fin': round(fin, 3)}
     if neutra:
         del fx['sello'], fx['salto']; fx['neutra'] = True
+        if g.get('logo'): fx['logo'] = os.path.join(RAIZ, g['logo'])
         fx['fin1'], _, fx['fin2'] = g.get('cierre', '¿CÓMO SIGUE? | PARTE 2').partition('|'); fx['fin1'] = fx['fin1'].strip(); fx['fin2'] = fx['fin2'].strip()
     if g.get('lugar'):
         l1, _, l2 = g['lugar'].partition('|'); fx['lugar'] = {'t': round(salto + .65, 3), 'l1': l1.strip(), 'l2': l2.strip()}

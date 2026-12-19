@@ -127,11 +127,12 @@ function fin(t) { const f = TL.fx.fin; if (!f || t < f) return; if (TL.fx.neutra
 // Cierre neutro (canal de películas): sin logo ni frases del otro canal
 function finNeutro(t, f) { const C = TL.fx.color; const k = ease(prog(t, f, f + .35));
   X.save(); X.globalAlpha = k * .82; X.fillStyle = INK; X.fillRect(0, 0, W, H); X.restore(); if (k < .05) return;
-  const a = back(prog(t, f + .1, f + .5)); X.save(); X.translate(W / 2, 820); X.scale(a, a); X.textAlign = 'center'; X.textBaseline = 'middle';
+  const l = back(prog(t, f, f + .4)); X.save(); X.translate(W / 2, 560); X.scale(l, l); X.drawImage(LOGO, -260, -260, 520, 520); X.restore();
+  const a = back(prog(t, f + .1, f + .5)); X.save(); X.translate(W / 2, 960); X.scale(a, a); X.textAlign = 'center'; X.textBaseline = 'middle';
   X.font = '900 96px Mont'; X.fillStyle = CREAM; X.fillText(TL.fx.fin1, 0, 0); X.restore();
-  const b = back(prog(t, f + .4, f + .8)); X.save(); X.translate(W / 2, 1010); X.rotate(-.03); X.scale(b, b); X.font = '900 150px Mont'; X.textAlign = 'center'; X.textBaseline = 'middle';
-  const w = X.measureText(TL.fx.fin2).width + 90; X.fillStyle = C; X.fillRect(-w / 2, -95, w, 190); X.fillStyle = INK; X.fillText(TL.fx.fin2, 0, 8); X.restore();
-  const c = back(prog(t, f + .9, f + 1.3)); X.save(); X.translate(W / 2, 1300); X.scale(c, c); X.strokeStyle = CREAM; X.lineWidth = 8; X.beginPath(); X.roundRect(-240, -58, 480, 116, 58); X.stroke();
+  const b = back(prog(t, f + .4, f + .8)); X.save(); X.translate(W / 2, 1140); X.rotate(-.03); X.scale(b, b); X.font = '900 150px Mont'; X.textAlign = 'center'; X.textBaseline = 'middle';
+  const w = X.measureText(TL.fx.fin2).width + 90; X.fillStyle = C; X.fillRect(-w / 2, -95, w, 190); X.fillStyle = CREAM; X.fillText(TL.fx.fin2, 0, 8); X.restore();
+  const c = back(prog(t, f + .9, f + 1.3)); X.save(); X.translate(W / 2, 1400); X.scale(c, c); X.strokeStyle = CREAM; X.lineWidth = 8; X.beginPath(); X.roundRect(-240, -58, 480, 116, 58); X.stroke();
   X.fillStyle = CREAM; X.font = '900 52px Mont'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('SÍGUEME', 0, 4); X.restore(); }
 function barra(t) { const p = t / TL.dur; X.fillStyle = 'rgba(243,233,210,.2)'; X.fillRect(26, H - 40, W - 52, 10); X.fillStyle = TL.fx.neutra ? TL.fx.color : GOLD; X.fillRect(26, H - 40, (W - 52) * p, 10); }
 // STOP-MOTION: la imagen avanza "a pasos" (12 por segundo) con un leve temblor de cámara hecho a mano;
@@ -156,7 +157,7 @@ function frame(t) { X.fillStyle = INK; X.fillRect(0, 0, W, H); const tq = paso(t
   p.on('pageerror', e => { console.error('ERROR en página:', e.message); process.exit(1); });
   // las imágenes se envían por tandas: con muchos clips animados, enviarlas todas juntas supera el límite del navegador
   const lista = [...new Set(TL.scenes.flatMap(s => [s.img, ...(s.det || []), ...(s.frames || []), s.fondo, s.pj]).filter(Boolean))];
-  await p.evaluate(([tl, im, lg]) => init(tl, im, lg), [TL, {}, b64(path.join(RAIZ, 'logo.png'), 'image/png')]);
+  await p.evaluate(([tl, im, lg]) => init(tl, im, lg), [TL, {}, b64(TL.fx.logo || path.join(RAIZ, 'logo.png'), 'image/png')]);
   for (let i = 0; i < lista.length; i += 60) {
     const tanda = Object.fromEntries(lista.slice(i, i + 60).map(f => [f, b64(path.join(DIR, f), f.endsWith('.png') ? 'image/png' : 'image/jpeg')]));
     await p.evaluate(im => addImgs(im), tanda);

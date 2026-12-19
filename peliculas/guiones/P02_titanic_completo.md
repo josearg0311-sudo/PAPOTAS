@@ -3,7 +3,8 @@ id: P02
 estilo: vivo
 formato: short ~40 s, historia completa, ritmo rápido y con humor
 marca: neutra
-color: #FF5A4E
+color: #E8201A
+logo: marca/Spoilerazo - logo redondo.png
 cierre: ¿TÚ LO TIRABAS? | COMENTA
 velocidad_voz: 1.12
 
