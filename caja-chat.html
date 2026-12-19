@@ -1014,6 +1014,36 @@ html.locked .app { visibility: hidden; }
 .lk-help p { margin: 0; } .lk-help input { border: 1px solid var(--line-2); background: var(--raise); color: var(--ink); border-radius: 12px; padding: 10px 12px; font: 15px var(--font); }
 .lk-help button { border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 12px; padding: 10px; font: 700 14px var(--font); cursor: pointer; }
 
+
+/* ---------- v32: el chat primero, sin huecos ---------- */
+.h-cols, .h-col { display: grid; gap: inherit; align-content: start; min-width: 0; }
+.h-cols { gap: 12px; } .h-col { gap: 12px; }
+@media (max-width: 959px) {
+  .app[data-vista="chat"] .summary.collapsed { padding: 6px 10px; gap: 0; cursor: pointer; }
+  .app[data-vista="chat"] .summary.collapsed .cards { display: none; }
+  .app[data-vista="chat"] .summary.collapsed .sum-main { padding: 8px 8px 8px 14px; border-radius: 14px; box-shadow: none; }
+  .app[data-vista="chat"] .summary.collapsed .sum-main .big { font-size: 19px; }
+  .app[data-vista="chat"] .summary.collapsed .eyebrow { font-size: 12.5px; }
+  .app[data-vista="chat"] .summary.collapsed .collapse-btn { width: 32px; height: 32px; }
+  .tabbar { padding-top: 4px; padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)); }
+  .tb { padding: 4px 0 2px; font-size: 10.5px; }
+  .tb .tb-i svg { width: 22px; height: 22px; }
+  .tb[aria-current="page"]::before { top: -5px; }
+  .tb-plus { width: 48px; height: 48px; margin-top: -16px; border-radius: 16px; }
+  .tb-plus svg { width: 25px; height: 25px; }
+  .chat { padding-bottom: 8px; }
+  .home { gap: 10px; padding-top: 10px; }
+}
+@media (min-width: 960px) {
+  .app { grid-template-rows: auto 1fr auto auto; grid-template-areas: "bar bar" "side main" "side chips" "side form"; }
+  .tabbar { grid-area: bar; justify-self: center; align-self: center; z-index: 5; padding: 0; border: 0; gap: 2px; background: transparent; }
+  .tb { padding: 7px 13px; }
+  .tb-plus { margin-left: 10px; height: 36px; }
+  .home { grid-template-columns: minmax(0, 1fr); }
+  .h-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .chips:empty { display: none; }
+}
+@media (min-width: 960px) and (max-width: 1180px) { .tb-pl { display: none; } .tb-plus { padding: 0 10px; } .tb { padding: 7px 10px; } .bar .book-t .sync { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 </style>
 
 
@@ -1049,10 +1079,10 @@ html.locked .app { visibility: hidden; }
   </section>
 
   <nav class="tabbar" id="tabbar" aria-label="Secciones">
-    <button type="button" class="tb" data-vista="inicio"><span class="tb-i" data-ico="home"></span><span>Inicio</span></button>
-    <button type="button" class="tb" data-vista="movs"><span class="tb-i" data-ico="list"></span><span>Movimientos</span></button>
-    <button type="button" class="tb-plus" id="tbPlus" aria-label="Registrar"><span class="tb-i" data-ico="plus"></span><span class="tb-pl">Registrar</span></button>
     <button type="button" class="tb" data-vista="chat"><span class="tb-i" data-ico="chat"></span><span>Chat</span><i class="tb-dot" id="tbDot" hidden></i></button>
+    <button type="button" class="tb" data-vista="inicio"><span class="tb-i" data-ico="home"></span><span>Inicio</span></button>
+    <button type="button" class="tb-plus" id="tbPlus" aria-label="Registrar"><span class="tb-i" data-ico="plus"></span><span class="tb-pl">Registrar</span></button>
+    <button type="button" class="tb" data-vista="movs"><span class="tb-i" data-ico="list"></span><span>Movimientos</span></button>
     <button type="button" class="tb tb-more" data-action="mas"><span class="tb-i" data-ico="menu"></span><span>Menú</span></button>
   </nav>
   <section class="home" id="home" aria-label="Inicio" hidden></section>
@@ -1114,8 +1144,7 @@ html.locked .app { visibility: hidden; }
   let store = null;
   let pendingReset = false, pendingDelete = null, pendingText = null, pendingDebt = null;
   let sel = "all";
-  let vista = "inicio";   // v30: pestaña abierta (inicio, movs, chat)
-  try { vista = localStorage.getItem("caja-vista") || "inicio"; } catch (e) {}
+  let vista = "chat";   // v32: CAJA siempre abre en el chat (pestañas: chat, inicio, movs)
   try { sel = localStorage.getItem("caja-sel") || "all"; } catch (e) {}
 
   const $ = (id) => document.getElementById(id);
@@ -3500,7 +3529,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         tc: "Dólar a soles", sincronizar: "Celular y laptop con los mismos datos", respaldo: "Copia de seguridad en archivo", instalar: "Tenerla como app", apariencia: "Claro, oscuro o automático", ayuda: "Qué puedo escribir" };
       const G = [["Registrar", ["gasto", "ingreso", "transferir", "voucher", "fotos", "fijos", "deshacer"]], ["Consultar", ["estadisticas", "buscar", "reportes"]], ["Organizar", ["cuentas", "presupuesto", "deudas", "metas", "topes", "recuentos"]], ["Ajustes", ["apariencia", "pin", "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
       body.innerHTML = G.map(([g, ks]) => `<div class="m-group"><h4>${g}</h4>${ks.filter((k) => k !== "instalar" || !standalone()).map((k) =>
-        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 31.1</p>`;
+        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 32</p>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
       body.innerHTML = libros.map((l) => {
@@ -3938,7 +3967,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (flow) { add(svgI("x") + "Cancelar", { cancel: "1" }, "cancel"); return commit(); }
     if (window.__cajaInstall && window.__cajaInstall()) add(svgI("down", 2) + "Instalar app", { install: "1" }, "install");
     if (filterCat) add(`${catEmoji(filterCat)} Solo ${esc(filterCat.toLowerCase())} · ver todo ✕`, { clearfilter: "1" }, "filter");
-    const list = cuentas.length ? ["gasto", "ingreso", "voucher", "transferir", "estadisticas", "fijos"] : ["nuevacuenta", "recuentos", "ayuda"];
+    const list = cuentas.length ? [] : ["nuevacuenta", "recuentos", "ayuda"];
     const SHORT = { gasto: "Gasto", ingreso: "Ingreso", voucher: "Voucher", transferir: "Transferir", estadisticas: "Estadísticas", fijos: "Pagos fijos", nuevacuenta: "Crear cuenta", recuentos: "Recuentos", ayuda: "Ayuda" };
     list.forEach((k) => add(svgI(k) + `<span>${esc(SHORT[k] || ACTIONS[k])}</span>`, { action: k }, k));
     commit();
@@ -4395,7 +4424,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   document.querySelector(".send").innerHTML = svgI("send", 2.4);
   $("collapse").innerHTML = svgI("up", 2); $("bookPill").insertAdjacentHTML("beforeend", svgI("down", 2.2));
   let privacy = false;
-  try { privacy = localStorage.getItem("caja-priv") === "1"; collapsed = localStorage.getItem("caja-col") === "1"; } catch (e) {}
+  collapsed = true; try { privacy = localStorage.getItem("caja-priv") === "1"; collapsed = localStorage.getItem("caja-col2") !== "0"; } catch (e) {}
   function applyPrefs() {
     $("app").classList.toggle("privacy", privacy);
     $("eye").innerHTML = svgI(privacy ? "eyeoff" : "eye"); $("eye").classList.toggle("on", privacy);
@@ -4423,7 +4452,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   (function waitShare() { if (!store) return setTimeout(waitShare, 300); if (/[?&]share=/.test(location.search)) { try { history.replaceState(null, "", location.pathname); } catch (e) {} } takeShared(); })();
   if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data === "caja-share") takeShared(); });
   $("eye").addEventListener("click", () => { privacy = !privacy; try { localStorage.setItem("caja-priv", privacy ? "1" : "0"); } catch (e) {} applyPrefs(); });
-  $("collapse").addEventListener("click", () => { collapsed = !collapsed; try { localStorage.setItem("caja-col", collapsed ? "1" : "0"); } catch (e) {} applyPrefs(); });
+  $("collapse").addEventListener("click", (e) => { e.stopPropagation(); collapsed = !collapsed; try { localStorage.setItem("caja-col2", collapsed ? "1" : "0"); } catch (er) {} applyPrefs(); });
+  // compact balance in the chat: tap it to open the full card
+  $("summary").addEventListener("click", (e) => { if (!$("summary").classList.contains("collapsed") || flow || e.target.closest("button, .tc")) return; collapsed = false; try { localStorage.setItem("caja-col2", "0"); } catch (er) {} buzz(6); applyPrefs(); });
   $("plus").addEventListener("click", () => ($("sheet").hidden ? openSheet("acciones") : closeSheet()));
   $("bookPill").addEventListener("click", () => openSheet("libros"));
   $("sync").addEventListener("click", (e) => { e.stopPropagation(); syncSheet(); });
@@ -4909,9 +4940,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   document.querySelectorAll("[data-ico]").forEach((el) => { el.innerHTML = svgI(el.dataset.ico, el.dataset.ico === "plus" ? 2.6 : 2); });
   const VISTAS = ["inicio", "movs", "chat"];
   function setVista(v, quiet) {
-    if (!VISTAS.includes(v)) v = "inicio";
+    if (!VISTAS.includes(v)) v = "chat";
     const was = vista; vista = v;
-    try { localStorage.setItem("caja-vista", v); } catch (e) {}
     $("app").dataset.vista = v;
     $("home").hidden = v !== "inicio"; $("movsView").hidden = v !== "movs";
     document.querySelectorAll(".tb[data-vista]").forEach((b) => { if (b.dataset.vista === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
@@ -5008,7 +5038,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     }).join("")}</div>` : "";
     const rec = movs.slice().sort((a, b) => b.ts - a.ts).slice(0, 6);
     const ult = `<div class="h-card${fij ? "" : ""}"><div class="h-head"><h3>Últimos movimientos</h3><button class="h-link" type="button" data-vista="movs">Ver todos</button></div>${rec.length ? `<div class="mv-g">${rec.map(mvRow).join("")}</div>` : `<p class="h-sub">Aún no registras nada. Toca <b>+</b> para empezar.</p>`}</div>`;
-    el.innerHTML = avisosHtml() + quick + bud + deudasCard() + mes + (fij || "") + ult + syncLine();
+    el.innerHTML = avisosHtml() + `<div class="h-cols"><div class="h-col">${bud + mes + (fij || "")}</div><div class="h-col">${deudasCard() + ult}</div></div>` + syncLine();
   }
   // ---- Movimientos ----
   const mvF = { q: "", mes: "", cta: "", cat: "", tipo: "" };

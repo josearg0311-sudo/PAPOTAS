@@ -162,3 +162,12 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
    - Si CAJA se bloquea mientras revisas un voucher, la revision queda abierta detras del PIN.
    - Probado: deudas y presupuesto se sincronizan entre celular y laptop; si anotas en los dos a la vez,
      se juntan sin perder ninguna. Modo claro y oscuro revisados en celular y laptop.
+
+16) VERSION 32: EL CHAT PRIMERO, SIN HUECOS
+   - CAJA siempre abre en el CHAT, y el Chat es la primera pestana (Chat, Inicio, +, Movimientos, Menu).
+   - En el chat del celular el saldo va en una sola linea; tocala para ver la tarjeta completa
+     (con la flecha la vuelves a achicar). Asi el chat tiene casi toda la pantalla.
+   - Se quito la fila de atajos encima del cuadro de texto y los botones rapidos de Inicio: todo eso
+     esta en el boton +.
+   - En la laptop las pestanas estan en la barra de arriba (una fila menos) e Inicio usa dos columnas
+     parejas, sin espacios vacios.
