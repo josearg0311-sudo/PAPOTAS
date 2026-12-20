@@ -1,0 +1,78 @@
+{
+"id": "P55",
+"slug": "hachiko",
+"titulo": "Hachiko en 45 segundos 🐕🚉",
+"cierre": "¿LLORASTE? | COMENTA",
+"publicar": "2027-01-14 20:00",
+"narracion": "[excited] Hachiko en cuarenta y cinco segundos. Spoiler: lo espera diez años.\n[excited] ¡Esto es Spoilerazo!\n[curious] Un profesor encuentra en la estación de tren un cachorrito perdido.\n[happy] Su esposa no lo quiere, pero el perrito se gana a toda la familia.\n[happy] Cada mañana, el perro acompaña al profesor a la estación... y cada tarde lo espera para regresar juntos.\n[sad] Un día, el profesor sufre un ataque en plena clase... y ya nunca regresa.\n[sad] Pero el perro sigue yendo a la estación todos los días, a la misma hora, a esperarlo.\n[sad] Pasan los años, la nieve, la lluvia. La familia se muda... y él se escapa para volver a la estación.\n[happy] La gente del pueblo lo cuida y lo alimenta.\n[sad] Ya viejito, muere ahí... soñando que por fin su dueño llega por él.\n[curious] ¿Sabías que es una historia real? Te leo.",
+"fondos": {
+"A": "a small town train station platform",
+"B": "a cozy small wooden house garden",
+"C": "a university classroom",
+"D": "a small town train station platform covered in snow"
+},
+"escenas": [
+{
+"desde": "Hachiko",
+"fondo": "A",
+"pj": "a loyal fluffy cream colored akita dog sitting and waiting, hopeful eyes",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un profesor",
+"fondo": "A",
+"pj": "a kind middle aged professor with glasses holding a tiny cream puppy, amazed",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Su esposa",
+"fondo": "B",
+"pj": "a grumpy wife with crossed arms, then smiling at a cute cream puppy",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Cada mañana",
+"completa": "a kind professor with glasses walking happily with a fluffy cream akita dog to a small town train station, morning light",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Un día",
+"fondo": "C",
+"pj": "a kind professor with glasses holding his chest, falling, students shocked",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Pero el perro",
+"fondo": "A",
+"pj": "a fluffy cream akita dog sitting alone waiting, looking at the train",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pasan los años",
+"fondo": "D",
+"pj": "an older fluffy cream akita dog sitting in the snow waiting, snowflakes",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "La gente",
+"fondo": "A",
+"pj": "kind townspeople feeding and petting a fluffy cream akita dog",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Ya viejito",
+"fondo": "D",
+"pj": "an old cream akita dog sleeping peacefully, a ghostly kind professor reaching for him",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

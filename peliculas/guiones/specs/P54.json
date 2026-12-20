@@ -1,0 +1,78 @@
+{
+"id": "P54",
+"slug": "top_gun",
+"titulo": "Top Gun en 45 segundos ✈️😎",
+"cierre": "¿TE GUSTARÍA VOLAR? | COMENTA",
+"publicar": "2027-01-14 14:00",
+"narracion": "[excited] Top Gun en cuarenta y cinco segundos. Spoiler: su mejor amigo muere, pero él gana.\n[excited] ¡Esto es Spoilerazo!\n[playful] Un piloto de caza muy arrogante y su copiloto, su mejor amigo, entran a la escuela de los mejores pilotos de la Marina.\n[playful] Ahí todos compiten por ser el número uno, y él rompe todas las reglas volando.\n[happy] Se enamora de su instructora, y su rival lo odia por imprudente.\n[sad] En un ejercicio, su avión pierde el control y su amigo sale disparado... y muere.\n[sad] Destrozado, piensa en dejarlo todo.\n[curious] Pero recuerda que su papá también era piloto, y decide volver a volar.\n[shouting] En una misión real, aparecen aviones enemigos, y él salva a su rival.\n[happy] Al final, el rival lo abraza: puedes ser mi compañero cuando quieras.\n[curious] ¿Tú te subirías a un caza? Te leo.",
+"fondos": {
+"A": "a navy aircraft carrier deck at sunset, no logos",
+"B": "a pilot classroom with a big chalkboard",
+"C": "a sky full of clouds seen from above",
+"D": "a beach volleyball court at sunset"
+},
+"escenas": [
+{
+"desde": "Top Gun",
+"fondo": "A",
+"pj": "a cocky young pilot with aviator sunglasses in an olive flight suit with a helmet, smirking, original design",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un piloto",
+"fondo": "A",
+"pj": "a cocky pilot with sunglasses and a funny mustached copilot friend high fiving in flight suits",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Ahí todos",
+"completa": "grey fighter jets doing crazy fast stunts in the sky above clouds, no logos",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Se enamora",
+"fondo": "B",
+"pj": "a cocky pilot with sunglasses blushing at a pretty blonde instructor, a rival pilot frowning",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "En un ejercicio",
+"fondo": "C",
+"pj": "two pilots ejecting from a spinning jet with parachutes, scared faces",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Destrozado",
+"fondo": "A",
+"pj": "a sad young pilot sitting alone holding a dog tag, tears",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero recuerda",
+"fondo": "B",
+"pj": "a young pilot looking at an old photo of a pilot, determined face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "En una misión",
+"fondo": "C",
+"pj": "a determined pilot in a cockpit giving thumbs up, jets flying",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Al final",
+"fondo": "A",
+"pj": "two rival pilots hugging on a carrier deck, crew cheering",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

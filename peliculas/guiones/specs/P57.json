@@ -1,0 +1,79 @@
+{
+"id": "P57",
+"slug": "marley_y_yo",
+"titulo": "Marley y yo en 45 segundos 🐶💛",
+"cierre": "¿TU PERRO ES ASÍ? | COMENTA",
+"publicar": "2027-01-15 20:00",
+"narracion": "[excited] Marley y yo en cuarenta y cinco segundos. Spoiler: Marley muere de viejito, y todos lloramos.\n[excited] ¡Esto es Spoilerazo!\n[happy] Unos recién casados adoptan un cachorrito labrador para practicar antes de tener bebés.\n[sarcastic] Pero Marley es el peor perro del mundo: se come los muebles, el sillón y hasta un collar de oro.\n[playful] Lo corren de la escuela de entrenamiento, y le tiene pánico a las tormentas.\n[curious] El papá, que es periodista, empieza a escribir una columna sobre sus desastres... ¡y se vuelve un éxito!\n[happy] Llegan los hijos, se mudan, y Marley crece con ellos.\n[sad] Pasan los años, y Marley ya está viejito, cansado y enfermo.\n[sad] Una noche, en el veterinario, el papá lo abraza y le dice que es el mejor perro del mundo.\n[sad] Lo despiden en el jardín, bajo un árbol, toda la familia junta.\n[curious] ¿Tu perro es así de travieso? Te leo.",
+"fondos": {
+"A": "a sunny florida house backyard with palm trees",
+"B": "a messy living room with destroyed sofa cushions",
+"C": "a dog training class in a park",
+"D": "a calm veterinary clinic room at night",
+"E": "a peaceful garden with a big tree at sunset"
+},
+"escenas": [
+{
+"desde": "Marley y yo",
+"fondo": "A",
+"pj": "a goofy yellow labrador dog with his tongue out, running happily",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Unos recién",
+"fondo": "A",
+"pj": "a happy young couple holding a cute yellow labrador puppy",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero Marley",
+"fondo": "B",
+"pj": "a goofy yellow labrador chewing a sofa cushion, feathers flying, guilty face",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Lo corren",
+"fondo": "C",
+"pj": "a strict dog trainer lady pointing angrily at a goofy yellow labrador jumping on her",
+"mov": "in_fast",
+"efecto": "nervio"
+},
+{
+"desde": "El papá",
+"fondo": "B",
+"pj": "a dad typing happily on a typewriter, a yellow labrador on his lap",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Llegan los",
+"fondo": "A",
+"pj": "a happy family with three little kids playing with a yellow labrador",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pasan los",
+"fondo": "A",
+"pj": "an old tired yellow labrador with a grey muzzle lying down",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Una noche",
+"fondo": "D",
+"pj": "a dad hugging an old yellow labrador, tears in his eyes",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Lo despiden",
+"completa": "a family of a mom, dad and three kids standing sadly together under a big tree in a garden at sunset, a small stone, flowers",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

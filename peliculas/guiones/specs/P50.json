@@ -1,0 +1,78 @@
+{
+"id": "P50",
+"slug": "rapido_y_furioso",
+"titulo": "Rápido y furioso en 45 segundos 🏎️💨",
+"cierre": "¿EL MEJOR CARRO DEL CINE? | COMENTA",
+"publicar": "2027-01-12 14:00",
+"narracion": "[excited] Rápido y furioso en cuarenta y cinco segundos. Spoiler: el policía deja escapar al ladrón.\n[excited] ¡Esto es Spoilerazo!\n[curious] Alguien está robando camiones en plena carretera desde carros tuneados.\n[tense] Así que la policía mete a un agente encubierto al mundo de las carreras callejeras de Los Ángeles.\n[playful] Ahí conoce al rey de las carreras, un musculoso que solo cree en la familia... y se enamora de su hermana.\n[surprised] Pero descubre que el rey de las carreras es justo el ladrón de los camiones.\n[shouting] En el último robo todo sale mal. ¡El policía tiene que revelar quién es!\n[tense] Al final, el ladrón y el policía hacen una carrera de un cuarto de milla... y un tren casi los aplasta.\n[sad] El ladrón choca, herido, y llegan las patrullas.\n[happy] Pero el policía le da las llaves de su carro... y lo deja escapar.\n[curious] ¿Tú lo habrías dejado ir? Te leo.",
+"fondos": {
+"A": "a desert highway at night",
+"B": "a street race at night with neon lights and crowd, no logos",
+"C": "a garage workshop with tools and a barbecue",
+"D": "a railroad crossing on a sunny road"
+},
+"escenas": [
+{
+"desde": "Rápido y furioso",
+"fondo": "B",
+"pj": "a muscular bald street racer leaning on a red muscle car, cool face",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Alguien está",
+"completa": "three black tuned sports cars surrounding a big truck on a desert highway at night, sparks, no logos",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Así que",
+"fondo": "B",
+"pj": "a young blond undercover cop with a blue shirt next to an orange tuned car, smiling",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Ahí conoce",
+"fondo": "C",
+"pj": "a muscular bald man with a cross necklace and a pretty girl at a barbecue, a blond guy in love",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero descubre",
+"fondo": "A",
+"pj": "a shocked young blond cop looking at a muscular bald man in a black mask",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "En el último",
+"fondo": "A",
+"pj": "a young blond cop showing a police badge, shouting, a truck behind",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Al final",
+"fondo": "D",
+"pj": "two cars racing side by side, a train passing behind them, drivers screaming",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "El ladrón",
+"fondo": "D",
+"pj": "a hurt muscular bald man sitting next to a crashed red car, sad face",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Pero el policía",
+"fondo": "D",
+"pj": "a young blond cop handing car keys to a muscular bald man, both smiling",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

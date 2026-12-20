@@ -1,0 +1,85 @@
+{
+"id": "P53",
+"slug": "hitch",
+"titulo": "Hitch en 45 segundos 💘😅",
+"cierre": "¿CONSEJO DE AMOR? | COMENTA",
+"publicar": "2027-01-13 20:00",
+"narracion": "[excited] Hitch en cuarenta y cinco segundos. Spoiler: el experto en amor termina enamorado.\n[excited] ¡Esto es Spoilerazo!\n[playful] Un tipo cobra por enseñar a los hombres a conquistar a la mujer de sus sueños.\n[curious] Su nuevo cliente es un contador torpísimo, enamorado de una millonaria famosa.\n[happy] Le enseña a bailar, a besar... y... ¡funciona!\n[playful] Mientras, el experto intenta conquistar a una periodista de chismes... y todo le sale fatal.\n[surprised] En una cita come mariscos, y se le hincha toda la cara por alergia.\n[tense] Pero la periodista descubre a qué se dedica, y lo publica. Todos creen que es un estafador.\n[sad] La millonaria deja al contador, y la periodista lo deja a él.\n[shouting] El contador le demuestra a su amada que la quiere de verdad... ¡y ella regresa!\n[happy] Y el experto corre tras la periodista, y por fin la conquista.\n[curious] ¿Cuál es tu mejor consejo de amor? Te leo.",
+"fondos": {
+"A": "a fancy new york street at night with lights",
+"B": "a stylish modern apartment",
+"C": "a fancy restaurant",
+"D": "a busy newspaper office"
+},
+"escenas": [
+{
+"desde": "Hitch",
+"fondo": "A",
+"pj": "a charming smooth man in a slick suit winking with a red rose, original design",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un tipo",
+"fondo": "B",
+"pj": "a charming man in a suit teaching a shy guy with a notebook, confident pose",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Su nuevo",
+"fondo": "A",
+"pj": "a clumsy chubby accountant with glasses tripping, drooling at an elegant rich lady",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Le enseña",
+"fondo": "B",
+"pj": "a charming man and a clumsy chubby accountant with glasses doing funny dance moves",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Mientras",
+"fondo": "C",
+"pj": "an elegant woman journalist laughing at a nervous charming man in a suit",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "En una cita",
+"fondo": "C",
+"pj": "a charming man in a suit with a hugely swollen allergic face and lips, shocked",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Pero la periodista",
+"fondo": "D",
+"pj": "an angry woman journalist typing fast on a computer, newspapers flying",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "La millonaria",
+"fondo": "A",
+"pj": "a sad clumsy accountant with glasses and a sad charming man sitting on a bench in the rain",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "El contador",
+"fondo": "A",
+"pj": "a clumsy chubby accountant with glasses kissing an elegant rich lady, hearts around",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y el experto",
+"completa": "a charming man in a suit hugging an elegant woman journalist on a busy new york street at night, city lights, hearts",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

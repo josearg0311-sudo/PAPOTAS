@@ -1,0 +1,86 @@
+{
+"id": "P58",
+"slug": "gladiador",
+"titulo": "Gladiador en 45 segundos ⚔️🏛️",
+"cierre": "¿EL MEJOR FINAL? | COMENTA",
+"publicar": "2027-01-16 14:00",
+"narracion": "[excited] Gladiador en cuarenta y cinco segundos. Spoiler: mata al emperador... y muere en la arena.\n[excited] ¡Esto es Spoilerazo!\n[curious] Un general romano gana todas las batallas, y el viejo emperador quiere dejarle el poder a él.\n[angry] Pero el hijo del emperador, celoso, mata a su propio papá y se queda con el trono.\n[sad] Manda matar al general y a su familia. Él escapa... pero llega tarde a su casa.\n[sad] Lo capturan y lo venden como esclavo para pelear como gladiador.\n[shouting] Gana pelea tras pelea, hasta llegar al Coliseo de Roma.\n[surprised] Ahí se quita el casco: soy el general... y tendré mi venganza.\n[tense] El emperador, cobarde, lo apuñala antes de pelear con él en la arena.\n[shouting] Pero aun herido, el general le gana... ¡y lo derrota frente a todo Roma!\n[sad] Después cae, y se reúne con su familia en el más allá.\n[curious] ¿Mejor final de película? Te leo.",
+"fondos": {
+"A": "an ancient roman battlefield in a misty forest",
+"B": "an ancient roman military tent with candles",
+"C": "a burning countryside farmhouse with wheat fields",
+"D": "a huge ancient roman colosseum arena with sand and crowd",
+"E": "a golden wheat field at sunset"
+},
+"escenas": [
+{
+"desde": "Gladiador",
+"fondo": "D",
+"pj": "a tough roman gladiator with short hair and armor holding a sword, determined, original design",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un general",
+"fondo": "A",
+"pj": "a brave roman general in armor raising a sword, soldiers cheering",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Pero el hijo",
+"fondo": "B",
+"pj": "a jealous young roman prince in a fancy toga with an evil grin, crown of leaves",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Manda matar",
+"fondo": "C",
+"pj": "a sad roman general in armor kneeling in front of a burning house, crying",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Lo capturan",
+"fondo": "D",
+"pj": "a sad roman man in chains being sold, merchants pointing",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Gana pelea",
+"completa": "a tough roman gladiator fighting other gladiators in a huge ancient colosseum arena, crowd cheering",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Ahí se quita",
+"fondo": "D",
+"pj": "a tough gladiator holding his helmet, glaring at a shocked young emperor in a toga",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "El emperador",
+"fondo": "D",
+"pj": "a sneaky young emperor in a toga hiding a dagger, evil face",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Pero aun",
+"fondo": "D",
+"pj": "a wounded tough gladiator standing victorious with a sword, crowd amazed",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Después cae",
+"fondo": "E",
+"pj": "a gladiator walking peacefully through a golden wheat field, touching the wheat",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

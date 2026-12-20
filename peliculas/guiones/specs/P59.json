@@ -1,0 +1,85 @@
+{
+"id": "P59",
+"slug": "nosotros_los_nobles",
+"titulo": "Nosotros los Nobles en 45 segundos 💸🌮",
+"cierre": "¿TU PAPÁ HARÍA ESTO? | COMENTA",
+"publicar": "2027-01-16 20:00",
+"narracion": "[excited] Nosotros los Nobles en cuarenta y cinco segundos. Spoiler: todo era mentira para enseñarles a trabajar.\n[excited] ¡Esto es Spoilerazo!\n[sarcastic] Un millonario tiene tres hijos mimados: un flojo, una fiestera y un soñador.\n[angry] Harto, finge que lo investigan y que perdieron todo su dinero.\n[playful] Se esconden en una casa vieja y abandonada... y por primera vez, los hijos tienen que trabajar.\n[playful] Uno de chofer de micro, otra de mesera, y el más chico de empleado en un banco.\n[sad] Al principio todo les sale terrible y lloran de frustración.\n[happy] Pero poco a poco aprenden el valor del esfuerzo y se vuelven más unidos.\n[surprised] Hasta que descubren que su papá les mintió todo el tiempo.\n[angry] Furiosos, se van... pero al final entienden que lo hizo por ellos.\n[happy] Y deciden seguir trabajando, como una familia de verdad.\n[curious] ¿Tu papá haría algo así? Te leo.",
+"fondos": {
+"A": "a luxury mexican mansion living room",
+"B": "an old abandoned dusty house with cobwebs",
+"C": "a busy mexico city street with a green microbus",
+"D": "a cozy mexican taco restaurant"
+},
+"escenas": [
+{
+"desde": "Nosotros",
+"fondo": "A",
+"pj": "a rich mexican dad with grey hair and a mustache in a suit and three spoiled young adult kids, original design",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un millonario",
+"fondo": "A",
+"pj": "three spoiled young adults: a lazy guy on a sofa, a party girl with sunglasses and a guy with a guitar",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Harto",
+"fondo": "A",
+"pj": "an angry rich dad with a mustache pretending to cry with fake tears, sneaky face",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Se esconden",
+"fondo": "B",
+"pj": "three spoiled young adults screaming in horror at a dusty old house with cobwebs",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Uno de",
+"completa": "a spoiled young man driving a green microbus full of people on a busy mexico city street, sweaty and confused",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Al principio",
+"fondo": "D",
+"pj": "a crying waitress young woman dropping plates of tacos, a mess",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Pero poco",
+"fondo": "B",
+"pj": "three young adult siblings hugging and laughing in an old house",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Hasta que",
+"fondo": "A",
+"pj": "three shocked young adults looking at a smiling rich dad with a mustache",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Furiosos",
+"fondo": "B",
+"pj": "three angry young adults with crossed arms, then softening faces",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y deciden",
+"fondo": "D",
+"pj": "a happy mexican family of a dad and three young adults working together in a taco restaurant",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

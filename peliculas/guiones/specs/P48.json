@@ -1,0 +1,85 @@
+{
+"id": "P48",
+"slug": "armageddon",
+"titulo": "Armagedón en 45 segundos ☄️🚀",
+"cierre": "¿TE QUEDARÍAS TÚ? | COMENTA",
+"publicar": "2027-01-11 14:00",
+"narracion": "[excited] Armagedón en cuarenta y cinco segundos. Spoiler: el papá se sacrifica.\n[excited] ¡Esto es Spoilerazo!\n[tense] Un asteroide del tamaño de Texas viene directo a la Tierra.\n[curious] El plan: mandar a unos perforadores petroleros al espacio a meterle una bomba nuclear.\n[playful] El jefe acepta, pero con su equipo de locos... incluido el novio de su hija, que él odia.\n[shouting] Despegan en dos naves, y una se estrella en el asteroide.\n[tense] Perforan entre rocas que vuelan... pero el control remoto de la bomba se rompe.\n[sad] Alguien se tiene que quedar a detonarla a mano. Le toca al novio.\n[sad] Pero el papá lo engaña, lo regresa a la nave... y se queda él.\n[sad] Se despide de su hija por video, y aprieta el botón.\n[happy] El asteroide se parte en dos, la Tierra se salva, y la hija se casa con el novio.\n[curious] ¿Tú te habrías quedado? Te leo.",
+"fondos": {
+"A": "planet earth seen from space with a giant flaming asteroid approaching",
+"B": "an oil rig in the middle of the ocean",
+"C": "a rocky grey asteroid surface with sharp rocks and dust, stars",
+"D": "a mission control room with screens"
+},
+"escenas": [
+{
+"desde": "Armagedón",
+"fondo": "C",
+"pj": "a brave tough oil driller in a white space suit with a helmet under his arm, serious face",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un asteroide",
+"fondo": "D",
+"pj": "nervous scientists in a control room screaming and pointing up",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "El plan",
+"fondo": "B",
+"pj": "a tough bald oil driller boss in a hard hat with crossed arms, surprised face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "El jefe acepta",
+"fondo": "B",
+"pj": "a gang of goofy oil drillers in overalls and a young blond guy winking, a grumpy boss",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Despegan",
+"completa": "two white space shuttles flying in space toward a giant flaming asteroid, explosions",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Perforan",
+"fondo": "C",
+"pj": "astronauts in white space suits drilling a hole with a big drill while rocks fly",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Alguien",
+"fondo": "C",
+"pj": "a worried young blond astronaut in a white space suit holding a red button",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Pero el papá",
+"fondo": "C",
+"pj": "a brave older astronaut pushing a young astronaut away, determined face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Se despide",
+"fondo": "D",
+"pj": "a crying young woman with a headset in front of a screen, hand on the glass",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "El asteroide",
+"fondo": "A",
+"pj": "a happy bride and groom hugging under falling confetti",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

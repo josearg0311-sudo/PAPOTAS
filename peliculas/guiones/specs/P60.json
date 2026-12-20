@@ -1,0 +1,79 @@
+{
+"id": "P60",
+"slug": "la_vida_de_pi",
+"titulo": "La vida de Pi en 45 segundos 🐯🛶",
+"cierre": "¿CUÁL VERSIÓN CREES? | COMENTA",
+"publicar": "2027-01-17 14:00",
+"narracion": "[excited] La vida de Pi en cuarenta y cinco segundos. Spoiler: quizá el tigre nunca existió.\n[excited] ¡Esto es Spoilerazo!\n[curious] Un chavo de la India crece en el zoológico de su familia.\n[happy] Un día, su papá decide mudarse a Canadá con todos los animales en un barco.\n[shouting] Pero una tormenta hunde el barco... ¡y él sobrevive en un bote salvavidas!\n[tense] El problema: en el bote también va un tigre de bengala enorme.\n[playful] Hace una balsa aparte, pesca para el tigre... y poco a poco lo entrena.\n[surprised] Llegan a una isla mágica llena de suricatas... que de noche se come a la gente.\n[sad] Después de doscientos días, llegan a México. El tigre se va a la selva sin voltear.\n[surprised] Los investigadores no le creen, así que les cuenta otra versión, sin animales... mucho más oscura.\n[curious] Y les pregunta: ¿cuál historia prefieren? ¿Tú cuál crees? Te leo.",
+"fondos": {
+"A": "a colorful indian zoo with palm trees",
+"B": "a stormy dark ocean with huge waves and lightning",
+"C": "a calm endless blue ocean with a starry sky",
+"D": "a strange green island full of meerkats",
+"E": "a mexican beach next to a jungle"
+},
+"escenas": [
+{
+"desde": "La vida",
+"fondo": "C",
+"pj": "a skinny teen boy with dark hair in a lifeboat looking at a huge bengal tiger, scared and amazed, original design",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un chavo",
+"fondo": "A",
+"pj": "a skinny indian boy with dark hair feeding a giraffe and smiling",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Un día",
+"fondo": "A",
+"pj": "a happy indian family with a dad, mom and two boys waving next to animals in crates",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero una tormenta",
+"completa": "a big cargo ship sinking in a stormy dark ocean with huge waves and lightning, a small orange lifeboat falling",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "El problema",
+"fondo": "C",
+"pj": "a terrified skinny teen boy on a lifeboat edge, a huge bengal tiger roaring",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Hace una",
+"fondo": "C",
+"pj": "a skinny teen boy on a tiny raft holding a fish toward a huge bengal tiger, brave face",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Llegan a",
+"fondo": "D",
+"pj": "a skinny teen boy surrounded by hundreds of cute meerkats standing up",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Después de",
+"fondo": "E",
+"pj": "a huge bengal tiger walking into the jungle, a thin teen boy crying on the sand",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Los investigadores",
+"fondo": "E",
+"pj": "two confused investigators in suits with notebooks listening to a thin young man in a hospital bed",
+"mov": "out",
+"efecto": "nervio"
+}
+]
+}

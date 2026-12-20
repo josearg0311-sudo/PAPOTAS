@@ -1,0 +1,79 @@
+{
+"id": "P56",
+"slug": "atrapame_si_puedes",
+"titulo": "Atrápame si puedes en 45 segundos ✈️💸",
+"cierre": "¿EL MEJOR ESTAFADOR? | COMENTA",
+"publicar": "2027-01-15 14:00",
+"narracion": "[excited] Atrápame si puedes en cuarenta y cinco segundos. Spoiler: el agente que lo persigue termina siendo su jefe.\n[excited] ¡Esto es Spoilerazo!\n[sad] Un chavo de dieciséis años se escapa de casa cuando sus papás se divorcian.\n[playful] Sin dinero, se pone un uniforme de piloto... ¡y viaja gratis por todo el mundo!\n[sarcastic] Falsifica cheques y se hace pasar por piloto, doctor y hasta abogado. Millones de dólares.\n[tense] Un agente del FBI muy serio lo persigue por todos lados.\n[playful] Y cada Navidad, el chavo le llama por teléfono... porque no tiene a nadie más.\n[surprised] Lo acorralan en un hotel, y él se le escapa diciendo que es del servicio secreto.\n[shouting] Al final, lo atrapan en Francia, y lo meten a la cárcel.\n[happy] Pero el agente lo saca... para que trabaje con él atrapando falsificadores.\n[curious] ¿Sabías que es una historia real? Te leo.",
+"fondos": {
+"A": "a retro 1960s airport terminal",
+"B": "a cozy suburban family house in the 1960s",
+"C": "a fancy 1960s hotel hallway",
+"D": "a 1960s office with filing cabinets and phones",
+"E": "a small french village printing house at night"
+},
+"escenas": [
+{
+"desde": "Atrápame",
+"fondo": "A",
+"pj": "a charming young man in a retro airline pilot uniform winking, money flying, original design",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un chavo",
+"fondo": "B",
+"pj": "a sad teen boy with a suitcase walking away from a house, parents arguing behind",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Sin dinero",
+"fondo": "A",
+"pj": "a charming young man in a retro pilot uniform walking with flight attendants, proud",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Falsifica",
+"fondo": "D",
+"pj": "a sneaky young man changing costumes quickly: doctor coat, pilot hat and lawyer suit, checks flying",
+"mov": "in_fast",
+"efecto": "nervio"
+},
+{
+"desde": "Un agente",
+"fondo": "D",
+"pj": "a serious agent in a grey suit and hat with glasses, frowning, holding a magnifying glass",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Y cada",
+"completa": "a lonely young man in a suit on a phone in a hotel room at christmas, and a serious agent in a grey suit on a phone in an office, split screen",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Lo acorralan",
+"fondo": "C",
+"pj": "a calm young man in a suit showing a fake badge to a confused agent with a gun",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Al final",
+"fondo": "E",
+"pj": "a young man with a messy beard surrounded by french police, shocked face",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Pero el",
+"fondo": "D",
+"pj": "a serious agent and a young man in suits shaking hands, smiling",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

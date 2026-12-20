@@ -1,0 +1,79 @@
+{
+"id": "P47",
+"slug": "en_busca_de_la_felicidad",
+"titulo": "En busca de la felicidad en 45 segundos 💼❤️",
+"cierre": "¿TE HIZO LLORAR? | COMENTA",
+"publicar": "2027-01-10 20:00",
+"narracion": "[excited] En busca de la felicidad en cuarenta y cinco segundos. Spoiler: lo contratan.\n[excited] ¡Esto es Spoilerazo!\n[sad] Un papá vende unos aparatos médicos carísimos que nadie quiere comprar.\n[sad] Su esposa se cansa de la pobreza y lo deja solo con su hijo de cinco años.\n[curious] Un día consigue unas prácticas en una empresa de bolsa... pero sin sueldo, y solo uno de veinte será contratado.\n[tense] Los corren de su departamento, y acaban durmiendo en albergues.\n[sad] Una noche duermen encerrados en el baño de una estación del metro, y él llora en silencio.\n[playful] De día, corre de un lado a otro con traje, vendiendo y estudiando más que nadie.\n[surprised] El último día, los jefes lo llaman a la oficina... ¡y le dicen que está contratado!\n[happy] Sale a la calle llorando de felicidad y abraza a su hijo.\n[curious] ¿Sabías que es una historia real? Te leo.",
+"fondos": {
+"A": "a busy san francisco street in the 1980s",
+"B": "a small messy apartment kitchen at night",
+"C": "a busy stock broker office with old computers and phones",
+"D": "a homeless shelter with rows of bunk beds at night",
+"E": "a subway station restroom at night, tiled walls"
+},
+"escenas": [
+{
+"desde": "En busca",
+"fondo": "C",
+"pj": "a happy dad in a suit with tears of joy, fist up, original design",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un papá",
+"fondo": "A",
+"pj": "a tired dad in a suit carrying a heavy grey medical scanner machine, sweaty",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Su esposa",
+"fondo": "B",
+"pj": "an angry mom with a suitcase leaving, a sad dad and a little boy watching",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Un día",
+"fondo": "C",
+"pj": "a hopeful dad in a suit and tie surrounded by many young men in suits, nervous",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Los corren",
+"fondo": "D",
+"pj": "a sad dad and his little boy carrying bags looking for a bunk bed",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Una noche",
+"fondo": "E",
+"pj": "a dad hugging his sleeping little boy on the floor, tears in his eyes",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "De día",
+"fondo": "A",
+"pj": "a dad in a suit running fast with papers and a phone, determined",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "El último",
+"fondo": "C",
+"pj": "three bosses in suits smiling at a surprised dad, shaking hands",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Sale a la calle",
+"completa": "a dad in a suit crying of happiness hugging his little boy on a crowded san francisco street",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

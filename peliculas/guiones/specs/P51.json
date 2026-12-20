@@ -1,0 +1,86 @@
+{
+"id": "P51",
+"slug": "matilda",
+"titulo": "Matilda en 45 segundos 📚✨",
+"cierre": "¿QUÉ PODER QUERRÍAS? | COMENTA",
+"publicar": "2027-01-12 20:00",
+"narracion": "[excited] Matilda en cuarenta y cinco segundos. Spoiler: la maestra la adopta.\n[excited] ¡Esto es Spoilerazo!\n[sad] Una niña genio que lee libros gordísimos vive con unos papás que solo ven la tele.\n[playful] El papá, un vendedor de coches tramposo, ni la deja leer.\n[tense] La mandan a una escuela con una directora gigante y malvada... que avienta a los niños por las trenzas.\n[happy] Pero su maestra es dulce y buenísima.\n[surprised] Un día, Matilda descubre que puede mover cosas con la mente.\n[curious] Y se entera de que la directora le robó la casa y la herencia a su maestra.\n[shouting] Así que entrena su poder... ¡y la asusta haciéndose pasar por un fantasma con un gis flotando!\n[happy] La directora huye para siempre, y los niños hacen fiesta.\n[sad] Sus papás tienen que huir de la policía... y le dejan firmar la adopción con su maestra.\n[curious] ¿Qué poder querrías tú? Te leo.",
+"fondos": {
+"A": "a messy tacky living room with a big old tv",
+"B": "a gloomy strict old school hallway",
+"C": "a sunny cozy classroom with drawings",
+"D": "a big school playground with a lawn",
+"E": "a cute cottage garden with flowers"
+},
+"escenas": [
+{
+"desde": "Matilda",
+"fondo": "C",
+"pj": "a small smart girl with a brown bob and a red ribbon holding a big book, objects floating around her",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Una niña",
+"fondo": "A",
+"pj": "a small smart girl with a brown bob reading a huge book, lazy parents eating junk food in front of a tv",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "El papá",
+"fondo": "A",
+"pj": "a sleazy dad with a mustache in a loud checkered suit snatching a book, angry",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "La mandan",
+"fondo": "D",
+"pj": "a giant mean school principal woman in a green uniform spinning a girl by her braids, comedic",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Pero su",
+"fondo": "C",
+"pj": "a sweet young teacher in a cardigan smiling kindly",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Un día",
+"fondo": "A",
+"pj": "a small girl with a brown bob staring hard, a glass of water floating, amazed face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y se entera",
+"fondo": "E",
+"pj": "a sweet young teacher crying softly, a small girl with a brown bob comforting her",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Así que",
+"completa": "a giant mean school principal woman screaming in terror in a classroom while a piece of chalk floats and writes on the blackboard by itself, kids amazed",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "La directora",
+"fondo": "D",
+"pj": "happy kids cheering and throwing papers in the air",
+"mov": "in_fast",
+"efecto": "luz"
+},
+{
+"desde": "Sus papás",
+"fondo": "E",
+"pj": "a small girl with a brown bob hugging a sweet young teacher, a car speeding away",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

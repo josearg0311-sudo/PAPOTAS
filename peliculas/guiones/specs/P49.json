@@ -1,0 +1,86 @@
+{
+"id": "P49",
+"slug": "patch_adams",
+"titulo": "Patch Adams en 45 segundos 🤡🩺",
+"cierre": "¿LA RISA CURA? | COMENTA",
+"publicar": "2027-01-11 20:00",
+"narracion": "[excited] Patch Adams en cuarenta y cinco segundos. Spoiler: se gradúa de doctor, con nariz de payaso.\n[excited] ¡Esto es Spoilerazo!\n[sad] Un hombre muy deprimido se interna él solito en un hospital psiquiátrico.\n[happy] Ahí descubre que hacer reír a los demás lo cura a él también.\n[curious] Así que decide estudiar medicina... a los cuarenta años.\n[playful] Pero en vez de estudiar, se mete al hospital a hacer reír a los niños con cáncer, con narices de payaso.\n[angry] El director lo odia y lo quiere correr.\n[sad] Abre una clínica gratis con sus amigos, pero un paciente mata a su mejor amiga. Casi se rinde.\n[tense] Lo llevan a juicio para expulsarlo de la escuela.\n[shouting] Él defiende que un doctor debe tratar personas, no enfermedades... ¡y gana!\n[happy] En su graduación, se da la vuelta... y enseña el trasero a todos.\n[curious] ¿Tú crees que la risa cura? Te leo.",
+"fondos": {
+"A": "a hospital children ward with colorful beds and balloons",
+"B": "a medical school lecture hall",
+"C": "an old wooden country house turned into a free clinic",
+"D": "a serious courtroom with wooden benches",
+"E": "an outdoor graduation ceremony with chairs and a stage"
+},
+"escenas": [
+{
+"desde": "Patch Adams",
+"fondo": "E",
+"pj": "a funny tall man in a graduation gown wearing a red clown nose, big smile",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un hombre",
+"completa": "a very sad man in a bathrobe sitting alone in a gloomy old mental hospital room with a window",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Ahí descubre",
+"fondo": "A",
+"pj": "a funny man in a bathrobe making a patient laugh with a silly face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Así que",
+"fondo": "B",
+"pj": "a funny forty year old man in a white coat sitting among young students, smiling",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero en vez",
+"fondo": "A",
+"pj": "a funny doctor with a red clown nose and a bedpan on his head making bald kids laugh",
+"mov": "in_fast",
+"efecto": "nervio"
+},
+{
+"desde": "El director",
+"fondo": "B",
+"pj": "a strict bald dean in a suit pointing angrily, red face",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Abre una",
+"fondo": "C",
+"pj": "a heartbroken young doctor sitting on wooden steps crying, head in hands",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Lo llevan",
+"fondo": "D",
+"pj": "a doctor in a suit standing in front of judges, nervous face",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Él defiende",
+"fondo": "D",
+"pj": "a doctor speaking passionately with his arm raised, kids in clown noses cheering",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "En su graduación",
+"fondo": "E",
+"pj": "a funny man in a graduation gown turning around showing his underwear, shocked people laughing",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

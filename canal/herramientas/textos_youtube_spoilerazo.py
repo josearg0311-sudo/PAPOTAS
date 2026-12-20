@@ -44,6 +44,21 @@ D={
 'P44':('Un chavo al que molesta una pandilla de karatecas aprende karate… encerando coches.','#KarateKid #Clasico'),
 'P45':('Una familia acoge a un chavo sin casa… y cambia su vida para siempre. Basada en hechos reales.','#UnSuenoPosible #HistoriaReal'),
 'P46':('Un niño ve gente muerta, y un psicólogo intenta ayudarlo. El final cambia todo.','#SextoSentido #Suspenso'),
+'P47':('Un papá sin dinero y su hijo pelean por salir adelante… y todo depende de unas prácticas sin sueldo. Historia real.','#EnBuscaDeLaFelicidad #HistoriaReal'),
+'P48':('Un asteroide va directo a la Tierra, y la única esperanza es un equipo de perforadores petroleros.','#Armagedon #CineDeAccion'),
+'P49':('Un hombre que cura con risas quiere ser doctor… aunque la escuela lo quiera correr. Historia real.','#PatchAdams #HistoriaReal'),
+'P50':('Un policía encubierto se mete al mundo de las carreras callejeras… y se hace amigo del ladrón.','#RapidoYFurioso #Carreras'),
+'P51':('Una niña genio con papás terribles y una directora malvada… descubre que tiene poderes.','#Matilda #PeliculasDeLos90'),
+'P52':('Cada año, jóvenes pelean por sobrevivir en televisión. Ella se ofrece en lugar de su hermanita.','#LosJuegosDelHambre #CineDeAccion'),
+'P53':('Un experto en conquistas enseña a otros a enamorar… pero con su propia cita todo le sale fatal.','#Hitch #Comedia'),
+'P54':('Un piloto arrogante entra a la escuela de los mejores pilotos… y todo cambia en un vuelo.','#TopGun #Aviones'),
+'P55':('Un perro espera a su dueño en la estación de tren… todos los días, durante años. Historia real.','#Hachiko #HistoriaReal'),
+'P56':('Un chavo de 16 años se hace pasar por piloto, doctor y abogado… mientras un agente lo persigue. Historia real.','#AtrapameSiPuedes #HistoriaReal'),
+'P57':('Una pareja adopta al perro más travieso del mundo… y cambia su vida para siempre.','#MarleyYYo #Perros'),
+'P58':('Un general traicionado se vuelve esclavo y gladiador… para vengarse del emperador.','#Gladiador #CineEpico'),
+'P59':('Un papá millonario finge quedar en la ruina para que sus hijos mimados aprendan a trabajar.','#NosotrosLosNobles #CineMexicano'),
+'P60':('Un chavo sobrevive a un naufragio… en un bote con un tigre de bengala.','#LaVidaDePi #Aventura'),
+'P61':('Una científica persigue tornados… y se mete justo en el más fuerte de todos.','#Twister #Tornados'),
 }
 out=["TEXTOS PARA YOUTUBE — SPOILERAZO (P03–P25)","Copia y pega cada bloque. Hora = hora de México.","Para TikTok usa el mismo título + descripción corta.",""]
 for f in sorted(glob.glob('guiones/P*.md')):
