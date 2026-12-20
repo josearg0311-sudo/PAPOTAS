@@ -1,0 +1,80 @@
+{
+"id": "P12",
+"slug": "elf",
+"titulo": "Elf en 45 segundos 🎄🧝",
+"cierre": "¿TE GUSTA LA NAVIDAD? | COMENTA",
+"publicar": "2026-12-24 14:00",
+"narracion": "[excited] Elf en cuarenta y cinco segundos. Spoiler: salva la Navidad cantando.\n[excited] ¡Esto es Spoilerazo!\n[playful] Un bebé se mete al costal de Santa y termina en el Polo Norte. Lo crían los duendes.\n[sarcastic] El problema: crece y mide casi dos metros. Pésimo duende.\n[curious] Un día descubre que es humano, y que su papá vive en Nueva York... en la lista de los niños malos.\n[excited] Viaja a la ciudad vestido de duende y todo le parece mágico.\n[playful] Come espagueti con dulces y jarabe, abraza a desconocidos... y se pelea con un Santa falso.\n[sad] Su papá, un señor amargado, no le cree nada y lo corre.\n[tense] Pero en Nochebuena, el trineo de Santa se descompone en el parque.\n[shouting] ¡Y para que vuele, toda la ciudad se pone a cantar!\n[happy] El papá se ablanda y por fin abraza a su hijo.\n[curious] ¿Tú eres de los que aman la Navidad? Te leo.",
+"fondos": {
+"A": "a snowy north pole elf workshop full of toys and candy canes",
+"B": "a busy snowy new york style city street with christmas lights, no text",
+"C": "a cozy diner kitchen table with a big plate of spaghetti covered in candy and syrup",
+"D": "a toy department store decorated for christmas with a big throne",
+"E": "a serious grey office in a tall building with a desk and papers",
+"F": "a snowy city park at night with christmas lights and a broken sleigh"
+},
+"escenas": [
+{
+"desde": "Elf en",
+"fondo": "A",
+"pj": "a very tall cheerful man in a green elf costume with yellow tights, singing with arms open",
+"mov": "in_fast",
+"efecto": "aparece luz"
+},
+{
+"desde": "Un bebé se mete",
+"fondo": "A",
+"pj": "a cute chubby baby peeking out of a big red sack full of gifts, giggling",
+"mov": "in",
+"efecto": "polvo"
+},
+{
+"desde": "El problema",
+"fondo": "A",
+"pj": "a giant clumsy man in a green elf costume sitting on a tiny chair next to tiny elves, awkward smile",
+"mov": "in",
+"efecto": ""
+},
+{
+"desde": "Un día descubre",
+"fondo": "A",
+"pj": "a giant man in a green elf costume crying dramatically holding an old photo",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Viaja a la ciudad",
+"fondo": "B",
+"pj": "a giant man in a green elf costume amazed and spinning in the snow, sparkling eyes",
+"mov": "in_fast",
+"efecto": "derecha"
+},
+{
+"desde": "Come espagueti",
+"fondo": "C",
+"pj": "a giant man in a green elf costume happily eating spaghetti covered in candy and syrup, messy face",
+"mov": "in",
+"efecto": ""
+},
+{
+"desde": "Su papá",
+"fondo": "E",
+"pj": "a grumpy businessman in a grey suit pointing to the door angrily, steam coming out of his ears",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Pero en Nochebuena",
+"fondo": "F",
+"pj": "a chubby santa claus with a broken sleigh, scratching his head, worried face",
+"mov": "in",
+"efecto": "niebla"
+},
+{
+"desde": "Y para que vuele",
+"completa": "a flying golden sleigh with santa claus over a snowy city park at night, a crowd of cartoon people singing below with open mouths, magical golden sparkles",
+"mov": "in_fast",
+"efecto": "luz"
+}
+]
+}

@@ -1,0 +1,80 @@
+{
+"id": "P15",
+"slug": "un_viernes_de_locos",
+"titulo": "Un viernes de locos en 45 segundos 🔄🎸",
+"cierre": "¿CON QUIÉN CAMBIARÍAS? | COMENTA",
+"publicar": "2026-12-25 20:00",
+"narracion": "[excited] Un viernes de locos en cuarenta y cinco segundos. Spoiler: mamá e hija cambian de cuerpo.\n[excited] ¡Esto es Spoilerazo!\n[playful] Una mamá psicóloga súper estricta y su hija rockera no se soportan.\n[curious] En un restaurante chino, una señora les da unas galletas de la fortuna... mágicas.\n[shouting] ¡Y a la mañana siguiente despiertan una en el cuerpo de la otra!\n[playful] La mamá tiene que ir a la prepa, y la hija atender pacientes.\n[sarcastic] La mamá saca diez y la hija le cambia el look.\n[happy] Poco a poco cada una entiende lo difícil que es la vida de la otra.\n[tense] Pero el día de la boda coincide con el concierto de la hija.\n[excited] La mamá, en el cuerpo de la hija, toca la guitarra... ¡y lo hace increíble!\n[happy] Se piden perdón... y regresan a sus cuerpos.\n[curious] ¿Con quién cambiarías de cuerpo un día? Te leo.",
+"fondos": {
+"A": "a tidy suburban family kitchen in the morning",
+"B": "a red and gold chinese restaurant with lanterns",
+"C": "a messy teenage bedroom with rock posters without text and a guitar",
+"D": "a busy high school classroom with desks",
+"E": "a fancy wedding reception hall with flowers",
+"F": "a small rock concert stage with colorful lights"
+},
+"escenas": [
+{
+"desde": "Un viernes de locos",
+"fondo": "A",
+"pj": "a strict mom in a blazer and a rocker teen daughter with a guitar, both screaming at each other, swirly magic around them",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Una mamá psicóloga",
+"fondo": "A",
+"pj": "a strict mom in a blazer and a rocker teen daughter with dark eyeliner pointing at each other angrily",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "En un restaurante chino",
+"fondo": "B",
+"pj": "a mysterious elderly lady holding two glowing golden fortune cookies, mischievous smile",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y a la mañana siguiente",
+"completa": "a strict mom and her rocker teen daughter waking up screaming in shock looking at their own hands in a bedroom, magic sparkles everywhere",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "La mamá tiene que ir",
+"fondo": "D",
+"pj": "a rocker teen girl acting like a serious adult, wearing reading glasses and correcting the teacher, classmates confused",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "La mamá saca",
+"fondo": "A",
+"pj": "a mom in a blazer with a wild new punk hairstyle and ripped jeans, posing proudly like a teenager",
+"mov": "in_fast",
+"efecto": ""
+},
+{
+"desde": "Poco a poco",
+"fondo": "A",
+"pj": "a mom and her teen daughter sitting on the floor talking softly, warm smiles",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "La mamá, en el cuerpo",
+"fondo": "F",
+"pj": "a rocker teen girl playing an electric guitar like a rock star, golden spotlight, jumping",
+"mov": "in_fast",
+"efecto": "temblor luz"
+},
+{
+"desde": "Se piden perdón",
+"fondo": "E",
+"pj": "a mom in a wedding dress hugging her teen daughter with a guitar on her back, happy tears",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

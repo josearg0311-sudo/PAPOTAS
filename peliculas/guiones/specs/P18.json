@@ -1,0 +1,81 @@
+{
+"id": "P18",
+"slug": "forrest_gump",
+"titulo": "Forrest Gump en 45 segundos 🏃🍫",
+"cierre": "¿TU ESCENA FAVORITA? | COMENTA",
+"publicar": "2026-12-27 14:00",
+"narracion": "[excited] Forrest Gump en cuarenta y cinco segundos. Spoiler: corre... y corre... y corre.\n[excited] ¡Esto es Spoilerazo!\n[curious] Un hombre sencillo, sentado en una banca, cuenta su vida.\n[sad] De niño usaba aparatos en las piernas. Pero un día los rompe corriendo... ¡y ya nadie lo alcanza!\n[excited] Por correr, se vuelve estrella de fútbol americano, héroe de guerra y campeón de ping pong.\n[playful] Pone un negocio de camarones... y se hace millonario de casualidad.\n[sad] Pero todo ese tiempo solo piensa en una persona: su amor de la infancia, Jenny.\n[excited] Un día empieza a correr por todo el país durante tres años.\n[happy] Al final, Jenny lo busca, le presenta a su hijo... y se casan.\n[sad] Ella muere poco después, y él cría al niño solo.\n[happy] Como decía su mamá: la vida es como una caja de chocolates.\n[curious] ¿Cuál es tu escena favorita? Te leo.",
+"fondos": {
+"A": "a sunny park bus stop with a wooden bench and a white feather in the air",
+"B": "a dusty country road in the south with tall grass and a big tree",
+"C": "a huge american football stadium full of cheering crowd",
+"D": "a shrimp boat on the sea at sunset",
+"E": "a long empty desert highway with mountains",
+"F": "a peaceful countryside house with a big tree and a swing"
+},
+"escenas": [
+{
+"desde": "Forrest Gump",
+"fondo": "E",
+"pj": "a kind bearded man in a red cap and shorts running happily, a crowd of joggers behind him",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un hombre sencillo",
+"fondo": "A",
+"pj": "a kind simple man in a cream suit sitting on a bench holding a golden box of chocolates, gentle smile",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "De niño usaba",
+"fondo": "B",
+"pj": "a small boy with leg braces breaking free and running super fast, metal pieces flying, determined face",
+"mov": "in_fast",
+"efecto": "polvo"
+},
+{
+"desde": "Por correr",
+"fondo": "C",
+"pj": "a kind man in a football uniform running with the ball, crowd cheering, golden confetti",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Pone un negocio",
+"fondo": "D",
+"pj": "a kind man and his friend with a big mustache sitting in a wheelchair on a shrimp boat, celebrating with a pile of shrimp",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Pero todo ese tiempo",
+"fondo": "B",
+"pj": "a kind man sitting under a big tree holding a small flower, daydreaming about a girl, little hearts",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Un día empieza",
+"fondo": "E",
+"pj": "a kind bearded man in a red cap running on a desert highway, sweaty and happy",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Al final",
+"fondo": "F",
+"pj": "a kind man in a suit holding hands with a woman and a little boy, sunset glow",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Como decía",
+"fondo": "A",
+"pj": "a kind simple man on a bench offering a golden chocolate from a box, warm smile, a white feather floating",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

@@ -1,0 +1,79 @@
+{
+"id": "P13",
+"slug": "son_como_ninos",
+"titulo": "Son como niños en 45 segundos 🏡🤪",
+"cierre": "¿IRÍAS CON TUS AMIGOS? | COMENTA",
+"publicar": "2026-12-24 20:00",
+"narracion": "[excited] Son como niños en cuarenta y cinco segundos. Spoiler: ganan el partido... otra vez.\n[excited] ¡Esto es Spoilerazo!\n[sad] Cinco amigos que jugaban básquetbol de niños se reencuentran treinta años después en el funeral de su entrenador.\n[happy] Así que rentan una casa en el lago con sus familias para todo un fin de semana.\n[playful] Uno es súper exitoso, otro está quebrado... y todos tienen hijos pegados al celular.\n[excited] Entonces les enseñan a jugar como antes: afuera, ensuciándose y haciendo tonterías.\n[shouting] Juegan a la ruleta con flechas... ¡y se lanzan del columpio al lago!\n[tense] Pero aparece el equipo rival de la infancia y los reta a una revancha.\n[playful] Cinco señores panzones contra cinco señores panzones. Épico.\n[happy] Al final, nuestro amigo falla el tiro a propósito para que el otro se sienta ganador.\n[curious] ¿Tú harías un viaje así con tus amigos? Te leo.",
+"fondos": {
+"A": "a sunny lake house with a wooden dock and pine trees",
+"B": "a small church garden with flowers on a cloudy day",
+"C": "a cozy cabin living room with a fireplace",
+"D": "a lake with a big rope swing hanging from a tree",
+"E": "an outdoor basketball court next to a lake at sunset"
+},
+"escenas": [
+{
+"desde": "Son como niños",
+"fondo": "E",
+"pj": "five chubby middle aged men in matching basketball jerseys celebrating with a trophy, silly faces",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Cinco amigos",
+"fondo": "B",
+"pj": "five middle aged men in black suits hugging and crying together, comedic tears",
+"mov": "in",
+"efecto": "niebla"
+},
+{
+"desde": "Así que rentan",
+"fondo": "A",
+"pj": "five happy middle aged men with sunglasses arriving with suitcases and pool floaties, excited faces",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Uno es súper",
+"fondo": "C",
+"pj": "three bored kids staring at their glowing phones on a couch, zombie faces",
+"mov": "in",
+"efecto": ""
+},
+{
+"desde": "Entonces les enseñan",
+"fondo": "A",
+"pj": "a chubby dad in a hawaiian shirt teaching kids to skip rocks, all laughing and dirty with mud",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Juegan a la ruleta",
+"completa": "a chubby middle aged man flying off a big rope swing into a lake screaming happily, friends cheering on the shore, huge splash",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Pero aparece",
+"fondo": "E",
+"pj": "five grumpy chubby middle aged men in rival red jerseys, arms crossed, challenging face",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Cinco señores",
+"fondo": "E",
+"pj": "two chubby middle aged men jumping for a basketball in slow motion, bellies bouncing, epic faces",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Al final",
+"fondo": "E",
+"pj": "a kind middle aged man shrugging and smiling softly while holding a basketball, warm sunset glow",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

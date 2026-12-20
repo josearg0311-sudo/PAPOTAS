@@ -1,0 +1,80 @@
+{
+"id": "P16",
+"slug": "volver_al_futuro",
+"titulo": "Volver al futuro en 45 segundos ⚡🚗",
+"cierre": "¿A QUÉ AÑO IRÍAS? | COMENTA",
+"publicar": "2026-12-26 14:00",
+"narracion": "[excited] Volver al futuro en cuarenta y cinco segundos. Spoiler: casi borra su propia existencia.\n[excited] ¡Esto es Spoilerazo!\n[curious] Un adolescente es mejor amigo de un científico loco que convirtió un auto en máquina del tiempo.\n[shouting] Pero algo sale mal... ¡y el chico viaja treinta años al pasado!\n[playful] Ahí conoce a sus papás de jóvenes... y su mamá se enamora de él. Incómodo.\n[tense] Si sus papás no se enamoran, él desaparece de las fotos.\n[excited] Así que arma un plan para juntarlos en el baile de la escuela.\n[happy] Su papá por fin se arma de valor, le da un golpe al abusón... ¡y se besan!\n[tense] Para volver, necesita un rayo que caerá en el reloj del pueblo.\n[shouting] ¡El científico conecta el cable justo a tiempo y el auto desaparece en llamas!\n[happy] Regresa a casa, y su familia ahora es exitosa y feliz.\n[curious] ¿A qué año viajarías tú? Te leo.",
+"fondos": {
+"A": "a messy garage laboratory full of clocks and gadgets",
+"B": "a night parking lot of a shopping mall with fire trails on the ground",
+"C": "a 1950s small town square with a big clock tower and old cars",
+"D": "a 1950s diner with a counter and stools",
+"E": "a 1950s school dance hall with balloons and a stage",
+"F": "a modern cozy suburban house living room in the morning"
+},
+"escenas": [
+{
+"desde": "Volver al futuro",
+"fondo": "C",
+"pj": "a futuristic silver sports car with open gull wing doors, glowing with golden lightning, no logos",
+"mov": "in_fast",
+"efecto": "aparece luz"
+},
+{
+"desde": "Un adolescente",
+"fondo": "A",
+"pj": "a crazy old scientist with wild white hair and a teenage boy with a puffy vest, both amazed",
+"mov": "in",
+"efecto": "polvo"
+},
+{
+"desde": "Pero algo sale mal",
+"completa": "a silver futuristic sports car disappearing in a flash of golden lightning in a night parking lot, leaving two lines of fire, a crazy scientist screaming with joy",
+"mov": "in_fast",
+"efecto": "temblor luz"
+},
+{
+"desde": "Ahí conoce",
+"fondo": "D",
+"pj": "a nerdy shy teenage boy from the 1950s with glasses and a teenage girl from the 1950s with heart eyes, staring at a boy in a puffy vest",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Si sus papás",
+"fondo": "C",
+"pj": "a teenage boy in a puffy vest looking in horror at his own transparent fading hand, holding a photo",
+"mov": "in",
+"efecto": "niebla"
+},
+{
+"desde": "Así que arma",
+"fondo": "E",
+"pj": "a teenage boy in a puffy vest with a sly grin whispering to a nerdy shy boy with glasses",
+"mov": "in",
+"efecto": ""
+},
+{
+"desde": "Su papá por fin",
+"fondo": "E",
+"pj": "a nerdy boy with glasses proudly punching the air, a big bully falling backwards with stars around his head",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Para volver",
+"fondo": "C",
+"pj": "a crazy old scientist with wild white hair hanging from the clock tower holding a cable, storm and lightning",
+"mov": "in",
+"efecto": "temblor nervio"
+},
+{
+"desde": "Regresa a casa",
+"fondo": "F",
+"pj": "a happy teenage boy in a puffy vest hugging his cool smiling parents",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

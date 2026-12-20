@@ -1,0 +1,80 @@
+{
+"id": "P14",
+"slug": "jumanji",
+"titulo": "Jumanji en 45 segundos 🎲🦏",
+"cierre": "¿LO JUGARÍAS? | COMENTA",
+"publicar": "2026-12-25 14:00",
+"narracion": "[excited] Jumanji en cuarenta y cinco segundos. Spoiler: el juego se los traga... y luego los escupe.\n[excited] ¡Esto es Spoilerazo!\n[curious] Un niño encuentra un juego de mesa enterrado que suena con tambores.\n[tense] Empieza a jugar con su amiga... ¡y el juego lo absorbe!\n[sad] Se queda atrapado en la selva durante veintiséis años.\n[playful] Hasta que dos hermanos encuentran el juego y tiran los dados.\n[shouting] ¡Salen murciélagos, monos locos y una estampida de rinocerontes por la sala!\n[excited] Y también sale él, ya adulto, barbón y vestido con hojas.\n[tense] Para terminar, hay que llegar al final... mientras los persigue un cazador que lo quiere muerto.\n[shouting] La casa se inunda, crece la selva... ¡y por fin gritan: Jumanji!\n[happy] Todo se revierte y regresan al pasado, como si nada.\n[curious] ¿Tú jugarías Jumanji? Te leo.",
+"fondos": {
+"A": "a construction site at dusk with a hole in the ground",
+"B": "an old big mansion attic with dusty furniture",
+"C": "a dense dark jungle with giant leaves and vines",
+"D": "a cozy old house living room",
+"E": "a flooded house living room with jungle plants growing everywhere",
+"F": "a sunny small town street in the past with old cars"
+},
+"escenas": [
+{
+"desde": "Jumanji en",
+"fondo": "D",
+"pj": "a mysterious old wooden board game box glowing with golden light, with dice on top",
+"mov": "in_fast",
+"efecto": "aparece luz"
+},
+{
+"desde": "Un niño encuentra",
+"fondo": "A",
+"pj": "a curious boy holding an old wooden board game, amazed face",
+"mov": "in",
+"efecto": "polvo"
+},
+{
+"desde": "Empieza a jugar",
+"fondo": "B",
+"pj": "a boy being sucked into a swirling green magic vortex, his friend screaming",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Se queda atrapado",
+"fondo": "C",
+"pj": "a lonely boy hiding scared in the jungle among giant leaves",
+"mov": "in",
+"efecto": "niebla"
+},
+{
+"desde": "Hasta que dos",
+"fondo": "B",
+"pj": "a brother and sister kneeling over an old wooden board game, rolling the dice, curious faces",
+"mov": "in",
+"efecto": ""
+},
+{
+"desde": "Salen murciélagos",
+"completa": "a stampede of cartoon rhinos and elephants crashing through a cozy living room, crazy monkeys jumping on the furniture, two kids screaming, chaos and dust",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Y también sale",
+"fondo": "D",
+"pj": "a tall bearded wild man dressed in leaves and vines, confused face",
+"mov": "in_fast",
+"efecto": "derecha"
+},
+{
+"desde": "Para terminar",
+"fondo": "C",
+"pj": "a grumpy hunter with a big mustache and a safari hat, angry face, holding binoculars",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "La casa se inunda",
+"fondo": "E",
+"pj": "a bearded man and a woman and two kids screaming together around a glowing board game",
+"mov": "in_fast",
+"efecto": "temblor"
+}
+]
+}

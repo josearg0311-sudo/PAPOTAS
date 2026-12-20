@@ -1,0 +1,80 @@
+{
+"id": "P17",
+"slug": "bruce_todopoderoso",
+"titulo": "Bruce Todopoderoso en 45 segundos ⚡🙏",
+"cierre": "¿QUÉ HARÍAS CON PODERES? | COMENTA",
+"publicar": "2026-12-26 20:00",
+"narracion": "[excited] Bruce Todopoderoso en cuarenta y cinco segundos. Spoiler: ser Dios no es tan fácil.\n[excited] ¡Esto es Spoilerazo!\n[sad] Un reportero tiene el peor día de su vida: lo humillan y lo corren.\n[shouting] Así que le grita al cielo que Dios no hace bien su trabajo.\n[curious] Y Dios le contesta... con una oferta: ser Dios por un rato.\n[excited] ¡Ahora tiene todos los poderes!\n[playful] Parte su sopa como el mar, jala la luna para una cita romántica y humilla a su rival.\n[tense] Pero empieza a escuchar millones de oraciones, y a todos les dice que sí.\n[shouting] ¡Todos ganan la lotería, la ciudad se vuelve un caos y su novia lo deja!\n[sad] Arrepentido, le pide a Dios que lo libere... y lo atropella un camión.\n[happy] Pero sobrevive, se reconcilia con su novia y por fin aprende a ser humilde.\n[curious] ¿Qué harías tú con los poderes de Dios? Te leo.",
+"fondos": {
+"A": "a busy tv news studio with cameras and lights, no text",
+"B": "a dark rainy city street at night",
+"C": "a heavenly bright white room with soft clouds and golden light",
+"D": "a cozy apartment kitchen with a table",
+"E": "a rooftop at night with a giant full moon very close",
+"F": "a chaotic city street full of people celebrating with flying paper money"
+},
+"escenas": [
+{
+"desde": "Bruce Todopoderoso",
+"fondo": "C",
+"pj": "a goofy man in a suit with glowing golden hands and a cocky smile, floating in the air",
+"mov": "in_fast",
+"efecto": "aparece luz"
+},
+{
+"desde": "Un reportero",
+"fondo": "A",
+"pj": "a goofy tv reporter in a suit soaked and humiliated, a pie on his face, sad face",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Así que le grita",
+"fondo": "B",
+"pj": "a furious man in a wet suit yelling up at the sky with fists raised, rain falling",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Y Dios le contesta",
+"fondo": "C",
+"pj": "a calm elderly man with a white beard in a white suit holding a mop, kind smile",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Parte su sopa",
+"fondo": "D",
+"pj": "a goofy man in a suit parting a bowl of red soup in two with his hands, amazed grin",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero empieza",
+"fondo": "D",
+"pj": "a stressed man in a suit surrounded by thousands of flying sticky notes, screaming",
+"mov": "in_fast",
+"efecto": "nervio"
+},
+{
+"desde": "Todos ganan",
+"completa": "a chaotic city street full of cartoon people celebrating with flying paper money and fireworks while a man in a suit holds his head in panic",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Arrepentido",
+"fondo": "B",
+"pj": "a man in a suit kneeling on a wet street with open arms looking up humbly, rain falling, headlights behind him",
+"mov": "in",
+"efecto": "niebla"
+},
+{
+"desde": "Pero sobrevive",
+"fondo": "E",
+"pj": "a happy man hugging his girlfriend in front of a giant golden moon, romantic",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}
