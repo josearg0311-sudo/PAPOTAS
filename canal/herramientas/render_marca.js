@@ -129,8 +129,12 @@ function finNeutro(t, f) { const C = TL.fx.color; const k = ease(prog(t, f, f + 
   X.save(); X.globalAlpha = k * .82; X.fillStyle = INK; X.fillRect(0, 0, W, H); X.restore(); if (k < .05) return;
   const l = back(prog(t, f, f + .4)); X.save(); X.translate(W / 2, 560); X.scale(l, l); X.drawImage(LOGO, -260, -260, 520, 520); X.restore();
   const a = back(prog(t, f + .1, f + .5)); X.save(); X.translate(W / 2, 960); X.scale(a, a); X.textAlign = 'center'; X.textBaseline = 'middle';
-  X.font = '900 96px Mont'; X.fillStyle = CREAM; X.fillText(TL.fx.fin1, 0, 0); X.restore();
+  X.fillStyle = CREAM; let t1 = TL.fx.fin1, ls = [t1], fs = 96; X.font = '900 96px Mont';
+  if (X.measureText(t1).width > 960) { const ws = t1.split(' '); let best = 1e9; for (let i = 1; i < ws.length; i++) { const A = ws.slice(0, i).join(' '), B = ws.slice(i).join(' '), m = Math.max(X.measureText(A).width, X.measureText(B).width); if (m < best) { best = m; ls = [A, B]; } } }
+  const mw = Math.max(...ls.map(z => X.measureText(z).width)); if (mw > 960) fs = Math.floor(96 * 960 / mw); X.font = '900 ' + fs + 'px Mont';
+  ls.forEach((z, i) => X.fillText(z, 0, (i - (ls.length - 1) / 2) * fs * 1.05 - (ls.length - 1) * 20)); X.restore();
   const b = back(prog(t, f + .4, f + .8)); X.save(); X.translate(W / 2, 1140); X.rotate(-.03); X.scale(b, b); X.font = '900 150px Mont'; X.textAlign = 'center'; X.textBaseline = 'middle';
+  { const m = X.measureText(TL.fx.fin2).width; if (m > 900) X.font = '900 ' + Math.floor(150 * 900 / m) + 'px Mont'; }
   const w = X.measureText(TL.fx.fin2).width + 90; X.fillStyle = C; X.fillRect(-w / 2, -95, w, 190); X.fillStyle = CREAM; X.fillText(TL.fx.fin2, 0, 8); X.restore();
   const c = back(prog(t, f + .9, f + 1.3)); X.save(); X.translate(W / 2, 1400); X.scale(c, c); X.strokeStyle = CREAM; X.lineWidth = 8; X.beginPath(); X.roundRect(-240, -58, 480, 116, 58); X.stroke();
   X.fillStyle = CREAM; X.font = '900 52px Mont'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('SÍGUEME', 0, 4); X.restore(); }

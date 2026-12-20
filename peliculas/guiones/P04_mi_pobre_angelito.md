@@ -6,7 +6,7 @@ marca: neutra
 color: #E8201A
 logo: marca/Spoilerazo - logo redondo.png
 cierre: ¿QUÉ TRAMPA PONDRÍAS? | COMENTA
-publicar: 2026-12-20 15:00
+publicar: 2026-12-20 14:00
 
 ## Narración
 [excited] Mi pobre angelito en cuarenta y cinco segundos. Spoiler: el niño gana.

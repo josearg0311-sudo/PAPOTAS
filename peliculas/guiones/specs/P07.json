@@ -1,0 +1,87 @@
+{
+"id": "P07",
+"slug": "los_goonies",
+"titulo": "Los Goonies en 45 segundos 🏴‍☠️💰",
+"cierre": "¿TE UNÍAS AL GRUPO? | COMENTA",
+"publicar": "2026-12-21 20:00",
+"narracion": "[excited] Los Goonies en cuarenta y cinco segundos. Spoiler: los niños encuentran el tesoro.\n[excited] ¡Esto es Spoilerazo!\n[sad] Un grupo de niños está a punto de perder sus casas: un millonario quiere tirarlas para hacer un campo de golf.\n[curious] Pero en un ático encuentran un mapa pirata del legendario Willy el Tuerto.\n[excited] ¡Y se lanzan a buscar el tesoro!\n[tense] El problema: el mapa los lleva al escondite de una familia de ladrones.\n[playful] Al gordito lo atrapan... y confiesa hasta lo que hizo en el kínder.\n[happy] Ahí conoce a un gigante encerrado que resulta ser buenísimo. ¡Se hacen mejores amigos!\n[tense] Bajo tierra esquivan trampas mortales y tocan un piano de huesos.\n[shouting] ¡Hasta que encuentran el barco pirata lleno de oro!\n[playful] Los ladrones les quitan todo... pero un niño guardó unas joyas en la bolsa.\n[happy] Y con eso salvan sus casas. ¿Tú te unías a los Goonies? Te leo.",
+"fondos": {
+"A": "a rainy small coastal town street with cozy wooden houses on a hill",
+"B": "a dusty old attic full of boxes, old paintings and a round window",
+"C": "an abandoned seaside restaurant interior at night with old tables",
+"D": "a dark underground cave tunnel with torches and stalactites",
+"E": "a huge hidden cave lagoon with a wooden pirate ship full of gold coins",
+"F": "a sunny beach at sunset with rocks in the sea"
+},
+"escenas": [
+{
+"desde": "Los Goonies",
+"fondo": "E",
+"pj": "a group of four excited kids jumping with joy holding golden coins, a pirate treasure chest at their feet",
+"mov": "in_fast",
+"efecto": "aparece luz"
+},
+{
+"desde": "Un grupo de niños",
+"fondo": "A",
+"pj": "a smug rich man in a golf outfit with a golf club and a pile of money, evil grin",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Pero en un ático",
+"fondo": "B",
+"pj": "an amazed asthmatic boy with an inhaler holding an old yellowed treasure map, golden glow from the map",
+"mov": "in",
+"efecto": "luz polvo"
+},
+{
+"desde": "El problema",
+"fondo": "C",
+"pj": "a grumpy old mother gangster with a big hat and her two silly criminal sons in prison stripes, scheming",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Al gordito lo atrapan",
+"fondo": "C",
+"pj": "a chubby boy in a colorful hawaiian shirt crying and talking nonstop, tied to a chair, tears flying",
+"mov": "in_fast",
+"efecto": "nervio"
+},
+{
+"desde": "Ahí conoce",
+"fondo": "C",
+"pj": "a gentle giant with messy hair and a superhero t-shirt hugging a happy chubby boy, both smiling",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Bajo tierra",
+"fondo": "D",
+"pj": "a group of four scared kids playing a giant organ made of bones, sweating and nervous",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Hasta que encuentran",
+"completa": "four kids screaming with joy on the deck of an old wooden pirate ship full of shining gold coins inside a huge cave",
+"mov": "in_fast",
+"efecto": "luz"
+},
+{
+"desde": "Los ladrones les quitan",
+"fondo": "F",
+"pj": "a tired asthmatic boy grinning slyly opening a small bag full of shiny gemstones",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y con eso",
+"fondo": "A",
+"pj": "a group of four kids and a gentle giant cheering together with arms raised",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

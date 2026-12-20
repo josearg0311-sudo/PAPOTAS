@@ -1,0 +1,86 @@
+{
+"id": "P05",
+"slug": "que_paso_ayer",
+"titulo": "¿Qué pasó ayer? en 45 segundos 🐯🍼",
+"cierre": "¿QUIÉN SERÍAS? | COMENTA",
+"publicar": "2026-12-20 20:00",
+"narracion": "[excited] ¿Qué pasó ayer? en cuarenta y cinco segundos. Spoiler: el novio estaba en la azotea.\n[excited] ¡Esto es Spoilerazo!\n[playful] Cuatro amigos se van a Las Vegas a la despedida de soltero de Doug.\n[sarcastic] Brindan en la azotea del hotel... y luego, nada. No recuerdan absolutamente nada.\n[shouting] Despiertan con la suite destruida, ¡un tigre en el baño y un bebé en el clóset!\n[playful] Stu perdió un diente... y además se casó con una desconocida.\n[tense] Y lo peor: el novio desapareció. La boda es en unas horas.\n[playful] Siguen pistas absurdas: una patrulla robada, un bebé prestado... y un gánster chiquito que sale de la cajuela.\n[excited] Al final, recuerdan algo: ¡Doug se quedó encerrado en la azotea del hotel!\n[playful] Llega quemado como camarón... pero llega a su boda.\n[curious] ¿Tú quién serías del grupo? Te leo.",
+"fondos": {
+"A": "a flashy desert casino city boulevard at sunrise with neon lights without any text or signs",
+"B": "a luxury hotel rooftop terrace at night with city lights below",
+"C": "a completely trashed luxury hotel suite with broken furniture, feathers and empty bottles",
+"D": "a dusty desert road next to a parked old car with the trunk open",
+"E": "a beautiful outdoor wedding garden with white chairs and flowers"
+},
+"escenas": [
+{
+"desde": "Qué pasó ayer",
+"fondo": "A",
+"pj": "three hungover men in wrinkled suits and sunglasses, confused and dizzy, one scratching his head",
+"mov": "in_fast",
+"efecto": "aparece luz"
+},
+{
+"desde": "Cuatro amigos",
+"fondo": "A",
+"pj": "four friends posing cool: a handsome groom in a grey suit, a confident guy in a blazer, a nerdy guy with glasses, and a chubby bearded weird guy with a man-purse",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Brindan en la azotea",
+"fondo": "B",
+"pj": "four friends in suits toasting with golden shot glasses, laughing wildly",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Despiertan con la",
+"completa": "a completely trashed luxury hotel suite in the morning, a big tiger peeking out of the bathroom door, a baby in a closet, and three hungover men in wrinkled shirts screaming in panic",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Stu perdió un diente",
+"fondo": "C",
+"pj": "a nerdy guy with glasses and a missing front tooth grinning awkwardly, holding up a golden wedding ring in shock",
+"mov": "in_fast",
+"efecto": "derecha"
+},
+{
+"desde": "el novio desapareció",
+"fondo": "C",
+"pj": "a confident guy in a blazer and a chubby bearded guy panicking, staring at a golden phone",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Siguen pistas absurdas",
+"fondo": "D",
+"pj": "a chubby bearded guy with sunglasses proudly wearing a baby carrier with a happy baby in it",
+"mov": "in",
+"efecto": "polvo"
+},
+{
+"desde": "un gánster chiquito",
+"fondo": "D",
+"pj": "a tiny angry gangster in a white suit with golden rings, jumping and shouting furiously",
+"mov": "in_fast",
+"efecto": "derecha temblor"
+},
+{
+"desde": "Al final, recuerdan",
+"fondo": "B",
+"pj": "a groom with skin bright red from sunburn, messy hair and an exhausted angry face, wrapped in a blanket",
+"mov": "in_fast",
+"efecto": "luz"
+},
+{
+"desde": "Llega quemado",
+"fondo": "E",
+"pj": "four friends in tuxedos running happily, one of them sunburned bright red, holding a golden bouquet",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

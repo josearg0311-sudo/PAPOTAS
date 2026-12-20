@@ -13,16 +13,17 @@ import glob, json, os, re, subprocess, sys
 TRANS = '/root/.claude/projects/-home-user-PAPOTAS/9ac8c931-b906-5e4c-bd88-a98dddd4a956'
 SCRATCH = '/tmp/claude-0/s/684029147059/scratchpad'
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'peliculas'))
-# Nodos plantilla (Titanic P03): 11 pares personaje+recorte, 8 fondos, 1 escena completa, voz
-PARES = [('a7HCalrVItFCdR4GaO77', 'kU8aOv0HpWYVMusw18PK'), ('VRrRgV7IUdWy9WbrbGLk', 'ePzNBjPpuXZp7BzQVUiz'),
-         ('fZAoEnyjw3SLDP1SzJMc', 'ih5xReVzPhRtuh9WqXSS'), ('jQiuSiqsidshIMn5rUHf', 'R6lCvVmfNZzuK2Ji1nnr'),
-         ('YbVk2AC7swwfYjErD3rn', 'YwUe6CZvarNNYEauSyRI'), ('8kgj24gI09IHCww2ilPC', 'Tnu3FlrsKn24OLh0rtVR'),
-         ('i4ZNDzPaBihsDd8yKIIH', '4Po4r2NSbngxxhQYQCNJ'), ('CHQP6LzG8U86qnDaGRxl', 'K8hTZL5dhVZjpYrqAAM0'),
-         ('TqBhYK8IGyi11zbAi3hX', 'ctVSb2KtHCRx7HLOYs8J'), ('lYWnfGyRdgldxcndIm3G', 'c4XtezUVCNzsyof1oDQc'),
-         ('vFmFqwDHheHikIn6ROzY', 'vCQXS535NJ5iYU0RSAj1')]
-FONDOS = ['qTKyBho8E7PiWzvuHKZw', 'NezRjDUEJFisjqVpKx0C', 'JUPs0AAd3jBYAiGkpdm8', '3z9Khe6WIEi2BIHgz68z',
-          'd1HEql2OabkcAUrcSmbT', 'x1LJio3XknzVLpoS4Qgf', 'V0sG8LQco9e1s3jRtQ6W', 'yHWMIsAYn7bnyAxUDwVh']
-COMPLETA, VOZ = 'BT3V1eNgBSvCsvUvdKQ1', 'A6IPX1LUC8lvQ8W0LAPe'
+# Flujo "Spoilerazo" (xm8ErIaJJZm2VD4DDrT1): un juego FIJO de nodos que se reutiliza en cada película
+# (se actualizan los prompts y se vuelven a generar; "bajar" toma la última generación de cada nodo).
+FLUJO = 'xm8ErIaJJZm2VD4DDrT1'
+PARES = [('EoV00biK51ywtOmjxUeK', '5Qk41Rn5uqnLvCDw40Ql'), ('Ffey2F5bDEvFvdwCeOLf', 'kM9Z9w35jwda1QLmQOLH'),
+         ('IoIHrFvRvemjODzGs4pi', 'AuaYCyfT8754eIfBQxCi'), ('h6XyWjc5MJmP1YmmitkL', 'tV6ECOWEi9IH47LamQDs'),
+         ('yujXrp98IpHgtvEXmJrF', 'pwFITNid83VHIwCu8Z07'), ('mkhIp070CiU9cOrMJdoa', 'LvbESEXdvUBqlsgDxa61'),
+         ('ndBnW7qcqUICAaEoGKon', 'vWbXWxw4LuelM0LRE2ad'), ('Jm5fSzlusnd3zMt7LKVC', 'qIltW3WjkduQSf21Isxd'),
+         ('ce0uv6X7lFRMvz22CYCP', '8sITkV98oqRfNWdJNgz0')]
+FONDOS = ['0PciDeppNwAgNXRocCDv', 'dR9wD0061lttOL1koxtg', 'jW53XERzYADG4xktNqv8', 'QIMzonkIvJnfuMkTs4hI',
+          '9sbCo5MN177bBjV67u6i', 'H1cbipzjDVv1sO0X0WRw', 'StD4yVQ7EjypI4dGPvkK']
+COMPLETA, VOZ = 'GbzUWVH2vDCYlcluaIFD', 'hvNNsBehsEvVTGlYOiKG'
 PLANTILLA = [n for p in PARES for n in p] + FONDOS + [COMPLETA, VOZ]
 
 ESTILO = (" Funny chibi caricature style: giant head and tiny body, super exaggerated cartoon expression, glossy vibrant "
@@ -55,8 +56,8 @@ def ultima_copia(t):
 
 
 def prep(spec):
-    s = json.load(open(spec)); vid = s['id']; t = transcript(); d = ultima_copia(t)
-    fondos = list(s['fondos']); assert len(fondos) <= 8 and len([e for e in s['escenas'] if e.get('pj')]) <= 11
+    s = json.load(open(spec)); vid = s['id']; d = {n: n for n in PLANTILLA}
+    fondos = list(s['fondos']); assert len(fondos) <= 7 and len([e for e in s['escenas'] if e.get('pj')]) <= 9
     U, mapa = [], {'voz': d[VOZ], 'escenas': {}, 'fondos': {}}
     for i, k in enumerate(fondos):
         U.append({"node_id": d[FONDOS[i]], "prompt": FONDO.format(s['fondos'][k]), "model_parameters": MP, "label": f"{vid}_fondo_{k}"})
@@ -106,7 +107,8 @@ def url(t, gen):
 
 def bajar(spec):
     s = json.load(open(spec)); vid = s['id']; mapa = json.load(open(spec.replace('.json', '_mapa.json')))
-    t = transcript(); gens = dict((n, g) for g, n in re.findall(r'\\?"credit_costs\\?":\{\\?"(\w+)\\?":[\d.]+\},\\?"node_id\\?":\\?"(\w+)', t))
+    t = transcript(); gens = {}
+    for g, n in re.findall(r'\\?"credit_costs\\?":\{\\?"(\w+)\\?":[\d.]+\},\\?"node_id\\?":\\?"(\w+)', t): gens[n] = g
     D = os.path.join(RAIZ, 'En proceso', vid); os.makedirs(D, exist_ok=True); falta = []
 
     def get(node, dest):

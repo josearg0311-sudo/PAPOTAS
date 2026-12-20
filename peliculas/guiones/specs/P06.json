@@ -1,0 +1,88 @@
+{
+"id": "P06",
+"slug": "jurassic_park",
+"titulo": "Jurassic Park en 45 segundos 🦖",
+"cierre": "¿LO VISITARÍAS? | COMENTA",
+"publicar": "2026-12-21 14:00",
+"narracion": "[excited] Jurassic Park en cuarenta y cinco segundos. Spoiler: los dinosaurios ganan.\n[excited] ¡Esto es Spoilerazo!\n[playful] Un abuelito millonario revive dinosaurios con ADN de mosquitos atrapados en ámbar.\n[excited] Arma un parque en una isla e invita a unos científicos a verlo... con sus dos nietos.\n[sarcastic] ¿Qué podría salir mal? Pues todo.\n[tense] Un empleado roba embriones, apaga la seguridad... ¡y se escapan todos!\n[shouting] ¡El T-Rex ataca los autos bajo la lluvia!\n[playful] Al empleado ladrón se lo come un dinosaurio que escupe. Karma instantáneo.\n[tense] Los niños se esconden de los velocirraptores en la cocina... ¡y casi no la cuentan!\n[excited] Al final, el T-Rex aparece y los salva sin querer.\n[playful] Escapan en helicóptero y el abuelito acepta: fue mala idea.\n[curious] ¿Tú visitarías un parque de dinosaurios? Te leo.",
+"fondos": {
+"A": "a tropical island jungle with a giant wooden park gate and tall electric fences, no text",
+"B": "a high-tech genetics laboratory with glowing dinosaur eggs in incubators",
+"C": "a 1990s computer control room full of monitors and cables",
+"D": "a dark rainy jungle at night with big ferns",
+"E": "a shiny steel industrial kitchen with counters",
+"F": "a grand visitor center hall with dinosaur skeletons and hanging banners without text",
+"G": "a jungle island coastline at sunset seen from the sky"
+},
+"escenas": [
+{
+"desde": "Jurassic Park",
+"fondo": "A",
+"pj": "a chubby cartoon T-Rex dinosaur roaring comically with tiny arms and shiny golden teeth",
+"mov": "in_fast",
+"efecto": "aparece temblor"
+},
+{
+"desde": "Un abuelito millonario",
+"fondo": "B",
+"pj": "a jolly chubby old grandpa with a white beard and white suit, waving happily and holding a simple wooden walking stick",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Arma un parque",
+"fondo": "A",
+"pj": "a rugged paleontologist with a straw hat, a scientist woman in khaki, a boy and a teenage girl, all with mouths wide open in awe",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Qué podría salir mal",
+"fondo": "F",
+"pj": "the jolly old millionaire with a white beard and white suit giving a proud thumbs up with a nervous sweat drop",
+"mov": "in_fast",
+"efecto": ""
+},
+{
+"desde": "Un empleado roba",
+"fondo": "C",
+"pj": "a chubby sweaty computer programmer with glasses sneaking away with a golden metal canister, evil grin",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "El T-Rex ataca",
+"completa": "a T-Rex dinosaur attacking an overturned jeep in heavy rain at night, two kids screaming inside the car, flashlights, dramatic but comedic",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Al empleado ladrón",
+"fondo": "D",
+"pj": "a small cute dinosaur with a big colorful neck frill spitting golden goo, cheeky expression",
+"mov": "in_fast",
+"efecto": "derecha"
+},
+{
+"desde": "Los niños se",
+"fondo": "E",
+"pj": "a boy and a teenage girl hiding behind a kitchen counter, terrified, while a sneaky velociraptor peeks behind them",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Al final, el",
+"fondo": "F",
+"pj": "the chubby cartoon T-Rex roaring triumphantly with golden teeth, falling bones around",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Escapan en helicóptero",
+"fondo": "G",
+"pj": "the jolly old millionaire with a white beard and white suit doing a facepalm, sad and embarrassed, holding a golden amber cane",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}
