@@ -1,0 +1,47 @@
+import re,glob
+D={
+'P03':('Un barco "imposible de hundir", un amor de 3 días y una puerta que causó el debate más grande del cine.','#Titanic #JackyRose'),
+'P04':('Olvidan a un niño en casa en Navidad… y dos ladrones descubren que fue el peor error de su vida.','#MiPobreAngelito #Navidad'),
+'P05':('Una despedida de soltero en Las Vegas, un tigre en el baño, un bebé y… ¿dónde está el novio?','#QuePasoAyer #Comedia'),
+'P06':('Un parque lleno de dinosaurios reales. ¿Qué podría salir mal? Todo.','#JurassicPark #Dinosaurios'),
+'P07':('Un mapa del tesoro, un grupo de chamacos y un barco pirata escondido bajo tierra.','#LosGoonies #Aventura'),
+'P08':('Cuatro años solo en una isla con un único amigo: un balón llamado Wilson.','#Naufrago #Wilson'),
+'P09':('Un papá se disfraza de niñera para poder ver a sus hijos. Qué podría fallar…','#PapaPorSiempre #Comedia'),
+'P10':('Un policía descalzo contra una banda entera en un rascacielos… en plena fiesta de Navidad.','#DuroDeMatar #Navidad'),
+'P11':('La nueva de la escuela se infiltra en el grupo más popular… y termina siendo una de ellas.','#ChicasPesadas #Comedia'),
+'P12':('Un humano criado por duendes viaja a Nueva York a buscar a su papá. Spoiler: no es duende.','#Elf #Navidad'),
+'P13':('Cinco amigos de la infancia se reencuentran en una casa del lago… y vuelven a ser niños.','#SonComoNinos #Comedia'),
+'P14':('Un juego de mesa que hace realidad cada jugada: estampidas, monos y lluvias en la sala.','#Jumanji #Aventura'),
+'P15':('Mamá e hija amanecen en el cuerpo de la otra justo antes de la boda.','#UnViernesDeLocos #Comedia'),
+'P16':('Un chavo viaja al pasado en un auto del tiempo… y casi borra su propia existencia.','#VolverAlFuturo #ViajeEnElTiempo'),
+'P17':('Un reportero se queja de Dios… y Dios le presta sus poderes por una semana.','#BruceTodopoderoso #Comedia'),
+'P18':('Un hombre sencillo que, sin proponérselo, vivió todos los grandes momentos de la historia.','#ForrestGump #Clasico'),
+'P19':('Ella quiere espantarlo en 10 días. Él apostó a que la enamora en 10 días. ¿Quién gana?','#ComoPerderAUnHombre #Romance'),
+'P20':('Un abogado mentiroso queda obligado a decir SOLO la verdad durante 24 horas.','#MentirosoMentiroso #Comedia'),
+'P21':('Un papá en crisis vuelve a tener 17 años… y termina en la misma escuela que sus hijos.','#VolverALos17 #Comedia'),
+'P22':('Un pirata excéntrico, un herrero y una maldición: tripulantes que bajo la luna son esqueletos.','#PiratasDelCaribe #Piratas'),
+'P23':('Un amor de verano, 365 cartas sin respuesta y un final que hace llorar a todos.','#ElDiarioDeUnaPasion #Romance'),
+'P24':('Un hombre descubre que toda su vida es un reality show… y que el mundo entero lo ve.','#ElShowDeTruman #Clasico'),
+'P25':('Lo asesinan, se queda como fantasma… y necesita a una médium estafadora para salvar a su novia.','#Ghost #Romance'),
+}
+out=["TEXTOS PARA YOUTUBE — SPOILERAZO (P03–P25)","Copia y pega cada bloque. Hora = hora de México.","Para TikTok usa el mismo título + descripción corta.",""]
+for f in sorted(glob.glob('guiones/P*.md')):
+    pid=re.search(r'P\d+',f).group()
+    if pid not in D: continue
+    t=open(f).read()
+    tit=t.splitlines()[0][2:].strip()
+    if pid=='P03': tit='Titanic en 45 segundos 🚢🧊'
+    m=re.search(r'^publicar:\s*(.+)$',t,re.M)
+    pub=m.group(1) if m else 'cuando quieras (es el estreno del canal; súbelo antes que P04)'
+    cie=re.search(r'^cierre:\s*(.+?)\s*\|',t,re.M).group(1)
+    cie=cie[:1]+cie[1:2].upper()+cie[2:].lower(); cie=cie.replace('navidad','Navidad')
+    peli=re.split(r' en 45 segundos',tit)[0]
+    hook,tags=D[pid]
+    out+=["="*60,f"{pid} · {peli}",f"PUBLICAR: {pub}","LISTA DE REPRODUCCIÓN: Películas en 45 segundos","",
+      "TÍTULO:",tit,"","DESCRIPCIÓN:",
+      f"🍿 {peli} completa en 45 segundos… ¡con todo y final!",hook,"",
+      f"💬 {cie} Te leo en los comentarios.","🔔 Suscríbete: cada día, 2 películas completas.","⚠️ Aviso: aquí SÍ hay spoilers.","",
+      f"#Spoilerazo {tags} #ResumenDePeliculas #Peliculas #Cine #Spoilers #Shorts","",
+      "COMENTARIO FIJADO:",f"{cie} 👇 ¿Qué peli quieres que resuma después?","",
+      "CHECKLIST: subir · título · descripción · lista · 'No, no es para niños' · programar fecha/hora · (al publicarse) fijar comentario",""]
+open('Vídeos listos/Textos YouTube P03-P25.txt','w').write("\n".join(out))
