@@ -1,0 +1,85 @@
+{
+"id": "P38",
+"slug": "la_momia",
+"titulo": "La momia en 45 segundos 🏺🪲",
+"cierre": "¿LEERÍAS EL LIBRO? | COMENTA",
+"publicar": "2027-01-06 14:00",
+"narracion": "[excited] La momia en cuarenta y cinco segundos. Spoiler: un libro la revive y otro libro la mata.\n[excited] ¡Esto es Spoilerazo!\n[curious] Un aventurero, una bibliotecaria súper lista y su hermano medio inútil buscan una ciudad perdida en el desierto de Egipto.\n[playful] Ahí encuentran un libro negro... y ella, claro, lo lee en voz alta.\n[shouting] ¡Y despierta a un sacerdote momificado hace tres mil años!\n[tense] La momia lanza plagas: langostas, escarabajos come gente, y una tormenta de arena con cara.\n[curious] ¿Qué quiere? Revivir a su amada... usando a la bibliotecaria como sacrificio.\n[excited] Pero existe un libro dorado que puede volverlo mortal.\n[tense] Lo encuentran justo a tiempo: ella lee el hechizo, la momia se vuelve mortal...\n[shouting] ¡Y el aventurero la atraviesa con una espada!\n[happy] La ciudad se derrumba, escapan en camello... y el hermano se queda con un montón de oro.\n[curious] ¿Tú leerías el libro? Te leo.",
+"fondos": {
+"A": "a hot golden desert with ancient egyptian ruins and camels",
+"B": "a dark ancient egyptian tomb with hieroglyphs and torches",
+"C": "an egyptian city street with a giant sandstorm coming",
+"D": "a huge golden egyptian temple hall with treasure"
+},
+"escenas": [
+{
+"desde": "La momia",
+"fondo": "B",
+"pj": "a funny scary bandaged mummy with glowing eyes raising his arms, dramatic face",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un aventurero",
+"fondo": "A",
+"pj": "a brave adventurer with a hat, a smart librarian with glasses and a goofy brother on camels",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Ahí encuentran",
+"fondo": "B",
+"pj": "a smart librarian with glasses reading a black book aloud, curious face, the others shocked",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Y despierta",
+"fondo": "B",
+"pj": "a bandaged mummy sitting up in a stone coffin with a creepy smile, glowing eyes",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "La momia lanza",
+"fondo": "C",
+"pj": "three explorers running from a swarm of beetles, screaming",
+"mov": "in_fast",
+"efecto": "polvo"
+},
+{
+"desde": "Qué quiere",
+"fondo": "D",
+"pj": "a mummy priest with a creepy smile pointing at a scared librarian",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Pero existe",
+"fondo": "D",
+"pj": "a smart librarian holding a golden glowing book, determined face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Lo encuentran",
+"fondo": "D",
+"pj": "a librarian reading from a golden book as a mummy screams, magic light",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Y el aventurero",
+"fondo": "D",
+"pj": "a brave adventurer with a hat holding a sword up heroically",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "La ciudad",
+"completa": "an adventurer, a librarian and a goofy brother riding camels away from collapsing egyptian ruins, the brother carrying a bag of gold coins",
+"mov": "out",
+"efecto": "polvo"
+}
+]
+}

@@ -1,0 +1,85 @@
+{
+"id": "P36",
+"slug": "noche_en_el_museo",
+"titulo": "Una noche en el museo en 45 segundos 🦖🏛️",
+"cierre": "¿TRABAJARÍAS AHÍ DE NOCHE? | COMENTA",
+"publicar": "2027-01-05 14:00",
+"narracion": "[excited] Una noche en el museo en cuarenta y cinco segundos. Spoiler: todo cobra vida.\n[excited] ¡Esto es Spoilerazo!\n[sad] Un papá sin trabajo, que quiere impresionar a su hijo, consigue chamba como guardia nocturno de un museo.\n[curious] Los guardias viejitos le dan un consejo raro: no dejes salir a nada.\n[shouting] Y en la noche... ¡todo cobra vida!\n[playful] El esqueleto de dinosaurio quiere jugar a la pelota, un mono le roba las llaves y los vaqueros miniatura le declaran la guerra.\n[curious] ¿La razón? Una tabla mágica egipcia que despierta todo al anochecer.\n[tense] Pero los guardias viejitos la quieren robar para quedarse jóvenes.\n[excited] El papá organiza a todo el museo: los mini vaqueros, los romanos, los cavernícolas...\n[happy] Atrapan a los ladrones, salvan la tabla, y su hijo lo ve todo, súper orgulloso.\n[playful] Y se queda con el trabajo.\n[curious] ¿Qué exhibición te gustaría ver viva? Te leo.",
+"fondos": {
+"A": "a grand natural history museum hall at night with a big dinosaur skeleton",
+"B": "a museum gallery at night with miniature dioramas of the old west and ancient rome",
+"C": "an egyptian room in a museum with a golden glowing stone tablet",
+"D": "a museum entrance hall in the morning with big columns"
+},
+"escenas": [
+{
+"desde": "Una noche",
+"fondo": "A",
+"pj": "a nervous security guard with a flashlight, a friendly giant dinosaur skeleton behind him, scared face",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un papá",
+"fondo": "D",
+"pj": "a shy dad in a security guard uniform waving at his young son, hopeful face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Los guardias",
+"fondo": "D",
+"pj": "three funny old security guards with big mustaches whispering a secret",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Y en la noche",
+"fondo": "A",
+"pj": "a security guard screaming as a dinosaur skeleton runs toward him playfully",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "El esqueleto",
+"fondo": "B",
+"pj": "a security guard surrounded by tiny cowboys with lassos and a cheeky monkey holding his keys",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "La razón",
+"fondo": "C",
+"pj": "a golden stone tablet glowing with magic light, a security guard amazed",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero los guardias",
+"fondo": "C",
+"pj": "three funny old guards sneaking away with a golden tablet, evil grins",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "El papá organiza",
+"completa": "a security guard leading an army of museum figures, a dinosaur skeleton, tiny cowboys and roman soldiers charging in a museum hall at night",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Atrapan",
+"fondo": "A",
+"pj": "a happy security guard hugging his proud young son, a dinosaur skeleton smiling behind",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y se queda",
+"fondo": "D",
+"pj": "a proud security guard tipping his hat at the museum entrance at sunrise",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

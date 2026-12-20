@@ -1,0 +1,85 @@
+{
+"id": "P35",
+"slug": "gravedad",
+"titulo": "Gravedad en 45 segundos 🛰️🌍",
+"cierre": "¿IRÍAS AL ESPACIO? | COMENTA",
+"publicar": "2027-01-04 20:00",
+"narracion": "[excited] Gravedad en cuarenta y cinco segundos. Spoiler: regresa a la Tierra... sola.\n[excited] ¡Esto es Spoilerazo!\n[calm] Una doctora repara un telescopio en el espacio, mientras su compañero veterano flota contando chistes.\n[shouting] ¡De repente, una lluvia de basura espacial destruye su nave!\n[tense] Quedan los dos flotando, amarrados con un cable, con muy poco oxígeno.\n[sad] El cable no aguanta a los dos... y el veterano se suelta para salvarla. Se pierde en el espacio, tranquilo.\n[tense] Ella llega a una estación espacial... ¡y se incendia!\n[sad] Sin combustible, se rinde y apaga el oxígeno.\n[curious] Pero sueña que el veterano le dice cómo arrancar la cápsula.\n[excited] Llega a otra estación y se lanza hacia la Tierra entre llamas.\n[happy] Cae en un lago, nada hasta la orilla... y se pone de pie en la arena, con todo y la gravedad.\n[curious] ¿Tú te atreverías a ir al espacio? Te leo.",
+"fondos": {
+"A": "outer space with planet earth below and a big space telescope",
+"B": "outer space full of flying metal debris and sparks above earth",
+"C": "inside a small space station with floating objects and red alarm lights",
+"D": "a calm green lake shore with sand at sunset"
+},
+"escenas": [
+{
+"desde": "Gravedad en",
+"fondo": "A",
+"pj": "a brave woman astronaut in a white space suit floating, amazed happy face",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Una doctora",
+"fondo": "A",
+"pj": "a woman astronaut fixing a panel and a relaxed veteran astronaut with a jetpack telling jokes, laughing",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "De repente",
+"fondo": "B",
+"pj": "two astronauts in white suits spinning away screaming among flying debris",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Quedan los dos",
+"fondo": "B",
+"pj": "two astronauts tied together by a cable floating, worried faces",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "El cable",
+"fondo": "A",
+"pj": "a veteran astronaut waving goodbye calmly while floating away, a woman astronaut crying reaching out",
+"mov": "out",
+"efecto": "luz"
+},
+{
+"desde": "Ella llega",
+"fondo": "C",
+"pj": "a woman in a tank top floating inside a space station on fire, shocked face",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Sin combustible",
+"fondo": "C",
+"pj": "a sad woman astronaut curled up inside a small capsule, eyes closed",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero sueña",
+"fondo": "C",
+"pj": "a smiling veteran astronaut ghost-like dream appearing inside a capsule giving a thumbs up, a surprised woman",
+"mov": "in",
+"efecto": "aparece"
+},
+{
+"desde": "Llega a otra",
+"completa": "a small space capsule falling through the sky surrounded by fire toward earth, dramatic",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Cae en un lago",
+"fondo": "D",
+"pj": "a tired happy woman standing up on the sand by a lake, muddy, smiling at the sky",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

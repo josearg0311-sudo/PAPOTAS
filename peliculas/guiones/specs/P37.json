@@ -1,0 +1,86 @@
+{
+"id": "P37",
+"slug": "hombre_en_llamas",
+"titulo": "Hombre en llamas en 45 segundos 🔥🧸",
+"cierre": "¿LLORASTE? | COMENTA",
+"publicar": "2027-01-05 20:00",
+"narracion": "[excited] Hombre en llamas en cuarenta y cinco segundos. Spoiler: se cambia por ella.\n[excited] ¡Esto es Spoilerazo!\n[sad] Un exagente, triste y sin ganas de nada, acepta un trabajo de guardaespaldas en la Ciudad de México.\n[sad] Tiene que cuidar a una niña... y al principio ni le habla.\n[happy] Pero ella le saca sonrisas: él la entrena para ganar en natación y se vuelven inseparables.\n[shouting] ¡Hasta que la secuestran frente a él! Lo hieren y casi no la cuenta.\n[tense] Al despertar, solo tiene una misión: encontrar a todos los culpables.\n[angry] Y uno por uno, va cayendo toda la banda... hasta llegar al jefe.\n[curious] Entonces descubre algo: ¡la niña sigue viva!\n[sad] El trato es él a cambio de ella. Y acepta sin pensarlo.\n[sad] Ella corre a los brazos de su mamá... y él se va con los secuestradores, en paz.\n[curious] ¿Qué final te hizo llorar más? Te leo.",
+"fondos": {
+"A": "a sunny mexican colonial style house with a garden and a big gate",
+"B": "a school swimming pool with lanes",
+"C": "a busy colorful mexico city street",
+"D": "a dark abandoned warehouse at night",
+"E": "a lonely bridge on a road at sunset"
+},
+"escenas": [
+{
+"desde": "Hombre en",
+"fondo": "E",
+"pj": "a serious tough bodyguard in a dark shirt and sunglasses holding a small teddy bear, sad face",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un exagente",
+"fondo": "A",
+"pj": "a tired sad bodyguard in sunglasses arriving at a house gate, holding a small bag",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Tiene que",
+"fondo": "A",
+"pj": "a cheerful little girl with a school uniform talking a lot, a grumpy bodyguard ignoring her",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Pero ella",
+"fondo": "B",
+"pj": "a little girl in a swim cap winning a race, a bodyguard cheering with a stopwatch",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Hasta que",
+"completa": "a shocked bodyguard in sunglasses reaching out on a colorful mexico city street as a dark van drives away fast with a little girl looking back through the window",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Al despertar",
+"fondo": "D",
+"pj": "a bandaged angry bodyguard with a determined face, dramatic shadows",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Y uno por uno",
+"fondo": "D",
+"pj": "a fierce bodyguard pointing at a scared boss in a fancy suit",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Entonces",
+"fondo": "D",
+"pj": "a bodyguard on a phone with tears of hope, surprised face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "El trato",
+"fondo": "E",
+"pj": "a bodyguard walking slowly on a bridge at sunset, calm face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Ella corre",
+"fondo": "E",
+"pj": "a little girl hugging her mom crying with joy holding a teddy bear",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}
