@@ -36,6 +36,14 @@ D={
 'P36':('Un papá entra a trabajar de guardia nocturno en un museo… donde todo cobra vida al anochecer.','#UnaNocheEnElMuseo #Comedia'),
 'P37':('Un guardaespaldas sin ganas de vivir encuentra una razón para seguir: la niña que tiene que cuidar.','#HombreEnLlamas #Accion'),
 'P38':('Una bibliotecaria lee en voz alta un libro prohibido y despierta a una momia de tres mil años.','#LaMomia #Aventura'),
+'P39':('Un exagente retirado recibe la peor llamada: secuestran a su hija en París. Y él tiene habilidades muy especiales.','#BusquedaImplacable #Accion'),
+'P40':('Un ladrón que roba secretos dentro de los sueños recibe un trabajo imposible: sembrar una idea.','#ElOrigen #CienciaFiccion'),
+'P41':('Ocho soldados cruzan Francia en plena guerra para encontrar a un solo hombre y regresarlo a casa.','#SoldadoRyan #Belico'),
+'P42':('Una periodista entra a trabajar con la jefa más temida del mundo de la moda.','#ElDiabloVisteALaModa #Comedia'),
+'P43':('Un entrenador tiene que unir a un equipo dividido en un pueblo que no lo quiere.','#RecordandoALosTitanes #Deportes'),
+'P44':('Un chavo al que molesta una pandilla de karatecas aprende karate… encerando coches.','#KarateKid #Clasico'),
+'P45':('Una familia acoge a un chavo sin casa… y cambia su vida para siempre. Basada en hechos reales.','#UnSuenoPosible #HistoriaReal'),
+'P46':('Un niño ve gente muerta, y un psicólogo intenta ayudarlo. El final cambia todo.','#SextoSentido #Suspenso'),
 }
 out=["TEXTOS PARA YOUTUBE — SPOILERAZO (P03–P25)","Copia y pega cada bloque. Hora = hora de México.","Para TikTok usa el mismo título + descripción corta.",""]
 for f in sorted(glob.glob('guiones/P*.md')):

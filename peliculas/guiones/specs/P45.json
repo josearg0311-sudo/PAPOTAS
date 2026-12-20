@@ -1,0 +1,85 @@
+{
+"id": "P45",
+"slug": "un_sueno_posible",
+"titulo": "Un sueño posible en 45 segundos 🏈🏠",
+"cierre": "¿HISTORIA REAL MÁS BONITA? | COMENTA",
+"publicar": "2027-01-09 20:00",
+"narracion": "[excited] Un sueño posible en cuarenta y cinco segundos. Spoiler: termina en la liga profesional.\n[excited] ¡Esto es Spoilerazo!\n[sad] Un chavo gigante, tímido y sin casa, camina solo bajo el frío una noche de lluvia.\n[curious] Una mamá rica y decidida lo ve, frena el coche... y lo lleva a dormir a su casa.\n[happy] Una noche se vuelve para siempre: la familia lo adopta.\n[playful] Lo meten al equipo de fútbol americano, pero el gigante no quiere tacklear a nadie.\n[curious] Hasta que la mamá le explica: protege al mariscal como proteges a tu familia.\n[shouting] ¡Y se vuelve imparable!\n[tense] Le llueven becas, pero investigan si la familia lo adoptó solo para mandarlo a su universidad.\n[happy] Él responde: los elegí porque son mi familia.\n[excited] Y años después, es elegido en el draft de la liga profesional.\n[curious] ¿Sabías que es una historia real? Te leo.",
+"fondos": {
+"A": "a rainy cold city street at night",
+"B": "a big cozy luxury family house living room",
+"C": "a high school american football field with bleachers on a sunny day",
+"D": "a big professional football draft stage with lights, no logos"
+},
+"escenas": [
+{
+"desde": "Un sueño",
+"fondo": "D",
+"pj": "a huge gentle teen boy in a suit smiling shyly holding a football",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un chavo",
+"fondo": "A",
+"pj": "a huge shy teen boy walking alone in the rain in a t-shirt, sad face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Una mamá",
+"fondo": "A",
+"pj": "a determined blonde mom in a fancy coat waving at a huge shy teen boy, kind face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Una noche",
+"fondo": "B",
+"pj": "a happy family of a mom, dad, little boy and teen girl hugging a huge shy teen boy",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Lo meten",
+"fondo": "C",
+"pj": "a huge teen boy in a football uniform not wanting to push anyone, shy face",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Hasta que",
+"fondo": "C",
+"pj": "a determined blonde mom talking seriously to a huge teen football player",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y se vuelve",
+"completa": "a huge teen football player pushing many rival players away to protect his teammate on a sunny football field, crowd cheering",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Le llueven",
+"fondo": "B",
+"pj": "a stern investigator lady with papers questioning a nervous huge teen boy",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Él responde",
+"fondo": "B",
+"pj": "a huge teen boy hugging his adoptive mom, emotional",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y años después",
+"fondo": "D",
+"pj": "a huge young man in a suit holding up a jersey on a stage, his family cheering",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

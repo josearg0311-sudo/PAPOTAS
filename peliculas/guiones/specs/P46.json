@@ -1,0 +1,85 @@
+{
+"id": "P46",
+"slug": "sexto_sentido",
+"titulo": "Sexto sentido en 45 segundos 👻🔮",
+"cierre": "¿TE LO ESPERABAS? | COMENTA",
+"publicar": "2027-01-10 14:00",
+"narracion": "[excited] Sexto sentido en cuarenta y cinco segundos. Spoiler: el doctor estaba muerto todo el tiempo.\n[excited] ¡Esto es Spoilerazo!\n[sad] Un psicólogo infantil recibe un disparo de un antiguo paciente en su propia casa.\n[curious] Un año después, intenta ayudar a un niño muy raro, que vive asustado.\n[tense] El niño por fin le confiesa su secreto: veo gente muerta... y no saben que están muertos.\n[curious] El doctor le aconseja: escúchalos, quizá necesitan ayuda.\n[sad] Y así ayuda a una niña fantasma a revelar que su mamá la envenenaba.\n[happy] El niño, ya sin miedo, le cuenta a su mamá un mensaje de su abuela... y las dos lloran juntas.\n[sad] El doctor llega a casa con su esposa, que nunca le contesta.\n[shouting] Y se da cuenta: ¡él murió aquella noche del disparo!\n[sad] Se despide de su esposa... y por fin descansa.\n[curious] ¿Te esperabas ese final? Te leo.",
+"fondos": {
+"A": "a cozy old house living room at night with soft lamps",
+"B": "an old church with candles",
+"C": "a kid bedroom at night with a tent made of blankets",
+"D": "a car stuck in traffic on a city street"
+},
+"escenas": [
+{
+"desde": "Sexto sentido",
+"fondo": "C",
+"pj": "a pale scared little boy hiding in a blanket tent with a flashlight, big eyes",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un psicólogo",
+"fondo": "A",
+"pj": "a kind psychologist in a sweater with a shocked face holding his stomach, dramatic",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Un año después",
+"fondo": "B",
+"pj": "a kind psychologist in a coat sitting with a pale little boy on a church bench",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "El niño por fin",
+"fondo": "C",
+"pj": "a pale little boy whispering a secret under a blanket, scared eyes",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "El doctor",
+"fondo": "B",
+"pj": "a kind psychologist in a coat talking calmly to a little boy",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y así ayuda",
+"fondo": "C",
+"pj": "a pale little ghost girl with a sad face handing a small box to a little boy",
+"mov": "in",
+"efecto": "aparece"
+},
+{
+"desde": "El niño, ya",
+"fondo": "D",
+"pj": "a little boy and his mom crying and hugging inside a car",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "El doctor llega",
+"fondo": "A",
+"pj": "a kind psychologist in a coat looking at his sleeping wife on a couch, confused",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y se da cuenta",
+"completa": "a shocked psychologist in a coat realizing something terrible in a dark living room, a golden ring rolling on the floor, eerie blue light",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Se despide",
+"fondo": "A",
+"pj": "a glowing peaceful psychologist ghost touching the cheek of his sleeping wife, gentle smile",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

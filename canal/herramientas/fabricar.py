@@ -58,6 +58,10 @@ def corregir(words, narracion):
             for k in range(i2 - i1):
                 if op == 'equal' or difflib.SequenceMatcher(None, a[i1 + k], b[j1 + k]).ratio() > .5:
                     words[i1 + k]['w'] = guion[j1 + k]
+        elif op == 'replace' and i2 - i1 == 1 and j2 - j1 > 1:
+            # Whisper juntó dos palabras ("minibaqueros" = "mini vaqueros"): usar las del guion
+            if difflib.SequenceMatcher(None, a[i1], ''.join(b[j1:j2])).ratio() > .75:
+                words[i1]['w'] = ' '.join(guion[j1:j2])
     return words
 
 

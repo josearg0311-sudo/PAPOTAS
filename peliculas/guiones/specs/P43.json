@@ -1,0 +1,78 @@
+{
+"id": "P43",
+"slug": "recordando_titanes",
+"titulo": "Recordando a los Titanes en 45 segundos 🏈🤝",
+"cierre": "¿EL MEJOR EQUIPO DEL CINE? | COMENTA",
+"publicar": "2027-01-08 20:00",
+"narracion": "[excited] Recordando a los Titanes en cuarenta y cinco segundos. Spoiler: ganan... juntos.\n[excited] ¡Esto es Spoilerazo!\n[curious] Estados Unidos, 1971. Juntan a una escuela de blancos con una de negros... y le dan el equipo de fútbol americano a un entrenador negro.\n[tense] Nadie lo quiere: ni los papás, ni el pueblo, ni los jugadores, que no se pueden ni ver.\n[angry] Así que se los lleva a un campamento y los obliga a convivir, compartir cuarto y conocerse.\n[happy] Poco a poco se hacen amigos... ¡y empiezan a ganar todo!\n[sad] Pero el capitán del equipo sufre un accidente y queda en silla de ruedas.\n[excited] Aun así, el equipo llega a la final del campeonato estatal.\n[shouting] ¡Y la ganan, con todo el pueblo unido en las gradas!\n[happy] Ya no eran blancos y negros: eran los Titanes.\n[curious] ¿Cuál es tu película de deportes favorita? Te leo.",
+"fondos": {
+"A": "an american high school football field in the 1970s with bleachers",
+"B": "a summer training camp with cabins in the woods",
+"C": "a hospital room with flowers",
+"D": "a packed stadium at night with lights and confetti"
+},
+"escenas": [
+{
+"desde": "Recordando",
+"fondo": "D",
+"pj": "a proud football team in red and white uniforms of different races hugging, cheering",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Estados Unidos",
+"fondo": "A",
+"pj": "a strict kind coach with a whistle and a cap standing in front of a school, determined face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Nadie lo quiere",
+"fondo": "A",
+"pj": "two groups of teen football players glaring at each other with crossed arms, grumpy faces",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Así que",
+"fondo": "B",
+"pj": "a strict coach with a whistle shouting at tired teen football players running",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Poco a poco",
+"completa": "teen football players of different races laughing and singing together around a campfire at a summer camp in the woods",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero el capitán",
+"fondo": "C",
+"pj": "a teen football captain in a wheelchair smiling bravely, his best friend beside him",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Aun así",
+"fondo": "A",
+"pj": "a football team running onto the field determined, a coach cheering",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Y la ganan",
+"fondo": "D",
+"pj": "a football team lifting a big trophy, confetti falling, happy faces",
+"mov": "in_fast",
+"efecto": "luz"
+},
+{
+"desde": "Ya no eran",
+"fondo": "D",
+"pj": "two teen best friends of different races hugging in football uniforms",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

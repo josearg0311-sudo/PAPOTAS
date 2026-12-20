@@ -1,0 +1,85 @@
+{
+"id": "P44",
+"slug": "karate_kid",
+"titulo": "Karate Kid en 45 segundos 🥋🦩",
+"cierre": "¿APRENDERÍAS KARATE ASÍ? | COMENTA",
+"publicar": "2027-01-09 14:00",
+"narracion": "[excited] Karate Kid en cuarenta y cinco segundos. Spoiler: gana con una patada de grulla.\n[excited] ¡Esto es Spoilerazo!\n[sad] Un chavo se muda a California y una pandilla de karatecas lo agarra de bajada.\n[shouting] Una noche lo acorralan... ¡y el viejito de mantenimiento de su edificio los derrota a todos!\n[curious] El señor resulta ser un maestro de karate, y acepta entrenarlo para un torneo.\n[sarcastic] Pero en vez de karate, lo pone a encerar coches, lijar el piso y pintar la cerca. Uf.\n[surprised] Hasta que descubre que cada movimiento era una técnica de defensa.\n[excited] Llega el torneo, y va ganando pelea tras pelea.\n[tense] En la semifinal le lastiman la pierna a propósito. Casi no puede ni pararse.\n[shouting] En la final, se para en un pie, como grulla... ¡y le da la patada ganadora!\n[happy] Gana el torneo, y el rival le entrega el trofeo.\n[curious] ¿Tú aprenderías karate encerando coches? Te leo.",
+"fondos": {
+"A": "a sunny california beach at sunset",
+"B": "a small backyard japanese garden with a bonsai tree and old cars",
+"C": "a karate tournament arena with a mat and crowd",
+"D": "an apartment building courtyard at night"
+},
+"escenas": [
+{
+"desde": "Karate Kid",
+"fondo": "C",
+"pj": "a skinny teen boy in a white karate uniform standing on one leg like a crane, arms up, focused",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un chavo",
+"fondo": "A",
+"pj": "a skinny teen boy with sand on his face, bullies in black karate outfits laughing",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Una noche",
+"fondo": "D",
+"pj": "a small old handyman with a calm face doing karate moves against teen bullies falling down, comedic",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "El señor",
+"fondo": "B",
+"pj": "a small wise old man with a headband bowing to a skinny teen boy",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero en vez",
+"fondo": "B",
+"pj": "a tired skinny teen boy waxing an old car in circles, sweaty, a wise old man watching",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Hasta que",
+"fondo": "B",
+"pj": "a skinny teen boy blocking punches perfectly, amazed face, a proud old man",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Llega el torneo",
+"completa": "a skinny teen boy in a white karate uniform fighting at a karate tournament arena, crowd cheering",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "En la semifinal",
+"fondo": "C",
+"pj": "a skinny teen boy holding his hurt leg in pain, worried face",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "En la final",
+"fondo": "C",
+"pj": "a skinny teen boy doing a high flying crane kick at a surprised opponent in black",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Gana el torneo",
+"fondo": "C",
+"pj": "a happy teen boy lifted in the air holding a trophy, a wise old man smiling",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}
