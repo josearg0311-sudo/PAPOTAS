@@ -23,6 +23,15 @@ D={
 'P23':('Un amor de verano, 365 cartas sin respuesta y un final que hace llorar a todos.','#ElDiarioDeUnaPasion #Romance'),
 'P24':('Un hombre descubre que toda su vida es un reality show… y que el mundo entero lo ve.','#ElShowDeTruman #Clasico'),
 'P25':('Lo asesinan, se queda como fantasma… y necesita a una médium estafadora para salvar a su novia.','#Ghost #Romance'),
+'P26':('Un papá adicto al trabajo consigue un control remoto que adelanta su vida… y se salta lo más importante.','#Click #Comedia'),
+'P27':('Un millonario perdido, una chica muy directa y una semana que les cambia la vida a los dos.','#MujerBonita #Romance'),
+'P28':('La Tierra se muere y un piloto cruza un agujero de gusano para salvarnos… pero el tiempo no perdona.','#Interestelar #CienciaFiccion'),
+'P29':('Un chavo puede regresar al pasado leyendo sus diarios. Cada vez que arregla algo… lo empeora.','#ElEfectoMariposa #CienciaFiccion'),
+'P30':('Un tiburón gigante aterroriza una playa en pleno verano. Van a necesitar un barco más grande.','#Tiburon #Clasico'),
+'P31':('Un hombre queda atrapado a vivir en un aeropuerto… durante meses.','#LaTerminal #Comedia'),
+'P32':('Un niño encuentra un extraterrestre en su patio y lo esconde en su clóset para ayudarlo a volver a casa.','#ET #Clasico'),
+'P33':('Un astronauta se queda solo en Marte y tiene que sobrevivir con ciencia… y papas.','#MisionRescate #CienciaFiccion'),
+'P34':('Un boxeador que nadie conoce recibe la oportunidad de pelear por el título mundial.','#Rocky #Clasico'),
 }
 out=["TEXTOS PARA YOUTUBE — SPOILERAZO (P03–P25)","Copia y pega cada bloque. Hora = hora de México.","Para TikTok usa el mismo título + descripción corta.",""]
 for f in sorted(glob.glob('guiones/P*.md')):

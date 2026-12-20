@@ -7,7 +7,7 @@ const L=JSON.parse(fs.readFileSync(S+'portadas.json'));
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});
 for(const it of L){
  let bg;if(it.bg) bg=`<img class="bg" src="${b64(it.bg,'image/jpeg')}">`;
- if(it.pj) bg+=`<img class="pj" src="${b64(it.pj,'image/png')}">`;
+ if(it.pj) bg+=`<img class="pj" style="transform:translateY(${it.sh||0}px) scale(${it.sc||1})" src="${b64(it.pj,'image/png')}">`;
  const html=`<style>@font-face{font-family:M;src:url(${F})}
  body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#140806;font-family:M;position:relative}
  .bg,.pj{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
