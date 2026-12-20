@@ -1,5 +1,5 @@
 <title>Calendario Spoilerazo</title>
-<meta name="claude:search" content="Calendario de subida de los Shorts del canal Spoilerazo, del P01 al P25, con fecha y hora de publicación. Cada vídeo trae su título, descripción con hashtags y comentario fijado con botón de copiar, y una casilla para marcar si ya se subió. Al final vienen los textos del canal, el logo y la portada. Es como una agenda de publicación para YouTube.">
+<meta name="claude:search" content="Calendario de subida de los Shorts del canal Spoilerazo, del P01 al P25, con fecha y hora de publicación. Cada vídeo trae su portada vertical, su título, descripción con hashtags y comentario fijado con botón de copiar, y una casilla para marcar si ya se subió. Al final vienen los textos del canal, el logo y la portada. Es como una agenda de publicación para YouTube.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
@@ -24,6 +24,10 @@ h1{font-size:clamp(32px,6vw,50px)}h2{font-size:clamp(26px,4vw,36px)}
 .tabs button{font:inherit;font-weight:800;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:0 16px;min-height:44px;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
 .day{font-family:Anton,Impact,sans-serif;font-size:22px;color:var(--pop);margin:26px 0 10px;font-weight:400}
+.cov{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;margin-top:8px}
+.cov img{width:110px;aspect-ratio:9/16;object-fit:cover;border-radius:10px;display:block;border:1px solid var(--line)}
+.cov p{margin:2px 0 8px;font-size:14px;color:var(--mute)}
+.cov a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:10px;background:var(--red);color:#fff;font-weight:800;text-decoration:none;font-size:14px}
 .v{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
 .v.next{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 .v.done{opacity:.55}
@@ -57,7 +61,7 @@ footer{color:var(--mute);font-size:14px}
 
 <section class="band"><div class="wrap">
 <h1>Calendario de subida · P01 a P25</h1>
-<p class="lead">Cada Short trae su fecha y hora (de México) y tres textos con botón de copiar. Marca "Ya lo subí" y la página te resalta el siguiente que toca.</p>
+<p class="lead">Cada Short trae su fecha y hora (de México), su portada y tres textos con botón de copiar. Marca "Ya lo subí" y la página te resalta el siguiente que toca.</p>
 <div class="stats">
  <div class="stat"><b id="cnt">0 / 25</b><span>subidos</span></div>
  <div class="stat"><b>2 al día</b><span>2:00 PM y 8:00 PM (+ extras de Titanic)</span></div>
@@ -71,13 +75,14 @@ footer{color:var(--mute);font-size:14px}
 <details class="v"><summary>Cómo subir cada uno (YouTube Studio)</summary>
 <ol class="steps">
 <li>Crear → Subir vídeos → elige el archivo del vídeo.</li>
+<li>Toca el lápiz de la portada: sube la <b>Portada</b> si te deja; si no, elige un fotograma con los personajes (no el del logo).</li>
 <li>Copia y pega el <b>Título</b> y la <b>Descripción</b>.</li>
 <li>Lista de reproducción: <b>Películas en 45 segundos</b>.</li>
 <li>Público: <b>"No, no es contenido para niños"</b>.</li>
 <li>Visibilidad → <b>Programar</b> → pon la fecha y hora de la tarjeta.</li>
 <li>Cuando ya esté publicado, pega el <b>Comentario fijado</b> y fíjalo (⋮ → Fijar).</li>
 </ol>
-<p class="note">En TikTok: mismo vídeo, el título como texto y los hashtags de la descripción.</p>
+<p class="note">En TikTok: mismo vídeo, sube la portada en "Editar portada", el título como texto y los hashtags de la descripción.</p>
 </details>
 <div id="list"></div>
 </div></section>
@@ -118,6 +123,7 @@ function render(){
     const c=[next&&next.id===v.id?'next':'',done[v.id]?'done':''].join(' ');
     html+=`<article class="v ${c}" id="${v.id}"><div class="top"><span class="num">${v.id}</span><span class="name">${esc(v.peli)}</span>${next&&next.id===v.id?'<span class="tag">Sigue este</span>':''}<span class="when">${esc(v.fecha)} · ${esc(v.hora)}</span></div>
     <label class="chk"><input type="checkbox" data-id="${v.id}" ${done[v.id]?'checked':''}> Ya lo subí</label>
+    <div class="cov"><img src="portadas/${v.id}.jpg" loading="lazy" alt="Portada de ${esc(v.peli)}"><div><b>Portada</b><p>Ábrela y mantén presionada la imagen para guardarla.</p><a href="portadas/${v.id}.jpg" target="_blank">Abrir portada</a></div></div>
     ${field('Título',v.titulo)}${field('Descripción (con hashtags)',v.desc)}${field('Comentario fijado',v.com)}</article>`;
   }
   if(!html)html='<p class="note">¡Todo subido! 🎉 Toca "Todos" para verlos.</p>';
