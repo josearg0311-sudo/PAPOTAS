@@ -1,0 +1,145 @@
+<title>Calendario Spoilerazo</title>
+<meta name="claude:search" content="Calendario de subida de los Shorts del canal Spoilerazo, del P01 al P25, con fecha y hora de publicación. Cada vídeo trae su título, descripción con hashtags y comentario fijado con botón de copiar, y una casilla para marcar si ya se subió. Al final vienen los textos del canal, el logo y la portada. Es como una agenda de publicación para YouTube.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#140806;--card:#22100c;--line:#3a1c15;--ink:#fff4ec;--mute:#c9aba0;--red:#e8201a;--pop:#ffc93c}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:900px;margin:0 auto}
+.hero{position:relative;margin-top:calc(-1*env(safe-area-inset-top,0px))}
+.hero img{display:block;width:100%;aspect-ratio:16/7;object-fit:cover;object-position:center 52%}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0 0 8px;letter-spacing:.3px}
+h1{font-size:clamp(32px,6vw,50px)}h2{font-size:clamp(26px,4vw,36px)}
+.lead{color:var(--mute);margin:0 0 18px;max-width:62ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:26px;color:var(--pop);display:block;line-height:1.1}
+.stat span{color:var(--mute);font-size:13px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:14px 0 0}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+.tabs button{font:inherit;font-weight:800;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:0 16px;min-height:44px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.day{font-family:Anton,Impact,sans-serif;font-size:22px;color:var(--pop);margin:26px 0 10px;font-weight:400}
+.v{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.v.next{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.v.done{opacity:.55}
+.v.skip{border-style:dashed}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.num{font-family:Anton,Impact,sans-serif;background:var(--red);color:#fff;border-radius:8px;padding:2px 10px;font-size:18px}
+.name{font-weight:800;font-size:18px;flex:1 1 180px}
+.when{font-weight:800;color:var(--pop);white-space:nowrap}
+.tag{font-size:13px;font-weight:800;background:var(--pop);color:#2a1200;border-radius:99px;padding:2px 10px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700;cursor:pointer;color:var(--mute)}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.f{margin-top:12px}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.fh span{font-size:13px;font-weight:800;color:var(--mute)}
+.copy{font:inherit;font-weight:800;font-size:14px;background:var(--ink);color:#1a0b07;border:0;border-radius:10px;padding:0 16px;min-height:40px;cursor:pointer}
+.copy.ok{background:var(--pop)}
+.copy:focus-visible,.tabs button:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+.txt{white-space:pre-wrap;background:#0d0504;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;overflow-wrap:anywhere}
+.note{color:var(--mute);font-size:15px}
+details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.steps{margin:6px 0 0;padding-left:20px}.steps li{margin:4px 0}
+.imgs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px;align-items:start;margin-top:12px}
+.imgs img{width:100%;border-radius:12px;display:block}
+.imgs p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+@media(max-width:560px){.imgs{grid-template-columns:minmax(0,1fr)}.imgs figure:first-child img{max-width:180px}}
+figure{margin:0}
+footer{color:var(--mute);font-size:14px}
+</style>
+
+<div class="hero"><img src="__BANNER__" alt="Portada de Spoilerazo: claqueta, palomitas y butacas de cine"></div>
+
+<section class="band"><div class="wrap">
+<h1>Calendario de subida · P01 a P25</h1>
+<p class="lead">Cada Short trae su fecha y hora (de México) y tres textos con botón de copiar. Marca "Ya lo subí" y la página te resalta el siguiente que toca.</p>
+<div class="stats">
+ <div class="stat"><b id="cnt">0 / 23</b><span>subidos</span></div>
+ <div class="stat"><b>2 al día</b><span>2:00 PM y 8:00 PM</span></div>
+ <div class="stat"><b>20–30 dic</b><span>P03 a P25</span></div>
+</div>
+<div class="bar"><i id="bar"></i></div>
+<div class="tabs" role="group" aria-label="Filtro">
+ <button id="t-pend" aria-pressed="true">Pendientes</button>
+ <button id="t-all" aria-pressed="false">Todos</button>
+</div>
+<details class="v"><summary>Cómo subir cada uno (YouTube Studio)</summary>
+<ol class="steps">
+<li>Crear → Subir vídeos → elige el archivo del vídeo.</li>
+<li>Copia y pega el <b>Título</b> y la <b>Descripción</b>.</li>
+<li>Lista de reproducción: <b>Películas en 45 segundos</b>.</li>
+<li>Público: <b>"No, no es contenido para niños"</b>.</li>
+<li>Visibilidad → <b>Programar</b> → pon la fecha y hora de la tarjeta.</li>
+<li>Cuando ya esté publicado, pega el <b>Comentario fijado</b> y fíjalo (⋮ → Fijar).</li>
+</ol>
+<p class="note">En TikTok: mismo vídeo, el título como texto y los hashtags de la descripción.</p>
+</details>
+<div id="list"></div>
+</div></section>
+
+<section class="band" style="background:#1d0b08"><div class="wrap">
+<h2>La página del canal</h2>
+<p class="lead">Logo y portada ya están al tamaño que pide YouTube; te los mandé como archivos en el chat. En YouTube Studio: Personalización → Marca.</p>
+<div class="imgs">
+ <figure><img src="__LOGO__" alt="Logo redondo de Spoilerazo"><p>Foto de perfil: "Spoilerazo - logo 800.png" (800×800). Marca de agua: "logo redondo".</p></figure>
+ <figure><img src="__BANNER__" alt="Portada de Spoilerazo"><p>Banner: "Spoilerazo - portada YouTube 2560x1440.jpg". La franja del centro es lo que se ve en celular.</p></figure>
+</div>
+<div id="canal"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">P01 y P02 son versiones de prueba del Titanic: no se suben, P03 es la buena. La casilla "Ya lo subí" se guarda solo en este navegador.</div></footer>
+
+<script>
+{
+const V=__DATA__;
+const CANAL=[
+ {l:'Nombre del canal',t:'Spoilerazo'},
+ {l:'Usuario (@)',t:'@SpoilerazoMx'},
+ {l:'Descripción del canal',t:'🍿 Películas completas en 45 segundos… ¡con todo y final!\n¿No tienes 2 horas? Aquí te contamos la peli entera, rapidito y con humor.\nDos películas nuevas cada día. Comenta cuál quieres que te spoileemos mañana 👇\n\n⚠️ Aviso: aquí SÍ hay spoilers. Muchos. Es literalmente el nombre del canal.'},
+ {l:'Palabras clave (Configuración → Canal)',t:'resumen de películas, películas en minutos, película resumida, spoilers, cine, películas completas, resumen rápido, Spoilerazo'}
+];
+let done={};try{done=JSON.parse(localStorage.getItem('spz-done')||'{}')}catch(e){}
+let mode='pend';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const field=(l,t)=>`<div class="f"><div class="fh"><span>${esc(l)}</span><button class="copy" data-t="${esc(t)}">Copiar</button></div><div class="txt">${esc(t)}</div></div>`;
+const real=V.filter(v=>!v.skip);
+function render(){
+  const next=real.find(v=>!done[v.id]);
+  let html='',day='';
+  for(const v of V){
+    if(mode==='pend'&&(v.skip||done[v.id]))continue;
+    if(v.skip){html+=`<div class="day">Versiones de prueba</div><div class="v skip"><div class="top"><span class="num">${v.id}</span><span class="name">${esc(v.peli)}</span><span class="tag">No subir</span></div><p class="note">Es una prueba anterior del Titanic. El bueno es P03.</p></div>`;continue}
+    if(v.fecha!==day){day=v.fecha;html+=`<div class="day">${esc(v.fecha)}</div>`}
+    const c=[next&&next.id===v.id?'next':'',done[v.id]?'done':''].join(' ');
+    html+=`<article class="v ${c}" id="${v.id}"><div class="top"><span class="num">${v.id}</span><span class="name">${esc(v.peli)}</span>${next&&next.id===v.id?'<span class="tag">Sigue este</span>':''}<span class="when">${esc(v.fecha)} · ${esc(v.hora)}</span></div>
+    <label class="chk"><input type="checkbox" data-id="${v.id}" ${done[v.id]?'checked':''}> Ya lo subí</label>
+    ${field('Título',v.titulo)}${field('Descripción (con hashtags)',v.desc)}${field('Comentario fijado',v.com)}</article>`;
+  }
+  if(!html)html='<p class="note">¡Todo subido! 🎉 Toca "Todos" para verlos.</p>';
+  document.getElementById('list').innerHTML=html;
+  const n=real.filter(v=>done[v.id]).length;
+  document.getElementById('cnt').textContent=`${n} / ${real.length}`;
+  document.getElementById('bar').style.width=(n/real.length*100)+'%';
+}
+document.getElementById('canal').innerHTML=CANAL.map(x=>field(x.l,x.t)).join('');
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('.copy');if(!b)return;
+  try{await navigator.clipboard.writeText(b.dataset.t);b.textContent='¡Copiado!'}catch(err){
+    const r=document.createRange();r.selectNodeContents(b.closest('.f').querySelector('.txt'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Seleccionado'}
+  b.classList.add('ok');setTimeout(()=>{b.textContent='Copiar';b.classList.remove('ok')},1600);
+});
+document.addEventListener('change',e=>{
+  const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
+  if(e.target.checked)done[id]=1;else delete done[id];
+  try{localStorage.setItem('spz-done',JSON.stringify(done))}catch(err){}
+  render();
+});
+for(const [id,m] of [['t-pend','pend'],['t-all','all']])document.getElementById(id).addEventListener('click',()=>{mode=m;document.getElementById('t-pend').setAttribute('aria-pressed',m==='pend');document.getElementById('t-all').setAttribute('aria-pressed',m==='all');render()});
+render();
+}
+</script>
