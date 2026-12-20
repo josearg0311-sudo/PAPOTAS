@@ -1,0 +1,86 @@
+{
+"id": "P22",
+"slug": "piratas_del_caribe",
+"titulo": "Piratas del Caribe en 45 segundos 🏴‍☠️💀",
+"cierre": "¿TE UNIRÍAS A LOS PIRATAS? | COMENTA",
+"publicar": "2026-12-29 14:00",
+"narracion": "[excited] Piratas del Caribe en cuarenta y cinco segundos. Spoiler: los malos son esqueletos.\n[excited] ¡Esto es Spoilerazo!\n[playful] Un pirata excéntrico llega a un puerto... en un barco que se está hundiendo.\n[tense] Esa noche, unos piratas atacan el pueblo y secuestran a la hija del gobernador.\n[curious] Ella tiene un medallón de oro que ellos necesitan para romper una maldición.\n[excited] Un herrero enamorado de ella se une al pirata para rescatarla.\n[shouting] ¡Y descubren que los piratas malos, a la luz de la luna, son esqueletos!\n[sarcastic] Sí, no pueden morir. Muy justo todo.\n[tense] La maldición solo se rompe devolviendo todas las monedas... con sangre del herrero.\n[excited] En la batalla final, nuestro pirata también se vuelve inmortal y pelea contra el capitán malo.\n[happy] Rompen la maldición, el capitán cae... y la chica se queda con el herrero.\n[curious] ¿Serías pirata? Te leo.",
+"fondos": {
+"A": "a sunny caribbean port with old stone fort and ships",
+"B": "a pirate ship deck at night with full moon",
+"C": "a dark treasure cave full of gold coins",
+"D": "a small old blacksmith workshop with fire",
+"E": "a calm caribbean sea at sunrise with a sailing ship"
+},
+"escenas": [
+{
+"desde": "Piratas del Caribe",
+"fondo": "B",
+"pj": "a goofy pirate captain with a big blue hat and a wild orange beard, dramatic pose with a wooden sword",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un pirata excéntrico",
+"fondo": "A",
+"pj": "a goofy pirate captain with a big blue hat standing proudly on top of the mast of a tiny sinking boat",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Esa noche",
+"fondo": "A",
+"pj": "a young woman in an old fashioned dress surprised, grumpy pirates grabbing her arms",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Ella tiene",
+"fondo": "C",
+"pj": "a young woman holding up a shiny gold medallion, glowing golden light",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Un herrero",
+"fondo": "D",
+"pj": "a brave young blacksmith with a hammer shaking hands with a goofy pirate captain in a blue hat",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Y descubren",
+"completa": "pirates turning into funny cartoon skeletons in the moonlight on a ship deck, a goofy pirate captain in a blue hat screaming in shock",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Sí, no pueden",
+"fondo": "B",
+"pj": "a cartoon skeleton pirate laughing and shrugging, no blood",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "La maldición",
+"fondo": "C",
+"pj": "a stone chest full of gold coins glowing in a cave, golden light",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "En la batalla final",
+"fondo": "C",
+"pj": "a goofy pirate captain in a blue hat dueling with wooden swords against a grumpy old pirate captain, sparks",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Rompen la maldición",
+"fondo": "E",
+"pj": "a young blacksmith and a young woman hugging on a ship, a goofy pirate captain winking",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

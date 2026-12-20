@@ -1,0 +1,86 @@
+{
+"id": "P21",
+"slug": "volver_a_los_17",
+"titulo": "Volver a los 17 en 45 segundos 🏀⏪",
+"cierre": "¿VOLVERÍAS A LOS 17? | COMENTA",
+"publicar": "2026-12-28 20:00",
+"narracion": "[excited] Volver a los diecisiete en cuarenta y cinco segundos. Spoiler: vuelve a la prepa... y con sus propios hijos.\n[excited] ¡Esto es Spoilerazo!\n[sad] Un señor de treinta y siete años está amargado: su esposa lo quiere dejar y sus hijos lo ignoran.\n[curious] Un viejito misterioso le dice que si pudiera, volvería a empezar.\n[shouting] ¡Y de repente vuelve a tener diecisiete años!\n[playful] Se inscribe en la prepa... ¡en el mismo salón que sus hijos!\n[happy] Defiende a su hijo de los abusones y lo mete al equipo de básquet.\n[tense] Pero su hija adolescente... se enamora de él. Súper incómodo.\n[sad] Y en el divorcio, le habla a su esposa como el chavo enamorado que era.\n[excited] Al final juega el partido, se da cuenta de que su familia es lo más importante...\n[happy] ...y vuelve a ser adulto para recuperar a su esposa.\n[curious] ¿Qué cambiarías si volvieras a los diecisiete? Te leo.",
+"fondos": {
+"A": "a messy suburban house kitchen",
+"B": "a high school hallway with lockers",
+"C": "a high school basketball gym with bleachers",
+"D": "a school bridge over a river at night with rain",
+"E": "a quiet family court room"
+},
+"escenas": [
+{
+"desde": "Volver a los",
+"fondo": "C",
+"pj": "a grumpy middle aged man turning into a cool teenager in a magic swirl, both versions surprised",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un señor",
+"fondo": "A",
+"pj": "a grumpy tired middle aged man in a wrinkled shirt, wife and two teens ignoring him",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Un viejito",
+"fondo": "D",
+"pj": "a mysterious old janitor with a kind magical smile holding a mop, sparkles",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y de repente",
+"completa": "a middle aged man transforming into a teenager in a swirl of magic water and light on a bridge at night, shocked face",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Se inscribe",
+"fondo": "B",
+"pj": "a cool teenage boy in a hoodie walking down a school hallway with confidence, students staring",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Defiende a su hijo",
+"fondo": "B",
+"pj": "a cool teenage boy protecting a shy skinny teen boy from a big bully, heroic pose",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Pero su hija",
+"fondo": "B",
+"pj": "a teenage girl with heart eyes staring at a cool teenage boy who looks horrified",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Y en el divorcio",
+"fondo": "E",
+"pj": "a cool teenage boy giving a heartfelt speech to a surprised woman, emotional",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Al final juega",
+"fondo": "C",
+"pj": "a teenage boy in a basketball uniform walking away from the game smiling, crowd cheering",
+"mov": "in_fast",
+"efecto": "luz"
+},
+{
+"desde": "...y vuelve",
+"fondo": "D",
+"pj": "a middle aged man and his wife hugging happily, warm glow",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

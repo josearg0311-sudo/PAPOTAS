@@ -1,0 +1,79 @@
+{
+"id": "P20",
+"slug": "mentiroso_mentiroso",
+"titulo": "Mentiroso, mentiroso en 45 segundos 🤥⚖️",
+"cierre": "¿PODRÍAS NO MENTIR? | COMENTA",
+"publicar": "2026-12-28 14:00",
+"narracion": "[excited] Mentiroso, mentiroso en cuarenta y cinco segundos. Spoiler: no puede mentir ni tantito.\n[excited] ¡Esto es Spoilerazo!\n[playful] Un abogado gana todos sus casos... porque miente muchísimo.\n[sad] Pero siempre le falla a su hijo, y hasta se pierde su cumpleaños.\n[curious] Así que el niño pide un deseo: que su papá no pueda mentir por un día.\n[shouting] ¡Y se cumple!\n[playful] Ahora dice todo lo que piensa: a su jefe, a sus compañeros... ¡y a todo el juzgado!\n[tense] Y justo ese día tiene el caso más importante de su carrera.\n[excited] Sin mentir, encuentra la forma de ganar... diciendo la verdad.\n[sad] Pero se da cuenta de que lo que de verdad le importa es su hijo.\n[shouting] ¡Así que persigue un avión en una escalera de aeropuerto para alcanzarlo!\n[happy] Se reconcilian y pasan el cumpleaños juntos.\n[curious] ¿Aguantarías un día sin mentir? Te leo.",
+"fondos": {
+"A": "a fancy law office with wooden desk and bookshelves",
+"B": "a cozy kid bedroom at night with a birthday cake and candles",
+"C": "a classic wooden courtroom",
+"D": "a big airport runway with a parked airplane",
+"E": "a happy family living room with birthday balloons"
+},
+"escenas": [
+{
+"desde": "Mentiroso",
+"fondo": "C",
+"pj": "a goofy lawyer in a suit covering his mouth with both hands, eyes wide in panic",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un abogado",
+"fondo": "A",
+"pj": "a goofy lawyer in a suit with crossed fingers behind his back and a huge fake smile",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero siempre",
+"fondo": "B",
+"pj": "a sad little boy alone in front of a birthday cake waiting",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Así que el niño",
+"fondo": "B",
+"pj": "a little boy blowing out birthday candles with eyes closed, magic sparkles",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Ahora dice",
+"fondo": "A",
+"pj": "a goofy lawyer in a suit yelling uncontrollably at his shocked boss, hands flailing",
+"mov": "in_fast",
+"efecto": "nervio"
+},
+{
+"desde": "Y justo ese día",
+"completa": "a goofy lawyer in a suit fighting with himself in a courtroom, twisting his own face, a judge and a jury shocked",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Sin mentir",
+"fondo": "C",
+"pj": "a goofy lawyer in a suit raising his fists in victory, golden confetti",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Así que persigue",
+"fondo": "D",
+"pj": "a goofy lawyer riding a runaway airport stairs truck chasing an airplane, screaming",
+"mov": "in_fast",
+"efecto": "derecha"
+},
+{
+"desde": "Se reconcilian",
+"fondo": "E",
+"pj": "a happy dad and his little son hugging with birthday party hats, laughing",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

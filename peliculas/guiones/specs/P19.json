@@ -1,0 +1,86 @@
+{
+"id": "P19",
+"slug": "como_perder_a_un_hombre",
+"titulo": "Cómo perder a un hombre en 10 días en 45 segundos 💔😂",
+"cierre": "¿QUIÉN GANÓ? | COMENTA",
+"publicar": "2026-12-27 20:00",
+"narracion": "[excited] Cómo perder a un hombre en diez días, en cuarenta y cinco segundos. Spoiler: ninguno pierde... bueno, sí.\n[excited] ¡Esto es Spoilerazo!\n[curious] Una periodista tiene que escribir un artículo: cómo hacer que un chavo la deje en diez días.\n[playful] Y un publicista apuesta que puede enamorar a cualquier mujer en diez días.\n[sarcastic] Adivina a quién escogen los dos.\n[shouting] Ella se vuelve la novia más intensa del mundo: le llena el depa de peluches, le pone un perro feo y le arruina la noche de cartas.\n[tense] Pero él aguanta todo... porque si la pierde, pierde la apuesta.\n[happy] Entonces conocen a sus familias... y se enamoran de verdad.\n[sad] En una fiesta se descubre todo y los dos se sienten traicionados.\n[excited] Al final, él la persigue en moto, detiene su taxi en el puente...\n[happy] ...y se besan.\n[curious] ¿Quién era peor, él o ella? Te leo.",
+"fondos": {
+"A": "a busy magazine office with desks and big windows",
+"B": "a cozy bachelor apartment living room",
+"C": "a fancy cocktail party in a penthouse at night",
+"D": "a family backyard barbecue on a sunny island",
+"E": "a big city bridge at night with car lights"
+},
+"escenas": [
+{
+"desde": "Cómo perder",
+"fondo": "B",
+"pj": "a flirty young woman in a yellow dress and a smug young man in a suit, both pointing at each other with sneaky grins",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Una periodista",
+"fondo": "A",
+"pj": "a young woman journalist typing on a laptop with an evil scheming smile",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y un publicista",
+"fondo": "C",
+"pj": "a confident young man in a suit shaking hands on a bet with two coworkers, cocky smile",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Adivina a quién",
+"fondo": "C",
+"pj": "a young woman and a young man meeting at a party, both with sneaky plotting eyes",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Ella se vuelve",
+"completa": "a young man in shock in his apartment completely filled with pink teddy bears and plants, a tiny ugly dog barking at him, his girlfriend smiling sweetly",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Pero él aguanta",
+"fondo": "B",
+"pj": "a young man forcing a huge fake smile while his girlfriend hugs him too tight, sweat drops",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Entonces conocen",
+"fondo": "D",
+"pj": "a young couple laughing together playing cards with a big funny family",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "En una fiesta",
+"fondo": "C",
+"pj": "a young woman and a young man arguing angrily at a party, sad faces",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Al final",
+"fondo": "E",
+"pj": "a young man on a motorcycle stopping a yellow taxi on a bridge, a young woman looking out the window with teary eyes",
+"mov": "in_fast",
+"efecto": "derecha"
+},
+{
+"desde": "...y se besan",
+"fondo": "E",
+"pj": "a young couple kissing on a bridge at night, little hearts around them",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

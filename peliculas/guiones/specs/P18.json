@@ -6,7 +6,7 @@
 "publicar": "2026-12-27 14:00",
 "narracion": "[excited] Forrest Gump en cuarenta y cinco segundos. Spoiler: corre... y corre... y corre.\n[excited] ¡Esto es Spoilerazo!\n[curious] Un hombre sencillo, sentado en una banca, cuenta su vida.\n[sad] De niño usaba aparatos en las piernas. Pero un día los rompe corriendo... ¡y ya nadie lo alcanza!\n[excited] Por correr, se vuelve estrella de fútbol americano, héroe de guerra y campeón de ping pong.\n[playful] Pone un negocio de camarones... y se hace millonario de casualidad.\n[sad] Pero todo ese tiempo solo piensa en una persona: su amor de la infancia, Jenny.\n[excited] Un día empieza a correr por todo el país durante tres años.\n[happy] Al final, Jenny lo busca, le presenta a su hijo... y se casan.\n[sad] Ella muere poco después, y él cría al niño solo.\n[happy] Como decía su mamá: la vida es como una caja de chocolates.\n[curious] ¿Cuál es tu escena favorita? Te leo.",
 "fondos": {
-"A": "a sunny park bus stop with a wooden bench and a white feather in the air",
+"A": "a sunny park bus stop with a wooden bench",
 "B": "a dusty country road in the south with tall grass and a big tree",
 "C": "a huge american football stadium full of cheering crowd",
 "D": "a shrimp boat on the sea at sunset",
@@ -17,14 +17,14 @@
 {
 "desde": "Forrest Gump",
 "fondo": "E",
-"pj": "a kind bearded man in a red cap and shorts running happily, a crowd of joggers behind him",
+"pj": "a kind bearded man in a blue cap and shorts running happily, a crowd of joggers behind him",
 "mov": "in_fast",
 "efecto": "aparece"
 },
 {
 "desde": "Un hombre sencillo",
 "fondo": "A",
-"pj": "a kind simple man in a cream suit sitting on a bench holding a golden box of chocolates, gentle smile",
+"pj": "a kind simple man in a light blue checked shirt sitting on a bench holding a heart shaped box of chocolates, gentle smile",
 "mov": "in",
 "efecto": "luz"
 },
@@ -59,7 +59,7 @@
 {
 "desde": "Un día empieza",
 "fondo": "E",
-"pj": "a kind bearded man in a red cap running on a desert highway, sweaty and happy",
+"pj": "a kind bearded man in a blue cap running on a desert highway, sweaty and happy",
 "mov": "in",
 "efecto": "derecha"
 },
@@ -73,7 +73,7 @@
 {
 "desde": "Como decía",
 "fondo": "A",
-"pj": "a kind simple man on a bench offering a golden chocolate from a box, warm smile, a white feather floating",
+"pj": "a kind simple man on a bench offering a chocolate from a heart shaped box, warm smile",
 "mov": "out",
 "efecto": "luz"
 }
