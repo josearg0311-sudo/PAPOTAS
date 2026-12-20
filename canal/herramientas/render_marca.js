@@ -146,7 +146,7 @@ function intro(t) { const I = TL.fx.intro; if (!I || t < I.t || t > I.e) return;
   const s = back(prog(t, I.t, I.t + .4)) * (1 + .04 * Math.sin(lt * 14) * (1 - prog(t, I.t + .4, I.t + 1))) * (1 - .3 * prog(t, I.e - .2, I.e));
   X.save(); X.globalAlpha = a; X.translate(W / 2, H * .45); X.rotate(.12 * Math.sin(lt * 9) * (1 - prog(t, I.t, I.t + 1))); X.scale(s, s); X.drawImage(LOGO, -330, -330, 660, 660); X.restore();
   const b = back(prog(t, I.t + .3, I.t + .65)); X.save(); X.globalAlpha = a; X.translate(W / 2, H * .45 + 430); X.rotate(-.03); X.scale(b, b); X.font = '900 64px Mont'; X.textAlign = 'center'; X.textBaseline = 'middle';
-  const tx = 'LA PELI COMPLETA, RAPIDITO', w = X.measureText(tx).width + 60; X.fillStyle = C; X.fillRect(-w / 2, -50, w, 100); X.fillStyle = CREAM; X.fillText(tx, 0, 4); X.restore(); }
+  const tx = 'LA PELI COMPLETA, RAPIDITO'; { const m = X.measureText(tx).width; if (m > 880) X.font = '900 ' + Math.floor(64 * 880 / m) + 'px Mont'; } const w = X.measureText(tx).width + 60; X.fillStyle = C; X.fillRect(-w / 2, -50, w, 100); X.fillStyle = CREAM; X.fillText(tx, 0, 4); X.restore(); }
 function barra(t) { const p = t / TL.dur; X.fillStyle = 'rgba(243,233,210,.2)'; X.fillRect(26, H - 40, W - 52, 10); X.fillStyle = TL.fx.neutra ? TL.fx.color : GOLD; X.fillRect(26, H - 40, (W - 52) * p, 10); }
 // STOP-MOTION: la imagen avanza "a pasos" (12 por segundo) con un leve temblor de cámara hecho a mano;
 // los textos de marca y subtítulos siguen fluidos para leerse bien.

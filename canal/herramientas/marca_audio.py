@@ -5,8 +5,10 @@ import numpy as np
 D = sys.argv[1]; SR = 44100; TL = json.load(open(os.path.join(D, 'tl.json'))); fx = TL['fx']; N = int((TL['dur'] + 1) * SR)
 sfx = np.zeros(N); R = np.random.default_rng(3)
 def add(sig, t, g=1.0):
-    i = int(t * SR); j = min(N, i + len(sig))
-    if i < N: sfx[i:j] += sig[:j - i] * g
+    i = int(t * SR)
+    if i < 0: sig = sig[-i:]; i = 0
+    j = min(N, i + len(sig))
+    if i < N and j > i: sfx[i:j] += sig[:j - i] * g
 def campana(f, d=1.4):
     t = np.arange(int(d * SR)) / SR
     return sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t * (3 + 2 * m)) for m, a in [(1, 1), (2.01, .45), (3.02, .25), (4.1, .12)])

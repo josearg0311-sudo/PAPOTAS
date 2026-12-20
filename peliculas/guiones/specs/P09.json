@@ -1,0 +1,87 @@
+{
+"id": "P09",
+"slug": "papa_por_siempre",
+"titulo": "Papá por siempre en 45 segundos 👵🎭",
+"cierre": "¿LO HARÍAS TÚ? | COMENTA",
+"publicar": "2026-12-22 20:00",
+"narracion": "[excited] Papá por siempre en cuarenta y cinco segundos. Spoiler: la niñera es el papá.\n[excited] ¡Esto es Spoilerazo!\n[playful] Un papá súper divertido pero desastroso arma una fiesta loca para su hijo... con animales y todo.\n[sad] Su esposa se harta y le pide el divorcio. Y él solo puede ver a sus hijos un día a la semana.\n[curious] Pero entonces se le ocurre un plan.\n[excited] Su hermano maquillista lo transforma... ¡en una abuelita niñera!\n[playful] Y su exesposa la contrata sin darse cuenta.\n[happy] La abuelita cocina, limpia y hasta los pone a hacer la tarea. ¡Los niños la adoran!\n[tense] Hasta que en una cena, tiene que ser papá y abuelita al mismo tiempo... en dos mesas.\n[shouting] ¡Y la máscara se le cae enfrente de todos!\n[sad] Todo se descubre... pero sus hijos lo extrañan.\n[happy] Al final, la familia lo perdona. ¿Tú te disfrazarías por tus hijos? Te leo.",
+"fondos": {
+"A": "a messy living room after a crazy birthday party with balloons, confetti and farm animals walking around",
+"B": "a small sad empty apartment with boxes and a single lamp",
+"C": "a colorful movie studio makeup room with mirrors with lights and wigs",
+"D": "a cozy bright family kitchen in a big house",
+"E": "an elegant restaurant with tables and candles",
+"F": "a sunny suburban front yard with a white fence"
+},
+"escenas": [
+{
+"desde": "Papá por siempre",
+"fondo": "D",
+"pj": "a chubby elderly nanny with a grey hair bun, round glasses and a flowery dress, winking and secretly showing a man's hairy arm",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un papá súper divertido",
+"fondo": "A",
+"pj": "a goofy curly haired dad wearing a party hat dancing wildly with a goat and a pony",
+"mov": "in_fast",
+"efecto": "derecha"
+},
+{
+"desde": "Su esposa se harta",
+"fondo": "B",
+"pj": "a sad curly haired dad hugging a small suitcase, crying, alone",
+"mov": "in",
+"efecto": "niebla"
+},
+{
+"desde": "Pero entonces",
+"fondo": "B",
+"pj": "a curly haired dad with a light bulb glowing above his head, sly evil grin, rubbing his hands",
+"mov": "in_fast",
+"efecto": "luz"
+},
+{
+"desde": "Su hermano maquillista",
+"fondo": "C",
+"pj": "a flamboyant makeup artist holding a powder brush next to a curly haired man with half his face made up as an old lady",
+"mov": "in",
+"efecto": "polvo"
+},
+{
+"desde": "Y su exesposa",
+"fondo": "F",
+"pj": "a serious businesswoman in a suit shaking hands with a chubby elderly nanny with a grey bun and round glasses",
+"mov": "in",
+"efecto": ""
+},
+{
+"desde": "La abuelita cocina",
+"fondo": "D",
+"pj": "a chubby elderly nanny with a grey bun and round glasses cooking with a frying pan on fire, three happy kids cheering",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Hasta que en una cena",
+"completa": "a stressed curly haired man running between two restaurant tables, half dressed as an old lady nanny with a grey wig, waiters confused, chaotic comedy",
+"mov": "in_fast",
+"efecto": "nervio"
+},
+{
+"desde": "Y la máscara",
+"fondo": "E",
+"pj": "a shocked curly haired man with an old lady rubber mask falling off his face, everyone gasping",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Al final",
+"fondo": "F",
+"pj": "a happy curly haired dad hugging three smiling kids, warm golden glow",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

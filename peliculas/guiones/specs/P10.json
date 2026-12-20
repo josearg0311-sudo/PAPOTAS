@@ -1,0 +1,87 @@
+{
+"id": "P10",
+"slug": "duro_de_matar",
+"titulo": "Duro de matar en 45 segundos 🏢💥",
+"cierre": "¿ES PELI NAVIDEÑA? | COMENTA",
+"publicar": "2026-12-23 14:00",
+"narracion": "[excited] Duro de matar en cuarenta y cinco segundos. Spoiler: el policía sobrevive... descalzo.\n[excited] ¡Esto es Spoilerazo!\n[playful] Un policía viaja en Navidad para ver a su esposa en la fiesta de su oficina, en un rascacielos.\n[tense] Pero llega una banda de ladrones elegantes y toma a todos como rehenes.\n[sarcastic] Todos... menos él, que estaba en el baño sin zapatos.\n[excited] Así que, descalzo y solo, empieza a cazar a los malos piso por piso.\n[playful] Se arrastra por los ductos del aire, platica con un policía por radio... y no se rinde.\n[shouting] ¡Hasta se avienta del techo amarrado con una manguera mientras todo explota!\n[tense] Al final, el jefe de los ladrones agarra a su esposa.\n[excited] Él le suelta el reloj... ¡y el villano cae del edificio!\n[happy] Feliz Navidad, sí, con los pies hechos pedazos.\n[curious] ¿Duro de matar es película navideña o no? Te leo.",
+"fondos": {
+"A": "a tall glass skyscraper at night with christmas lights, seen from below",
+"B": "an elegant office christmas party with a decorated tree and gift boxes",
+"C": "a modern office bathroom with marble sinks",
+"D": "a narrow metal air duct tunnel lit by a flashlight",
+"E": "a skyscraper rooftop at night with a helicopter pad and city lights",
+"F": "a city street at night in front of a skyscraper with police cars and falling paper confetti"
+},
+"escenas": [
+{
+"desde": "Duro de matar",
+"fondo": "A",
+"pj": "a tough sweaty cop with a torn blue shirt and bare feet, holding his shoes, grumpy face",
+"mov": "in_fast",
+"efecto": "aparece temblor"
+},
+{
+"desde": "Un policía viaja",
+"fondo": "B",
+"pj": "a smiling cop in a leather jacket holding a giant teddy bear as a christmas gift",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Pero llega una banda",
+"fondo": "B",
+"pj": "an elegant villain in a fancy suit with a neat beard, evil smirk, surrounded by three grumpy henchmen in black",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Todos... menos él",
+"fondo": "C",
+"pj": "a cop in an undershirt standing barefoot in shock, wiggling his toes, mouth open",
+"mov": "in_fast",
+"efecto": ""
+},
+{
+"desde": "Así que, descalzo",
+"fondo": "A",
+"pj": "a tough barefoot cop with a torn shirt tiptoeing sneakily, determined face",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Se arrastra",
+"fondo": "D",
+"pj": "a sweaty cop crawling inside an air duct with a lighter and a walkie talkie, talking",
+"mov": "in",
+"efecto": "polvo"
+},
+{
+"desde": "Hasta se avienta",
+"completa": "a barefoot cop jumping off a skyscraper rooftop tied to a fire hose while a huge golden explosion blooms behind him at night, comedic screaming face",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Al final, el jefe",
+"fondo": "E",
+"pj": "an elegant villain in a fancy suit grabbing the wrist of a brave businesswoman, both near a broken window",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Él le suelta",
+"fondo": "A",
+"pj": "an elegant villain in a fancy suit falling through the air with a shocked face, arms flailing",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Feliz Navidad",
+"fondo": "F",
+"pj": "an exhausted barefoot cop with bandaged feet hugging his happy wife, snow falling",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

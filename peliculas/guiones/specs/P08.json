@@ -1,0 +1,81 @@
+{
+"id": "P08",
+"slug": "naufrago",
+"titulo": "Náufrago en 45 segundos 🏝️🏐",
+"cierre": "¿QUÉ TE LLEVARÍAS? | COMENTA",
+"publicar": "2026-12-22 14:00",
+"narracion": "[excited] Náufrago en cuarenta y cinco segundos. Spoiler: el que sufre es la pelota.\n[excited] ¡Esto es Spoilerazo!\n[playful] Un empleado de paquetería vive obsesionado con el reloj. No tiene tiempo ni para su novia.\n[tense] Pero su avión cae en medio del océano... ¡y termina solo en una isla desierta!\n[sarcastic] Sin comida, sin celular y sin wifi.\n[playful] Abre los paquetes que llegan a la playa: patines, vestidos... y una pelota de voleibol.\n[happy] Después de mil intentos, ¡por fin hace fuego! Y grita como si hubiera ganado el mundial.\n[playful] Le pinta una cara a la pelota, la llama Wilson... y se vuelve su mejor amigo.\n[excited] Cuatro años después, construye una balsa y se lanza al mar.\n[sad] Pero en una tormenta, Wilson se va flotando. ¡Wilsoooon!\n[sad] Al volver, su novia ya está casada con otro.\n[curious] ¿Tú qué te llevarías a una isla desierta? Te leo.",
+"fondos": {
+"A": "a tiny desert island with one palm tree in the middle of a turquoise ocean",
+"B": "a busy package delivery warehouse full of cardboard boxes and conveyor belts",
+"C": "a stormy night sky over a dark ocean with lightning",
+"D": "a white sand beach with washed up cardboard packages and palm trees",
+"E": "a rocky cave on an island at night with a small fire pit",
+"F": "a wide open blue ocean with big waves under a cloudy sky",
+"G": "a cozy suburban house porch on a rainy evening"
+},
+"escenas": [
+{
+"desde": "Náufrago en",
+"fondo": "A",
+"pj": "a white volleyball with a simple cute face painted on it, crying cartoon tears, floating in a small wave",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un empleado de paquetería",
+"fondo": "B",
+"pj": "a stressed delivery man in a work uniform holding a giant golden stopwatch, sweating and running",
+"mov": "in_fast",
+"efecto": "nervio"
+},
+{
+"desde": "Pero su avión cae",
+"fondo": "C",
+"pj": "a terrified man in a work uniform floating on a yellow inflatable life raft, screaming, rain drops",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Abre los paquetes",
+"fondo": "D",
+"pj": "a confused shipwrecked man with messy hair opening a cardboard box, pulling out ice skates and a dress",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Después de mil intentos",
+"fondo": "E",
+"pj": "a bearded shipwrecked man in torn clothes screaming with joy next to a small campfire, arms up in victory",
+"mov": "in_fast",
+"efecto": "luz"
+},
+{
+"desde": "Le pinta una cara",
+"fondo": "E",
+"pj": "a bearded shipwrecked man in torn clothes talking lovingly to a white volleyball with a simple cute painted face, golden warm glow",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Cuatro años después",
+"fondo": "F",
+"pj": "a very skinny long-bearded castaway proudly standing on a homemade wooden raft with a sail and a volleyball tied on top",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Pero en una tormenta",
+"completa": "a skinny long-bearded castaway crying dramatically on a small wooden raft reaching out his arm towards a white volleyball with a red handprint face floating away on the ocean waves",
+"mov": "out",
+"efecto": "niebla"
+},
+{
+"desde": "Al volver",
+"fondo": "G",
+"pj": "a sad clean-shaven man in a suit holding a small gift box, a single tear, awkward smile",
+"mov": "in",
+"efecto": ""
+}
+]
+}

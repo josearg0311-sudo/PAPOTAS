@@ -127,7 +127,9 @@ def bajar(spec):
             f = os.path.join(D, f'_completa.png')
             if get(e['completa'], f): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-q:v', '2', os.path.join(D, f'escena_{n:02d}.jpg')], check=True)
         else:
-            get(e['rec'], os.path.join(D, f'escena_{n:02d}_personaje.png'))
+            pj = os.path.join(D, f'_pj_{n:02d}.png'); dest = os.path.join(D, f'escena_{n:02d}_personaje.png')
+            if get(e['pj'], pj) and not os.path.exists(dest):
+                subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'recorte_local.py'), pj, dest], check=True)
             if tmp.get(e['fondo']):
                 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp[e['fondo']], '-q:v', '2', os.path.join(D, f'escena_{n:02d}_fondo.jpg')], check=True)
     vo = os.path.join(D, 'voz_original.mp3')
