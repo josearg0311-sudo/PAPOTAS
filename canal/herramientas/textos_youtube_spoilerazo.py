@@ -32,6 +32,10 @@ D={
 'P32':('Un niño encuentra un extraterrestre en su patio y lo esconde en su clóset para ayudarlo a volver a casa.','#ET #Clasico'),
 'P33':('Un astronauta se queda solo en Marte y tiene que sobrevivir con ciencia… y papas.','#MisionRescate #CienciaFiccion'),
 'P34':('Un boxeador que nadie conoce recibe la oportunidad de pelear por el título mundial.','#Rocky #Clasico'),
+'P35':('Una astronauta queda sola y a la deriva en el espacio, con poco oxígeno y sin nave para volver.','#Gravedad #CienciaFiccion'),
+'P36':('Un papá entra a trabajar de guardia nocturno en un museo… donde todo cobra vida al anochecer.','#UnaNocheEnElMuseo #Comedia'),
+'P37':('Un guardaespaldas sin ganas de vivir encuentra una razón para seguir: la niña que tiene que cuidar.','#HombreEnLlamas #Accion'),
+'P38':('Una bibliotecaria lee en voz alta un libro prohibido y despierta a una momia de tres mil años.','#LaMomia #Aventura'),
 }
 out=["TEXTOS PARA YOUTUBE — SPOILERAZO (P03–P25)","Copia y pega cada bloque. Hora = hora de México.","Para TikTok usa el mismo título + descripción corta.",""]
 for f in sorted(glob.glob('guiones/P*.md')):

@@ -1,0 +1,86 @@
+{
+"id": "P41",
+"slug": "soldado_ryan",
+"titulo": "Rescatando al soldado Ryan en 45 segundos 🪖🎖️",
+"cierre": "¿TE LO GANASTE? | COMENTA",
+"publicar": "2027-01-07 20:00",
+"narracion": "[excited] Rescatando al soldado Ryan en cuarenta y cinco segundos. Spoiler: lo salvan... pero el capitán no.\n[excited] ¡Esto es Spoilerazo!\n[tense] Segunda Guerra Mundial: miles de soldados desembarcan bajo fuego enemigo.\n[sad] En la oficina descubren algo terrible: tres hermanos murieron, y su mamá recibirá tres cartas el mismo día.\n[curious] El cuarto hermano sigue vivo, perdido en Francia. Hay que traerlo a casa.\n[playful] Un capitán y siete soldados van por él... aunque no les hace gracia arriesgarse por un solo hombre.\n[sad] En el camino van perdiendo compañeros.\n[surprised] Por fin lo encuentran... ¡y no se quiere ir! No va a abandonar a sus amigos que cuidan un puente.\n[tense] Así que se quedan a defender el puente con él.\n[sad] El capitán, herido, le dice sus últimas palabras: gánatelo.\n[sad] Años después, Ryan ya viejito visita su tumba y pregunta si fue un buen hombre.\n[curious] ¿Lloraste con este final? Te leo.",
+"fondos": {
+"A": "a stormy beach with old landing boats and smoke, no flags",
+"B": "an old army office with typewriters and letters",
+"C": "green french countryside fields with a farmhouse",
+"D": "a ruined small french town with a stone bridge",
+"E": "a peaceful cemetery with rows of white crosses on green grass at sunset"
+},
+"escenas": [
+{
+"desde": "Rescatando",
+"fondo": "C",
+"pj": "a brave chibi soldier captain in a helmet with a tired kind face, holding a map",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Segunda Guerra",
+"completa": "cute chibi soldiers in helmets running out of landing boats on a smoky stormy beach, dramatic but not gory",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "En la oficina",
+"fondo": "B",
+"pj": "a sad secretary holding three letters, a general with a sad face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "El cuarto",
+"fondo": "B",
+"pj": "a general pointing at a map with determination",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Un capitán",
+"fondo": "C",
+"pj": "a captain and seven chibi soldiers marching in a field, grumpy funny faces",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "En el camino",
+"fondo": "C",
+"pj": "sad chibi soldiers taking off their helmets, sad faces",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Por fin",
+"fondo": "D",
+"pj": "a young soldier refusing with crossed arms, a surprised captain facing him",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Así que",
+"fondo": "D",
+"pj": "chibi soldiers behind sandbags guarding a stone bridge, determined faces",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "El capitán",
+"fondo": "D",
+"pj": "a wounded tired captain sitting against a wall speaking to a young soldier, emotional",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Años después",
+"fondo": "E",
+"pj": "an old man in a jacket kneeling at a white cross, his family behind him, emotional",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

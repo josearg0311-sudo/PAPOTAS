@@ -1,0 +1,86 @@
+{
+"id": "P40",
+"slug": "el_origen",
+"titulo": "El origen en 45 segundos 🌀💤",
+"cierre": "¿EL TROMPO SE CAYÓ? | COMENTA",
+"publicar": "2027-01-07 14:00",
+"narracion": "[excited] El origen en cuarenta y cinco segundos. Spoiler: nadie sabe si sigue soñando.\n[excited] ¡Esto es Spoilerazo!\n[curious] Un ladrón se mete en los sueños de la gente para robar sus secretos.\n[tense] Pero le ofrecen un trabajo imposible: no robar una idea... sino sembrarla.\n[playful] Arma su equipo: una arquitecta de sueños, un falsificador y un químico.\n[excited] Se meten a soñar dentro de un sueño, dentro de otro sueño.\n[shouting] Una camioneta cae de un puente, un pasillo da vueltas sin gravedad, y una fortaleza en la nieve.\n[sad] Pero el fantasma de su esposa aparece y les sabotea todo.\n[tense] Bajan hasta el limbo, un sueño sin fondo, y logran sembrar la idea.\n[happy] Despiertan, él por fin vuelve a casa con sus hijos.\n[curious] Gira su trompo para comprobar si es real... y la peli se corta antes de que caiga.\n[curious] ¿Tú crees que el trompo se cayó? Te leo.",
+"fondos": {
+"A": "a fancy dreamlike city folding over itself into the sky",
+"B": "a hotel hallway spinning with no gravity",
+"C": "a snowy mountain fortress",
+"D": "a rainy city street with a bridge",
+"E": "a sunny family house garden"
+},
+"escenas": [
+{
+"desde": "El origen",
+"fondo": "A",
+"pj": "a serious thief in a suit spinning a small top on a table, mysterious face",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un ladrón",
+"fondo": "A",
+"pj": "a thief in a suit and a sleeping businessman connected by wires to a silver briefcase, sneaky face",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Pero le ofrecen",
+"fondo": "A",
+"pj": "a rich businessman offering a deal handshake to a surprised thief in a suit",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Arma su equipo",
+"fondo": "A",
+"pj": "a team of a young architect girl, a charming forger, a nerdy chemist and a calm partner posing proudly",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Se meten",
+"completa": "a group of people in suits sleeping inside a van that falls off a bridge in the rain while a city folds in the sky above, dreamlike",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Una camioneta",
+"fondo": "B",
+"pj": "a man in a suit fighting while floating in a spinning hotel hallway, comedic",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Pero el fantasma",
+"fondo": "C",
+"pj": "a sad elegant woman ghost appearing in the snow, a shocked thief in a suit",
+"mov": "in",
+"efecto": "aparece"
+},
+{
+"desde": "Bajan hasta",
+"fondo": "A",
+"pj": "a thief in a suit and an architect girl walking in a crumbling dream city, amazed",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Despiertan",
+"fondo": "E",
+"pj": "a happy thief hugging his two little kids in a garden",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Gira su trompo",
+"fondo": "E",
+"pj": "a small metal top spinning on a table, a thief looking at it nervously",
+"mov": "out",
+"efecto": "nervio"
+}
+]
+}

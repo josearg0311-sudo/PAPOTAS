@@ -1,0 +1,85 @@
+{
+"id": "P42",
+"slug": "diablo_viste_a_la_moda",
+"titulo": "El diablo viste a la moda en 45 segundos 👠☕",
+"cierre": "¿AGUANTARÍAS A ESA JEFA? | COMENTA",
+"publicar": "2027-01-08 14:00",
+"narracion": "[excited] El diablo viste a la moda en cuarenta y cinco segundos. Spoiler: avienta el celular a una fuente.\n[excited] ¡Esto es Spoilerazo!\n[curious] Una periodista que no sabe nada de moda consigue trabajo como asistente de la jefa de una revista.\n[sarcastic] Y la jefa es una pesadilla: le avienta el abrigo y le pide cosas imposibles, ¡como un libro que ni se ha publicado!\n[sad] Nada es suficiente.\n[happy] Hasta que cambia: ropa de diseñador, tacones... la asistente perfecta.\n[sad] Pero descuida a sus amigos y a su novio.\n[curious] La jefa se la lleva a París, en lugar de su compañera.\n[tense] Ahí ve cómo la jefa traiciona a su mejor amigo... y se da cuenta de que se está volviendo igual.\n[shouting] Así que avienta el celular a una fuente... ¡y renuncia!\n[happy] Consigue trabajo en un periódico... y la jefa, desde su coche, le sonríe.\n[curious] ¿Tú aguantarías a esa jefa? Te leo.",
+"fondos": {
+"A": "a sleek white fashion magazine office with big windows",
+"B": "a busy new york street with a coffee shop",
+"C": "an elegant paris street at night with the city lights",
+"D": "a beautiful paris square with a fountain"
+},
+"escenas": [
+{
+"desde": "El diablo",
+"fondo": "A",
+"pj": "a terrifying elegant boss lady with white hair and dark sunglasses, sly smile",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Una periodista",
+"fondo": "A",
+"pj": "a sweet young woman in a frumpy sweater holding a notebook, nervous smile",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y la jefa",
+"fondo": "A",
+"pj": "an elegant boss lady throwing her coat at a shocked assistant juggling coffees",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Nada es",
+"fondo": "B",
+"pj": "a tired young assistant running with many coffee cups and bags, sweaty",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Hasta que",
+"fondo": "B",
+"pj": "a confident young woman in designer clothes and high heels striking a pose",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero descuida",
+"fondo": "B",
+"pj": "a sad boyfriend and friends waiting with a birthday cake, a busy young woman on her phone",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "La jefa",
+"completa": "an elegant boss lady and a stylish young assistant stepping out of a car at a glamorous paris fashion show at night, cameras flashing",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Ahí ve",
+"fondo": "C",
+"pj": "a stylish young woman with a shocked face looking at something, hand on mouth",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Así que",
+"fondo": "D",
+"pj": "a happy free young woman throwing a phone into a fountain, laughing",
+"mov": "in_fast",
+"efecto": "luz"
+},
+{
+"desde": "Consigue",
+"fondo": "B",
+"pj": "a young woman in simple clothes waving, an elegant boss lady in a car smiling slightly",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

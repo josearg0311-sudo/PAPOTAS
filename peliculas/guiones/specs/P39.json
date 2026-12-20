@@ -1,0 +1,86 @@
+{
+"id": "P39",
+"slug": "busqueda_implacable",
+"titulo": "Búsqueda implacable en 45 segundos 📞🔎",
+"cierre": "¿EL MEJOR PAPÁ DEL CINE? | COMENTA",
+"publicar": "2027-01-06 20:00",
+"narracion": "[excited] Búsqueda implacable en cuarenta y cinco segundos. Spoiler: el papá la encuentra.\n[excited] ¡Esto es Spoilerazo!\n[calm] Un exagente retirado solo quiere pasar tiempo con su hija adolescente.\n[playful] Ella le ruega que la deje viajar a París con una amiga... y él, a regañadientes, acepta.\n[shouting] ¡Recién llegando, la secuestran mientras habla con él por teléfono!\n[tense] Y él le dice a los secuestradores: tengo habilidades muy especiales... y te voy a encontrar.\n[excited] Vuela a París y sigue cada pista: una chamarra, una foto, un mafioso tras otro.\n[angry] Nadie lo detiene: ni la mafia, ni la policía, ni un viejo amigo que lo traiciona.\n[tense] Descubre que la van a vender en una subasta en un yate de lujo.\n[shouting] ¡Se mete al yate, acaba con todos y la rescata!\n[happy] De regreso en casa, hasta le consigue conocer a su cantante favorita.\n[curious] ¿Quién es el mejor papá del cine? Te leo.",
+"fondos": {
+"A": "a cozy suburban living room with family photos",
+"B": "a busy airport arrivals hall",
+"C": "a fancy paris apartment with a big window and the city outside",
+"D": "dark paris streets at night with neon lights",
+"E": "a luxury yacht on a river at night with lights"
+},
+"escenas": [
+{
+"desde": "Búsqueda implacable",
+"fondo": "D",
+"pj": "a serious tough dad in a dark jacket holding a phone to his ear, intense eyes",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un exagente",
+"fondo": "A",
+"pj": "a tough dad in a sweater smiling awkwardly at his teen daughter who is looking at her phone",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Ella le ruega",
+"fondo": "A",
+"pj": "a teen girl begging with puppy eyes, a worried dad crossing his arms",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Recién llegando",
+"completa": "a teen girl hiding under a bed in a fancy paris apartment talking on a phone, shadows of men entering the room, scared face",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Y él le dice",
+"fondo": "A",
+"pj": "a tough dad talking on the phone with a terrifying calm face, dramatic light",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Vuela a París",
+"fondo": "D",
+"pj": "a tough dad holding a pink jacket and a photo, determined face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Nadie lo detiene",
+"fondo": "D",
+"pj": "a tough dad in a dark jacket punching a goofy gangster, comedic action",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Descubre que",
+"fondo": "E",
+"pj": "a tough dad sneaking on a yacht deck at night, determined face",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Se mete",
+"fondo": "E",
+"pj": "a tough dad hugging his crying teen daughter on a yacht at night",
+"mov": "in_fast",
+"efecto": "luz"
+},
+{
+"desde": "De regreso",
+"fondo": "A",
+"pj": "a happy teen girl meeting a glamorous pop singer, her proud dad smiling behind",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}
