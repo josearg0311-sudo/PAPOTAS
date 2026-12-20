@@ -1,0 +1,86 @@
+{
+"id": "P32",
+"slug": "et",
+"titulo": "E.T. en 45 segundos 👽🚲",
+"cierre": "¿TENDRÍAS UN AMIGO ALIEN? | COMENTA",
+"publicar": "2027-01-03 14:00",
+"narracion": "[excited] E.T. en cuarenta y cinco segundos. Spoiler: las bicis vuelan.\n[excited] ¡Esto es Spoilerazo!\n[curious] Una nave espacial se va de prisa... y deja olvidado a un pequeño extraterrestre.\n[playful] Un niño lo encuentra en su patio, lo atrae con dulces y lo esconde en su clóset, entre los peluches.\n[happy] Se vuelven mejores amigos, y descubren algo raro: lo que siente uno, lo siente el otro.\n[playful] Hasta se emborrachan juntos sin estar en el mismo lugar.\n[sad] El extraterrestre solo quiere una cosa: llamar a casa.\n[sad] Pero se enferma, y el gobierno llega con trajes espaciales a llevárselo.\n[shouting] Parece que muere, el niño llora... ¡pero revive!\n[excited] Los niños escapan con él en bicicleta, la policía los rodea... ¡y las bicis salen volando!\n[sad] Llega su nave, se despide del niño: \"Siempre estaré aquí\"... y se va.\n[curious] ¿Lloraste con el final? Te leo.",
+"fondos": {
+"A": "a misty forest at night with a glowing round spaceship taking off",
+"B": "a messy suburban kid bedroom with a closet full of stuffed animals",
+"C": "a suburban backyard at night with a shed",
+"D": "a suburban street at sunset with houses",
+"E": "a forest clearing at night with stars and a landed glowing spaceship"
+},
+"escenas": [
+{
+"desde": "E.T. en",
+"fondo": "D",
+"pj": "a cute little original alien with big round eyes and blue skin riding in the basket of a kid bike, happy face",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Una nave",
+"fondo": "A",
+"pj": "a cute little alien with big round eyes and blue skin waving desperately at a departing spaceship",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Un niño",
+"fondo": "B",
+"pj": "a little boy hiding a cute little blue alien among stuffed animals in a closet, finger on lips",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Se vuelven",
+"fondo": "B",
+"pj": "a little boy and a cute little blue alien laughing together, glowing fingertip touching",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Hasta se emborrachan",
+"fondo": "B",
+"pj": "a cute little blue alien wobbling dizzy with swirly eyes holding a soda can, comedic",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "El extraterrestre",
+"fondo": "C",
+"pj": "a cute little blue alien pointing at the stars, sad hopeful eyes",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero se enferma",
+"fondo": "D",
+"pj": "men in white hazmat suits arriving at a suburban house, a little boy shocked",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Parece que muere",
+"fondo": "B",
+"pj": "a cute little blue alien waking up with a glowing heart in his chest, a boy crying with joy",
+"mov": "in_fast",
+"efecto": "luz"
+},
+{
+"desde": "Los niños escapan",
+"completa": "a group of kids on bicycles flying into the orange sunset sky above a suburban street, a cute little blue alien in a basket, police cars below",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Llega su nave",
+"fondo": "E",
+"pj": "a cute little blue alien hugging a little boy goodbye in front of a glowing spaceship, teary eyes",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

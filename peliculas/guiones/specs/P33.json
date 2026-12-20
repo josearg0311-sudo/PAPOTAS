@@ -1,0 +1,86 @@
+{
+"id": "P33",
+"slug": "mision_rescate",
+"titulo": "Misión rescate en 45 segundos 🥔🚀",
+"cierre": "¿SOBREVIVIRÍAS EN MARTE? | COMENTA",
+"publicar": "2027-01-03 20:00",
+"narracion": "[excited] Misión rescate en cuarenta y cinco segundos. Spoiler: sobrevive en Marte cultivando papas.\n[excited] ¡Esto es Spoilerazo!\n[tense] En una tormenta en Marte, un astronauta sale volando y sus compañeros lo dan por muerto.\n[shouting] ¡Pero sigue vivo! Y solo en todo el planeta.\n[curious] Tiene comida para unos cuantos meses... y el rescate tardará cuatro años.\n[playful] Así que se pone a cultivar papas con, eh... abono hecho por él mismo.\n[sarcastic] Y solo tiene la música disco de su comandante para escuchar. Pobrecito.\n[excited] La NASA descubre que está vivo y planea rescatarlo.\n[tense] Pero su base explota, pierde sus papas, y la nave de comida falla.\n[excited] Al final, su tripulación regresa por él. Él despega en una nave sin techo...\n[shouting] ...y se impulsa rompiendo su traje para volar como superhéroe. ¡Y lo atrapan en el aire!\n[curious] ¿Cuánto durarías tú en Marte? Te leo.",
+"fondos": {
+"A": "a red dusty mars landscape with a huge dust storm",
+"B": "a small white base habitat on mars with solar panels",
+"C": "inside a small mars habitat greenhouse full of potato plants",
+"D": "a busy space agency control room with big screens, no text",
+"E": "outer space above red mars with a spaceship"
+},
+"escenas": [
+{
+"desde": "Misión rescate",
+"fondo": "C",
+"pj": "a happy astronaut in an orange suit holding up a potato proudly, big grin",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "En una tormenta",
+"fondo": "A",
+"pj": "an astronaut in a white suit flying away in a red dust storm, screaming",
+"mov": "in_fast",
+"efecto": "polvo"
+},
+{
+"desde": "Pero sigue",
+"fondo": "A",
+"pj": "an astronaut in a white suit waking up alone in red sand, shocked face",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Tiene comida",
+"fondo": "B",
+"pj": "an astronaut in an orange suit counting a few food packets, worried face",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Así que se pone",
+"completa": "a happy astronaut in an orange suit planting potatoes in a small mars greenhouse, holding his nose, comedic",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y solo tiene",
+"fondo": "B",
+"pj": "an astronaut in an orange suit dancing disco with a sad face, a small radio",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "La NASA",
+"fondo": "D",
+"pj": "excited scientists in a control room cheering and hugging",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero su base",
+"fondo": "B",
+"pj": "an astronaut in an orange suit covered in soot after an explosion, hair sticking up, comedic",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Al final",
+"fondo": "E",
+"pj": "an astronaut in a white suit floating in space using air from his glove like a jetpack, determined",
+"mov": "in_fast",
+"efecto": "derecha"
+},
+{
+"desde": "...y se impulsa",
+"fondo": "E",
+"pj": "two astronauts hugging while floating in space, joyful",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

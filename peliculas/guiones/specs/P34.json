@@ -1,0 +1,86 @@
+{
+"id": "P34",
+"slug": "rocky",
+"titulo": "Rocky en 45 segundos 🥊🏆",
+"cierre": "¿EL MEJOR FINAL? | COMENTA",
+"publicar": "2027-01-04 14:00",
+"narracion": "[excited] Rocky en cuarenta y cinco segundos. Spoiler: pierde la pelea... y aun así gana.\n[excited] ¡Esto es Spoilerazo!\n[sad] Un boxeador de barrio, sin dinero y sin suerte, cobra deudas para un prestamista... pero es demasiado bueno para romperle los dedos a nadie.\n[curious] De repente, el campeón mundial necesita un rival... y lo escoge a él, porque sí.\n[playful] Mientras, intenta conquistar a una chica súper tímida de la tienda de mascotas.\n[excited] Y entrena como loco: golpea carne en una congeladora, bebe huevos crudos...\n[shouting] ...¡y sube corriendo las escaleras del museo!\n[tense] Llega la pelea. Nadie cree en él, ni él mismo. Todos esperan que caiga en el primer round.\n[shouting] ¡Pero aguanta los quince rounds, todo golpeado!\n[sad] Pierde por decisión de los jueces.\n[happy] Pero no le importa: solo grita el nombre de su novia... ¡Adriana!\n[curious] ¿Cuál es tu película de box favorita? Te leo.",
+"fondos": {
+"A": "a cold gritty city neighborhood street in winter",
+"B": "a small pet shop with puppies and turtles",
+"C": "a meat freezer room with hanging pieces of meat",
+"D": "big stone museum stairs at sunrise with the city behind",
+"E": "a boxing ring with bright lights and a cheering crowd"
+},
+"escenas": [
+{
+"desde": "Rocky en",
+"fondo": "E",
+"pj": "a tough boxer with a bruised face raising his gloves in victory, exhausted happy face",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un boxeador",
+"fondo": "A",
+"pj": "a tough boxer in a leather jacket and a hat walking in the cold street, sad face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "De repente",
+"fondo": "E",
+"pj": "a flashy champion boxer in shiny shorts pointing at a surprised tough boxer",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Mientras",
+"fondo": "B",
+"pj": "a shy young woman with glasses blushing, a tough boxer smiling awkwardly holding a turtle",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y entrena",
+"fondo": "C",
+"pj": "a tough boxer in a red hoodie punching a piece of meat in a freezer, breath steam",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "y sube corriendo",
+"completa": "a tough boxer in a red hoodie raising his arms triumphantly at the top of big stone museum stairs at sunrise, city behind",
+"mov": "in_fast",
+"efecto": "luz"
+},
+{
+"desde": "Llega la pelea",
+"fondo": "E",
+"pj": "a tough boxer and a flashy champion facing each other in the ring, intense faces",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Pero aguanta",
+"fondo": "E",
+"pj": "a bruised tough boxer refusing to fall, wobbling but standing, determined",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Pierde por",
+"fondo": "E",
+"pj": "a referee raising the arm of the flashy champion, both boxers exhausted",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Pero no le importa",
+"fondo": "E",
+"pj": "a bruised tough boxer hugging a shy young woman in the ring, crowd cheering",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

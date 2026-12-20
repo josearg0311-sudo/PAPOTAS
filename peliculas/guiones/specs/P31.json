@@ -1,0 +1,85 @@
+{
+"id": "P31",
+"slug": "la_terminal",
+"titulo": "La terminal en 45 segundos ✈️🧳",
+"cierre": "¿AGUANTARÍAS UN AEROPUERTO? | COMENTA",
+"publicar": "2027-01-02 20:00",
+"narracion": "[excited] La terminal en cuarenta y cinco segundos. Spoiler: vive meses en un aeropuerto.\n[excited] ¡Esto es Spoilerazo!\n[curious] Un señor aterriza en Nueva York... justo cuando hay un golpe de estado en su país.\n[sad] Su pasaporte ya no sirve: no puede entrar, ni regresar a casa.\n[playful] Así que vive en el aeropuerto: duerme en las sillas y junta monedas de los carritos para comer.\n[sarcastic] El jefe de seguridad quiere deshacerse de él a toda costa.\n[happy] Pero él se hace amigo de todos los trabajadores... y hasta remodela una pared gratis.\n[happy] Se enamora de una sobrecargo que siempre está de paso.\n[curious] Y guarda una lata misteriosa que nunca suelta.\n[tense] Cuando la guerra termina, por fin puede salir... aunque el jefe lo amenaza.\n[happy] La lata tenía autógrafos de jazz de su papá. Consigue el último... y regresa a casa.\n[curious] ¿Sobrevivirías en un aeropuerto? Te leo.",
+"fondos": {
+"A": "a huge busy airport terminal with big windows and planes outside",
+"B": "an airport gate waiting area at night with rows of chairs",
+"C": "an airport food court with fast food counters, no logos",
+"D": "a snowy new york street at night with a jazz club entrance, no text"
+},
+"escenas": [
+{
+"desde": "La terminal",
+"fondo": "A",
+"pj": "a friendly man in a wrinkled suit with a big suitcase and a mysterious tin can, confused face",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un señor",
+"fondo": "A",
+"pj": "a friendly man in a wrinkled suit looking at a tv screen in shock, holding a passport",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Su pasaporte",
+"fondo": "A",
+"pj": "a friendly man in a suit and a stern airport officer stamping a red rejected seal on his passport",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Así que vive",
+"completa": "a friendly man in a suit sleeping on a row of airport chairs at night, collecting coins from luggage carts, eating crackers",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "El jefe",
+"fondo": "A",
+"pj": "a stern airport security chief in a uniform with a mustache watching with binoculars, suspicious face",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Pero él se hace",
+"fondo": "C",
+"pj": "a friendly man in a suit painting a wall with happy airport workers cheering",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Se enamora",
+"fondo": "B",
+"pj": "a friendly man in a suit offering a flower to a pretty flight attendant",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y guarda",
+"fondo": "B",
+"pj": "a friendly man hugging a small tin can tightly, mysterious face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Cuando la guerra",
+"fondo": "A",
+"pj": "a friendly man in a suit walking out the airport doors, workers cheering, golden light",
+"mov": "in_fast",
+"efecto": "luz"
+},
+{
+"desde": "La lata",
+"fondo": "D",
+"pj": "a happy man in a coat in the snow holding an autograph paper, a jazz musician with a saxophone smiling",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}
