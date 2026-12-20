@@ -1,0 +1,86 @@
+{
+"id": "P26",
+"slug": "click",
+"titulo": "Click en 45 segundos 📺⏩",
+"cierre": "¿QUÉ PARTE ADELANTARÍAS? | COMENTA",
+"publicar": "2026-12-31 14:00",
+"narracion": "[excited] Click en cuarenta y cinco segundos. Spoiler: no adelantes tu vida.\n[excited] ¡Esto es Spoilerazo!\n[sad] Un arquitecto trabaja tanto que nunca tiene tiempo para su familia.\n[curious] Un día compra un control remoto universal... que controla su vida.\n[playful] Pone en pausa a su jefe, le baja el volumen al perro y adelanta el tráfico.\n[excited] ¡Y adelanta las partes aburridas, como las peleas y las enfermedades!\n[tense] Pero el control aprende... y empieza a adelantar solo.\n[shouting] ¡Se salta años enteros! De repente está viejo, gordo y divorciado.\n[sad] Su papá murió y ni se dio cuenta.\n[sad] En la boda de su hijo, se desmaya en la lluvia diciéndole: la familia va primero.\n[happy] Y despierta: todo fue un sueño. Abraza a su familia y les promete estar siempre ahí.\n[curious] ¿Qué parte de tu vida adelantarías? Te leo.",
+"fondos": {
+"A": "a busy architect office with blueprints and models",
+"B": "a cozy suburban family living room with a big sofa",
+"C": "a big electronics store with a mysterious back room glowing",
+"D": "a rainy street outside a wedding church at night",
+"E": "a sunny family backyard with a trampoline"
+},
+"escenas": [
+{
+"desde": "Click en",
+"fondo": "B",
+"pj": "a goofy dad on a sofa pointing a glowing universal remote control, mischievous grin",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un arquitecto",
+"fondo": "A",
+"pj": "a stressed dad in a shirt and tie buried under blueprints, sad kids waving in the background",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Un día compra",
+"fondo": "C",
+"pj": "a weird scientist with crazy hair handing a glowing remote control to a goofy dad",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pone en pausa",
+"fondo": "A",
+"pj": "a goofy dad laughing next to his boss frozen mid yell, a remote in his hand",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Y adelanta",
+"fondo": "B",
+"pj": "a goofy dad pressing fast forward on a remote while his family moves super fast around him in blurry lines",
+"mov": "in_fast",
+"efecto": "polvo"
+},
+{
+"desde": "Pero el control",
+"completa": "a confused dad being pulled through a swirling tunnel of clocks and calendar pages, holding a glowing remote",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Se salta años",
+"fondo": "B",
+"pj": "a chubby old man with gray hair in a robe looking at his belly in shock, remote in hand",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Su papá murió",
+"fondo": "B",
+"pj": "a sad old man looking at a family photo frame, teary eyes",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "En la boda",
+"fondo": "D",
+"pj": "an old man lying on a wet street hugging his young adult son in a suit under the rain, emotional",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y despierta",
+"fondo": "E",
+"pj": "a happy young dad hugging his wife and kids in a sunny backyard, laughing",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

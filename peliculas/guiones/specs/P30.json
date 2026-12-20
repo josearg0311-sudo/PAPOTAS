@@ -1,0 +1,85 @@
+{
+"id": "P30",
+"slug": "tiburon",
+"titulo": "Tiburón en 45 segundos 🦈🌊",
+"cierre": "¿VOLVERÍAS AL MAR? | COMENTA",
+"publicar": "2027-01-02 14:00",
+"narracion": "[excited] Tiburón en cuarenta y cinco segundos. Spoiler: van a necesitar un barco más grande.\n[excited] ¡Esto es Spoilerazo!\n[tense] En un pueblo de playa, un tiburón gigante empieza a atacar a los bañistas.\n[curious] El jefe de policía quiere cerrar la playa.\n[sarcastic] Pero el alcalde dice que no, porque se acaba el verano y se pierde el dinero del turismo. Gran idea.\n[shouting] ¡Y el tiburón vuelve a atacar el fin de semana más lleno!\n[excited] Así que el jefe, un experto en tiburones y un pescador loco salen a cazarlo.\n[shouting] Cuando por fin lo ven, es enorme: ¡vamos a necesitar un barco más grande!\n[tense] El tiburón hunde el barco poco a poco y el pescador no la libra.\n[excited] El jefe, subido en el mástil que se hunde, le dispara al tanque de oxígeno en la boca del tiburón...\n[shouting] ¡Y explota!\n[curious] ¿Te volverías a meter al mar? Te leo.",
+"fondos": {
+"A": "a sunny crowded beach town with umbrellas and a pier",
+"B": "a small town hall office with a big window to the beach",
+"C": "a small old fishing boat on the open sea",
+"D": "a sinking fishing boat on a calm sea at sunset"
+},
+"escenas": [
+{
+"desde": "Tiburón en",
+"fondo": "C",
+"pj": "a giant cartoon shark with a huge goofy grin jumping out of the water, comedic",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "En un pueblo",
+"fondo": "A",
+"pj": "a cartoon shark fin circling near a beach, swimmers running out of the water screaming, comedic",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "El jefe",
+"fondo": "A",
+"pj": "a worried police chief with glasses holding a whistle and a closed beach sign without text",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Pero el alcalde",
+"fondo": "B",
+"pj": "a greedy mayor in a loud suit with anchors on it, rubbing his hands with a fake smile",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Y el tiburón",
+"fondo": "A",
+"pj": "a crowd of beach tourists running and screaming in panic, a giant shark fin behind them, comedic",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Así que el jefe",
+"fondo": "C",
+"pj": "a police chief, a nerdy young shark expert with glasses and a grumpy old fisherman with a beard on a small boat",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "Cuando por fin",
+"completa": "a police chief throwing fish bait from a small boat and a giant cartoon shark rising out of the water behind him, the chief backing up in shock, comedic",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "El tiburón hunde",
+"fondo": "D",
+"pj": "a grumpy old fisherman holding on to a tilting boat, splash",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "El jefe, subido",
+"fondo": "D",
+"pj": "a police chief climbing the mast of a sinking boat, aiming with one eye closed, determined",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Y explota",
+"fondo": "D",
+"pj": "a giant cartoon splash of water and fireworks in the sea, a police chief cheering",
+"mov": "out",
+"efecto": "temblor"
+}
+]
+}

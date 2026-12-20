@@ -1,0 +1,86 @@
+{
+"id": "P28",
+"slug": "interestelar",
+"titulo": "Interestelar en 45 segundos 🚀🕳️",
+"cierre": "¿ENTENDISTE EL FINAL? | COMENTA",
+"publicar": "2027-01-01 14:00",
+"narracion": "[excited] Interestelar en cuarenta y cinco segundos. Spoiler: el fantasma de su hija... era él.\n[excited] ¡Esto es Spoilerazo!\n[sad] En el futuro, la Tierra se muere: puras tormentas de polvo.\n[curious] Un expiloto y su hija descubren unas coordenadas secretas en el polvo de su cuarto.\n[excited] Lo llevan a una base escondida, y lo mandan al espacio a buscar un planeta nuevo.\n[sad] Se despide de su hija, que se queda furiosa.\n[shouting] Cruzan un agujero de gusano y llegan a un planeta con olas gigantes.\n[sad] Una hora ahí son siete años en la Tierra. Al regresar, pasaron veintitrés años.\n[tense] Al final se lanza a un agujero negro... y aparece detrás del librero de su hija, en el pasado.\n[shouting] ¡Él era el fantasma que le mandaba mensajes!\n[happy] Ella resuelve el problema, salva a la humanidad, y él la ve ya de viejita.\n[curious] ¿Te explotó la cabeza? Te leo.",
+"fondos": {
+"A": "a dusty farmhouse in the middle of a cornfield under a huge dust storm",
+"B": "outer space with a giant glowing wormhole and stars",
+"C": "an alien ocean planet with a gigantic tidal wave",
+"D": "a magical tunnel of glowing bookshelves floating in space",
+"E": "a futuristic space station hospital room with a window to space"
+},
+"escenas": [
+{
+"desde": "Interestelar",
+"fondo": "B",
+"pj": "a brave astronaut in a white space suit floating in space, amazed face",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "En el futuro",
+"fondo": "A",
+"pj": "a farmer dad and his little daughter covering their faces from a dust storm",
+"mov": "in",
+"efecto": "polvo"
+},
+{
+"desde": "Un expiloto",
+"fondo": "A",
+"pj": "a little girl and her farmer dad looking at lines of dust on the floor, curious faces",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Lo llevan",
+"fondo": "B",
+"pj": "a small white spaceship launching into space, flames",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Se despide",
+"fondo": "A",
+"pj": "an angry little girl crossing her arms, her dad in a space suit sad",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Cruzan un agujero",
+"completa": "astronauts in white space suits running in panic on shallow water as a gigantic tidal wave rises behind them on an alien planet",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Una hora ahí",
+"fondo": "E",
+"pj": "an astronaut crying in front of a video screen, shocked sad face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Al final",
+"fondo": "D",
+"pj": "an astronaut floating among glowing bookshelves, touching a book",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Él era",
+"fondo": "D",
+"pj": "an astronaut tapping a glowing watch with a determined face, golden light",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Ella resuelve",
+"fondo": "E",
+"pj": "an old lady in a hospital bed smiling at a young astronaut holding her hand",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

@@ -1,0 +1,86 @@
+{
+"id": "P23",
+"slug": "el_diario_de_una_pasion",
+"titulo": "El diario de una pasión en 45 segundos 📖💕",
+"cierre": "¿LLORASTE? | COMENTA",
+"publicar": "2026-12-29 20:00",
+"narracion": "[excited] El diario de una pasión en cuarenta y cinco segundos. Spoiler: vas a llorar.\n[excited] ¡Esto es Spoilerazo!\n[curious] En un asilo, un viejito le lee una historia a una señora que no recuerda nada.\n[happy] La historia: un chavo pobre y una chava rica se enamoran en un verano.\n[playful] Él hasta se cuelga de una rueda de la fortuna para conseguir una cita con ella.\n[sad] Pero los papás de ella los separan, y él le escribe una carta diario durante un año...\n[sad] ...y ella nunca las recibe.\n[tense] Años después, ella está comprometida con otro... y lo ve en el periódico.\n[happy] Va a buscarlo, y él le construyó la casa que siempre soñaron. Se besan bajo la lluvia.\n[shouting] ¡Y el viejito del asilo es él, y la señora es ella!\n[sad] Por un ratito ella lo recuerda... y esa noche se duermen juntos para siempre.\n[curious] ¿Aguantaste sin llorar? Te leo.",
+"fondos": {
+"A": "a cozy nursing home room with flowers and a window",
+"B": "a summer carnival at night with a big ferris wheel and lights",
+"C": "a lake at sunset with white swans and a small rowboat",
+"D": "a big white country house by a lake under heavy rain",
+"E": "a small town mailbox on a country road in autumn"
+},
+"escenas": [
+{
+"desde": "El diario",
+"fondo": "D",
+"pj": "a young couple kissing passionately under heavy rain, soaking wet, little hearts",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "En un asilo",
+"fondo": "A",
+"pj": "a sweet old man reading a notebook to a confused old lady in a chair",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "La historia",
+"fondo": "C",
+"pj": "a poor young man in a simple shirt and a rich young woman in a summer dress laughing in a rowboat",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Él hasta se cuelga",
+"fondo": "B",
+"pj": "a goofy young man hanging by one arm from a ferris wheel, a young woman laughing in shock",
+"mov": "in_fast",
+"efecto": "nervio"
+},
+{
+"desde": "Pero los papás",
+"fondo": "A",
+"pj": "a young woman crying while strict rich parents pull her away, dramatic faces",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "...y ella nunca",
+"fondo": "E",
+"pj": "a sad young man putting a letter into a mailbox, a huge pile of letters around him",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Años después",
+"fondo": "C",
+"pj": "a young woman with an engagement ring looking at a newspaper in shock",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Va a buscarlo",
+"completa": "a young couple kissing under heavy rain in front of a big white country house by a lake, soaking wet, romantic",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Y el viejito",
+"fondo": "A",
+"pj": "a sweet old man and an old lady holding hands and smiling, surprised happy tears",
+"mov": "in_fast",
+"efecto": "luz"
+},
+{
+"desde": "Por un ratito",
+"fondo": "A",
+"pj": "an old couple asleep holding hands in a bed, peaceful smiles, soft golden light",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

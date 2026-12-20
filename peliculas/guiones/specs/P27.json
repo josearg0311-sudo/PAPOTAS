@@ -1,0 +1,86 @@
+{
+"id": "P27",
+"slug": "mujer_bonita",
+"titulo": "Mujer bonita en 45 segundos 💃🛍️",
+"cierre": "¿CUENTO DE HADAS? | COMENTA",
+"publicar": "2026-12-31 20:00",
+"narracion": "[excited] Mujer bonita en cuarenta y cinco segundos. Spoiler: él sube por la escalera de incendios con flores.\n[excited] ¡Esto es Spoilerazo!\n[curious] Un millonario se pierde en la ciudad con un coche que no sabe manejar.\n[playful] Una chica alegre y muy directa lo ayuda a llegar a su hotel.\n[happy] Él le ofrece una semana acompañándolo a sus cenas de negocios.\n[sad] En una tienda elegante la tratan mal por su ropa y la corren.\n[sarcastic] Al día siguiente regresa con bolsas de compras de miles de dólares: \"Gran error. Enorme\".\n[happy] Ella le enseña a disfrutar la vida: caminar descalzo en el pasto, ir a la ópera.\n[tense] Pero la semana termina, y él no se atreve a decir que la quiere.\n[excited] Al final, él llega en limusina, sube por la escalera de incendios con flores...\n[happy] ...y se rescatan el uno al otro.\n[curious] ¿Te gustan los finales de cuento? Te leo.",
+"fondos": {
+"A": "a glamorous city boulevard at night with palm trees and neon lights",
+"B": "a luxury hotel penthouse suite",
+"C": "a fancy elegant clothing boutique",
+"D": "a sunny city park with green grass",
+"E": "an old brick apartment building with a metal fire escape"
+},
+"escenas": [
+{
+"desde": "Mujer bonita",
+"fondo": "E",
+"pj": "a businessman in a suit climbing a fire escape holding a bouquet of roses in his teeth, a happy young woman waiting at the top",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un millonario",
+"fondo": "A",
+"pj": "a nervous businessman in a suit stuck in a small sports car, grinding the gears, sweating",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Una chica alegre",
+"fondo": "A",
+"pj": "a cheerful young woman with curly red hair, denim jacket and sneakers, giving directions with a big smile",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Él le ofrece",
+"fondo": "B",
+"pj": "a businessman in a suit and a cheerful curly haired young woman shaking hands on a deal in a hotel suite",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "En una tienda",
+"fondo": "C",
+"pj": "two snobby saleswomen with noses up pointing at the door, a curly haired young woman sad",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Al día siguiente",
+"completa": "a confident curly haired young woman in an elegant dress carrying many shopping bags, smirking at two shocked snobby saleswomen in a fancy boutique",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Ella le enseña",
+"fondo": "D",
+"pj": "a businessman barefoot on the grass laughing with a curly haired young woman",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero la semana",
+"fondo": "B",
+"pj": "a sad businessman looking out a window, a curly haired young woman packing a suitcase behind him",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Al final",
+"fondo": "E",
+"pj": "a businessman in a suit waving roses out of a white limousine sunroof, honking happily",
+"mov": "in_fast",
+"efecto": "derecha"
+},
+{
+"desde": "...y se rescatan",
+"fondo": "E",
+"pj": "a businessman and a curly haired young woman kissing on a fire escape, roses, little hearts",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

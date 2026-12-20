@@ -1,0 +1,86 @@
+{
+"id": "P29",
+"slug": "el_efecto_mariposa",
+"titulo": "El efecto mariposa en 45 segundos 🦋📓",
+"cierre": "¿QUÉ CAMBIARÍAS? | COMENTA",
+"publicar": "2027-01-01 20:00",
+"narracion": "[excited] El efecto mariposa en cuarenta y cinco segundos. Spoiler: cada vez que arregla algo, lo empeora.\n[excited] ¡Esto es Spoilerazo!\n[curious] Un chavo descubre que si lee sus viejos diarios... ¡puede regresar al pasado!\n[sad] De niño le pasaron cosas horribles a él y a sus amigos, y quiere arreglarlas.\n[happy] Cambia un recuerdo, despierta en otra vida, y ahora es popular y anda con su amor de la infancia.\n[shouting] ¡Pero su mejor amigo terminó en el hospital!\n[tense] Lo vuelve a intentar... y ahora él está en la cárcel.\n[shouting] Otra vez... ¡y ahora él no tiene brazos!\n[sad] Cada cambio arruina la vida de alguien más.\n[sad] Al final se da cuenta: todo sale bien solo si ella nunca lo conoce.\n[sad] Regresa al día en que se conocieron de niños... y la aleja para siempre.\n[curious] ¿Cambiarías algo de tu pasado? Te leo.",
+"fondos": {
+"A": "a messy college dorm room with piles of old notebooks",
+"B": "a quiet suburban street with houses in the 90s",
+"C": "a fancy college campus with a fountain",
+"D": "a white hospital hallway",
+"E": "a busy city street crossing at sunset"
+},
+"escenas": [
+{
+"desde": "El efecto mariposa",
+"fondo": "A",
+"pj": "a young man holding a glowing old notebook, magic butterflies flying out of it, amazed face",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un chavo",
+"fondo": "A",
+"pj": "a young man reading an old notebook while the room spins around him in a magic swirl",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "De niño",
+"fondo": "B",
+"pj": "three scared little kids hiding behind a fence, worried faces",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Cambia un recuerdo",
+"fondo": "C",
+"pj": "a happy young man in a college sweater hugging a pretty young woman, both laughing",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero su mejor amigo",
+"fondo": "D",
+"pj": "a young man in shock in a hospital hallway, hands on head",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Lo vuelve",
+"fondo": "D",
+"pj": "a young man in an orange jumpsuit looking very confused, butterflies around him",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Otra vez",
+"completa": "a young man waking up in a hospital bed screaming in shock, a swirl of magic butterflies and notebook pages flying around the room",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Cada cambio",
+"fondo": "A",
+"pj": "a tired young man surrounded by many floating glowing notebooks, sad face",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Al final",
+"fondo": "B",
+"pj": "a little boy waving goodbye sadly to a little girl walking away, butterflies",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Regresa al día",
+"fondo": "E",
+"pj": "a young man and a young woman walking past each other on a busy street without noticing, a butterfly between them",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

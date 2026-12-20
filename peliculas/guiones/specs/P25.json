@@ -1,0 +1,86 @@
+{
+"id": "P25",
+"slug": "ghost",
+"titulo": "Ghost: la sombra del amor en 45 segundos 👻🏺",
+"cierre": "¿CREES EN FANTASMAS? | COMENTA",
+"publicar": "2026-12-30 20:00",
+"narracion": "[excited] Ghost en cuarenta y cinco segundos. Spoiler: él es el fantasma.\n[excited] ¡Esto es Spoilerazo!\n[happy] Una pareja súper enamorada se muda a un depa nuevo. Ella hace cerámica, él trabaja en un banco.\n[sad] Pero una noche los asaltan en la calle... y él se queda como fantasma.\n[curious] Descubre que el asalto lo planeó su mejor amigo, que roba dinero del banco.\n[tense] Y que ella está en peligro. Pero nadie lo puede ver ni oír.\n[playful] Hasta que encuentra a una médium falsa... que de repente sí lo escucha. Y ella entra en pánico.\n[excited] Juntos engañan al amigo y le quitan el dinero: ¡y lo donan a unas monjas!\n[shouting] Él aprende a mover cosas y asusta al malo hasta que huye.\n[happy] Al final, ella por fin lo puede ver, se despiden...\n[sad] ...y él se va hacia la luz.\n[curious] ¿Qué harías si fueras fantasma? Te leo.",
+"fondos": {
+"A": "a cozy artsy loft apartment with a pottery wheel",
+"B": "a dark city alley at night with fog",
+"C": "a small mystic fortune teller shop with candles and crystal ball",
+"D": "a bank lobby with marble floors",
+"E": "a bright heavenly white light in a dark apartment"
+},
+"escenas": [
+{
+"desde": "Ghost en",
+"fondo": "A",
+"pj": "a glowing see-through ghost man smiling sadly and floating, soft blue glow",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Una pareja",
+"fondo": "A",
+"pj": "a happy young woman shaping clay on a pottery wheel while her boyfriend hugs her from behind, messy hands",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Pero una noche",
+"fondo": "B",
+"pj": "a glowing see-through ghost man looking at his own transparent hands in shock",
+"mov": "in",
+"efecto": "niebla"
+},
+{
+"desde": "Descubre",
+"fondo": "D",
+"pj": "a sneaky man in a suit with a fake smile counting money behind a ghost's back",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Y que ella",
+"fondo": "A",
+"pj": "a glowing ghost man yelling to a woman who can't see him, frustrated",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Hasta que encuentra",
+"fondo": "C",
+"pj": "a funny fortune teller lady in a turban screaming in panic, a ghost man waving next to her",
+"mov": "in_fast",
+"efecto": "nervio"
+},
+{
+"desde": "Juntos engañan",
+"fondo": "D",
+"pj": "a funny fortune teller lady giving a giant check to two surprised nuns, comedic",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Él aprende",
+"completa": "a glowing ghost man making books and furniture fly around a scared man in a suit in a dark apartment, funny scary",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Al final",
+"fondo": "A",
+"pj": "a young woman and a glowing ghost man touching hands, teary eyes, warm glow",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "...y él se va",
+"fondo": "E",
+"pj": "a glowing ghost man walking into a bright heavenly light, waving goodbye",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}

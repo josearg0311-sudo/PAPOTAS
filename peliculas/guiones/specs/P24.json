@@ -1,0 +1,85 @@
+{
+"id": "P24",
+"slug": "el_show_de_truman",
+"titulo": "El show de Truman en 45 segundos 📺🌊",
+"cierre": "¿Y SI TU VIDA FUERA UN SHOW? | COMENTA",
+"publicar": "2026-12-30 14:00",
+"narracion": "[excited] El show de Truman en cuarenta y cinco segundos. Spoiler: toda su vida es un programa de tele.\n[excited] ¡Esto es Spoilerazo!\n[happy] Un señor súper amable vive en un pueblito perfecto.\n[curious] Lo que no sabe es que su pueblo es un estudio gigante... y que millones lo ven por televisión desde que nació.\n[playful] Su esposa, su mejor amigo... todos son actores. Ella hasta anuncia productos.\n[tense] Un día le cae del cielo un reflector.\n[shouting] ¡Nota que la gente da vueltas en círculos y que la radio narra lo que él hace!\n[excited] Así que intenta escapar... ¡en un barquito, aunque le tiene pánico al agua!\n[tense] El director le manda una tormenta para detenerlo, pero no se rinde.\n[shouting] ¡Y su barco choca contra la pared del cielo!\n[happy] Encuentra una puerta, se despide del público... y sale al mundo real.\n[curious] ¿Tú te darías cuenta? Te leo.",
+"fondos": {
+"A": "a perfect pastel colored small seaside town with white fences and sunny sky",
+"B": "a giant tv control room with many screens and buttons, no text",
+"C": "a stormy sea at night with huge waves",
+"D": "a calm sea meeting a painted blue sky wall with clouds and a small staircase going up to a door"
+},
+"escenas": [
+{
+"desde": "El show de Truman",
+"fondo": "A",
+"pj": "a cheerful man in a sweater waving happily, many tiny tv cameras hidden around him",
+"mov": "in_fast",
+"efecto": "aparece"
+},
+{
+"desde": "Un señor súper amable",
+"fondo": "A",
+"pj": "a cheerful man in a sweater waving good morning to smiling neighbors",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Lo que no sabe",
+"fondo": "B",
+"pj": "a crowd of people watching a big tv with excited faces, eating popcorn",
+"mov": "in",
+"efecto": "luz"
+},
+{
+"desde": "Su esposa",
+"fondo": "A",
+"pj": "a fake smiling wife holding up a cereal box like a commercial, her husband confused",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Un día le cae",
+"fondo": "A",
+"pj": "a man in a sweater looking in shock at a big studio spotlight crashed on the street",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Nota que",
+"fondo": "A",
+"pj": "a suspicious man squinting while the same neighbors walk in circles behind him",
+"mov": "in",
+"efecto": "nervio"
+},
+{
+"desde": "Así que intenta",
+"fondo": "C",
+"pj": "a scared man in a sweater rowing a tiny sailboat, holding on tight",
+"mov": "in",
+"efecto": "derecha"
+},
+{
+"desde": "El director",
+"fondo": "B",
+"pj": "a mysterious man in a beret pressing big buttons in a control room, angry face",
+"mov": "in",
+"efecto": "temblor"
+},
+{
+"desde": "Y su barco",
+"completa": "a tiny sailboat crashing into a painted sky wall in the middle of the sea, a shocked man touching the wall",
+"mov": "in_fast",
+"efecto": "temblor"
+},
+{
+"desde": "Encuentra una puerta",
+"fondo": "D",
+"pj": "a man in a sweater bowing happily in front of an open door in the sky, bright light",
+"mov": "out",
+"efecto": "luz"
+}
+]
+}
