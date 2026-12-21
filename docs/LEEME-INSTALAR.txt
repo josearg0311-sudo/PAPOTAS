@@ -289,3 +289,12 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
    - PDF y Excel con el mismo estilo: logo real de CAJA, azul y dorado, y
      cada categoría con el mismo color que en la app. En el PDF, el "Saldo
      final" se ve como la tarjeta de la app.
+
+23. VERSIÓN 38: PDF Y EXCEL CONCRETOS
+   - Solo lo importante: arriba tres cifras (Ingresos, Gastos y Saldo final)
+     y el saldo con que empezó el periodo.
+   - Debajo, la lista de INGRESOS y la de GASTOS, cada una con su total. En
+     cada línea: fecha y hora, descripción, categoría y monto.
+   - Las transferencias entre tus cuentas salen aparte, solo si hubo.
+   - El Excel queda en una sola hoja, con las mismas listas, y los totales
+     se calculan solos si cambias un monto.
