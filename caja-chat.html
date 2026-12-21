@@ -1217,6 +1217,10 @@ html.locked .app { visibility: hidden; }
 }
 @media (max-width: 380px) { .summary .sum-main .big { font-size: 30px; } .summary .sum-main .daily .d b { font-size: 13.5px; } }
 .privacy .summary .sum-main .daily .d b, .privacy .summary .sum-main .spark-cap b { filter: blur(7px); }
+.tk .ex-img { display: block; width: 100%; height: auto; border-radius: 12px; margin: 8px 0 6px; border: 1px solid var(--line); cursor: pointer; background: #fff; }
+.tk .dl.sec { background: transparent; color: var(--accent); box-shadow: none; border: 1px solid var(--line-2); }
+.tk .ex-imgs.multi { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+.tk .ex-imgs.multi .ex-img { width: 78%; flex: none; scroll-snap-align: start; }
 </style>
 
 
@@ -1590,6 +1594,7 @@ html.locked .app { visibility: hidden; }
     if (m && libroIn(m[1])) return { cmd: "lib-go", id: libroIn(m[1]) };
 
     // exports
+    if (/\b(imagen|png)\b/.test(low) && /\b(mes|reporte|estado|cuenta|historial|todo|ano|20\d\d|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/.test(low) && !amountIn(t.replace(/\b20\d\d\b/g, ""))) return { cmd: "export", fmt: "img", low };
     { const f = low.match(/\b(pdf|excel|xlsx|hoja de calculo)\b/); if (f && !amountIn(t.replace(/\b20\d\d\b/g, ""))) return { cmd: "export", fmt: f[1] === "pdf" ? "pdf" : "xlsx", low }; }
     // affordability
     if (/(me alcanza|alcanza para|puedo gastar|me da para|puedo comprar)/.test(low)) {
@@ -2414,29 +2419,145 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
 
   const files = {};
   const slugify = (s) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cuenta";
+  // the statement as pictures (PNG, 1080 px wide, pages of at most 1080×1920 so WhatsApp keeps them sharp):
+  // same look as the app; many movements → several pages, shared together
+  async function buildImg(R) {
+    try { if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) {}
+    const logoSrc = await logoData();
+    const logo = logoSrc ? await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = logoSrc; }) : null;
+    const F = 'Inter, "Segoe UI", Roboto, system-ui, sans-serif', W = 1080, P = 48;
+    const NAVY = "#0b173d", NAVY2 = "#060c1d", GOLD = "#f5c242", INK = "#0f172a", MUTED = "#64708a", LINE = "#e2e7f0", BAND = "#f4f6fb", GREEN = "#128c58", RED = "#c83040";
+    const ins = R.rows.filter((r) => r.tipo === "Ingreso"), outs = R.rows.filter((r) => r.tipo === "Gasto"), trs = R.rows.filter((r) => /^Transferencia/.test(r.tipo));
+    const secs = [["Ingresos", ins, (r) => "+" + fmt(r.entra, R.cur), GREEN, "+" + fmt(R.inn, R.cur)], ["Gastos", outs, (r) => "−" + fmt(r.sale, R.cur), RED, "−" + fmt(R.out, R.cur)],
+      ["Transferencias", trs, (r) => (r.entra ? "+" + fmt(r.entra, R.cur) : "−" + fmt(r.sale, R.cur)), INK, ((R.trIn - R.trOut) >= 0 ? "+" : "−") + fmt(Math.abs(R.trIn - R.trOut), R.cur)]].filter((s) => s[1].length);
+    const PAGE = 1920, HEAD = 176, ROW = 64, TH = 56, SECH = 88, FOOT = 84, FIRST = HEAD + 5 + 34 + 118 + 52, NEXT = 136, MAXP = 15;
+    // plan the pages: a section that doesn't fit continues on the next one, with its title and column names again
+    const pages = []; let cur = { items: [], h: FIRST }, more = 0;
+    const turn = () => { pages.push(cur); cur = { items: [], h: NEXT }; };
+    for (const [title, rows, amt, col, total] of secs) {
+      let i = 0, cont = false;
+      while (i < rows.length) {
+        if (pages.length >= MAXP - 1 && PAGE - FOOT - cur.h - SECH - TH < ROW) { more += rows.length - i; break; }
+        if (PAGE - FOOT - cur.h - SECH - TH < ROW) turn();
+        const room = Math.floor((PAGE - FOOT - cur.h - SECH - TH) / ROW), take = rows.slice(i, i + room);
+        cur.items.push({ title, amt, col, total, cont, n: rows.length, rows: take }); cur.h += SECH + TH + take.length * ROW;
+        i += take.length; cont = true;
+        if (i < rows.length) { if (pages.length >= MAXP - 1) { more += rows.length - i; break; } turn(); }
+      }
+    }
+    pages.push(cur);
+    const N = pages.length, yy = !R.per.month;
+    const fdate = (d) => d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit", ...(yy ? { year: "2-digit" } : {}) }) + " " + d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false });
+    const C = { f: P + 18, d: P + (yy ? 228 : 196), c: 690, m: W - P - 18 };
+    const out = [];
+    for (let pi = 0; pi < N; pi++) {
+      const pg = pages[pi], last = pi === N - 1;
+      const H = pg.h + (last && !R.rows.length ? 90 : 0) + (last && more ? 60 : 0) + FOOT;
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const g = cv.getContext("2d");
+      const font = (w, px) => (g.font = `${w} ${px}px ${F}`);
+      const fit = (t, max) => { t = String(t || ""); if (g.measureText(t).width <= max) return t; while (t.length > 1 && g.measureText(t + "…").width > max) t = t.slice(0, -1); return t.trimEnd() + "…"; };
+      const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+      g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H); g.textBaseline = "alphabetic";
+      const perTxt = R.per.from === 0 ? "Todo el historial" : R.per.label;
+      let y;
+      if (pi === 0) {
+        const hg = g.createLinearGradient(0, 0, W, HEAD); hg.addColorStop(0, "#142763"); hg.addColorStop(1, NAVY2);
+        g.fillStyle = hg; g.fillRect(0, 0, W, HEAD); g.fillStyle = GOLD; g.fillRect(0, HEAD, W, 5);
+        let lx = P;
+        if (logo) { g.save(); rr(P, 44, 88, 88, 20); g.clip(); g.drawImage(logo, P, 44, 88, 88); g.restore(); lx = P + 108; }
+        g.textAlign = "left"; font(800, 42); g.fillStyle = "#fff"; g.fillText("CAJA", lx, 88);
+        font(700, 19); g.fillStyle = GOLD; g.fillText("ESTADO DE CUENTA", lx, 120);
+        g.textAlign = "right"; font(800, 38); g.fillStyle = "#fff"; g.fillText(fit(R.cuenta, 520), W - P, 86);
+        font(500, 23); g.fillStyle = "#c8d2e8"; g.fillText(fit(perTxt + (N > 1 ? ` · 1 de ${N}` : ""), 520), W - P, 122);
+        y = HEAD + 34;
+        const bw = (W - 2 * P - 2 * 20) / 3;
+        [["INGRESOS", (R.inn ? "+" : "") + fmt(R.inn, R.cur), GREEN], ["GASTOS", (R.out ? "−" : "") + fmt(R.out, R.cur), RED], ["SALDO FINAL", fmt(R.close, R.cur), GOLD]].forEach(([k, v, col], i) => {
+          const x = P + i * (bw + 20), fin = i === 2;
+          rr(x, y, bw, 118, 22); g.fillStyle = fin ? NAVY : BAND; g.fill(); if (!fin) { g.strokeStyle = LINE; g.lineWidth = 2; g.stroke(); }
+          g.textAlign = "left"; font(700, 19); g.fillStyle = fin ? "#c8d2e8" : MUTED; g.fillText(k, x + 24, y + 42);
+          let px = 38; font(800, px); while (g.measureText(v).width > bw - 44 && px > 22) font(800, --px);
+          g.fillStyle = col; g.fillText(v, x + 24, y + 92);
+        });
+        y += 118 + 46;
+        font(500, 23); g.fillStyle = MUTED; g.textAlign = "left";
+        g.fillText(fit(`Saldo al inicio: ${fmt(R.open, R.cur)}  ·  ${ins.length} ingreso${ins.length === 1 ? "" : "s"} y ${outs.length} gasto${outs.length === 1 ? "" : "s"}`, W - 2 * P), P, y);
+        y = FIRST;
+      } else {
+        g.fillStyle = NAVY2; g.fillRect(0, 0, W, 100); g.fillStyle = GOLD; g.fillRect(0, 100, W, 4);
+        let lx = P;
+        if (logo) { g.save(); rr(P, 22, 56, 56, 14); g.clip(); g.drawImage(logo, P, 22, 56, 56); g.restore(); lx = P + 72; }
+        g.textAlign = "left"; font(800, 30); g.fillStyle = "#fff"; g.fillText(fit(`CAJA · ${R.cuenta}`, 560), lx, 61);
+        g.textAlign = "right"; font(500, 23); g.fillStyle = "#c8d2e8"; g.fillText(`${perTxt} · ${pi + 1} de ${N}`, W - P, 60);
+        y = NEXT;
+      }
+      for (const it of pg.items) {
+        y += SECH - 24;
+        g.fillStyle = it.col; rr(P, y - 28, 7, 34, 3); g.fill();
+        g.textAlign = "left"; font(800, 31); g.fillStyle = INK; g.fillText(`${it.title} (${it.n})${it.cont ? " · continúa" : ""}`, P + 22, y);
+        if (!it.cont) { g.textAlign = "right"; g.fillStyle = it.col; g.fillText(it.total, W - P, y); }
+        y += 24;
+        rr(P, y, W - 2 * P, TH, 14); g.fillStyle = NAVY; g.fill(); g.fillRect(P, y + TH - 14, W - 2 * P, 14);
+        font(700, 21); g.fillStyle = "#fff"; g.textAlign = "left";
+        g.fillText("Fecha", C.f, y + 36); g.fillText("Descripción", C.d, y + 36); g.fillText("Categoría", C.c, y + 36); g.textAlign = "right"; g.fillText("Monto", C.m, y + 36);
+        y += TH;
+        it.rows.forEach((r, i) => {
+          if (i % 2) { g.fillStyle = BAND; g.fillRect(P, y, W - 2 * P, ROW); }
+          g.fillStyle = LINE; g.fillRect(P, y + ROW - 2, W - 2 * P, 2);
+          g.textAlign = "left"; font(500, 21); g.fillStyle = MUTED; g.fillText(fdate(r.fecha), C.f, y + 40);
+          font(600, 25); g.fillStyle = INK; g.fillText(fit(r.desc, C.c - C.d - 20), C.d, y + 41);
+          font(500, 21); g.fillStyle = MUTED; g.fillText(fit(r.cat, 170), C.c, y + 40);
+          g.textAlign = "right"; font(800, 25); const a = it.amt(r); g.fillStyle = it.col === INK ? (/^\+/.test(a) ? GREEN : RED) : it.col; g.fillText(a, C.m, y + 41);
+          y += ROW;
+        });
+      }
+      if (last && more) { y += 46; g.textAlign = "left"; font(500, 22); g.fillStyle = MUTED; g.fillText(`… y ${more} movimientos más. Para verlos todos, descarga el PDF o el Excel.`, P + 18, y); }
+      if (last && !R.rows.length) { y += 70; g.textAlign = "center"; font(500, 26); g.fillStyle = MUTED; g.fillText("Sin movimientos en este periodo.", W / 2, y); }
+      g.fillStyle = LINE; g.fillRect(P, H - 64, W - 2 * P, 2);
+      g.textAlign = "left"; font(500, 19); g.fillStyle = MUTED; g.fillText(`CAJA · ${R.cuenta} · Generado el ${fechaLarga(new Date())}`, P, H - 28);
+      if (N > 1) { g.textAlign = "right"; g.fillText(`Imagen ${pi + 1} de ${N}`, W - P, H - 28); }
+      out.push(await new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error("No pude crear la imagen"))), "image/png")));
+    }
+    return out;
+  }
   async function exportar(kind, low, accIds) {
     if (!cuentas.length) return say("Primero crea una cuenta para poder exportar.");
     const per = parsePeriod(low);
     let ids = accIds && accIds.length ? accIds : /(todas|cada cuenta|todas las cuentas|general|por separado|consolidado|todo junto)/.test(low) ? cuentas.map((c) => c.id) : accountsIn(low);
     if (!ids.length) ids = [sel !== "all" && acc(sel) ? sel : cuentas[0].id];
-    const label = kind === "pdf" ? "PDF" : "Excel";
-    say(`Preparando ${ids.length > 1 ? `un ${label} por cada cuenta (${ids.length})` : `el ${label} de ${esc(accName(ids[0]))}`} · ${esc(per.label.toLowerCase())}…`);
+    const label = kind === "pdf" ? "PDF" : kind === "img" ? "Imagen" : "Excel", ext = kind === "pdf" ? "pdf" : kind === "img" ? "png" : "xlsx";
+    say(`Preparando ${ids.length > 1 ? `${kind === "img" ? "una imagen" : "un " + label} por cada cuenta (${ids.length})` : `${kind === "img" ? "la imagen" : "el " + label} de ${esc(accName(ids[0]))}`} · ${esc(per.label.toLowerCase())}…`);
     const made = [];
     for (const id of ids) {
       const Rr = reportData(per, id);
-      const blob = kind === "pdf" ? await buildPdf(Rr) : await buildExcel(Rr);
-      const name = `CAJA-${slugify(Rr.cuenta)}-${per.slug}.${kind === "pdf" ? "pdf" : "xlsx"}`;
+      const out = kind === "pdf" ? await buildPdf(Rr) : kind === "img" ? await buildImg(Rr) : await buildExcel(Rr);
+      const blobs = Array.isArray(out) ? out : [out], blob = blobs[0];
+      const base = `CAJA-${slugify(Rr.cuenta)}-${per.slug}`, name = `${base}.${ext}`;
+      const names = blobs.length > 1 ? blobs.map((_, i) => `${base}-${i + 1}-de-${blobs.length}.${ext}`) : [name];
       const key = "f" + Date.now() + Math.random().toString(36).slice(2, 6);
-      files[key] = { name, blob }; made.push({ key, R: Rr, name });
+      files[key] = { name: names[0], blob, blobs, names }; made.push({ key, R: Rr, name: blobs.length > 1 ? `${blobs.length} imágenes` : name });
     }
     ephemeral.pop();
     lss("caja-exported", "1");
     const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>`;
-    say(`<div class="tk"><span class="tk-title">${label}${made.length > 1 ? "s" : ""} listo${made.length > 1 ? "s" : ""} · ${esc(per.label)}</span>` +
+    const canImgShare = kind === "img" && (() => { try { return !window.claude && navigator.canShare && navigator.canShare({ files: [new File(["x"], "a.png", { type: "image/png" })] }); } catch (e) { return false; } })();
+    say(`<div class="tk"><span class="tk-title">${kind === "img" ? `Imagen${made.length > 1 ? "es" : ""} lista${made.length > 1 ? "s" : ""}` : `${label}${made.length > 1 ? "s" : ""} listo${made.length > 1 ? "s" : ""}`} · ${esc(per.label)}</span>` +
       made.map(({ key, R: Rr, name }) => `<div class="ex-acc"><div class="tk-foot"><span>${accTag(Rr.id)}</span><b>${Rr.rows.length} mov.</b></div>` +
         `<div class="tk-foot"><span>Ingresos</span><b class="in">${esc(fmt(Rr.inn, Rr.cur))}</b></div><div class="tk-foot"><span>Gastos</span><b class="out">${esc(fmt(-Rr.out, Rr.cur))}</b></div><div class="tk-foot"><span>Saldo final</span><b>${esc(fmt(Rr.close, Rr.cur))}</b></div>` +
-        `<button class="dl" type="button" data-dl="${key}">${icon}Descargar ${esc(name)}</button></div>`).join("") +
-      `<div class="tk-sub">${kind === "pdf" ? "Estado de cuenta: saldo inicial y final, ingresos, gastos, categorías y cada movimiento con su saldo." : "Hoja Resumen y hoja Movimientos con entradas, salidas y saldo."} Cada cuenta va en su propio archivo, sin mezclar.</div></div>`);
+        (kind === "img" ? `<div class="ex-imgs${files[key].blobs.length > 1 ? " multi" : ""}">${files[key].blobs.map((bl, i) => `<img class="ex-img" alt="Estado de cuenta de ${esc(Rr.cuenta)}${files[key].blobs.length > 1 ? ` (${i + 1} de ${files[key].blobs.length})` : ""}" src="${URL.createObjectURL(bl)}" data-share="${key}">`).join("")}</div>` +
+          (files[key].blobs.length > 1 ? `<div class="tk-sub">Son muchos movimientos: van en ${files[key].blobs.length} imágenes para que se lean bien en WhatsApp. Se comparten juntas.</div>` : "") +
+          (canImgShare ? `<button class="dl" type="button" data-share="${key}">${svgI("share", 2)}Compartir ${files[key].blobs.length > 1 ? `las ${files[key].blobs.length} imágenes` : "imagen"} (WhatsApp, galería…)</button>` : "") : "") +
+        `<button class="dl${canImgShare ? " sec" : ""}" type="button" data-dl="${key}">${icon}Descargar ${esc(name)}</button></div>`).join("") +
+      `<div class="tk-sub">${kind === "pdf" ? "Ingresos y gastos del periodo, cada uno con fecha, descripción, categoría y monto." : kind === "img" ? "La misma información que el PDF, en una imagen para mandar o guardar en la galería." : "Una hoja con los totales y las listas de ingresos y gastos."} Cada cuenta va en su propio archivo, sin mezclar.</div></div>`);
+  }
+  async function shareFile(key) {
+    const f = files[key]; if (!f) return;
+    try {
+      const list = (f.blobs || [f.blob]).map((b, i) => new File([b], (f.names || [f.name])[i], { type: b.type || "image/png" }));
+      if (window.claude || !navigator.canShare || !navigator.canShare({ files: list })) return download(key);
+      window.__cajaExt = Date.now();
+      await navigator.share({ files: list, title: f.name });
+    } catch (e) { if (!(e && e.name === "AbortError")) download(key); }
   }
   async function download(key) {
     const f = files[key];
@@ -2444,8 +2565,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     let dl = null;
     try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) {}
     if (!dl && !window.claude) {
-      const link = document.createElement("a"); link.href = URL.createObjectURL(f.blob); link.download = f.name;
-      document.body.append(link); link.click(); setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1500); return;
+      (f.blobs || [f.blob]).forEach((b, i) => setTimeout(() => {
+        const link = document.createElement("a"); link.href = URL.createObjectURL(b); link.download = (f.names || [f.name])[i];
+        document.body.append(link); link.click(); setTimeout(() => { URL.revokeObjectURL(link.href); link.remove(); }, 1500);
+      }, i * 400));
+      return;
     }
     if (!dl) { say("La descarga no está disponible en esta vista. Abre CAJA en claude.ai desde el navegador para guardar el archivo."); return; }
     try { await dl.save({ filename: f.name, data: f.blob }); }
@@ -2515,7 +2639,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const svgI = (k, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
   const ACTIONS = {
     gasto: "Registrar gasto", ingreso: "Registrar ingreso", voucher: "Leer voucher", transferir: "Transferir", cuentas: "Cuentas",
-    resumen: "Resumen", estadisticas: "Estadísticas", fijos: "Pagos fijos", buscar: "Buscar", respaldo: "Respaldo", mas: "Más", reportes: "PDF y Excel", metas: "Metas de ahorro", topes: "Topes por categoría", recuentos: "Recuentos", fotos: "Enviar fotos", instalar: "Instalar app", apariencia: "Apariencia",
+    resumen: "Resumen", estadisticas: "Estadísticas", fijos: "Pagos fijos", buscar: "Buscar", respaldo: "Respaldo", mas: "Más", reportes: "PDF, Excel o imagen", metas: "Metas de ahorro", topes: "Topes por categoría", recuentos: "Recuentos", fotos: "Enviar fotos", instalar: "Instalar app", apariencia: "Apariencia",
     tc: "Tipo de cambio", sincronizar: "Sincronizar equipos", nuevacuenta: "Nueva cuenta", gcuentas: "Cuentas", nuevameta: "Nueva meta", nuevorecuento: "Nuevo recuento", deshacer: "Deshacer el último", ayuda: "Ayuda", presupuesto: "Presupuesto del mes", deudas: "Me deben / Debo", pin: "Bloqueo con PIN",
     varias: "Varias a la vez", resumenwa: "Resumen por WhatsApp", minimo: "Aviso de saldo bajo",
   };
@@ -3655,7 +3779,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     reporte: {
       next(f) {
         const d = f.d;
-        if (!d.kind) return ask("¿En qué formato lo quieres?", [{ label: "📄 PDF", val: "pdf" }, { label: "📊 Excel", val: "xlsx" }], "row");
+        if (!d.kind) return ask("¿En qué formato lo quieres?", [{ label: "📄 PDF", val: "pdf" }, { label: "📊 Excel", val: "xlsx" }, { label: "🖼️ Imagen", val: "img" }], "row");
         if (!d.per) return ask("¿De qué periodo?", [{ label: "Este mes", val: "este mes" }, { label: "Mes pasado", val: "mes pasado" }, { label: "Todo el historial", val: "todo" }], "chips");
         if (!d.scope) { if (cuentas.length <= 1) d.scope = "one"; else return ask("¿De qué cuenta?", [...cuentas.map((c) => ({ label: c.nombre, sub: c.moneda === "USD" ? "Dólares" : "Soles", val: c.id })), { label: "Cada cuenta por separado", sub: `${cuentas.length} archivos`, val: "each" }], "cards"); }
         f.done = true; return FLOWS.reporte.commit(f);
@@ -3867,14 +3991,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (kind === "acciones") {
       $("sheetTitle").textContent = "Menú";
       const DESC = { minimo: "Te aviso si una cuenta baja de un monto", varias: "Pega una lista o mensajes de WhatsApp", resumenwa: "El mes y lo de hoy, listo para mandar", gasto: "Lo que pagaste", ingreso: "Lo que te entró", transferir: "Entre tus cuentas", voucher: "Foto de Yape, Plin o banco → movimiento", fotos: "Fotos o álbum al chat, con comentario", fijos: "Alquiler, servicios, sueldo…", deshacer: "Quita el último registro",
-        estadisticas: "Mes, categorías y tendencia", buscar: "Por texto, monto u operación", reportes: "Estado de cuenta para descargar", cuentas: "Crear, renombrar o eliminar", metas: "Lo que estás ahorrando", topes: "Límite mensual por categoría", presupuesto: "Cuánto gastar como máximo al mes", deudas: "Préstamos y cobros, con recordatorio por WhatsApp", pin: "Pedir un PIN al abrir CAJA", recuentos: "Libros separados (viaje, negocio…)",
+        estadisticas: "Mes, categorías y tendencia", buscar: "Por texto, monto u operación", reportes: "Estado de cuenta para descargar o mandar", cuentas: "Crear, renombrar o eliminar", metas: "Lo que estás ahorrando", topes: "Límite mensual por categoría", presupuesto: "Cuánto gastar como máximo al mes", deudas: "Préstamos y cobros, con recordatorio por WhatsApp", pin: "Pedir un PIN al abrir CAJA", recuentos: "Libros separados (viaje, negocio…)",
         tc: "Dólar a soles", sincronizar: "Celular y laptop con los mismos datos", respaldo: "Copia de seguridad en archivo", instalar: "Tenerla como app", apariencia: "Claro, oscuro o automático", ayuda: "Qué puedo escribir" };
       // only what's useful: extras appear when they're in use (a 2nd account, dollars, goals, caps, more recuentos)
       const usd = cuentas.some((c) => c.moneda === "USD") || movs.some((m) => m.orig && m.orig.moneda === "USD");
       const G = [["Registrar", ["gasto", "ingreso", cuentas.length > 1 && "transferir", "voucher", "varias", "fijos"]], ["Consultar", ["estadisticas", "resumenwa", "reportes"]],
         ["Organizar", ["cuentas", "presupuesto", "minimo", "deudas", metas.length && "metas", Object.keys(limites || {}).length && "topes", libros.length > 1 && "recuentos"]], ["Ajustes", ["apariencia", "pin", usd && "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
       body.innerHTML = G.map(([g, ks]) => `<div class="m-group"><h4>${g}</h4>${ks.filter(Boolean).filter((k) => k !== "instalar" || !standalone()).map((k) =>
-        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 38${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
+        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 39${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
       body.innerHTML = libros.map((l) => {
@@ -5116,6 +5240,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const t = ev.target.closest("button");
     if (!t || !$("app").contains(t)) return;
     if (t.dataset.dl) return download(t.dataset.dl);
+    if (t.dataset.share) return shareFile(t.dataset.share);
     if (t.dataset.older) { const ch = $("chat"); keepBottomGap = ch.scrollHeight - ch.scrollTop; chatLimit += 100; return render(); }
     if (t.dataset.clearfilter) { filterCat = null; return render(); }
     if (t.dataset.fijook) return fijoDone(t.dataset.fijook, true);

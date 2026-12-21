@@ -298,3 +298,15 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
    - Las transferencias entre tus cuentas salen aparte, solo si hubo.
    - El Excel queda en una sola hoja, con las mismas listas, y los totales
      se calculan solos si cambias un monto.
+
+24. NOVEDADES DE LA VERSIÓN 39
+------------------------------
+- Estado de cuenta en IMAGEN: Menú → "PDF, Excel o imagen" → 🖼️ Imagen,
+  o escribe en el chat "imagen de este mes" (o "imagen del mes de BCP").
+  Muestra lo mismo que el PDF: ingresos, gastos y saldo final, y las listas
+  con fecha, descripción, categoría y monto.
+- Si hay muchos movimientos, CAJA la parte en varias imágenes (de 1080×1920
+  como máximo, unas 25 filas cada una) para que WhatsApp no las achique.
+  Cada una dice "Imagen 1 de N" y "continúa"; con "Compartir" se mandan todas
+  juntas. Si pasan de 15 imágenes, la última avisa que uses el PDF o el Excel.
+- Tus datos no cambian: no se tocó ningún registro ni clave guardada.
