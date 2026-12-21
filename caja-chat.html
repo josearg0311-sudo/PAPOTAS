@@ -1094,6 +1094,11 @@ html.locked .app { visibility: hidden; }
 .recover .rc-b { display: flex; flex-wrap: wrap; gap: 8px; }
 .recover .rc-b .opt { flex: 1 1 160px; justify-content: center; }
 .d-note [data-recover] { color: #fff; font-weight: 700; text-decoration: underline; }
+.v-wa { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px; margin: 6px 0 4px; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, #25d366 35%, var(--line)); background: color-mix(in srgb, #25d366 8%, var(--raise)); cursor: pointer; }
+.v-wa input { width: 20px; height: 20px; accent-color: #25d366; margin: 0; }
+.v-wa-i { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: #25d366; color: #fff; }
+.v-wa-i svg { width: 18px; height: 18px; }
+.v-wa b { display: block; font-size: 14px; } .v-wa small { color: var(--muted); font-size: 12.5px; }
 </style>
 
 
@@ -2438,7 +2443,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     // line Yape/Plin print next to the amount. Labels for the sender count when it's an income, and vice versa.
     const deacc = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     const BANKN = /^(yape|plin|bcp|interbank|bbva|scotiabank|banco[\w ]*|bim|tunki|agora|cuenta[\w ]*|ahorros?|corriente|soles|dolares|tarjeta[\w ]*|visa|mastercard)$/i;
-    const NOISE = /operacion|fecha|hora|monto|importe|celular|numero|nro\b|n°|codigo|cci\b|comision|total|saldo|tarjeta|constancia|exitos|compart|datos de|transacci|detalle|descarga|ver mas|volver|inicio|motivo|mensaje|concepto|cuota|ahorro|terceros|propias|otros bancos|interbancari|mis cuentas|cuenta (de )?(origen|destino|cargo|abono)|^\W*$/i;
+    const NOISE = /documen|comprobante|voucher|operacion|fecha|hora|monto|importe|celular|numero|nro\b|n°|codigo|cci\b|comision|total|saldo|tarjeta|constancia|exitos|compart|datos de|transacci|detalle|descarga|ver mas|volver|inicio|motivo|mensaje|concepto|cuota|ahorro|terceros|propias|otros bancos|interbancari|mis cuentas|cuenta (de )?(origen|destino|cargo|abono)|^\W*$/i;
     const clean = (t) => String(t || "").replace(/[*•·|"“”«»_]+/g, " ").replace(/^[\s:.\-–>]+|[\s:\-–<]+$/g, "").replace(/(\w{3,})\.$/, "$1").replace(/\s+/g, " ").trim();
     const isName = (v) => {
       if (!v || v.length < 3 || v.length > 60) return false;
@@ -2883,6 +2888,16 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     }
     return out;
   }
+  // the same voucher goes to WhatsApp (or anywhere) from here: one share instead of two
+  const canShareImg = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"], { type: "image/jpeg" })], "v.jpg", { type: "image/jpeg" })] })); } catch (e) { return false; } };
+  const waFwd = () => { try { return localStorage.getItem("caja-wa-fwd") !== "0"; } catch (e) { return true; } };
+  function shareImg(blob, name) {
+    try {
+      const f = new File([blob], (name || "voucher") + ".jpg", { type: blob.type || "image/jpeg" });
+      window.__cajaExt = Date.now();                     // leaving to WhatsApp is not "leaving CAJA": no PIN on the way back
+      navigator.share({ files: [f] }).catch((e) => { if (e && e.name !== "AbortError") toast("No se pudo abrir Compartir. La foto quedó guardada en el movimiento."); });
+    } catch (e) {}
+  }
   function queueVouchers(files, from) {
     if (needsNorm(files)) return normFiles([...files]).then((fs) => { if (fs.length) queueVouchers(fs, from); else vAttach = null; });
     const imgs = [...files].filter((f) => f && /^image\//.test(f.type || ""));
@@ -2949,6 +2964,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       <div class="v-bal" id="vBal"></div>
       <div class="v-dup" id="vDup" hidden></div>
       <p class="sheet-note" id="vMsg"></p>
+      ${canShareImg() ? `<label class="v-wa"><input type="checkbox" id="vWa" ${waFwd() ? "checked" : ""}><span class="v-wa-i">${svgI("wa", 2)}</span><span><b>Enviar también por WhatsApp</b><small>Al registrar se abre Compartir con esta foto: eliges el chat y listo.</small></span></label>` : ""}
       <div class="opts row v-btns"><button class="opt" type="button" id="vSkip">${vQueue.length ? "Omitir este" : "Cancelar"}</button><button class="opt primary" type="button" id="vSave">Registrar</button></div>
       <button type="button" class="linkish v-chat" id="vChat">No es un voucher: enviarla al chat como foto</button></div>`;
     $("sheet").hidden = false; $("scrim").hidden = false;
@@ -2974,7 +2990,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       $("vDup").hidden = !dup;
       if (dup) $("vDup").innerHTML = `⚠ <b>Ya registraste esta operación</b> (${esc(dup.desc || "movimiento")}, ${esc(fmt(dup.monto, accCur(dup.cuenta || dup.desde)))}, ${esc(new Date(dup.ts).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" }))}${dup._libro !== activo ? ` · en el recuento ${esc((libro(dup._libro) || {}).nombre || "")}` : ""}).`;
       if (!dup) dupOk = false;
-      $("vSave").textContent = dup && !dupOk ? "Registrar igual" : "Registrar";
+      $("vSave").textContent = dup && !dupOk ? "Registrar igual" : ($("vWa") && $("vWa").checked ? "Registrar y enviar" : "Registrar");
       $("vSave").classList.toggle("warn", !!dup);
     };
     $("vTipo").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; setTipo(b.dataset.v); if (!descTouched && (p.quien || p.banco)) $("vDesc").value = defaultDesc(p, tipo()); quienLbl(); autoCat(); upd(); };
@@ -3023,6 +3039,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       })
       .catch((e) => { if (done || !$("vRead")) return; $("vRead").classList.add("bad"); $("vRead").innerHTML = `<b>El lector no pudo leer esta foto</b><small>${navigator.onLine === false ? "Sin internet la primera vez no se puede descargar. " : ""}Completa los datos a mano; la foto se guarda igual.${(e && e.message) || ocrLastErr ? `<br><i class="v-err">Detalle: ${esc(String((e && e.message) || ocrLastErr).slice(0, 140))}</i>` : ""}</small>`; if (!descTouched) $("vDesc").value = "Voucher"; });
     $("vCuenta").addEventListener("change", () => { $("vCuenta").dataset.touched = "1"; });
+    if ($("vWa")) $("vWa").addEventListener("change", () => { try { localStorage.setItem("caja-wa-fwd", $("vWa").checked ? "1" : "0"); } catch (e) {} upd(); });
     $("vSave").onclick = async () => {
       if (!cuentas.length) await ensureDefault();
       const monto = Math.round(parseFloat(String($("vMonto").value).replace(",", ".")) * 100) / 100, cur = $("vCur").value, cuenta = $("vCuenta").value || (cuentas[0] || {}).id;
@@ -3036,6 +3053,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       if (!(ts > 0)) ts = Date.now(); ts = Math.min(ts, Date.now());
       const t = tipo(), desc = cap($("vDesc").value.trim()) || defaultDesc(p, t);
       const cat = t === "in" ? "Ingreso" : $("vCat").value === "Ingreso" ? "Otros" : $("vCat").value;
+      if ($("vWa") && $("vWa").checked) shareImg(ph.full, `voucher-${desc}`.replace(/[^\w\s.-]+/g, "").slice(0, 60));
       $("vSave").disabled = true; $("vSave").textContent = "Guardando…";
       const key = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       try { await fotoPut(key, { blob: ph.full, thumb: ph.thumb, w: ph.w, h: ph.h, ts: Date.now(), name: String(name || "").slice(0, 80) }); }
@@ -4974,7 +4992,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const c = pinCfg(); if (!c) return;
     if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
     if (!hiddenAt || !$("lock").hidden) return;
-    const away = Date.now() - hiddenAt, own = extAt && hiddenAt - extAt < 5000 && away < 10 * 60000;
+    const away = Date.now() - hiddenAt, own = ((extAt && hiddenAt - extAt < 5000) || (window.__cajaExt && hiddenAt - window.__cajaExt < 5000)) && away < 10 * 60000;
     hiddenAt = 0; extAt = 0;
     if (!own && away >= Math.max(1500, (c.t || 0) * 60000)) lockNow();
   });
