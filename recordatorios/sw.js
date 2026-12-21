@@ -8,7 +8,7 @@
    3. Los botones de los avisos (Hecho / 10 min).
    Ojo: esto NO guarda tus recordatorios. Esos viven en IndexedDB. */
 
-const CACHE = 'recordatorios-v2';
+const CACHE = 'recordatorios-v3';
 const BASICOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', (ev) => {
