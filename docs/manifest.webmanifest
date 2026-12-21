@@ -90,10 +90,58 @@
             ".png",
             ".webp",
             "application/pdf",
-            ".pdf"
+            ".pdf",
+            "text/plain",
+            ".txt"
           ]
         }
       ]
     }
-  }
+  },
+  "shortcuts": [
+    {
+      "name": "Leer voucher",
+      "short_name": "Voucher",
+      "url": "./?a=voucher",
+      "icons": [
+        {
+          "src": "icon-96.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Registrar gasto",
+      "short_name": "Gasto",
+      "url": "./?a=gasto",
+      "icons": [
+        {
+          "src": "icon-96.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Varias a la vez",
+      "short_name": "Varias",
+      "url": "./?a=varias",
+      "icons": [
+        {
+          "src": "icon-96.png",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "Movimientos",
+      "short_name": "Movimientos",
+      "url": "./?a=movs",
+      "icons": [
+        {
+          "src": "icon-96.png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ]
 }

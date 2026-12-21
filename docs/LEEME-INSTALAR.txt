@@ -201,3 +201,40 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
      eliges el chat de WhatsApp y listo. Ya no tienes que mandarlo dos veces.
    - Si desmarcas la casilla, CAJA lo recuerda y solo registra.
    - En la laptop funciona igual si el navegador permite compartir imágenes.
+
+19. VERSIÓN 34: MÁS PRÁCTICA Y SIN FALLOS
+   Nuevo:
+   - Voucher que paga una deuda: si el voucher es para alguien con quien tienes
+     una deuda (ej. "Plin a Fabri" y debes a FABRI), CAJA te ofrece descontarla.
+     Reparte el pago desde la más antigua y te dice cuánto queda.
+   - Varias a la vez (Menú → Varias a la vez, o pega varias líneas en el chat):
+     una línea por gasto. Sirve copiar mensajes de WhatsApp (usa la fecha de cada
+     mensaje) o compartir/abrir un chat exportado (.txt). Lo que parece ya
+     registrado (mismo monto el mismo día) viene desmarcado.
+   - Resumen por WhatsApp (Menú): el mes, saldos y lo de hoy, listo para mandar.
+   - Categorías más inteligentes: manda la primera palabra ("taxi a casa" →
+     Transporte), nueva categoría Familia (papá, mamá, tía…), y CAJA aprende de
+     la persona: si a alguien le pagas siempre "Comida", la próxima va igual.
+   - Estadísticas → "Puedo ordenar N gastos": corrige de una vez los que estaban
+     mal clasificados (solo los que eligió CAJA, nunca los que elegiste tú).
+     Tiene Deshacer.
+   - Me deben / Debo: la misma persona con varias anotaciones sale agrupada con
+     su total.
+   - Inicio avisa "Protege tus datos" si todo está solo en este equipo y no
+     tienes respaldo de la última semana.
+   - Atajos: mantén presionado el ícono de CAJA → Leer voucher, Registrar gasto,
+     Varias a la vez, Movimientos.
+   Quitado del menú (lo que no se usaba): Enviar fotos (sigue el clip del chat),
+     Deshacer el último (sigue el botón Deshacer y escribir "deshacer"), Buscar
+     (está en Movimientos y la lupa de arriba). Transferir, Metas, Topes,
+     Recuentos y Tipo de cambio solo aparecen si los usas.
+   Arreglado:
+   - Si CAJA estaba abierta dos veces (app + navegador, o al compartir un
+     voucher), una ventana podía pisar lo que guardó la otra. Ya no.
+   - El botón "atrás" de Android cierra la hoja o la foto en vez de salir.
+   - Los saldos grandes ya no se cortan ("S/ 1,647....").
+   - Pegar varias líneas ya no registra un solo movimiento con todo junto.
+   - Si algo falla, CAJA sigue funcionando y guarda un informe (Menú, abajo:
+     "Copiar informe de errores") para poder arreglarlo.
+   Tus datos: mismas claves y mismo formato. Probado con tu respaldo: abre con
+   S/ 1,647.96, 40 movimientos y 5 deudas, idénticos.
