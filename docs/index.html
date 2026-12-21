@@ -1132,6 +1132,21 @@ html.locked .app { visibility: hidden; }
 .st-fix { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin: 10px 0 4px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 9%, var(--raise)); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); }
 .st-fix-i { font-size: 20px; } .st-fix b { display: block; font-size: 14px; } .st-fix small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
 .st-fix .opt { padding: 8px 14px; min-height: 38px; }
+.v-tipo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.v-tipo button { min-height: 50px; font-size: 15.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.v-tipo button b { font-size: 20px; line-height: 1; } .v-tipo button small { font-weight: 500; opacity: .7; font-size: 12px; }
+.v-tipo button[data-v="out"][aria-pressed="true"] { background: color-mix(in srgb, var(--red) 16%, var(--raise)) !important; color: var(--red) !important; border-color: color-mix(in srgb, var(--red) 55%, transparent) !important; }
+.v-tipo button[data-v="in"][aria-pressed="true"] { background: color-mix(in srgb, var(--green) 16%, var(--raise)) !important; color: var(--green) !important; border-color: color-mix(in srgb, var(--green) 55%, transparent) !important; }
+.v-eff { display: inline-block; margin: 0 8px 4px 0; padding: 2px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 700; }
+.v-eff.out { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red); } .v-eff.in { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+.v-more { border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; background: var(--raise); }
+.v-more > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 8px; padding: 12px 0; font-weight: 650; font-size: 14px; }
+.v-more > summary::-webkit-details-marker { display: none; }
+.v-more > summary::after { content: "▾"; margin-left: auto; color: var(--muted); } .v-more[open] > summary::after { content: "▴"; }
+.v-more > summary small { color: var(--muted); font-weight: 500; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.v-more[open] { padding-bottom: 12px; } .v-more label { display: grid; gap: 4px; margin-top: 6px; }
+.v-foot { position: sticky; bottom: -1px; z-index: 3; background: linear-gradient(to top, var(--surface) 86%, transparent); padding: 12px 0 6px; margin-top: 4px; display: grid; gap: 8px; }
+.v-foot .v-wa { margin: 0; padding: 7px 10px; } .v-foot .v-wa small { display: none; } .v-foot .v-wa-i { width: 26px; height: 26px; }
 .v-debt { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 10px; margin: 6px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); background: color-mix(in srgb, var(--accent) 9%, var(--raise)); cursor: pointer; }
 .v-debt[hidden] { display: none; }
 .v-debt input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; }
@@ -3023,7 +3038,21 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const isPdf = (f) => f && (/pdf/i.test(f.type || "") || /\.pdf$/i.test(f.name || ""));
   const isImg = (f) => f && (/^image\//.test(f.type || "") || (!f.type && /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name || "")));
   const pdfText = new WeakMap();
-  const needsNorm = (fs) => [...fs].some((f) => isPdf(f) || (isImg(f) && !f.type));
+  // Android often sends shared photos as "application/octet-stream" or with no name: the first bytes tell what it is
+  const OK_IMG = /^image\/(jpeg|jpg|png|webp|gif|bmp)$/i;
+  const needsNorm = (fs) => [...fs].some((f) => f && !(OK_IMG.test(f.type || "")));
+  async function sniff(f) {
+    try {
+      const b = new Uint8Array(await f.slice(0, 16).arrayBuffer()), s = String.fromCharCode(...b), h = [...b.slice(0, 4)].map((x) => x.toString(16).padStart(2, "0")).join("");
+      if (h.startsWith("ffd8ff")) return "image/jpeg";
+      if (h === "89504e47") return "image/png";
+      if (s.startsWith("%PDF")) return "application/pdf";
+      if (s.startsWith("RIFF") && s.slice(8, 12) === "WEBP") return "image/webp";
+      if (s.startsWith("GIF8")) return "image/gif";
+      if (/ftyp(heic|heix|hevc|mif1|msf1|avif)/.test(s)) return "image/heic";
+    } catch (e) {}
+    return "";
+  }
   async function pdfToImage(f) {
     if (!window.pdfjsLib) await loadScript("lib/pdf/pdf.min.js").catch(() => loadScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"));
     const lib = window.pdfjsLib; if (!lib) throw new Error("no pude abrir el PDF");
@@ -3047,9 +3076,19 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   async function normFiles(fs) {
     const out = [];
     for (const f of fs) {
+      if (!f) continue;
       try {
-        if (isPdf(f)) out.push(await pdfToImage(f));
-        else if (isImg(f)) out.push(f.type ? f : new File([f], f.name || "foto.jpg", { type: /png$/i.test(f.name) ? "image/png" : "image/jpeg" }));
+        if (OK_IMG.test(f.type || "")) { out.push(f); continue; }
+        const t = isPdf(f) ? "application/pdf" : (await sniff(f)) || (isImg(f) ? (/png$/i.test(f.name || "") ? "image/png" : "image/jpeg") : "");
+        const nm = String(f.name || "voucher").replace(/\.[a-z0-9]{2,5}$/i, "");
+        if (t === "application/pdf") out.push(await pdfToImage(f.type ? f : new File([f], nm + ".pdf", { type: t })));
+        else if (OK_IMG.test(t)) out.push(new File([f], nm + "." + t.split("/")[1].replace("jpeg", "jpg"), { type: t }));
+        else if (t === "image/heic") {
+          // some phones save HEIC: try the browser, else say how to fix it
+          try { const bm = await createImageBitmap(f); const c = document.createElement("canvas"); c.width = bm.width; c.height = bm.height; c.getContext("2d").drawImage(bm, 0, 0); const bl = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.9)); out.push(new File([bl], nm + ".jpg", { type: "image/jpeg" })); }
+          catch (e) { say(`“${esc(f.name || "La foto")}” está en formato HEIC y este navegador no lo abre. Toma una <b>captura de pantalla</b> del voucher y compártela, o en la cámara elige formato JPG.`); }
+        }
+        else if (!/^text\/|json/i.test(f.type || "")) say(`“${esc(f.name || "Ese archivo")}” no es una foto ni un PDF. Comparte la imagen o la captura del voucher.`);
       } catch (e) { say(`No pude abrir “${esc(f.name || "el archivo")}” (${esc(e.message || "error")}).`); }
     }
     return out;
@@ -3142,21 +3181,23 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     $("sheetBody").innerHTML = `<div class="ed-form v-form">
       <div class="v-top"><button type="button" class="v-prev" id="vPrev" aria-label="Ver la foto grande"><img src="${thumbUrl}" alt="Voucher"></button>
         <div class="v-read" id="vRead"><b>Leyendo el voucher…</b><div class="v-bar"><i id="vBarI"></i></div><small id="vReadTxt">La primera vez descarga el lector (unos 6 MB); luego funciona sin internet.</small></div></div>
-      <label>Tipo<div class="ed-seg" id="vTipo"><button type="button" data-v="out" aria-pressed="true">Gasto</button><button type="button" data-v="in" aria-pressed="false">Ingreso</button></div></label>
+      <div class="ed-seg v-tipo" id="vTipo" role="group" aria-label="Tipo"><button type="button" data-v="out" aria-pressed="true"><b>−</b> Gasto <small>resta</small></button><button type="button" data-v="in" aria-pressed="false"><b>+</b> Ingreso <small>suma</small></button></div>
       <div class="v-row2"><label>Monto<input class="ed-in v-amt" id="vMonto" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00"></label>
         <label>Moneda<select class="ed-in" id="vCur"><option value="PEN">S/ soles</option><option value="USD">US$ dólares</option></select></label></div>
       <label><span id="vQuienL">¿A quién le pagaste?</span><input class="ed-in v-quien" id="vQuien" maxlength="50" list="vQuienList" autocomplete="off" placeholder="Persona, empresa o comercio"><datalist id="vQuienList">${knownQuien().slice(0, 60).map((x) => `<option value="${esc(x.n)}">`).join("")}</datalist></label>
-      <label>Descripción<input class="ed-in" id="vDesc" maxlength="60" placeholder="Ej: Yape a Juan Pérez"></label>
-      <div class="v-row2"><label>Cuenta<select class="ed-in" id="vCuenta">${cuentas.map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)} (${c.moneda === "USD" ? "US$" : "S/"})</option>`).join("")}</select></label>
-        <label>Categoría<select class="ed-in" id="vCat">${["Ingreso", ...catList.filter((c) => c !== "Ingreso")].map((c) => `<option>${esc(c)}</option>`).join("")}</select></label></div>
-      <div class="v-row2"><label>Fecha y hora<input class="ed-in" id="vFecha" type="datetime-local" max="${toLocalInput(Date.now())}" value="${toLocalInput(Date.now())}"></label>
-        <label>N° de operación<input class="ed-in" id="vOp" inputmode="numeric" maxlength="30" placeholder="Opcional"></label></div>
+      <label${cuentas.length < 2 ? ` class="v-one"` : ""}>Cuenta<select class="ed-in" id="vCuenta">${cuentas.map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)} (${c.moneda === "USD" ? "US$" : "S/"})</option>`).join("")}</select></label>
       <div class="v-bal" id="vBal"></div>
       <div class="v-dup" id="vDup" hidden></div>
+      <details class="v-more" id="vMore"><summary><span>Más detalles</span><small id="vMoreS"></small></summary>
+        <label>Descripción<input class="ed-in" id="vDesc" maxlength="60" placeholder="Ej: Yape a Juan Pérez"></label>
+        <div class="v-row2"><label>Categoría<select class="ed-in" id="vCat">${["Ingreso", ...catList.filter((c) => c !== "Ingreso")].map((c) => `<option>${esc(c)}</option>`).join("")}</select></label>
+          <label>N° de operación<input class="ed-in" id="vOp" inputmode="numeric" maxlength="30" placeholder="Opcional"></label></div>
+        <label>Fecha y hora<input class="ed-in" id="vFecha" type="datetime-local" max="${toLocalInput(Date.now())}" value="${toLocalInput(Date.now())}"></label>
+      </details>
       <p class="sheet-note" id="vMsg"></p>
       <label class="v-debt" id="vDebtW" hidden><input type="checkbox" id="vDebt" checked><span class="v-debt-i">🤝</span><span id="vDebtT"></span></label>
-      ${canShareImg() ? `<label class="v-wa"><input type="checkbox" id="vWa" ${waFwd() ? "checked" : ""}><span class="v-wa-i">${svgI("wa", 2)}</span><span><b>Enviar también por WhatsApp</b><small>Al registrar se abre Compartir con esta foto: eliges el chat y listo.</small></span></label>` : ""}
-      <div class="opts row v-btns"><button class="opt" type="button" id="vSkip">${vQueue.length ? "Omitir este" : "Cancelar"}</button><button class="opt primary" type="button" id="vSave">Registrar</button></div>
+      <div class="v-foot">${canShareImg() ? `<label class="v-wa"><input type="checkbox" id="vWa" ${waFwd() ? "checked" : ""}><span class="v-wa-i">${svgI("wa", 2)}</span><span><b>Enviar también por WhatsApp</b><small>Al registrar se abre Compartir con esta foto: eliges el chat y listo.</small></span></label>` : ""}
+      <div class="opts row v-btns"><button class="opt" type="button" id="vSkip">${vQueue.length ? "Omitir este" : "Cancelar"}</button><button class="opt primary" type="button" id="vSave">Registrar</button></div></div>
       <button type="button" class="linkish v-chat" id="vChat">No es un voucher: enviarla al chat como foto</button></div>`;
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
@@ -3176,7 +3217,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (v == null) line = `Saldo actual <b>${esc(fmt(now, ac))}</b> · <span class="warn">para pasar ${cur === "USD" ? "dólares a soles" : "soles a dólares"} pon el tipo de cambio (escribe “tc 3.75”).</span>`;
         else { const after = now + (tipo() === "in" ? v : -v); line = `Saldo actual <b>${esc(fmt(now, ac))}</b> <span class="v-arrow">→</span> ${tipo() === "in" ? "Quedará" : "Te queda"} <b class="${after < 0 ? "neg" : ""}">${esc(fmt(after, ac))}</b>${cur !== ac ? `<small>${esc(fmt(m, cur))} = ${esc(fmt(v, ac))} · TC ${esc(rate().toFixed(3))}</small>` : ""}`; }
       }
-      $("vBal").innerHTML = line;
+      $("vBal").innerHTML = (a && m > 0 ? `<span class="v-eff ${tipo()}">${tipo() === "in" ? "Suma a" : "Resta de"} ${esc(accName(id))}</span>` : "") + line;
+      try { const fd = $("vFecha").value ? new Date($("vFecha").value) : null; $("vMoreS").textContent = [$("vCat").value, fd && fd.getTime() > 0 ? fd.toLocaleDateString("es-PE", { day: "numeric", month: "short" }) : "", $("vOp").value.trim() ? "Op. " + $("vOp").value.trim() : ""].filter(Boolean).join(" · "); } catch (e) {}
       const op = $("vOp").value.trim(), dup = findOp(op);
       $("vDup").hidden = !dup;
       if (dup) $("vDup").innerHTML = `⚠ <b>Ya registraste esta operación</b> (${esc(dup.desc || "movimiento")}, ${esc(fmt(dup.monto, accCur(dup.cuenta || dup.desde)))}, ${esc(new Date(dup.ts).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" }))}${dup._libro !== activo ? ` · en el recuento ${esc((libro(dup._libro) || {}).nombre || "")}` : ""}).`;
@@ -3192,7 +3234,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     $("sheetBody").addEventListener("input", (e) => { if (e.target && e.target.classList) e.target.classList.remove("need"); }, true);
     $("vQuien").addEventListener("input", () => { p.quien = $("vQuien").value.trim(); $("vQuien").classList.remove("got"); if (!descTouched) $("vDesc").value = defaultDesc(p, tipo()); autoCat(); upd(); });
     $("vDesc").addEventListener("input", () => { descTouched = true; autoCat(); });
-    $("vCat").addEventListener("change", () => { catTouched = true; });
+    $("vCat").addEventListener("change", () => { catTouched = true; upd(); });
+    $("vFecha").addEventListener("change", () => upd());
     ["vMonto", "vCur", "vCuenta", "vOp"].forEach((k) => $(k).addEventListener("input", upd));
     $("vCuenta").addEventListener("change", () => { upd(); });
     $("vPrev").onclick = () => viewPhoto(URL.createObjectURL(ph.full), `voucher-${Date.now()}.jpg`, true);
@@ -3814,7 +3857,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const G = [["Registrar", ["gasto", "ingreso", cuentas.length > 1 && "transferir", "voucher", "varias", "fijos"]], ["Consultar", ["estadisticas", "resumenwa", "reportes"]],
         ["Organizar", ["cuentas", "presupuesto", "deudas", metas.length && "metas", Object.keys(limites || {}).length && "topes", libros.length > 1 && "recuentos"]], ["Ajustes", ["apariencia", "pin", usd && "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
       body.innerHTML = G.map(([g, ks]) => `<div class="m-group"><h4>${g}</h4>${ks.filter(Boolean).filter((k) => k !== "instalar" || !standalone()).map((k) =>
-        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 34${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
+        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 35${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
       body.innerHTML = libros.map((l) => {
@@ -4084,11 +4127,36 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
 
   // ---------- backup: download everything / restore from a file ----------
   const preRestore = () => { try { const j = JSON.parse(localStorage.getItem("caja-pre-restore") || "null"); return j && j.docs ? j : null; } catch (e) { return null; } };
+  // every voucher/album photo the data points to, as data: URLs (full + thumb), so a backup brings the photos too
+  async function backupFotos(docs) {
+    const keys = new Set();
+    for (const v of Object.values(docs)) { if (v && typeof v.foto === "string" && v.foto && !/^data:/.test(v.foto)) keys.add(v.foto); if (v && Array.isArray(v.fotos)) v.fotos.forEach((k) => typeof k === "string" && keys.add(k)); }
+    const out = {}; let size = 0;
+    for (const k of keys) {
+      const r = await fotoGet(k).catch(() => null); if (!r || !r.full) continue;
+      const full = typeof r.full === "string" ? r.full : await blobToData(r.full), thumb = r.thumb === r.full ? undefined : typeof r.thumb === "string" ? r.thumb : r.thumb ? await blobToData(r.thumb) : undefined;
+      size += full.length + (thumb ? thumb.length : 0); if (size > 150e6) break;   // a very big album: keep the file manageable
+      out[k] = thumb ? { full, thumb } : { full };
+    }
+    return out;
+  }
+  async function restoreFotos(pf) {
+    let n = 0;
+    for (const [k, v] of Object.entries(pf)) {
+      if (!/^[\w-]{1,80}$/.test(k) || !v || typeof v.full !== "string" || !/^data:image\//.test(v.full)) continue;
+      try {
+        if (await fotoGetRaw(k)) { n++; continue; }      // already here: never replaced
+        const blob = await (await fetch(v.full)).blob(), thumb = typeof v.thumb === "string" && /^data:image\//.test(v.thumb) ? await (await fetch(v.thumb)).blob() : blob;
+        await fotoPut(k, { blob, thumb, ts: Date.now(), name: "respaldo" }); n++;
+      } catch (e) {}
+    }
+    return n;
+  }
   function backupSheet(preFile) {
     clearTimeout(sheetT);
     $("sheetTitle").textContent = "Respaldo de tus datos";
     const nMov = libros.reduce((a, l) => a + (l.id === activo ? movs.length : withLibro(l.id, () => movs.length)), 0);
-    $("sheetBody").innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Guarda una copia de todo: ${libros.length} recuento${libros.length === 1 ? "" : "s"}, sus cuentas, ${nMov} movimientos, metas, topes y pagos fijos. Te sirve si cambias de celular o de cuenta.</p>
+    $("sheetBody").innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Guarda una copia de todo: ${libros.length} recuento${libros.length === 1 ? "" : "s"}, sus cuentas, ${nMov} movimientos, deudas, pagos fijos y las fotos de tus vouchers. Te sirve si cambias de celular o de cuenta.</p>
       <div class="opts"><button class="opt primary" type="button" id="bkDown">Descargar respaldo</button></div>
       <h4 class="sheet-h4">Restaurar</h4>
       <p class="sheet-note" style="margin-top:0">Elige un archivo de respaldo de CAJA (.json). Reemplaza todo lo que tienes ahora.</p>
@@ -4097,14 +4165,18 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
     $("bkDown").onclick = async () => {
-      const blob = new Blob([JSON.stringify({ app: "CAJA", version: 1, fecha: new Date().toISOString(), docs: localDocs() }, null, 1)], { type: "application/json" });
+      const b0 = $("bkDown"); if (b0.disabled) return; b0.disabled = true; const lab = b0.textContent; b0.textContent = "Preparando…";
+      const docs = localDocs(), fotos = await backupFotos(docs).catch(() => ({}));
+      b0.disabled = false; b0.textContent = lab;
+      const nf = Object.keys(fotos).length;
+      const blob = new Blob([JSON.stringify({ app: "CAJA", version: 1, fecha: new Date().toISOString(), docs, ...(nf ? { fotos } : {}) })], { type: "application/json" });
       const name = `CAJA-respaldo-${today()}.json`;
       let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) {}
       try {
         if (dl) await dl.save({ filename: name, data: blob });
         else if (!window.claude) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
         else throw { code: "unavailable" };
-        $("bkMsg").textContent = "Respaldo listo. Guárdalo en un lugar seguro.";
+        $("bkMsg").textContent = `Respaldo listo${nf ? ` con ${nf} foto${nf === 1 ? "" : "s"} de vouchers` : ""} (${(blob.size / 1048576).toFixed(1)} MB). Guárdalo en un lugar seguro.`;
         try { localStorage.setItem("caja-bk-last", String(Date.now())); } catch (e) {}
       } catch (e) { if (e && e.code === "declined") return; $("bkMsg").textContent = "No se pudo descargar aquí. Ábrelo en el navegador o en una computadora."; }
     };
@@ -4119,15 +4191,17 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       try {
         const j = JSON.parse((await f.text()).replace(/^\uFEFF/, "").trim());   // any file type: Android often labels .json as unknown
         if (!j || j.app !== "CAJA" || !j.docs || typeof j.docs !== "object") throw new Error("x");
-        pendingDocs = j.docs;
-        const n = Object.keys(j.docs).filter((k) => k.startsWith("m")).length;
-        $("bkMsg").innerHTML = `Respaldo del ${esc(new Date(j.fecha).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }))} con ${n} movimientos. <button class="opt primary" type="button" id="bkGo" style="margin-top:8px;width:100%">Reemplazar mis datos con este respaldo</button>`;
+        pendingDocs = j.docs; const pf = j.fotos && typeof j.fotos === "object" ? j.fotos : null;
+        const n = Object.keys(j.docs).filter((k) => k.startsWith("m")).length, nf = pf ? Object.keys(pf).length : 0;
+        $("bkMsg").innerHTML = `Respaldo del ${esc(new Date(j.fecha).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" }))} con ${n} movimientos${nf ? ` y ${nf} fotos` : ""}. <button class="opt primary" type="button" id="bkGo" style="margin-top:8px;width:100%">Reemplazar mis datos con este respaldo</button>`;
         $("bkGo").onclick = async () => {
           $("bkGo").textContent = "Restaurando…";
           try {
             try { localStorage.setItem("caja-pre-restore", JSON.stringify({ fecha: new Date().toISOString(), docs: localDocs() })); } catch (e) {}
             await store.replaceAll(pendingDocs);
-            closeSheet(); say("Restauré tu respaldo. ✅\n<span class=\"tk-sub\">Si algo no cuadra, en Respaldo puedes volver a los datos de antes.</span>"); buzz(20);
+            const got = pf ? await restoreFotos(pf).catch(() => 0) : 0;
+            if (got) { fotoUrls.clear(); fotoMiss.clear(); render(); }
+            closeSheet(); say((got ? `Restauré tu respaldo y ${got} foto${got === 1 ? "" : "s"} de vouchers. ✅` : "Restauré tu respaldo. ✅") + "\n<span class=\"tk-sub\">Si algo no cuadra, en Respaldo puedes volver a los datos de antes.</span>"); buzz(20);
           } catch (e) { $("bkGo").textContent = "Reemplazar mis datos con este respaldo"; $("bkMsg").insertAdjacentHTML("beforeend", `<br>No se pudo restaurar (${esc((e && e.message) || "error")}). Tus datos siguen como estaban.`); }
         };
       } catch (e) { $("bkMsg").textContent = "Ese archivo no es un respaldo de CAJA."; }
@@ -4864,7 +4938,24 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   document.addEventListener("dragleave", (e) => { if (!hasFiles(e)) return; dragN = Math.max(0, dragN - 1); if (!dragN) $("app").classList.remove("v-drag"); });
   document.addEventListener("drop", (e) => { if (!hasFiles(e)) return; e.preventDefault(); dragN = 0; $("app").classList.remove("v-drag"); inbound([...e.dataTransfer.files]); });
   // shared from another app (Android): the service worker parked the images in "share"
-  (function waitShare() { if (!store) return setTimeout(waitShare, 300); if (/[?&]share=/.test(location.search)) { try { history.replaceState(null, "", location.pathname); } catch (e) {} } takeShared(); })();
+  (function waitShare() {
+    if (!store) return setTimeout(waitShare, 300);
+    const q = location.search, nosw = /[?&]share=nosw/.test(q);
+    if (/[?&]share=/.test(q)) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
+    // the photo went to the web page while CAJA was still installing/updating on this phone
+    if (nosw) say("No me llegó lo que compartiste porque CAJA se estaba actualizando en este celular. <b>Vuelve a compartirlo ahora</b>: ya quedó lista.");
+    takeShared().then(() => { if (/[?&]share=1/.test(q) && !vBusy && !vQueue.length) setTimeout(takeShared, 900); });   // a slow phone: look once more
+  })();
+  // the voucher reader (~10 MB) is downloaded ahead of time, on Wi-Fi, so the first voucher reads fast and offline
+  setTimeout(() => {
+    try {
+      const c = navigator.connection; if (navigator.onLine === false || (c && (c.saveData || /cellular|2g|3g/.test(c.type || c.effectiveType || "")))) return;
+      if (localStorage.getItem("caja-ocr-warm") === "35") return;
+      const run = () => Promise.all(["lib/ocr/tesseract.min.js", "lib/ocr/worker.min.js", "lib/ocr/tesseract-core-simd-lstm.wasm.js", "lib/ocr/spa.traineddata.gz"].map((u) => fetch(u).then((r) => { if (!r.ok) throw 0; return r.blob(); })))
+        .then(() => { try { localStorage.setItem("caja-ocr-warm", "35"); } catch (e) {} }).catch(() => {});
+      (window.requestIdleCallback || ((f) => setTimeout(f, 1)))(run);
+    } catch (e) {}
+  }, 8000);
   // home-screen shortcuts (long-press the CAJA icon): ./?a=gasto · voucher · varias · movs
   (function shortcut() {
     const a = (location.search.match(/[?&]a=(\w+)/) || [])[1]; if (!a) return;

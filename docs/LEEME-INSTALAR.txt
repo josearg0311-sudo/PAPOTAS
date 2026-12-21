@@ -238,3 +238,19 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
      "Copiar informe de errores") para poder arreglarlo.
    Tus datos: mismas claves y mismo formato. Probado con tu respaldo: abre con
    S/ 1,647.96, 40 movimientos y 5 deudas, idénticos.
+
+20. VERSIÓN 35: COMPARTIR Y FOTOS DE VOUCHERS
+   - Compartir → CAJA ya no pierde fotos: algunos celulares mandan la imagen
+     sin tipo ("archivo") o sin nombre; antes CAJA la descartaba sin avisar.
+     Ahora mira el contenido y la abre igual (JPG, PNG, WEBP, PDF). Si es HEIC
+     o no es una foto, te dice qué hacer.
+   - Si compartes justo cuando CAJA se está actualizando, ya no sale un error
+     de Netlify: abre CAJA y te pide volver a compartir.
+   - El respaldo ahora incluye las FOTOS de tus vouchers. Al restaurarlo en
+     otro equipo (o en otra dirección de Netlify) vuelven las fotos.
+     Los respaldos viejos (sin fotos) siguen funcionando.
+   - Revisar el voucher es más simple: arriba solo Gasto (resta) / Ingreso
+     (suma), monto, a quién, cuenta y cuánto te queda. Lo demás está en
+     "Más detalles". El botón Registrar siempre se ve, sin bajar.
+   - Con Wi-Fi, CAJA descarga el lector de vouchers por adelantado: el primer
+     voucher se lee más rápido y funciona sin internet.

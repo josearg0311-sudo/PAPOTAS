@@ -1,6 +1,6 @@
 // CAJA: opens without internet, keeps PDF/Excel working offline, and never leaves anyone stuck on an old version.
 // Data sync (JSONBin) always goes straight to the network.
-const CACHE = "caja-v34";
+const CACHE = "caja-v35";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-maskable-192.png", "icon-96.png", "apple-touch-icon.png", "favicon-48.png", "favicon-32.png", "icon.svg"];
 const LIBS = ["lib/jspdf.umd.min.js", "lib/jspdf.plugin.autotable.min.js", "lib/exceljs.min.js", "lib/pdf/pdf.min.js", "lib/pdf/pdf.worker.min.js"];
 self.addEventListener("install", (e) => {
@@ -24,7 +24,7 @@ function fotoDb() {
 async function parkShared(req) {
   try {
     const fd = await req.formData();
-    const files = [...fd.getAll("vouchers"), ...fd.getAll("files"), ...fd.getAll("image")].filter((f) => f && typeof f === "object" && (/^image\//.test(f.type || "") || /pdf/i.test(f.type || "") || /^text\/plain/.test(f.type || "") || /\.(pdf|jpe?g|png|webp|txt)$/i.test(f.name || ""))).slice(0, 10);
+    const files = [...fd.getAll("vouchers"), ...fd.getAll("files"), ...fd.getAll("image")].filter((f) => f && typeof f === "object" && f.size > 0 && f.size < 40e6).slice(0, 10);   // any type: Android often sends photos as "octet-stream"; CAJA looks at the bytes
     const text = ["title", "text", "url"].map((k) => fd.get(k)).filter((v) => typeof v === "string" && v.trim()).filter((v, i, a) => a.indexOf(v) === i).join("\n").slice(0, 200000);
     if (files.length || text) {
       const d = await fotoDb();
