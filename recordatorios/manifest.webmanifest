@@ -1,14 +1,14 @@
 {
-  "name": "Recordatorios",
-  "short_name": "Recordatorios",
-  "description": "Recordatorios con avisos, archivos adjuntos y capturas de pantalla.",
+  "name": "Agenda · recordatorios",
+  "short_name": "Agenda",
+  "description": "Tu agenda como un chat contigo mismo: notas, capturas, documentos y notas de voz, con recordatorios que avisan.",
   "start_url": "./",
   "scope": "./",
   "id": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F4F1EC",
-  "theme_color": "#D9562B",
+  "background_color": "#0D1316",
+  "theme_color": "#1A2226",
   "categories": ["productivity"],
   "lang": "es",
   "dir": "ltr",
@@ -18,7 +18,7 @@
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Nuevo recordatorio", "short_name": "Nuevo", "url": "./?nuevo=1", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    { "name": "Escribir en la agenda", "short_name": "Escribir", "url": "./?nuevo=1", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ],
   "share_target": {
     "action": "./compartir",

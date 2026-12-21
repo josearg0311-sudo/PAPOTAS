@@ -2,395 +2,454 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F4F1EC" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16140F" media="(prefers-color-scheme: dark)">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F7F8F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A2226" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Recordatorios">
+<meta name="apple-mobile-web-app-title" content="Agenda">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="description" content="Recordatorios con avisos, archivos adjuntos y capturas de pantalla.">
+<meta name="description" content="Tu agenda como un chat contigo mismo: notas, capturas, documentos y notas de voz, con recordatorios que avisan.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Recordatorios</title>
+<title>Agenda</title>
 <style>
 /* ==========================================================================
-   RECORDATORIOS
-   Una lista que te avisa, y donde cada cosa puede llevar pegado lo que hace
-   falta para hacerla: la foto, el PDF, la captura de pantalla.
+   AGENDA
+   Un chat contigo mismo: escribes, pegas una captura, mandas un documento,
+   grabas una nota de voz. Todo queda en orden, por días. Y cualquier cosa
+   puede llevar un ⏰ para que te avise.
    Todo vive en este aparato (IndexedDB). Nada se descarga de internet.
    ========================================================================== */
 :root{
   color-scheme: light dark;
-  --fondo:   #F4F1EC;
-  --hoja:    #FFFFFF;
-  --hoja-2:  #FAF8F5;
-  --linea:   #E6E1D8;
-  --tinta:   #1F1C17;
-  --tinta-2: #6B645A;
-  --tinta-3: #9C948A;
-  --acento:  #D9562B;
-  --acento-2:#F7E3D9;
-  --rojo:    #C23B33;
-  --verde:   #2F8A57;
-  --sombra:  0 1px 2px rgba(40,30,20,.06), 0 8px 24px rgba(40,30,20,.08);
-  --radio:   14px;
+  --fondo:    #E9EDEA;
+  --barra:    #F7F8F7;
+  --burbuja:  #D4F0E2;
+  --burbuja-2:#C2E6D3;
+  --tinta:    #111B21;
+  --tinta-2:  #54656F;
+  --tinta-3:  #8696A0;
+  --campo:    #FFFFFF;
+  --linea:    #D5DCD8;
+  --acento:   #0E8F6B;
+  --alarma:   #D9562B;
+  --rojo:     #D23A32;
+  --verde:    #0E8F6B;
+  --sep:      #FFFFFFE6;
+  --panel:    #FFFFFF;
+  --sombra:   0 1px 1px rgba(0,0,0,.08);
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --fondo:   #16140F;
-    --hoja:    #211E18;
-    --hoja-2:  #1B1914;
-    --linea:   #332E26;
-    --tinta:   #F1ECE3;
-    --tinta-2: #B3AA9C;
-    --tinta-3: #7D7568;
-    --acento:  #F07A4B;
-    --acento-2:#3A2519;
-    --rojo:    #F0675E;
-    --verde:   #5CC48A;
-    --sombra:  0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    --fondo:    #0D1316;
+    --barra:    #1A2226;
+    --burbuja:  #1D5A49;
+    --burbuja-2:#174A3C;
+    --tinta:    #E9EDEF;
+    --tinta-2:  #A9BBB4;
+    --tinta-3:  #7E928B;
+    --campo:    #232D31;
+    --linea:    #2B363A;
+    --acento:   #2FC394;
+    --alarma:   #FF8A5C;
+    --rojo:     #FF6B63;
+    --verde:    #2FC394;
+    --sep:      #1F282CEE;
+    --panel:    #1A2226;
+    --sombra:   0 1px 1px rgba(0,0,0,.35);
   }
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{
-  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--fondo); color: var(--tinta);
-  -webkit-tap-highlight-color: transparent;
+  -webkit-tap-highlight-color: transparent; overflow:hidden;
 }
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .oculto{display:none !important}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-/* ---------- estructura ---------- */
-.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh;max-width:1200px;margin:0 auto}
-.lado{padding:28px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
-.marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;margin:0 8px 18px}
-.marca img{width:32px;height:32px;border-radius:9px}
-.filtro{
-  display:flex;align-items:center;gap:10px;width:100%;
-  padding:10px 12px;border:0;border-radius:10px;background:none;text-align:left;
-  color:var(--tinta-2);font-weight:500;
+.app{
+  height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);max-width:900px;margin:0 auto;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--tinta) 6%, transparent) 1px, transparent 0) 0 0/22px 22px,
+    var(--fondo);
+  position:relative;
 }
-.filtro:hover{background:var(--hoja)}
-.filtro[aria-current="true"]{background:var(--hoja);color:var(--tinta);box-shadow:var(--sombra)}
-.filtro .ico{width:20px;text-align:center}
-.filtro .n{margin-left:auto;font-size:13px;color:var(--tinta-3);font-variant-numeric:tabular-nums}
-.filtro[data-f="vencidos"] .n:not(:empty){color:var(--rojo);font-weight:700}
-.lado .pie{margin-top:auto;display:flex;flex-direction:column;gap:6px}
 
-main{padding:28px 28px 120px;min-width:0}
-.cabeza{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.cabeza h1{margin:0;font-size:28px;letter-spacing:-.02em}
-.cabeza .sub{color:var(--tinta-3);font-size:14px}
-.buscar{
-  margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--hoja);
-  border:1px solid var(--linea);border-radius:999px;padding:6px 12px;min-width:0;
+/* ---------- barra de arriba ---------- */
+.barra{
+  display:flex;align-items:center;gap:10px;padding:10px 8px 10px 14px;padding-top:calc(10px + env(safe-area-inset-top));
+  background:var(--barra);border-bottom:1px solid var(--linea);z-index:3;
 }
-.buscar input{border:0;outline:0;background:none;width:160px}
+.barra img{width:42px;height:42px;border-radius:50%}
+.barra .nombre{flex:1;min-width:0}
+.barra h1{margin:0;font-size:19px;font-weight:600;line-height:1.2}
+.barra .sub{font-size:13px;color:var(--tinta-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra .sub .rojo{color:var(--rojo);font-weight:600}
+.ib{
+  position:relative;border:0;background:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--tinta-2);
+}
+.ib:hover{background:color-mix(in srgb, var(--tinta) 8%, transparent)}
+.ib .cuenta{
+  position:absolute;top:4px;right:2px;min-width:18px;height:18px;border-radius:9px;padding:0 5px;
+  background:var(--alarma);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;
+}
+.ib .cuenta:empty{display:none}
+.busqueda{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--barra);border-bottom:1px solid var(--linea)}
+.busqueda input{flex:1;border:0;outline:0;background:var(--campo);border-radius:20px;padding:9px 14px;min-width:0}
+.busqueda .n{font-size:13px;color:var(--tinta-3);white-space:nowrap}
+
+/* ---------- chat ---------- */
+.medio{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);min-height:0}
+#chat{min-height:0;overflow-y:auto;padding:10px 12px 16px;display:flex;flex-direction:column;gap:3px;overscroll-behavior:contain}
+.del-dia{display:flex;flex-direction:column;gap:3px}
+.dia{
+  align-self:center;margin:12px 0 8px;padding:5px 12px;border-radius:8px;background:var(--sep);
+  font-size:13px;color:var(--tinta-2);box-shadow:var(--sombra);position:sticky;top:4px;z-index:1;
+}
+.msg{
+  align-self:flex-end;max-width:min(78%, 520px);background:var(--burbuja);border-radius:12px 12px 4px 12px;
+  padding:5px 6px 4px;box-shadow:var(--sombra);position:relative;margin-top:3px;cursor:pointer;
+  transition:box-shadow .3s;
+}
+.msg.solo-medio{padding:3px}
+.msg.foco{box-shadow:0 0 0 3px var(--alarma)}
+.msg.hecho{opacity:.62}
+.msg.hecho .texto{text-decoration:line-through}
+.texto{padding:3px 6px 0;white-space:pre-wrap;word-break:break-word;font-size:16.5px}
+.texto a{color:var(--acento);text-decoration:underline}
+.pie{display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 6px 0;font-size:12px;color:var(--tinta-2)}
+.pie .hora{white-space:nowrap}
+.medio-solo .pie{position:absolute;right:10px;bottom:8px;background:rgba(0,0,0,.45);color:#fff;border-radius:10px;padding:2px 8px}
+.rec{
+  display:inline-flex;align-items:center;gap:4px;border:0;border-radius:10px;padding:2px 8px;font-size:12.5px;font-weight:600;
+  background:color-mix(in srgb, var(--alarma) 18%, transparent);color:var(--alarma);
+}
+.rec.tarde{background:var(--rojo);color:#fff}
+.rec.hecho{background:color-mix(in srgb, var(--verde) 20%, transparent);color:var(--verde)}
+.medio-solo .rec{background:var(--alarma);color:#fff}
+
+.medios{display:grid;gap:3px;border-radius:9px;overflow:hidden}
+.medios.n2,.medios.n3,.medios.n4{grid-template-columns:1fr 1fr}
+.medios.n3 .med:first-child{grid-column:1/-1}
+.med{position:relative;background:#0003;cursor:zoom-in;min-height:80px}
+.med img,.med video{display:block;width:100%;height:100%;object-fit:cover;max-height:360px}
+.medios.n1 .med img,.medios.n1 .med video{max-height:420px;min-width:220px}
+.medios:not(.n1) .med{aspect-ratio:1}
+.med .play{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;font-size:22px;pointer-events:none}
+.med .mas{position:absolute;inset:0;background:rgba(0,0,0,.5);color:#fff;font-size:26px;font-weight:600;display:grid;place-items:center}
+
+.doc{
+  display:flex;align-items:center;gap:12px;width:100%;min-width:240px;text-align:left;border:0;
+  background:var(--burbuja-2);border-radius:9px;padding:12px;margin-bottom:3px;
+}
+.doc .ico{
+  width:38px;height:46px;border-radius:5px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;flex:none;
+  clip-path:polygon(0 0, 72% 0, 100% 22%, 100% 100%, 0 100%);
+}
+.doc .nom{font-weight:500;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.doc .det{font-size:13px;color:var(--tinta-2);margin-top:2px}
+.voz{display:flex;align-items:center;gap:8px;padding:6px 4px 0;min-width:250px}
+.voz audio{width:100%;height:40px}
+
+.vacio{margin:auto;text-align:center;color:var(--tinta-2);max-width:340px;padding:24px;background:var(--sep);border-radius:14px;box-shadow:var(--sombra)}
+.vacio b{color:var(--tinta)}
+
+#abajo{
+  position:absolute;right:14px;bottom:90px;width:44px;height:44px;border-radius:50%;border:0;
+  background:var(--barra);color:var(--tinta-2);box-shadow:0 2px 8px rgba(0,0,0,.25);display:grid;place-items:center;z-index:2;
+}
+
+/* ---------- redactor ---------- */
+.abajo{padding:6px 8px calc(8px + env(safe-area-inset-bottom));z-index:3}
+.bandeja{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 8px;align-items:flex-end}
+.bandeja:empty{display:none}
+.pend{position:relative;flex:none;width:76px;height:76px;border-radius:10px;overflow:hidden;background:var(--campo);box-shadow:var(--sombra);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--tinta-2);text-transform:uppercase}
+.pend img,.pend video{width:100%;height:100%;object-fit:cover}
+.pend .x{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;line-height:1;padding:0}
+.pend-rec{flex:none;display:flex;align-items:center;gap:6px;background:var(--alarma);color:#fff;border-radius:16px;padding:6px 6px 6px 12px;font-size:14px;font-weight:600;cursor:pointer}
+.pend-rec button{border:0;background:rgba(0,0,0,.2);color:#fff;border-radius:50%;width:22px;height:22px;padding:0}
+
+.fila-red{display:flex;align-items:flex-end;gap:6px}
+.caja{
+  flex:1;display:flex;align-items:flex-end;background:var(--campo);border-radius:26px;min-height:50px;padding:3px 4px;
+  box-shadow:var(--sombra);min-width:0;
+}
+.caja textarea{
+  flex:1;border:0;outline:0;background:none;resize:none;padding:12px 4px 12px 14px;max-height:140px;min-width:0;font-size:17px;line-height:1.35;
+}
+.caja .ib{width:42px;height:42px;color:var(--tinta-3)}
+.caja .ib.activo{color:var(--alarma)}
+#enviar{
+  width:52px;height:52px;border-radius:50%;border:0;background:var(--acento);color:#fff;display:grid;place-items:center;flex:none;
+  box-shadow:0 2px 6px rgba(0,0,0,.2);
+}
+#enviar svg.i{width:26px;height:26px}
+.lleno{fill:currentColor;stroke:none}
+.grabando{flex:1;display:flex;align-items:center;gap:12px;background:var(--campo);border-radius:26px;min-height:50px;padding:0 8px 0 16px;box-shadow:var(--sombra)}
+.grabando .punto{width:12px;height:12px;border-radius:50%;background:var(--rojo);animation:late 1s infinite}
+.grabando .t{font-variant-numeric:tabular-nums;font-weight:600;flex:1}
+@keyframes late{50%{opacity:.25}}
+
+/* ---------- hojas y diálogos ---------- */
+dialog{
+  border:0;padding:0;background:var(--panel);color:var(--tinta);border-radius:16px;
+  width:min(520px, calc(100vw - 20px));max-height:calc(100dvh - 20px);box-shadow:0 20px 60px rgba(0,0,0,.45);
+}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog.hoja{margin:auto auto 0;border-radius:18px 18px 0 0;width:min(560px,100vw);max-width:100vw;padding-bottom:env(safe-area-inset-bottom)}
+.dlg{display:flex;flex-direction:column;max-height:calc(100dvh - 20px)}
+.dlg-cab{display:flex;align-items:center;gap:8px;padding:14px 10px 10px 18px}
+.dlg-cab h2{margin:0;font-size:18px;flex:1}
+.dlg-cuerpo{padding:4px 18px 18px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.dlg-pie{display:flex;gap:8px;padding:10px 18px 16px;flex-wrap:wrap;justify-content:flex-end}
+.dlg-pie .izq{margin-right:auto}
+.asa{width:40px;height:4px;border-radius:2px;background:var(--linea);margin:8px auto 0}
+
+.acciones{list-style:none;margin:0;padding:6px 0 10px}
+.acciones button{
+  display:flex;align-items:center;gap:16px;width:100%;border:0;background:none;padding:13px 22px;text-align:left;font-size:16px;
+}
+.acciones button:hover{background:color-mix(in srgb, var(--tinta) 6%, transparent)}
+.acciones .peligro{color:var(--rojo)}
+.acciones .em{width:24px;text-align:center;font-size:19px}
+.previa{margin:10px 18px 4px;padding:10px 12px;border-radius:10px;background:var(--burbuja);font-size:14px;color:var(--tinta);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
 
 .boton{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  border:1px solid var(--linea);background:var(--hoja);border-radius:10px;padding:9px 14px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--linea);
+  background:var(--campo);border-radius:22px;padding:9px 16px;font-weight:600;text-decoration:none;color:inherit;font-size:15px;
 }
-.boton:hover{border-color:var(--tinta-3)}
 .boton.prim{background:var(--acento);border-color:var(--acento);color:#fff}
-.boton.prim:hover{filter:brightness(1.05)}
 .boton.peligro{color:var(--rojo)}
-.boton.chico{padding:6px 10px;font-size:13px;border-radius:8px}
-.boton:disabled{opacity:.5;cursor:default}
-
-/* ---------- alta rápida ---------- */
-.rapido{
-  display:flex;gap:8px;align-items:center;background:var(--hoja);border:1px solid var(--linea);
-  border-radius:var(--radio);padding:6px 6px 6px 16px;margin-bottom:10px;box-shadow:var(--sombra);
-}
-.rapido input{flex:1;border:0;outline:0;background:none;padding:8px 0;min-width:0}
-.pista{color:var(--tinta-3);font-size:13px;margin:0 4px 22px}
-.pista kbd{font:12px ui-monospace,monospace;background:var(--hoja);border:1px solid var(--linea);border-radius:5px;padding:1px 5px}
-
-/* ---------- lista ---------- */
-.grupo{margin:22px 4px 8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tinta-3)}
-.grupo.rojo{color:var(--rojo)}
-.lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.item{
-  display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;
-  background:var(--hoja);border:1px solid var(--linea);border-radius:var(--radio);padding:14px 14px 14px 12px;
-  cursor:pointer;transition:transform .12s, box-shadow .12s;
-}
-.item:hover{box-shadow:var(--sombra)}
-.item.hecho .titulo{text-decoration:line-through;color:var(--tinta-3)}
-.check{
-  width:24px;height:24px;border-radius:50%;border:2px solid var(--tinta-3);background:none;padding:0;margin-top:1px;
-  display:grid;place-items:center;flex:none;
-}
-.check:hover{border-color:var(--acento)}
-.item.imp .check{border-color:var(--acento)}
-.item.hecho .check{background:var(--verde);border-color:var(--verde)}
-.item.hecho .check::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
-.titulo{font-weight:600;word-break:break-word}
-.notas{color:var(--tinta-2);font-size:14px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
-.meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:13px;color:var(--tinta-2)}
-.meta .tarde{color:var(--rojo);font-weight:600}
-.meta .imp{color:var(--acento);font-weight:700}
-.miniaturas{display:flex;gap:6px;align-items:center}
-.miniaturas img,.miniaturas .doc{
-  width:52px;height:52px;border-radius:9px;object-fit:cover;border:1px solid var(--linea);background:var(--hoja-2);
-}
-.miniaturas .doc{display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--tinta-2);text-transform:uppercase}
-.miniaturas .mas{font-size:13px;color:var(--tinta-3);font-weight:600}
-
-.vacio{text-align:center;color:var(--tinta-3);padding:60px 20px}
-.vacio .grande{font-size:46px;margin-bottom:8px}
-
-.fab{
-  display:none;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));
-  width:60px;height:60px;border-radius:50%;border:0;background:var(--acento);color:#fff;font-size:30px;
-  box-shadow:0 6px 20px rgba(217,86,43,.45);z-index:5;
-}
-
-/* ---------- diálogos ---------- */
-dialog{
-  border:0;padding:0;border-radius:18px;background:var(--hoja);color:var(--tinta);
-  width:min(640px, calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 20px 60px rgba(0,0,0,.35);
-}
-dialog::backdrop{background:rgba(20,15,10,.45);backdrop-filter:blur(2px)}
-.dlg{display:flex;flex-direction:column;max-height:calc(100vh - 24px)}
-.dlg-cab{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--linea)}
-.dlg-cab h2{margin:0;font-size:18px;flex:1}
-.cerrar{border:0;background:none;font-size:24px;line-height:1;color:var(--tinta-2);padding:4px 8px;border-radius:8px}
-.cerrar:hover{background:var(--hoja-2)}
-.dlg-cuerpo{padding:18px;overflow:auto;display:flex;flex-direction:column;gap:14px}
-.dlg-pie{display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--linea);flex-wrap:wrap}
-.dlg-pie .der{margin-left:auto;display:flex;gap:8px}
-
+.boton.chico{padding:6px 12px;font-size:14px}
 .campo{display:flex;flex-direction:column;gap:6px}
 .campo>span{font-size:13px;font-weight:600;color:var(--tinta-2)}
-.entrada{
-  width:100%;border:1px solid var(--linea);background:var(--hoja-2);border-radius:10px;padding:10px 12px;outline:0;
-}
-.entrada:focus{border-color:var(--acento);box-shadow:0 0 0 3px var(--acento-2)}
-textarea.entrada{min-height:84px;resize:vertical}
-#e-titulo{font-size:18px;font-weight:600}
-.fila{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.atajos{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--linea);background:var(--hoja-2);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:500}
-.chip:hover{border-color:var(--acento);color:var(--acento)}
-.interruptor{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer;user-select:none}
-.interruptor input{width:18px;height:18px;accent-color:var(--acento)}
+.entrada{width:100%;border:1px solid var(--linea);background:var(--campo);border-radius:10px;padding:11px 12px;outline:0}
+.entrada:focus{border-color:var(--acento)}
+textarea.entrada{min-height:140px;resize:vertical}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.atajos{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--linea);background:var(--campo);border-radius:18px;padding:7px 13px;font-size:14px;font-weight:500}
+.chip:hover,.chip:focus-visible{border-color:var(--alarma);color:var(--alarma)}
 
-.adjuntar{display:flex;flex-wrap:wrap;gap:8px}
-.soltar{
-  border:2px dashed var(--linea);border-radius:12px;padding:14px;text-align:center;color:var(--tinta-3);font-size:13px;
-}
-.soltar.encima{border-color:var(--acento);background:var(--acento-2);color:var(--acento)}
-.adjuntos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
-.adj{
-  position:relative;border:1px solid var(--linea);border-radius:12px;overflow:hidden;background:var(--hoja-2);
-  display:flex;flex-direction:column;
-}
-.adj .vista{aspect-ratio:4/3;display:grid;place-items:center;cursor:zoom-in;overflow:hidden;background:var(--linea)}
-.adj .vista img,.adj .vista video{width:100%;height:100%;object-fit:cover;display:block}
-.adj .vista .ext{font-weight:800;font-size:18px;color:var(--tinta-2);text-transform:uppercase}
-.adj .info{padding:6px 8px;font-size:12px;line-height:1.3}
-.adj .nombre{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-.adj .peso{color:var(--tinta-3)}
-.adj .quitar{
-  position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;
-  background:rgba(0,0,0,.6);color:#fff;font-size:15px;line-height:1;
-}
+/* panel de recordatorios */
+.grupo{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tinta-3);margin:10px 0 2px}
+.grupo.rojo{color:var(--rojo)}
+.lrec{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--linea);cursor:pointer}
+.lrec:last-child{border-bottom:0}
+.lrec .chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--alarma);background:none;flex:none;padding:0}
+.lrec .chk:hover{background:color-mix(in srgb, var(--alarma) 20%, transparent)}
+.lrec .chk.si{background:var(--verde);border-color:var(--verde)}
+.lrec .t{flex:1;min-width:0}
+.lrec .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrec .t small{color:var(--tinta-2)}
+.lrec .t small.tarde{color:var(--rojo);font-weight:600}
+.lrec img{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:none}
 
-#visor{width:min(1100px, calc(100vw - 24px));background:#000;color:#fff}
-#visor .dlg-cab{border-color:#222}
-#visor .cerrar{color:#ddd}
-#visor .lienzo{display:grid;place-items:center;min-height:50vh;max-height:calc(100vh - 140px);overflow:auto}
-#visor .lienzo img,#visor .lienzo video{max-width:100%;max-height:calc(100vh - 140px);display:block}
-#visor .lienzo iframe{width:100%;height:calc(100vh - 140px);border:0;background:#fff}
+#visor{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;background:#000;color:#fff;margin:0}
+#visor .dlg{height:100%;max-height:100%}
+#visor .dlg-cab{padding-top:calc(10px + env(safe-area-inset-top))}
+#visor h2{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#visor .ib{color:#fff}
+#visor .lienzo{flex:1;display:grid;place-items:center;overflow:auto;min-height:0}
+#visor .lienzo img,#visor .lienzo video{max-width:100%;max-height:calc(100dvh - 80px);display:block}
+#visor .lienzo iframe{width:100%;height:100%;border:0;background:#fff}
 #visor .lienzo audio{width:90%}
 
 .ajuste{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--linea)}
 .ajuste:last-child{border-bottom:0}
 .ajuste p{margin:2px 0 0;color:var(--tinta-2);font-size:13px}
 .ajuste b{display:block}
-.nota-aviso{background:var(--acento-2);border-radius:10px;padding:10px 12px;font-size:13px}
+.nota-aviso{background:color-mix(in srgb, var(--alarma) 14%, transparent);border-radius:10px;padding:10px 12px;font-size:13px}
+.interruptor{display:flex;align-items:center;gap:10px;cursor:pointer}
+.interruptor input{width:20px;height:20px;accent-color:var(--acento)}
 
 .tostada{
-  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
-  background:var(--tinta);color:var(--fondo);border-radius:12px;padding:12px 16px;display:flex;gap:14px;align-items:center;
-  opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:calc(100vw - 32px);box-shadow:var(--sombra);
+  position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);
+  background:#222c30;color:#fff;border-radius:10px;padding:11px 16px;display:flex;gap:14px;align-items:center;
+  opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:calc(100vw - 32px);box-shadow:0 4px 14px rgba(0,0,0,.3);font-size:15px;
 }
 .tostada.ver{opacity:1;transform:translateX(-50%);pointer-events:auto}
-.tostada button{background:none;border:0;color:var(--acento);font-weight:700}
+.tostada button{background:none;border:0;color:#5EE0B4;font-weight:700}
 
 .alarma{
   margin:0;inset:auto;color:var(--tinta);
-  position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;width:min(460px,calc(100vw - 24px));
-  background:var(--hoja);border:2px solid var(--acento);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.3);
+  position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:60;width:min(460px,calc(100vw - 20px));
+  background:var(--panel);border:2px solid var(--alarma);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.4);
   padding:14px 16px;display:flex;flex-direction:column;gap:10px;animation:sube .25s;
 }
 .alarma .t{font-weight:700;font-size:16px}
 .alarma .acc{display:flex;gap:8px;flex-wrap:wrap}
 @keyframes sube{from{transform:translate(-50%,-20px);opacity:0}}
 
-/* ---------- teléfono ---------- */
-@media (max-width: 760px){
-  .app{grid-template-columns:1fr;align-content:start}
-  .lado{
-    position:sticky;top:0;z-index:4;height:auto;flex-direction:row;overflow-x:auto;padding:10px 12px;gap:6px;
-    background:var(--fondo);border-bottom:1px solid var(--linea);scrollbar-width:none;align-items:center;
-  }
-  .lado::-webkit-scrollbar{display:none}
-  .marca,.lado .pie{display:none}
-  .filtro{width:auto;white-space:nowrap;padding:7px 12px;border-radius:999px;border:1px solid var(--linea);background:var(--hoja);flex:none}
-  .filtro[aria-current="true"]{background:var(--tinta);color:var(--fondo);border-color:var(--tinta)}
-  .filtro[aria-current="true"] .n{color:inherit}
-  .filtro .n:empty{display:none}
-  main{padding:16px 14px 120px}
-  .cabeza{flex-wrap:wrap}
-  .cabeza h1{font-size:24px}
-  .buscar{order:3;margin-left:0;width:100%}
-  .buscar input{width:100%}
-  #b-nuevo-esc{display:none}
-  #b-ajustes-movil{display:inline-flex !important;margin-left:auto}
-  .fab{display:block}
-  .pista{display:none}
-  dialog{width:100vw;max-width:100vw;height:100%;max-height:100%;border-radius:0;margin:0}
-  .dlg{height:100%;max-height:100%}
-  .dlg-cuerpo{flex:1}
-  .dlg-pie{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-  .fila{grid-template-columns:1fr 1fr}
-  .fila .campo:last-child{grid-column:1/-1}
-  .item{padding:12px}
-  .miniaturas img,.miniaturas .doc{width:44px;height:44px}
-  .item{grid-template-columns:auto 1fr}
-  .item .miniaturas{grid-column:2}
-  .item > span:empty{display:none}
+.soltar-todo{
+  position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:color-mix(in srgb, var(--acento) 25%, transparent);
+  border:3px dashed var(--acento);font-size:20px;font-weight:700;color:var(--tinta);pointer-events:none;
+}
+
+@media (max-width: 600px){
+  .msg{max-width:86%}
+  dialog:not(.hoja):not(#visor){width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+  dialog:not(.hoja):not(#visor) .dlg{height:100%;max-height:100%}
+  dialog:not(.hoja):not(#visor) .dlg-cab{padding-top:calc(14px + env(safe-area-inset-top))}
+  dialog:not(.hoja):not(#visor) .dlg-cuerpo{flex:1}
+  .doc{min-width:0}
+  .voz{min-width:220px}
 }
 </style>
 </head>
 <body>
 
-<div class="app">
-  <nav class="lado" id="lado" aria-label="Listas">
-    <div class="marca"><img src="icon-192.png" alt="">Recordatorios</div>
-    <button class="filtro" data-f="hoy"><span class="ico">☀️</span>Hoy<span class="n"></span></button>
-    <button class="filtro" data-f="proximos"><span class="ico">📅</span>Próximos<span class="n"></span></button>
-    <button class="filtro" data-f="vencidos"><span class="ico">⏰</span>Vencidos<span class="n"></span></button>
-    <button class="filtro" data-f="importantes"><span class="ico">⭐</span>Importantes<span class="n"></span></button>
-    <button class="filtro" data-f="adjuntos"><span class="ico">📎</span>Con archivos<span class="n"></span></button>
-    <button class="filtro" data-f="sinfecha"><span class="ico">📝</span>Sin fecha<span class="n"></span></button>
-    <button class="filtro" data-f="todos"><span class="ico">📋</span>Pendientes<span class="n"></span></button>
-    <button class="filtro" data-f="hechos"><span class="ico">✅</span>Hechos<span class="n"></span></button>
-    <div class="pie">
-      <button class="filtro" id="b-ajustes"><span class="ico">⚙️</span>Ajustes y avisos</button>
-    </div>
-  </nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="s-clip" viewBox="0 0 24 24"><path d="M16.5 6.5v9.5a4.5 4.5 0 0 1-9 0V5.5a3 3 0 0 1 6 0V15a1.5 1.5 0 0 1-3 0V7"/></symbol>
+  <symbol id="s-cam" viewBox="0 0 24 24"><path d="M3.5 8.5A1.5 1.5 0 0 1 5 7h2.5l1.6-2.2h5.8L16.5 7H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/><circle cx="12" cy="12.8" r="3.6"/></symbol>
+  <symbol id="s-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="s-enviar" viewBox="0 0 24 24"><path class="lleno" d="M3.4 20.3 21 12 3.4 3.7l-.1 6.5L15 12 3.3 13.8z"/></symbol>
+  <symbol id="s-alarma" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.7 1.8M4.5 4.2 2.4 6.3M19.5 4.2l2.1 2.1"/></symbol>
+  <symbol id="s-buscar" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="s-mas" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/></symbol>
+  <symbol id="s-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="s-atras" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="s-abajo" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="s-basura" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="s-bajar" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
+  <symbol id="s-compartir" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
+</svg>
 
-  <main>
-    <div class="cabeza">
-      <div>
-        <h1 id="h-titulo">Hoy</h1>
-        <div class="sub" id="h-sub"></div>
+<div class="app" id="app">
+  <header class="barra">
+    <img src="icon-192.png" alt="">
+    <div class="nombre">
+      <h1>Agenda</h1>
+      <div class="sub" id="sub">Tú</div>
+    </div>
+    <button class="ib" id="b-buscar" aria-label="Buscar"><svg class="i"><use href="#s-buscar"/></svg></button>
+    <button class="ib" id="b-recs" aria-label="Recordatorios"><svg class="i"><use href="#s-alarma"/></svg><span class="cuenta" id="cuenta"></span></button>
+    <button class="ib" id="b-ajustes" aria-label="Ajustes"><svg class="i"><use href="#s-mas"/></svg></button>
+  </header>
+
+  <div class="medio">
+    <div class="busqueda oculto" id="busqueda">
+      <button class="ib" id="b-cerrar-busq" aria-label="Cerrar búsqueda"><svg class="i"><use href="#s-atras"/></svg></button>
+      <input id="q" type="search" placeholder="Buscar en la agenda…" autocomplete="off">
+      <span class="n" id="q-n"></span>
+    </div>
+    <main id="chat"></main>
+  </div>
+
+  <div class="abajo">
+    <div class="bandeja" id="bandeja"></div>
+    <form class="fila-red" id="redactor" autocomplete="off">
+      <div class="caja" id="caja">
+        <textarea id="texto" rows="1" placeholder="Mensaje"></textarea>
+        <button type="button" class="ib" id="b-alarma" aria-label="Poner recordatorio"><svg class="i"><use href="#s-alarma"/></svg></button>
+        <button type="button" class="ib" id="b-clip" aria-label="Adjuntar archivo"><svg class="i"><use href="#s-clip"/></svg></button>
+        <button type="button" class="ib" id="b-cam" aria-label="Cámara"><svg class="i"><use href="#s-cam"/></svg></button>
       </div>
-      <button class="boton chico oculto" id="b-ajustes-movil" aria-label="Ajustes">⚙️</button>
-      <label class="buscar"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Buscar…" autocomplete="off"></label>
-      <button class="boton prim" id="b-nuevo-esc">＋ Nuevo</button>
-    </div>
-
-    <form class="rapido" id="f-rapido">
-      <input id="rapido" placeholder="Añadir un recordatorio rápido…" autocomplete="off" enterkeyhint="done">
-      <button class="boton prim chico" type="submit">Añadir</button>
+      <div class="grabando oculto" id="grabando">
+        <span class="punto"></span><span class="t" id="g-tiempo">0:00</span>
+        <button type="button" class="ib" id="g-cancelar" aria-label="Descartar"><svg class="i"><use href="#s-basura"/></svg></button>
+      </div>
+      <button type="submit" id="enviar" aria-label="Grabar nota de voz"><svg class="i" id="enviar-ico"><use href="#s-mic"/></svg></button>
     </form>
-    <p class="pista">Pega una captura con <kbd>Ctrl</kbd>+<kbd>V</kbd> o suelta archivos en la ventana y se crea un recordatorio con ellos.</p>
+    <input type="file" id="i-archivos" multiple hidden>
+    <input type="file" id="i-cam" accept="image/*,video/*" capture="environment" hidden>
+  </div>
 
-    <div id="contenido"></div>
-  </main>
+  <button id="abajo" class="oculto" aria-label="Ir al final"><svg class="i"><use href="#s-abajo"/></svg></button>
 </div>
 
-<button class="fab" id="b-fab" aria-label="Nuevo recordatorio">＋</button>
+<!-- ============ Acciones sobre un mensaje ============ -->
+<dialog id="acciones" class="hoja">
+  <div class="asa"></div>
+  <div class="previa" id="ac-previa"></div>
+  <ul class="acciones">
+    <li><button data-ac="recordar"><span class="em">⏰</span><span id="ac-rec-txt">Recordarme</span></button></li>
+    <li><button data-ac="hecho"><span class="em">✔️</span><span id="ac-hecho-txt">Marcar como hecho</span></button></li>
+    <li><button data-ac="editar"><span class="em">✏️</span>Editar texto</button></li>
+    <li><button data-ac="copiar"><span class="em">📋</span>Copiar texto</button></li>
+    <li><button data-ac="compartir"><span class="em">↗️</span>Compartir</button></li>
+    <li><button data-ac="calendario"><span class="em">📅</span>Añadir al calendario del teléfono</button></li>
+    <li><button data-ac="borrar" class="peligro"><span class="em">🗑️</span>Borrar</button></li>
+  </ul>
+</dialog>
 
-<!-- ===================== Editor ===================== -->
-<dialog id="editor">
-  <form class="dlg" id="f-editor" method="dialog">
-    <div class="dlg-cab">
-      <h2 id="e-cab">Nuevo recordatorio</h2>
-      <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
-    </div>
+<!-- ============ Poner recordatorio ============ -->
+<dialog id="recordar" class="hoja">
+  <form class="dlg" id="f-recordar" method="dialog">
+    <div class="asa"></div>
+    <div class="dlg-cab"><h2>⏰ Recordarme</h2></div>
     <div class="dlg-cuerpo">
-      <input id="e-titulo" class="entrada" placeholder="¿Qué hay que recordar?" autocomplete="off">
-      <label class="campo"><span>Notas</span>
-        <textarea id="e-notas" class="entrada" placeholder="Detalles, enlaces, lo que haga falta…"></textarea>
-      </label>
-      <div class="fila">
-        <label class="campo"><span>Fecha</span><input id="e-fecha" type="date" class="entrada"></label>
-        <label class="campo"><span>Hora</span><input id="e-hora" type="time" class="entrada"></label>
-        <label class="campo"><span>Repetir</span>
-          <select id="e-repetir" class="entrada">
-            <option value="no">No se repite</option>
-            <option value="dia">Cada día</option>
-            <option value="laborable">Días laborables</option>
-            <option value="semana">Cada semana</option>
-            <option value="mes">Cada mes</option>
-            <option value="anio">Cada año</option>
-          </select>
-        </label>
-      </div>
       <div class="atajos" id="atajos">
+        <button type="button" class="chip" data-at="30m">En 30 min</button>
         <button type="button" class="chip" data-at="1h">En 1 hora</button>
+        <button type="button" class="chip" data-at="3h">En 3 horas</button>
         <button type="button" class="chip" data-at="hoy18">Hoy 18:00</button>
         <button type="button" class="chip" data-at="man9">Mañana 9:00</button>
         <button type="button" class="chip" data-at="lun9">Lunes 9:00</button>
         <button type="button" class="chip" data-at="sem">En una semana</button>
-        <button type="button" class="chip" data-at="nada">Sin fecha</button>
       </div>
-      <label class="interruptor"><input type="checkbox" id="e-imp"> ⭐ Importante</label>
-
-      <div class="campo">
-        <span>Archivos y capturas</span>
-        <div class="adjuntar">
-          <button type="button" class="boton chico" id="b-subir">📎 Subir archivos</button>
-          <button type="button" class="boton chico" id="b-foto">📷 Foto / galería</button>
-          <button type="button" class="boton chico" id="b-pantalla">🖥️ Capturar pantalla</button>
-          <button type="button" class="boton chico" id="b-pegar">📋 Pegar captura</button>
-        </div>
-        <input type="file" id="i-archivos" multiple hidden>
-        <input type="file" id="i-foto" accept="image/*" multiple hidden>
-        <div class="soltar" id="soltar">Suelta aquí archivos o pega una captura (Ctrl+V)</div>
-        <div class="adjuntos" id="e-adjuntos"></div>
+      <div class="fila">
+        <label class="campo"><span>Fecha</span><input id="r-fecha" type="date" class="entrada" required></label>
+        <label class="campo"><span>Hora</span><input id="r-hora" type="time" class="entrada" required></label>
       </div>
+      <label class="campo"><span>Repetir</span>
+        <select id="r-repetir" class="entrada">
+          <option value="no">No se repite</option>
+          <option value="dia">Cada día</option>
+          <option value="laborable">Días laborables (lun–vie)</option>
+          <option value="semana">Cada semana</option>
+          <option value="mes">Cada mes</option>
+          <option value="anio">Cada año</option>
+        </select>
+      </label>
     </div>
     <div class="dlg-pie">
-      <button type="button" class="boton peligro chico" id="b-borrar">Borrar</button>
-      <button type="button" class="boton chico" id="b-ics" title="Crea un evento con alarma en el calendario del teléfono">📅 Al calendario</button>
-      <div class="der">
-        <button type="button" class="boton" data-cerrar>Cancelar</button>
-        <button type="submit" class="boton prim" id="b-guardar">Guardar</button>
-      </div>
+      <button type="button" class="boton peligro izq" id="r-quitar">Quitar</button>
+      <button type="button" class="boton" data-cerrar>Cancelar</button>
+      <button type="submit" class="boton prim">Listo</button>
     </div>
   </form>
 </dialog>
 
-<!-- ===================== Visor ===================== -->
+<!-- ============ Editar texto ============ -->
+<dialog id="editar">
+  <form class="dlg" id="f-editar" method="dialog">
+    <div class="dlg-cab"><h2>Editar texto</h2><button type="button" class="ib" data-cerrar aria-label="Cerrar"><svg class="i"><use href="#s-x"/></svg></button></div>
+    <div class="dlg-cuerpo"><textarea id="ed-texto" class="entrada"></textarea></div>
+    <div class="dlg-pie"><button type="button" class="boton" data-cerrar>Cancelar</button><button type="submit" class="boton prim">Guardar</button></div>
+  </form>
+</dialog>
+
+<!-- ============ Lista de recordatorios ============ -->
+<dialog id="panel">
+  <div class="dlg">
+    <div class="dlg-cab"><h2>⏰ Recordatorios</h2><button type="button" class="ib" data-cerrar aria-label="Cerrar"><svg class="i"><use href="#s-x"/></svg></button></div>
+    <div class="dlg-cuerpo" id="panel-cuerpo"></div>
+  </div>
+</dialog>
+
+<!-- ============ Visor ============ -->
 <dialog id="visor">
   <div class="dlg">
     <div class="dlg-cab">
-      <h2 id="v-nombre"></h2>
-      <a class="boton chico" id="v-bajar" download>⬇️ Descargar</a>
-      <button class="boton chico oculto" id="v-compartir">↗️ Compartir</button>
-      <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+      <button class="ib" data-cerrar aria-label="Cerrar"><svg class="i"><use href="#s-atras"/></svg></button>
+      <h2 id="v-nombre" style="flex:1"></h2>
+      <button class="ib oculto" id="v-compartir" aria-label="Compartir"><svg class="i"><use href="#s-compartir"/></svg></button>
+      <a class="ib" id="v-bajar" download aria-label="Descargar"><svg class="i"><use href="#s-bajar"/></svg></a>
     </div>
     <div class="lienzo" id="v-lienzo"></div>
   </div>
 </dialog>
 
-<!-- ===================== Ajustes ===================== -->
+<!-- ============ Ajustes ============ -->
 <dialog id="ajustes">
   <div class="dlg">
-    <div class="dlg-cab">
-      <h2>Ajustes y avisos</h2>
-      <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
-    </div>
+    <div class="dlg-cab"><h2>Ajustes</h2><button type="button" class="ib" data-cerrar aria-label="Cerrar"><svg class="i"><use href="#s-x"/></svg></button></div>
     <div class="dlg-cuerpo">
       <div class="ajuste">
         <div><b>Avisos en el aparato</b><p id="a-estado-avisos"></p></div>
@@ -400,25 +459,23 @@ textarea.entrada{min-height:84px;resize:vertical}
         <div><b>Sonido al avisar</b><p>Un pitido corto cuando salta un recordatorio con la app abierta.</p></div>
         <label class="interruptor"><input type="checkbox" id="a-sonido"></label>
       </div>
+      <div class="ajuste">
+        <div><b>Enter envía</b><p>Si está apagado, Enter hace un salto de línea y se envía con el botón.</p></div>
+        <label class="interruptor"><input type="checkbox" id="a-enter"></label>
+      </div>
       <p class="nota-aviso">
         Los navegadores solo dejan avisar mientras la app está abierta o en segundo plano.
-        Si algo no puede fallar, ábrelo y pulsa <b>📅 Al calendario</b>: crea un evento con alarma
-        en el calendario del teléfono, que suena aunque esta app esté cerrada.
+        Si algo no puede fallar, toca el mensaje → <b>📅 Añadir al calendario</b>: el teléfono
+        pondrá una alarma que suena aunque esta app esté cerrada.
       </p>
+      <div class="ajuste"><div><b>Espacio usado</b><p id="a-espacio">Calculando…</p></div></div>
       <div class="ajuste">
-        <div><b>Espacio usado</b><p id="a-espacio">Calculando…</p></div>
-      </div>
-      <div class="ajuste">
-        <div><b>Copia de seguridad</b><p>Un solo archivo con todos los recordatorios y sus adjuntos. Tus datos viven solo en este aparato: guárdala de vez en cuando.</p></div>
+        <div><b>Copia de seguridad</b><p>Un solo archivo con todos los mensajes, recordatorios y archivos. Todo vive solo en este aparato: guárdala de vez en cuando.</p></div>
         <div style="display:flex;flex-direction:column;gap:6px">
           <button class="boton chico" id="b-exportar">⬇️ Descargar</button>
           <button class="boton chico" id="b-importar">⬆️ Cargar</button>
           <input type="file" id="i-importar" accept=".json,application/json" hidden>
         </div>
-      </div>
-      <div class="ajuste">
-        <div><b>Limpiar hechos</b><p>Borra los recordatorios marcados como hechos y sus archivos.</p></div>
-        <button class="boton chico peligro" id="b-limpiar">Limpiar</button>
       </div>
     </div>
   </div>
@@ -429,9 +486,10 @@ textarea.entrada{min-height:84px;resize:vertical}
 <script>
 'use strict';
 /* =====================================================================
-   Datos: IndexedDB con dos almacenes.
-   - recs:     los recordatorios. Cada uno lleva la lista de sus adjuntos
-               (solo nombre, tipo y peso), para pintar sin leer archivos.
+   Datos: IndexedDB con dos almacenes (los mismos que la versión de lista,
+   así que lo que hubiera guardado aparece en el chat).
+   - recs:     cada mensaje. {id, titulo (el texto), notas, adjuntos[],
+               vence, repetir, hecho, creado...}
    - archivos: los bytes de cada adjunto {id, blob}.
    ===================================================================== */
 const DB_NOMBRE = 'recordatorios', DB_VER = 1;
@@ -451,17 +509,16 @@ function abrirDB(){
 function tx(store, modo, fn){
   return new Promise((ok, mal) => {
     const t = db.transaction(store, modo);
-    const s = t.objectStore(store);
-    const res = fn(s);
+    const res = fn(t.objectStore(store));
     t.oncomplete = () => ok(res && 'result' in res ? res.result : undefined);
     t.onerror = () => mal(t.error);
     t.onabort = () => mal(t.error || new Error('Operación cancelada'));
   });
 }
-const dbTodos   = (st)      => tx(st, 'readonly',  s => s.getAll());
-const dbLeer    = (st, id)  => tx(st, 'readonly',  s => s.get(id));
-const dbPoner   = (st, obj) => tx(st, 'readwrite', s => s.put(obj));
-const dbBorrar  = (st, id)  => tx(st, 'readwrite', s => s.delete(id));
+const dbTodos  = (st)      => tx(st, 'readonly',  s => s.getAll());
+const dbLeer   = (st, id)  => tx(st, 'readonly',  s => s.get(id));
+const dbPoner  = (st, obj) => tx(st, 'readwrite', s => s.put(obj));
+const dbBorrar = (st, id)  => tx(st, 'readwrite', s => s.delete(id));
 
 /* ===================================================================== */
 const $  = (s, r=document) => r.querySelector(s);
@@ -469,43 +526,39 @@ const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = (n) => String(n).padStart(2, '0');
+const TACTIL = matchMedia('(pointer: coarse)').matches;
 
 let recs = [];
-let filtro = localStorage.getItem('rec_filtro') || 'hoy';
 let consulta = '';
-const ajustes = Object.assign({sonido:true}, JSON.parse(localStorage.getItem('rec_ajustes') || '{}'));
+const ajustes = Object.assign({sonido:true, enter:!TACTIL}, JSON.parse(localStorage.getItem('rec_ajustes') || '{}'));
 const guardarAjustes = () => localStorage.setItem('rec_ajustes', JSON.stringify(ajustes));
 
-/* ---------- fechas ----------
-   La fecha se guarda como hora local «AAAA-MM-DDTHH:MM»: un recordatorio a
-   las 9 es a las 9 donde estés, no a las 9 de Greenwich. */
+/* ---------- fechas: hora local «AAAA-MM-DDTHH:MM» ---------- */
 const aFecha = (s) => { if (!s) return null; const [d, h='09:00'] = s.split('T'); const [y,m,dd] = d.split('-').map(Number); const [hh,mm] = h.split(':').map(Number); return new Date(y, m-1, dd, hh, mm); };
 const deFecha = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const inicioDia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const mismoDia = (a, b) => inicioDia(a).getTime() === inicioDia(b).getTime();
-const fmtHora = new Intl.DateTimeFormat('es', {hour:'2-digit', minute:'2-digit'});
-const fmtDia  = new Intl.DateTimeFormat('es', {weekday:'long', day:'numeric', month:'long'});
-const fmtCorto= new Intl.DateTimeFormat('es', {weekday:'short', day:'numeric', month:'short'});
+const difDias = (d) => Math.round((inicioDia(d) - inicioDia(new Date())) / 864e5);
+const fmtHora = new Intl.DateTimeFormat('es', {hour:'numeric', minute:'2-digit', hour12:true});
+const fmtSemana = new Intl.DateTimeFormat('es', {weekday:'long'});
+const fmtLargo = new Intl.DateTimeFormat('es', {day:'numeric', month:'long', year:'numeric'});
+const fmtCorto = new Intl.DateTimeFormat('es', {weekday:'short', day:'numeric', month:'short'});
+const may = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const hora = (d) => fmtHora.format(d).replace(/\s/g, ' ');
 
-function etiquetaDia(d){
-  const hoy = inicioDia(new Date());
-  const dif = Math.round((inicioDia(d) - hoy) / 864e5);
-  if (dif === 0) return 'Hoy';
-  if (dif === 1) return 'Mañana';
-  if (dif === -1) return 'Ayer';
-  const t = fmtDia.format(d);
-  return t.charAt(0).toUpperCase() + t.slice(1) + (d.getFullYear() !== hoy.getFullYear() ? ' ' + d.getFullYear() : '');
+function separadorDia(d){
+  const n = difDias(d);
+  if (n === 0) return 'Hoy';
+  if (n === -1) return 'Ayer';
+  if (n > -7 && n < 0) return may(fmtSemana.format(d));
+  return fmtLargo.format(d);
 }
-function textoVence(r){
-  const d = aFecha(r.vence); if (!d) return '';
-  const hoy = new Date();
-  if (mismoDia(d, hoy)) return 'Hoy, ' + fmtHora.format(d);
-  const dif = Math.round((inicioDia(d) - inicioDia(hoy)) / 864e5);
-  if (dif === 1) return 'Mañana, ' + fmtHora.format(d);
-  if (dif === -1) return 'Ayer, ' + fmtHora.format(d);
-  return fmtCorto.format(d) + (d.getFullYear() !== hoy.getFullYear() ? ' ' + d.getFullYear() : '') + ', ' + fmtHora.format(d);
+function textoVence(v){
+  const d = aFecha(v); if (!d) return '';
+  const n = difDias(d);
+  const dia = n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : n === -1 ? 'Ayer' : fmtCorto.format(d) + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
+  return `${dia}, ${hora(d)}`;
 }
-const REPITE = {no:'', dia:'Cada día', laborable:'Días laborables', semana:'Cada semana', mes:'Cada mes', anio:'Cada año'};
+const REPITE = {no:'', dia:'cada día', laborable:'lun–vie', semana:'cada semana', mes:'cada mes', anio:'cada año'};
 
 function siguiente(fechaStr, rep){
   const base = aFecha(fechaStr); if (!base) return null;
@@ -520,25 +573,28 @@ function siguiente(fechaStr, rep){
         const dia = base.getDate();
         n.setDate(1);
         if (rep === 'mes') n.setMonth(n.getMonth()+1); else n.setFullYear(n.getFullYear()+1);
-        const ult = new Date(n.getFullYear(), n.getMonth()+1, 0).getDate();
-        n.setDate(Math.min(dia, ult));
+        n.setDate(Math.min(dia, new Date(n.getFullYear(), n.getMonth()+1, 0).getDate()));
         break;
       }
     }
     return n;
   };
-  let n = sumar(base);
+  let n = sumar(base), guarda = 0;
   const ahora = new Date();
-  let guarda = 0;
   while (n <= ahora && guarda++ < 5000) n = sumar(n);
   return deFecha(n);
 }
 
-const fmtPeso = (b) => b < 1024 ? b + ' B' : b < 1048576 ? (b/1024).toFixed(0) + ' KB' : (b/1048576).toFixed(1) + ' MB';
-const extension = (nombre, tipo) => { const m = /\.([a-z0-9]{1,5})$/i.exec(nombre || ''); return m ? m[1] : (tipo || '').split('/')[1]?.slice(0,4) || 'archivo'; };
+/* ---------- archivos ---------- */
+const fmtPeso = (b) => b < 1024 ? b + ' B' : b < 1048576 ? Math.max(1, Math.round(b/1024)) + ' kB' : (b/1048576).toFixed(1) + ' MB';
+const extension = (nombre, tipo) => { const m = /\.([a-z0-9]{1,5})$/i.exec(nombre || ''); return (m ? m[1] : (tipo || '').split('/')[1]?.split(/[+.;-]/)[0]?.slice(0,4) || 'archivo').toUpperCase(); };
 const esImagen = (t) => /^image\//.test(t || '');
+const esVideo  = (t) => /^video\//.test(t || '');
+const esAudio  = (t) => /^audio\//.test(t || '');
+const COLOR_DOC = {DOC:'#2B6CD8', DOCX:'#2B6CD8', ODT:'#2B6CD8', RTF:'#2B6CD8', PDF:'#D93A2F', XLS:'#1E8C4E', XLSX:'#1E8C4E', CSV:'#1E8C4E', ODS:'#1E8C4E',
+  PPT:'#D9682B', PPTX:'#D9682B', ZIP:'#8A6D3B', RAR:'#8A6D3B', TXT:'#6B7A80', APK:'#3DA35A'};
+const LETRA_DOC = {DOC:'W', DOCX:'W', ODT:'W', XLS:'X', XLSX:'X', CSV:'X', ODS:'X', PPT:'P', PPTX:'P'};
 
-/* ---------- URLs de los archivos (se reutilizan) ---------- */
 const urls = new Map();
 async function urlDe(id){
   if (urls.has(id)) return urls.get(id);
@@ -550,334 +606,501 @@ async function urlDe(id){
 }
 function soltarUrl(id){ const u = urls.get(id); if (u){ URL.revokeObjectURL(u); urls.delete(id); } }
 
-/* =====================================================================
-   Filtrado y pintado
-   ===================================================================== */
-const FILTROS = {
-  hoy:        {t:'Hoy',          f: r => !r.hecho && r.vence && aFecha(r.vence) < finHoy()},
-  proximos:   {t:'Próximos',     f: r => !r.hecho && r.vence && aFecha(r.vence) >= finHoy()},
-  vencidos:   {t:'Vencidos',     f: r => !r.hecho && r.vence && aFecha(r.vence) < new Date()},
-  importantes:{t:'Importantes',  f: r => !r.hecho && r.imp},
-  adjuntos:   {t:'Con archivos', f: r => !r.hecho && r.adjuntos?.length},
-  sinfecha:   {t:'Sin fecha',    f: r => !r.hecho && !r.vence},
-  todos:      {t:'Pendientes',   f: r => !r.hecho},
-  hechos:     {t:'Hechos',       f: r => r.hecho},
-};
-function finHoy(){ const d = inicioDia(new Date()); d.setDate(d.getDate()+1); return d; }
-
-function ordenar(a, b){
-  if (filtro === 'hechos') return (b.hechoEn || 0) - (a.hechoEn || 0);
-  const da = a.vence ? aFecha(a.vence).getTime() : Infinity, dbb = b.vence ? aFecha(b.vence).getTime() : Infinity;
-  if (da !== dbb) return da - dbb;
-  if (!!b.imp !== !!a.imp) return b.imp ? 1 : -1;
-  return (b.creado || 0) - (a.creado || 0);
-}
-
-function pintar(){
-  // contadores
-  for (const b of $$('.filtro[data-f]')){
-    const n = recs.filter(FILTROS[b.dataset.f].f).length;
-    $('.n', b).textContent = (b.dataset.f === 'hechos' || !n) ? '' : n;
-    b.setAttribute('aria-current', b.dataset.f === filtro);
+// Las imágenes se cargan cuando asoman, no todas de golpe.
+const mirador = new IntersectionObserver((ents) => {
+  for (const e of ents){
+    if (!e.isIntersecting) continue;
+    mirador.unobserve(e.target);
+    const el = e.target;
+    // Al cargar, la imagen crece: si estabas al final, se sigue al final.
+    const sigue = () => { if (pegadoAbajo && chat.contains(el)) irAbajo(); };
+    el.addEventListener('load', sigue, {once:true});
+    el.addEventListener('loadedmetadata', sigue, {once:true});
+    urlDe(el.dataset.src).then(u => { if (u) el.src = u + (el.tagName === 'VIDEO' ? '#t=0.1' : ''); });
   }
-  $('#h-titulo').textContent = FILTROS[filtro].t;
-  const hoyTxt = fmtDia.format(new Date());
-  $('#h-sub').textContent = filtro === 'hoy' ? hoyTxt.charAt(0).toUpperCase() + hoyTxt.slice(1) : '';
+}, {rootMargin: '800px'});
+function cargarMedios(raiz){ $$('[data-src]', raiz).forEach(el => mirador.observe(el)); }
 
+function enlazar(t){
+  return esc(t).replace(/\b((?:https?:\/\/|www\.)[^\s<]+[^\s<.,;:!?)\]'"])/gi, (m) => `<a href="${m.startsWith('www.') ? 'https://' + m : m}" target="_blank" rel="noopener">${m}</a>`);
+}
+const textoDe = (r) => [r.titulo, r.notas].filter(Boolean).join('\n');
+
+/* =====================================================================
+   El chat
+   ===================================================================== */
+const chat = $('#chat');
+function pintar({bajar=false, mantener=false} = {}){
+  const estabaAbajo = pegadoAbajo;
+  const arriba = chat.scrollTop;
   const q = consulta.trim().toLowerCase();
-  let lista = q
-    ? recs.filter(r => (r.titulo + ' ' + (r.notas||'') + ' ' + (r.adjuntos||[]).map(a=>a.nombre).join(' ')).toLowerCase().includes(q))
-    : recs.filter(FILTROS[filtro].f);
-  lista.sort(ordenar);
-  if (q) $('#h-titulo').textContent = `Buscando «${consulta.trim()}»`;
+  let lista = [...recs].sort((a, b) => (a.creado || 0) - (b.creado || 0));
+  if (q) lista = lista.filter(r => (textoDe(r) + ' ' + (r.adjuntos||[]).map(a => a.nombre).join(' ')).toLowerCase().includes(q));
+  $('#q-n').textContent = q ? `${lista.length} resultado${lista.length === 1 ? '' : 's'}` : '';
 
-  const cont = $('#contenido');
   if (!lista.length){
-    const msg = q ? ['🔍','Nada coincide con la búsqueda.']
-      : filtro === 'hechos' ? ['🌱','Aún no has terminado nada. Ya llegará.']
-      : filtro === 'vencidos' ? ['🎉','Nada atrasado. Bien.']
-      : ['☕','No hay nada aquí. Añade un recordatorio arriba, o pega una captura de pantalla.'];
-    cont.innerHTML = `<div class="vacio"><div class="grande">${msg[0]}</div>${msg[1]}</div>`;
-    return;
+    chat.innerHTML = q ? `<div class="vacio">Nada coincide con «${esc(consulta.trim())}».</div>`
+      : `<div class="vacio">📝 <b>Tu agenda</b><br><br>Escríbete lo que no quieres olvidar, pega una captura de pantalla, manda un documento o graba una nota de voz.<br><br>Toca el ⏰ para que te avise a una hora.</div>`;
+  } else {
+    let html = '', diaAct = '';
+    for (const r of lista){
+      const d = new Date(r.creado || Date.now());
+      const sep = separadorDia(d);
+      // Cada día en su sección: así la etiqueta flotante es solo la del día que ves.
+      if (sep !== diaAct){ html += (diaAct ? '</section>' : '') + `<section class="del-dia"><div class="dia">${esc(sep)}</div>`; diaAct = sep; }
+      html += burbuja(r);
+    }
+    chat.innerHTML = html + '</section>';
+    cargarMedios(chat);
   }
-
-  // Agrupar por día cuando la lista lleva fechas
-  const agrupar = ['proximos','todos','importantes','adjuntos'].includes(filtro) || q;
-  let html = '', grupoAct = null, abierto = false;
-  const ahora = new Date();
-  for (const r of lista){
-    if (agrupar){
-      const d = aFecha(r.vence);
-      const g = r.hecho ? 'Hechos' : !d ? 'Sin fecha' : d < ahora ? 'Vencidos' : etiquetaDia(d);
-      if (g !== grupoAct){
-        if (abierto) html += '</ul>';
-        html += `<div class="grupo ${g==='Vencidos'?'rojo':''}">${esc(g)}</div><ul class="lista">`;
-        grupoAct = g; abierto = true;
-      }
-    } else if (!abierto){ html += '<ul class="lista">'; abierto = true; }
-    html += itemHTML(r, ahora);
-  }
-  if (abierto) html += '</ul>';
-  cont.innerHTML = html;
-  cargarMiniaturas(cont);
+  pintarCabecera();
+  if (bajar || estabaAbajo) irAbajo();
+  else chat.scrollTop = arriba;
 }
 
-function itemHTML(r, ahora){
-  const d = aFecha(r.vence);
-  const tarde = d && !r.hecho && d < ahora;
+function burbuja(r){
   const adj = r.adjuntos || [];
-  const metas = [];
-  if (r.imp) metas.push('<span class="imp">⭐ Importante</span>');
-  if (d) metas.push(`<span class="${tarde?'tarde':''}">⏰ ${esc(textoVence(r))}</span>`);
-  if (r.repetir && r.repetir !== 'no') metas.push(`<span>🔁 ${REPITE[r.repetir]}</span>`);
-  if (adj.length) metas.push(`<span>📎 ${adj.length}</span>`);
-  const mini = adj.slice(0, 3).map(a => esImagen(a.tipo)
-    ? `<img data-mini="${a.id}" alt="" loading="lazy">`
-    : `<span class="doc">${esc(extension(a.nombre, a.tipo))}</span>`).join('')
-    + (adj.length > 3 ? `<span class="mas">+${adj.length-3}</span>` : '');
-  return `<li class="item ${r.hecho?'hecho':''} ${r.imp?'imp':''}" data-id="${r.id}">
-    <button class="check" data-check aria-label="${r.hecho?'Marcar pendiente':'Marcar hecho'}"></button>
-    <div>
-      <div class="titulo">${esc(r.titulo)}</div>
-      ${r.notas ? `<div class="notas">${esc(r.notas)}</div>` : ''}
-      ${metas.length ? `<div class="meta">${metas.join('')}</div>` : ''}
-    </div>
-    ${adj.length ? `<div class="miniaturas">${mini}</div>` : '<span></span>'}
-  </li>`;
-}
-async function cargarMiniaturas(raiz){
-  for (const img of $$('img[data-mini]', raiz)){
-    const u = await urlDe(img.dataset.mini);
-    if (u) img.src = u;
+  const visuales = adj.filter(a => esImagen(a.tipo) || esVideo(a.tipo));
+  const audios = adj.filter(a => esAudio(a.tipo));
+  const docs = adj.filter(a => !visuales.includes(a) && !audios.includes(a));
+  const texto = textoDe(r);
+  let h = '';
+
+  if (visuales.length){
+    const n = Math.min(visuales.length, 4);
+    h += `<div class="medios n${n}">` + visuales.slice(0, 4).map((a, i) => `<div class="med" data-ver="${a.id}">`
+      + (esVideo(a.tipo) ? `<video data-src="${a.id}" muted playsinline preload="metadata"></video><span class="play">▶</span>`
+                         : `<img data-src="${a.id}" alt="">`)
+      + (i === 3 && visuales.length > 4 ? `<span class="mas">+${visuales.length - 4}</span>` : '')
+      + `</div>`).join('') + `</div>`;
   }
+  for (const a of docs){
+    const ext = extension(a.nombre, a.tipo);
+    h += `<button class="doc" data-ver="${a.id}"><span class="ico" style="background:${COLOR_DOC[ext] || '#5C6B73'}">${esc(LETRA_DOC[ext] || ext.slice(0,4))}</span>
+      <span><div class="nom">${esc(a.nombre)}</div><div class="det">${fmtPeso(a.peso)} • ${esc(ext)}</div></span></button>`;
+  }
+  for (const a of audios){
+    h += `<div class="voz">🎤<audio data-src="${a.id}" controls preload="metadata"></audio></div>`;
+  }
+  if (texto) h += `<div class="texto">${enlazar(texto)}</div>`;
+
+  let rec = '';
+  if (r.vence && !r.hecho){
+    const tarde = aFecha(r.vence) < new Date();
+    const rep = r.repetir && r.repetir !== 'no' ? ' 🔁' : '';
+    rec = `<button class="rec ${tarde ? 'tarde' : ''}" data-rec>⏰ ${esc(textoVence(r.vence))}${rep}</button>`;
+  } else if (r.hecho) rec = `<button class="rec hecho" data-rec>✔ Hecho</button>`;
+  const soloMedio = visuales.length && !texto && !docs.length && !audios.length;
+  h += `<div class="pie">${rec}<span class="hora">${hora(new Date(r.creado || Date.now()))}</span></div>`;
+  return `<div class="msg ${soloMedio ? 'solo-medio medio-solo' : ''} ${r.hecho ? 'hecho' : ''}" data-id="${r.id}">${h}</div>`;
+}
+
+function pintarCabecera(){
+  const ahora = new Date();
+  const pend = recs.filter(r => !r.hecho && r.vence);
+  const tarde = pend.filter(r => aFecha(r.vence) < ahora).length;
+  $('#cuenta').textContent = pend.length || '';
+  const prox = pend.filter(r => aFecha(r.vence) >= ahora).sort((a, b) => aFecha(a.vence) - aFecha(b.vence))[0];
+  const partes = [];
+  if (tarde) partes.push(`<span class="rojo">${tarde} vencido${tarde > 1 ? 's' : ''}</span>`);
+  if (prox) partes.push(`⏰ ${esc(textoVence(prox.vence))}`);
+  $('#sub').innerHTML = partes.join(' · ') || 'Tú';
+}
+
+function irAbajo(){ pegadoAbajo = true; chat.scrollTop = chat.scrollHeight; requestAnimationFrame(() => { chat.scrollTop = chat.scrollHeight; }); }
+let pegadoAbajo = true;
+chat.addEventListener('scroll', () => {
+  pegadoAbajo = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 80;
+  $('#abajo').classList.toggle('oculto', chat.scrollHeight - chat.scrollTop - chat.clientHeight < 300);
+}, {passive:true});
+$('#abajo').onclick = () => chat.scrollTo({top: chat.scrollHeight, behavior:'smooth'});
+
+function irA(id){
+  if (consulta){ consulta = ''; $('#q').value = ''; $('#busqueda').classList.add('oculto'); pintar({mantener:true}); }
+  const el = chat.querySelector(`.msg[data-id="${id}"]`); if (!el) return;
+  el.scrollIntoView({block:'center', behavior:'smooth'});
+  el.classList.add('foco'); setTimeout(() => el.classList.remove('foco'), 2200);
 }
 
 /* =====================================================================
-   Acciones sobre la lista
+   Guardar, borrar, hecho
    ===================================================================== */
-async function cargar(){ recs = await dbTodos('recs'); pintar(); }
-
+async function cargar(){ recs = await dbTodos('recs'); }
 async function guardarRec(r){
   r.actualizado = Date.now();
   await dbPoner('recs', r);
   const i = recs.findIndex(x => x.id === r.id);
   if (i >= 0) recs[i] = r; else recs.push(r);
 }
-
-async function alternarHecho(id){
-  const r = recs.find(x => x.id === id); if (!r) return;
-  if (!r.hecho && r.repetir && r.repetir !== 'no' && r.vence){
-    // Uno que se repite no se tacha: salta a la próxima vez.
-    const antes = r.vence;
-    r.vence = siguiente(r.vence, r.repetir);
-    r.avisado = null;
-    await guardarRec(r); pintar();
-    tostada(`Hecho. Próxima vez: ${textoVence(r)}`, 'Deshacer', async () => { r.vence = antes; await guardarRec(r); pintar(); });
-    return;
-  }
-  r.hecho = !r.hecho;
-  r.hechoEn = r.hecho ? Date.now() : null;
-  await guardarRec(r); pintar();
-  if (r.hecho) tostada('Hecho ✔', 'Deshacer', async () => { r.hecho = false; r.hechoEn = null; await guardarRec(r); pintar(); });
-}
-
 async function borrarRec(id){
   const r = recs.find(x => x.id === id); if (!r) return;
   for (const a of r.adjuntos || []){ await dbBorrar('archivos', a.id); soltarUrl(a.id); }
   await dbBorrar('recs', id);
   recs = recs.filter(x => x.id !== id);
-  pintar();
+}
+function refrescar(){ pintar({mantener:true}); if (panel.open) pintarPanel(); }
+async function alternarHecho(id){
+  const r = recs.find(x => x.id === id); if (!r) return;
+  if (!r.hecho && r.repetir && r.repetir !== 'no' && r.vence){
+    // Uno que se repite no se tacha: salta a la próxima vez.
+    const antes = r.vence;
+    r.vence = siguiente(r.vence, r.repetir); r.avisado = null;
+    await guardarRec(r); refrescar();
+    tostada(`Hecho. Próxima vez: ${textoVence(r.vence)}`, 'Deshacer', async () => { r.vence = antes; await guardarRec(r); refrescar(); });
+    return;
+  }
+  r.hecho = !r.hecho; r.hechoEn = r.hecho ? Date.now() : null;
+  await guardarRec(r); refrescar();
+  if (r.hecho) tostada('Marcado como hecho ✔', 'Deshacer', async () => { r.hecho = false; r.hechoEn = null; await guardarRec(r); refrescar(); });
 }
 
 /* =====================================================================
-   Editor
+   Redactor
    ===================================================================== */
-const ed = $('#editor');
-let borrador = null;          // copia de trabajo
-let nuevosEnSesion = [];      // archivos guardados durante esta edición (se borran si se cancela)
-let quitadosEnSesion = [];    // archivos quitados (se borran al guardar)
-let guardado = false;
+const texto = $('#texto');
+let pendientes = [];        // [{file, url}] por enviar
+let recPend = null;         // {vence, repetir} para el próximo mensaje
 
-function abrirEditor(r, archivosIniciales){
-  guardado = false; nuevosEnSesion = []; quitadosEnSesion = [];
-  const esNuevo = !r;
-  borrador = r ? structuredClone(r) : {id: uid(), titulo:'', notas:'', vence:null, repetir:'no', imp:false, hecho:false, adjuntos:[], creado: Date.now()};
-  $('#e-cab').textContent = esNuevo ? 'Nuevo recordatorio' : 'Editar recordatorio';
-  $('#e-titulo').value = borrador.titulo;
-  $('#e-notas').value = borrador.notas || '';
-  ponerFechaEnEditor(borrador.vence);
-  $('#e-repetir').value = borrador.repetir || 'no';
-  $('#e-imp').checked = !!borrador.imp;
-  $('#b-borrar').classList.toggle('oculto', esNuevo);
-  pintarAdjuntos();
-  ed.showModal();
-  if (archivosIniciales?.length) añadirArchivos(archivosIniciales);
-  if (esNuevo && !archivosIniciales?.length) setTimeout(() => $('#e-titulo').focus(), 30);
+function crecer(){ texto.style.height = 'auto'; texto.style.height = Math.min(texto.scrollHeight, 140) + 'px'; }
+function actualizarBoton(){
+  const hay = texto.value.trim() || pendientes.length;
+  $('#enviar-ico').innerHTML = `<use href="#${hay || grabadora ? 's-enviar' : 's-mic'}"/>`;
+  $('#enviar').setAttribute('aria-label', hay || grabadora ? 'Enviar' : 'Grabar nota de voz');
+  $('#b-alarma').classList.toggle('activo', !!recPend);
 }
-function ponerFechaEnEditor(v){
+texto.addEventListener('input', () => { crecer(); actualizarBoton(); localStorage.setItem('rec_borrador', texto.value); });
+texto.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && ajustes.enter && !e.isComposing){ e.preventDefault(); $('#redactor').requestSubmit(); }
+});
+
+function pintarBandeja(){
+  $('#bandeja').innerHTML = (recPend ? `<span class="pend-rec" id="pend-rec">⏰ ${esc(textoVence(recPend.vence))}${recPend.repetir !== 'no' ? ' 🔁' : ''}<button type="button" data-quitar-rec aria-label="Quitar recordatorio">×</button></span>` : '')
+    + pendientes.map((p, i) => `<div class="pend">${
+        esImagen(p.file.type) ? `<img src="${p.url}" alt="">` : esVideo(p.file.type) ? `<video src="${p.url}#t=0.1" muted></video>` : esc(extension(p.file.name, p.file.type))
+      }<button type="button" class="x" data-i="${i}" aria-label="Quitar">×</button></div>`).join('');
+  actualizarBoton();
+}
+$('#bandeja').addEventListener('click', (e) => {
+  if (e.target.closest('[data-quitar-rec]')){ recPend = null; pintarBandeja(); return; }
+  if (e.target.closest('#pend-rec')){ abrirRecordar(null); return; }
+  const x = e.target.closest('[data-i]'); if (!x) return;
+  const [p] = pendientes.splice(+x.dataset.i, 1);
+  URL.revokeObjectURL(p.url); pintarBandeja();
+});
+
+const LIMITE = 200 * 1048576;
+function añadirPendientes(lista){
+  for (const f0 of [...lista]){
+    if (!f0) continue;
+    if (f0.size > LIMITE){ tostada(`«${f0.name}» pesa demasiado (máx. 200 MB)`); continue; }
+    const f = (!f0.name || f0.name === 'image.png' || f0.name === 'blob') ? new File([f0], nombreCaptura(f0.type), {type: f0.type}) : f0;
+    pendientes.push({file: f, url: URL.createObjectURL(f)});
+  }
+  pintarBandeja();
+  if (!TACTIL) texto.focus();
+}
+function nombreCaptura(tipo, pref = 'Captura'){
+  const d = new Date();
+  const ext = (tipo || 'image/png').split('/')[1]?.split(/[;+]/)[0].replace('jpeg','jpg') || 'png';
+  return `${pref} ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())}.${ext}`;
+}
+
+$('#b-clip').onclick = () => $('#i-archivos').click();
+$('#b-cam').onclick  = () => $('#i-cam').click();
+$('#i-archivos').onchange = (e) => { añadirPendientes(e.target.files); e.target.value = ''; };
+$('#i-cam').onchange      = (e) => { añadirPendientes(e.target.files); e.target.value = ''; };
+$('#b-alarma').onclick = () => abrirRecordar(null);
+
+let enviando = false;
+$('#redactor').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (grabadora){ terminarGrabacion(true); return; }
+  const t = texto.value.trim();
+  if (!t && !pendientes.length){ empezarGrabacion(); return; }
+  if (enviando) return;
+  enviando = true;
+  // Se vacía ya: si escribes el siguiente mientras se guarda, no se pierde.
+  const archivos = pendientes; pendientes = [];
+  const rp = recPend; recPend = null;
+  texto.value = ''; localStorage.removeItem('rec_borrador'); crecer(); pintarBandeja();
+  try { await enviar(t, archivos.map(p => p.file), rp); }
+  finally { archivos.forEach(p => URL.revokeObjectURL(p.url)); enviando = false; }
+  if (!TACTIL) texto.focus();
+});
+
+async function enviar(t, files, rp){
+  const adjuntos = [];
+  for (const f of files){
+    const id = uid();
+    try { await dbPoner('archivos', {id, blob: f}); }
+    catch (err){ console.error(err); tostada('No cabe más en este aparato. Borra algo o descarga una copia.'); break; }
+    adjuntos.push({id, nombre: f.name, tipo: f.type || 'application/octet-stream', peso: f.size});
+  }
+  if (!t && !adjuntos.length) return;
+  const r = {id: uid(), titulo: t, notas:'', adjuntos, vence: rp?.vence || null, repetir: rp?.repetir || 'no', hecho:false, creado: Date.now()};
+  await guardarRec(r);
+  pintar({bajar:true});
+  if (adjuntos.length && navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
+  if (r.vence && HAY_AVISOS && Notification.permission === 'default') pedirAvisosSuave();
+}
+
+/* ---------- notas de voz ---------- */
+let grabadora = null, trozos = [], gInicio = 0, gReloj = null, gCancelada = false;
+async function empezarGrabacion(){
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ tostada('Este navegador no deja grabar audio'); return; }
+  try {
+    const flujo = await navigator.mediaDevices.getUserMedia({audio:true});
+    const tipo = ['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm'].find(t => MediaRecorder.isTypeSupported?.(t)) || '';
+    const g = new MediaRecorder(flujo, tipo ? {mimeType: tipo} : undefined);
+    grabadora = g; trozos = []; gCancelada = false;
+    g.ondataavailable = (e) => { if (e.data.size) trozos.push(e.data); };
+    g.onstop = async () => {
+      flujo.getTracks().forEach(t => t.stop());
+      const tipoFin = (g.mimeType || 'audio/webm').split(';')[0];
+      const cancel = gCancelada;
+      grabadora = null;
+      $('#grabando').classList.add('oculto'); $('#caja').classList.remove('oculto');
+      actualizarBoton();
+      if (cancel || !trozos.length) return;
+      const blob = new Blob(trozos, {type: tipoFin});
+      const t = texto.value.trim();
+      const rp = recPend; recPend = null;
+      texto.value = ''; crecer(); localStorage.removeItem('rec_borrador'); pintarBandeja();
+      await enviar(t, [new File([blob], nombreCaptura(tipoFin, 'Nota de voz'), {type: tipoFin})], rp);
+    };
+    g.start();
+    gInicio = Date.now();
+    $('#caja').classList.add('oculto'); $('#grabando').classList.remove('oculto');
+    $('#g-tiempo').textContent = '0:00';
+    clearInterval(gReloj);
+    gReloj = setInterval(() => { const s = Math.floor((Date.now() - gInicio) / 1000); $('#g-tiempo').textContent = `${Math.floor(s/60)}:${pad(s%60)}`; }, 250);
+    actualizarBoton();
+  } catch (err){
+    tostada(err?.name === 'NotAllowedError' ? 'Sin permiso para el micrófono' : 'No se pudo empezar a grabar');
+  }
+}
+function terminarGrabacion(guardar){
+  clearInterval(gReloj);
+  gCancelada = !guardar;
+  if (grabadora && grabadora.state !== 'inactive') grabadora.stop();
+}
+$('#g-cancelar').onclick = () => terminarGrabacion(false);
+
+/* ---------- pegar y soltar ---------- */
+document.addEventListener('paste', (e) => {
+  const files = [...(e.clipboardData?.files || [])];
+  if (!files.length || document.querySelector('dialog[open]')) return;
+  e.preventDefault();
+  añadirPendientes(files);
+});
+let capaSoltar = null;
+const quitarCapa = () => { capaSoltar?.remove(); capaSoltar = null; };
+window.addEventListener('dragover', (e) => {
+  if (!e.dataTransfer?.types?.includes('Files')) return;
+  e.preventDefault();
+  if (!capaSoltar){ capaSoltar = document.createElement('div'); capaSoltar.className = 'soltar-todo'; capaSoltar.textContent = 'Suelta para adjuntar'; $('#app').appendChild(capaSoltar); }
+});
+window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) quitarCapa(); });
+window.addEventListener('drop', (e) => {
+  quitarCapa();
+  if (!e.dataTransfer?.files?.length) return;
+  e.preventDefault();
+  añadirPendientes(e.dataTransfer.files);
+});
+
+/* =====================================================================
+   Tocar un mensaje
+   ===================================================================== */
+let actual = null;   // id del mensaje con el menú abierto
+const dlgAcc = $('#acciones');
+chat.addEventListener('click', (e) => {
+  if (e.target.closest('a, audio')) return;
+  const msg = e.target.closest('.msg'); if (!msg) return;
+  const r = recs.find(x => x.id === msg.dataset.id); if (!r) return;
+  const ver = e.target.closest('[data-ver]');
+  if (ver){ verAdjunto(r, ver.dataset.ver); return; }
+  if (e.target.closest('[data-rec]')){ if (r.hecho) alternarHecho(r.id); else abrirRecordar(r.id); return; }
+  if (getSelection().toString()) return;
+  abrirAcciones(r);
+});
+function abrirAcciones(r){
+  actual = r.id;
+  const t = textoDe(r);
+  $('#ac-previa').textContent = t || (r.adjuntos || []).map(a => a.nombre).join(', ');
+  $('#ac-rec-txt').textContent = r.vence && !r.hecho ? `Cambiar recordatorio (${textoVence(r.vence)})` : 'Recordarme';
+  $('#ac-hecho-txt').textContent = r.hecho ? 'Marcar como pendiente' : r.repetir && r.repetir !== 'no' && r.vence ? 'Hecho (pasa a la próxima vez)' : 'Marcar como hecho';
+  const mostrar = (ac, si) => dlgAcc.querySelector(`[data-ac="${ac}"]`).parentElement.classList.toggle('oculto', !si);
+  mostrar('copiar', !!t);
+  mostrar('calendario', r.vence && !r.hecho);
+  mostrar('compartir', !!navigator.share);
+  dlgAcc.showModal();
+}
+dlgAcc.addEventListener('click', async (e) => {
+  if (e.target === dlgAcc){ dlgAcc.close(); return; }
+  const b = e.target.closest('[data-ac]'); if (!b) return;
+  const r = recs.find(x => x.id === actual);
+  dlgAcc.close();
+  if (!r) return;
+  switch (b.dataset.ac){
+    case 'recordar': abrirRecordar(r.id); break;
+    case 'hecho': alternarHecho(r.id); break;
+    case 'editar': $('#ed-texto').value = textoDe(r); $('#editar').showModal(); break;
+    case 'copiar': navigator.clipboard?.writeText(textoDe(r)).then(() => tostada('Texto copiado'), () => tostada('No se pudo copiar')); break;
+    case 'compartir': compartir(r); break;
+    case 'calendario': descargarICS(r); break;
+    case 'borrar':
+      if (!confirm('¿Borrar este mensaje' + ((r.adjuntos||[]).length ? ' y sus archivos' : '') + '?')) return;
+      await borrarRec(r.id); refrescar(); tostada('Borrado');
+  }
+});
+$('#f-editar').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const r = recs.find(x => x.id === actual); if (!r) return;
+  r.titulo = $('#ed-texto').value.trim(); r.notas = '';
+  await guardarRec(r); $('#editar').close(); refrescar();
+});
+async function compartir(r){
+  const files = [];
+  for (const a of r.adjuntos || []){ const reg = await dbLeer('archivos', a.id); if (reg) files.push(new File([reg.blob], a.nombre, {type: a.tipo})); }
+  const datos = {};
+  if (textoDe(r)) datos.text = textoDe(r);
+  if (files.length && navigator.canShare?.({files})) datos.files = files;
+  navigator.share(datos).catch(() => {});
+}
+
+/* =====================================================================
+   Poner recordatorio (a un mensaje, o al que se va a enviar)
+   ===================================================================== */
+const dlgRec = $('#recordar');
+let recDestino = null;   // id del mensaje, o null = el próximo mensaje
+function abrirRecordar(id){
+  recDestino = id;
+  const r = id ? recs.find(x => x.id === id) : null;
+  const v = r ? (r.hecho ? null : r.vence) : recPend?.vence;
+  const rep = r ? r.repetir : recPend?.repetir;
+  if (v) ponerFecha(v);
+  else { const d = new Date(); d.setSeconds(0, 0); d.setMinutes(d.getMinutes() + 60 - d.getMinutes() % 15); ponerFecha(deFecha(d)); }
+  $('#r-repetir').value = rep || 'no';
+  $('#r-quitar').classList.toggle('oculto', !v);
+  dlgRec.showModal();
+}
+function ponerFecha(v){
   const d = aFecha(v);
-  $('#e-fecha').value = d ? `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}` : '';
-  $('#e-hora').value = d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : '';
+  $('#r-fecha').value = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  $('#r-hora').value = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
-function leerFechaDeEditor(){
-  const f = $('#e-fecha').value, h = $('#e-hora').value;
-  if (!f && !h) return null;
-  const dia = f || deFecha(new Date()).slice(0,10);
-  return `${dia}T${h || '09:00'}`;
-}
-
 $('#atajos').addEventListener('click', (e) => {
   const b = e.target.closest('[data-at]'); if (!b) return;
   const d = new Date(); d.setSeconds(0, 0);
   switch (b.dataset.at){
+    case '30m': d.setMinutes(d.getMinutes() + 30); break;
     case '1h': d.setMinutes(d.getMinutes() + 60); break;
+    case '3h': d.setMinutes(d.getMinutes() + 180); break;
     case 'hoy18': d.setHours(18, 0); if (d < new Date()) d.setDate(d.getDate()+1); break;
     case 'man9': d.setDate(d.getDate()+1); d.setHours(9, 0); break;
     case 'lun9': d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); d.setHours(9, 0); break;
     case 'sem': d.setDate(d.getDate()+7); d.setHours(9, 0); break;
-    case 'nada': ponerFechaEnEditor(null); $('#e-repetir').value = 'no'; return;
   }
-  ponerFechaEnEditor(deFecha(d));
+  ponerFecha(deFecha(d));
+  // Un atajo ya es una decisión: se aplica sin tener que darle a «Listo».
+  $('#f-recordar').requestSubmit();
 });
-
-function pintarAdjuntos(){
-  const cont = $('#e-adjuntos');
-  cont.innerHTML = borrador.adjuntos.map(a => `
-    <div class="adj" data-id="${a.id}">
-      <div class="vista" data-ver>${esImagen(a.tipo) ? `<img data-mini="${a.id}" alt="">` : `<span class="ext">${esc(extension(a.nombre, a.tipo))}</span>`}</div>
-      <div class="info"><div class="nombre" title="${esc(a.nombre)}">${esc(a.nombre)}</div><div class="peso">${fmtPeso(a.peso)}</div></div>
-      <button type="button" class="quitar" data-quitar aria-label="Quitar">×</button>
-    </div>`).join('');
-  cargarMiniaturas(cont);
-}
-
-const LIMITE = 200 * 1048576;  // 200 MB por archivo: más ya no cabe con gracia en el navegador
-async function añadirArchivos(lista){
-  const archivos = [...lista].filter(Boolean);
-  if (!archivos.length) return;
-  let n = 0;
-  for (const f of archivos){
-    if (f.size > LIMITE){ tostada(`«${f.name}» pesa demasiado (máx. 200 MB)`); continue; }
-    const id = uid();
-    const nombre = f.name && f.name !== 'image.png' ? f.name : nombreCaptura(f.type);
-    try {
-      await dbPoner('archivos', {id, blob: f});
-    } catch (err){
-      tostada('No cabe más en este aparato. Borra algo o descarga una copia.'); console.error(err); break;
-    }
-    nuevosEnSesion.push(id);
-    borrador.adjuntos.push({id, nombre, tipo: f.type || 'application/octet-stream', peso: f.size, añadido: Date.now()});
-    n++;
-  }
-  pintarAdjuntos();
-  if (n && navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
-  if (n && !$('#e-titulo').value.trim()){
-    $('#e-titulo').placeholder = n === 1 && esImagen(archivos[0].type) ? 'Ponle nombre a esta captura…' : '¿Qué hay que hacer con esto?';
-    $('#e-titulo').focus();
-  }
-}
-function nombreCaptura(tipo){
-  const d = new Date();
-  const ext = (tipo || 'image/png').split('/')[1]?.replace('jpeg','jpg') || 'png';
-  return `Captura ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())}.${ext}`;
-}
-
-$('#e-adjuntos').addEventListener('click', (e) => {
-  const caja = e.target.closest('.adj'); if (!caja) return;
-  const id = caja.dataset.id;
-  if (e.target.closest('[data-quitar]')){
-    borrador.adjuntos = borrador.adjuntos.filter(a => a.id !== id);
-    quitadosEnSesion.push(id);
-    pintarAdjuntos();
-  } else if (e.target.closest('[data-ver]')){
-    verAdjunto(borrador.adjuntos.find(a => a.id === id));
-  }
-});
-
-$('#b-subir').onclick = () => $('#i-archivos').click();
-$('#b-foto').onclick  = () => $('#i-foto').click();
-$('#i-archivos').onchange = (e) => { añadirArchivos(e.target.files); e.target.value = ''; };
-$('#i-foto').onchange     = (e) => { añadirArchivos(e.target.files); e.target.value = ''; };
-
-// Capturar pantalla: el navegador pide qué compartir, se toma un fotograma y se corta.
-if (!navigator.mediaDevices?.getDisplayMedia) $('#b-pantalla').classList.add('oculto');
-$('#b-pantalla').onclick = async () => {
-  let flujo;
-  try {
-    flujo = await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'monitor'}, audio:false});
-    const v = document.createElement('video');
-    v.srcObject = flujo; v.muted = true; v.playsInline = true;
-    await v.play();
-    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 250)));
-    const c = document.createElement('canvas');
-    c.width = v.videoWidth; c.height = v.videoHeight;
-    c.getContext('2d').drawImage(v, 0, 0);
-    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-    await añadirArchivos([new File([blob], nombreCaptura('image/png'), {type:'image/png'})]);
-  } catch (err){
-    if (err?.name !== 'NotAllowedError') tostada('No se pudo capturar la pantalla');
-  } finally {
-    flujo?.getTracks().forEach(t => t.stop());
-  }
-};
-
-// Pegar desde el portapapeles con un botón (útil en el teléfono, donde no hay Ctrl+V)
-if (!navigator.clipboard?.read) $('#b-pegar').classList.add('oculto');
-$('#b-pegar').onclick = async () => {
-  try {
-    const items = await navigator.clipboard.read();
-    const files = [];
-    for (const it of items){
-      const tipo = it.types.find(t => t.startsWith('image/'));
-      if (tipo){ const b = await it.getType(tipo); files.push(new File([b], nombreCaptura(tipo), {type: tipo})); }
-    }
-    if (files.length) añadirArchivos(files);
-    else tostada('No hay ninguna imagen copiada');
-  } catch { tostada('El navegador no dejó leer el portapapeles. Prueba con Ctrl+V.'); }
-};
-
-// Arrastrar y soltar dentro del editor
-const zona = $('#soltar');
-['dragenter','dragover'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.add('encima'); }));
-['dragleave','drop'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.remove('encima'); }));
-zona.addEventListener('drop', e => { e.stopPropagation(); añadirArchivos(e.dataTransfer.files); });
-
-$('#f-editor').addEventListener('submit', async (e) => {
+$('#f-recordar').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const titulo = $('#e-titulo').value.trim() || (borrador.adjuntos.length ? borrador.adjuntos[0].nombre.replace(/\.[^.]+$/, '') : '');
-  if (!titulo){ $('#e-titulo').focus(); return; }
-  const venceAntes = borrador.vence;
-  borrador.titulo = titulo;
-  borrador.notas = $('#e-notas').value.trim();
-  borrador.vence = leerFechaDeEditor();
-  borrador.repetir = borrador.vence ? $('#e-repetir').value : 'no';
-  borrador.imp = $('#e-imp').checked;
-  if (borrador.vence !== venceAntes) borrador.avisado = null;
-  for (const id of quitadosEnSesion){ await dbBorrar('archivos', id); soltarUrl(id); }
-  await guardarRec(borrador);
-  guardado = true;
-  ed.close();
-  pintar();
-  if (borrador.vence && HAY_AVISOS && Notification.permission === 'default') pedirAvisosSuave();
+  const v = `${$('#r-fecha').value}T${$('#r-hora').value || '09:00'}`;
+  const rep = $('#r-repetir').value;
+  dlgRec.close();
+  await aplicarRecordatorio(v, rep);
 });
-ed.addEventListener('close', async () => {
-  if (!guardado){ for (const id of nuevosEnSesion){ await dbBorrar('archivos', id); soltarUrl(id); } }
-  borrador = null;
+$('#r-quitar').onclick = async () => { dlgRec.close(); await aplicarRecordatorio(null, 'no'); };
+async function aplicarRecordatorio(v, rep){
+  if (!recDestino){
+    recPend = v ? {vence: v, repetir: rep} : null;
+    pintarBandeja();
+    if (!TACTIL) texto.focus();
+    return;
+  }
+  const r = recs.find(x => x.id === recDestino); if (!r) return;
+  r.vence = v; r.repetir = v ? rep : 'no'; r.avisado = null;
+  if (v){ r.hecho = false; r.hechoEn = null; }
+  await guardarRec(r); refrescar();
+  if (v){
+    tostada(`Te aviso: ${textoVence(v)}`);
+    if (HAY_AVISOS && Notification.permission === 'default') pedirAvisosSuave();
+  }
+}
+
+/* =====================================================================
+   Lista de recordatorios
+   ===================================================================== */
+const panel = $('#panel');
+$('#b-recs').onclick = () => { pintarPanel(); panel.showModal(); };
+function pintarPanel(){
+  const ahora = new Date();
+  const pend = recs.filter(r => !r.hecho && r.vence).sort((a, b) => aFecha(a.vence) - aFecha(b.vence));
+  const grupos = [
+    ['Vencidos', pend.filter(r => aFecha(r.vence) < ahora), 'rojo'],
+    ['Hoy', pend.filter(r => aFecha(r.vence) >= ahora && difDias(aFecha(r.vence)) === 0)],
+    ['Mañana', pend.filter(r => aFecha(r.vence) >= ahora && difDias(aFecha(r.vence)) === 1)],
+    ['Más adelante', pend.filter(r => difDias(aFecha(r.vence)) > 1)],
+    ['Hechos', recs.filter(r => r.hecho && r.vence).sort((a, b) => (b.hechoEn||0) - (a.hechoEn||0)).slice(0, 10)],
+  ];
+  let h = '';
+  for (const [nombre, lista, clase] of grupos){
+    if (!lista.length) continue;
+    h += `<div class="grupo ${clase || ''}">${nombre}</div>`;
+    for (const r of lista){
+      const img = (r.adjuntos || []).find(a => esImagen(a.tipo));
+      const t = textoDe(r).split('\n')[0] || (r.adjuntos || [])[0]?.nombre || '(sin texto)';
+      const tarde = !r.hecho && aFecha(r.vence) < ahora;
+      h += `<div class="lrec" data-id="${r.id}">
+        <button class="chk ${r.hecho ? 'si' : ''}" data-chk aria-label="${r.hecho ? 'Marcar pendiente' : 'Marcar hecho'}"></button>
+        <div class="t"><b>${esc(t)}</b><small class="${tarde ? 'tarde' : ''}">⏰ ${esc(textoVence(r.vence))}${r.repetir && r.repetir !== 'no' ? ' · 🔁 ' + REPITE[r.repetir] : ''}</small></div>
+        ${img ? `<img data-src="${img.id}" alt="">` : ''}
+      </div>`;
+    }
+  }
+  $('#panel-cuerpo').innerHTML = h || '<div class="vacio" style="box-shadow:none">No tienes recordatorios.<br><br>Toca cualquier mensaje → <b>⏰ Recordarme</b>, o el ⏰ de abajo antes de enviar.</div>';
+  cargarMedios($('#panel-cuerpo'));
+}
+$('#panel-cuerpo').addEventListener('click', (e) => {
+  const fila = e.target.closest('.lrec'); if (!fila) return;
+  if (e.target.closest('[data-chk]')){ alternarHecho(fila.dataset.id); return; }
+  panel.close(); irA(fila.dataset.id);
 });
-$('#b-borrar').onclick = async () => {
-  if (!confirm('¿Borrar este recordatorio y sus archivos?')) return;
-  const id = borrador.id;
-  guardado = true; ed.close();
-  for (const i of nuevosEnSesion){ await dbBorrar('archivos', i); }
-  await borrarRec(id);
-  tostada('Borrado');
-};
-$('#b-ics').onclick = () => {
-  const v = leerFechaDeEditor();
-  if (!v){ tostada('Pon primero una fecha'); return; }
-  const titulo = $('#e-titulo').value.trim() || 'Recordatorio';
-  descargarICS({...borrador, titulo, notas: $('#e-notas').value.trim(), vence: v, repetir: $('#e-repetir').value});
-};
+
+/* =====================================================================
+   Visor
+   ===================================================================== */
+const visor = $('#visor');
+async function verAdjunto(r, id){
+  const a = (r.adjuntos || []).find(x => x.id === id); if (!a) return;
+  const u = await urlDe(a.id);
+  if (!u){ tostada('Ese archivo ya no está'); return; }
+  $('#v-nombre').textContent = a.nombre;
+  $('#v-bajar').href = u; $('#v-bajar').download = a.nombre;
+  const L = $('#v-lienzo'), t = a.tipo || '';
+  if (esImagen(t)) L.innerHTML = `<img src="${u}" alt="">`;
+  else if (esVideo(t)) L.innerHTML = `<video src="${u}" controls autoplay playsinline></video>`;
+  else if (esAudio(t)) L.innerHTML = `<audio src="${u}" controls autoplay></audio>`;
+  else if ((t === 'application/pdf' && !TACTIL) || /^text\//.test(t)) L.innerHTML = `<iframe src="${u}" title="${esc(a.nombre)}"></iframe>`;
+  else {
+    // Word, Excel, PDF en el teléfono…: el navegador no los enseña, los abre la app que toque.
+    L.innerHTML = `<div style="text-align:center;padding:40px;color:#bbb"><div style="font-size:56px">📄</div><p style="color:#fff;word-break:break-all">${esc(a.nombre)}</p><p>${fmtPeso(a.peso)} • ${esc(extension(a.nombre, a.tipo))}</p>
+      <p><a class="boton prim" href="${u}" download="${esc(a.nombre)}">Abrir / descargar</a></p></div>`;
+  }
+  const bc = $('#v-compartir'); bc.classList.add('oculto');
+  if (navigator.canShare){
+    const reg = await dbLeer('archivos', a.id);
+    const file = new File([reg.blob], a.nombre, {type: t});
+    if (navigator.canShare({files:[file]})){
+      bc.classList.remove('oculto');
+      bc.onclick = () => navigator.share({files:[file]}).catch(()=>{});
+    }
+  }
+  visor.showModal();
+}
+visor.addEventListener('close', () => { $('#v-lienzo').innerHTML = ''; });
 
 /* ---------- .ics: un evento con alarma para el calendario del teléfono ---------- */
 function descargarICS(r){
@@ -887,15 +1110,16 @@ function descargarICS(r){
   const rr = {dia:'FREQ=DAILY', laborable:'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', semana:'FREQ=WEEKLY', mes:'FREQ=MONTHLY', anio:'FREQ=YEARLY'}[r.repetir];
   const ahora = new Date();
   const utc = `${ahora.getUTCFullYear()}${pad(ahora.getUTCMonth()+1)}${pad(ahora.getUTCDate())}T${pad(ahora.getUTCHours())}${pad(ahora.getUTCMinutes())}${pad(ahora.getUTCSeconds())}Z`;
-  const adj = (r.adjuntos||[]).length ? `\n\nArchivos en la app Recordatorios: ${r.adjuntos.map(a=>a.nombre).join(', ')}` : '';
+  const titulo = textoDe(r).split('\n')[0] || (r.adjuntos||[])[0]?.nombre || 'Recordatorio';
+  const adj = (r.adjuntos||[]).length ? `\n\nArchivos en la Agenda: ${r.adjuntos.map(a=>a.nombre).join(', ')}` : '';
   const lineas = [
-    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Recordatorios//ES','CALSCALE:GREGORIAN','BEGIN:VEVENT',
-    `UID:${r.id}@recordatorios`, `DTSTAMP:${utc}`, `DTSTART:${f(d)}`, 'DURATION:PT15M',
-    `SUMMARY:${e(r.titulo)}`, `DESCRIPTION:${e((r.notas||'') + adj)}`,
+    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Agenda//ES','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    `UID:${r.id}@agenda`, `DTSTAMP:${utc}`, `DTSTART:${f(d)}`, 'DURATION:PT15M',
+    `SUMMARY:${e(titulo)}`, `DESCRIPTION:${e(textoDe(r) + adj)}`,
     ...(rr ? [`RRULE:${rr}`] : []),
-    'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(r.titulo)}`,'TRIGGER:PT0M','END:VALARM',
+    'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(titulo)}`,'TRIGGER:PT0M','END:VALARM',
     'END:VEVENT','END:VCALENDAR'];
-  bajar(new Blob([lineas.join('\r\n')], {type:'text/calendar'}), (r.titulo.replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,40) || 'recordatorio') + '.ics');
+  bajar(new Blob([lineas.join('\r\n')], {type:'text/calendar'}), (titulo.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,40) || 'recordatorio') + '.ics');
 }
 function bajar(blob, nombre){
   const a = document.createElement('a');
@@ -905,48 +1129,15 @@ function bajar(blob, nombre){
 }
 
 /* =====================================================================
-   Visor de adjuntos
-   ===================================================================== */
-const visor = $('#visor');
-async function verAdjunto(a){
-  if (!a) return;
-  const u = await urlDe(a.id);
-  if (!u){ tostada('Ese archivo ya no está'); return; }
-  $('#v-nombre').textContent = a.nombre;
-  $('#v-bajar').href = u; $('#v-bajar').download = a.nombre;
-  const L = $('#v-lienzo');
-  const t = a.tipo || '';
-  if (esImagen(t)) L.innerHTML = `<img src="${u}" alt="">`;
-  else if (t.startsWith('video/')) L.innerHTML = `<video src="${u}" controls autoplay playsinline></video>`;
-  else if (t.startsWith('audio/')) L.innerHTML = `<audio src="${u}" controls autoplay></audio>`;
-  else if (t === 'application/pdf' || /^text\//.test(t)) L.innerHTML = `<iframe src="${u}" title="${esc(a.nombre)}"></iframe>`;
-  else L.innerHTML = `<div style="text-align:center;padding:40px;color:#bbb"><div style="font-size:56px">📄</div><p>${esc(a.nombre)} · ${fmtPeso(a.peso)}</p><p>Este tipo de archivo no se puede ver aquí. Descárgalo para abrirlo.</p></div>`;
-  const bc = $('#v-compartir');
-  bc.classList.add('oculto');
-  if (navigator.canShare){
-    const reg = await dbLeer('archivos', a.id);
-    const file = new File([reg.blob], a.nombre, {type: t});
-    if (navigator.canShare({files:[file]})){
-      bc.classList.remove('oculto');
-      bc.onclick = () => navigator.share({files:[file], title:a.nombre}).catch(()=>{});
-    }
-  }
-  visor.showModal();
-}
-visor.addEventListener('close', () => { $('#v-lienzo').innerHTML = ''; });
-
-/* =====================================================================
    Avisos
    ===================================================================== */
 const HAY_AVISOS = 'Notification' in window;
 let swReg = null;
-
 function estadoAvisos(){
   const p = HAY_AVISOS ? Notification.permission : 'no';
-  const txt = {granted:'Activados. Te avisa a la hora de cada recordatorio.',
-               denied:'Bloqueados en el navegador. Actívalos en los permisos del sitio (el candado junto a la dirección).',
-               default:'Aún no activados.', no:'Este navegador no permite avisos.'}[p];
-  $('#a-estado-avisos').textContent = txt;
+  $('#a-estado-avisos').textContent = {granted:'Activados. Te avisa a la hora de cada recordatorio.',
+    denied:'Bloqueados en el navegador. Actívalos en los permisos del sitio (el candado junto a la dirección).',
+    default:'Aún no activados.', no:'Este navegador no permite avisos.'}[p];
   $('#b-avisos').classList.toggle('oculto', p !== 'default');
 }
 async function pedirAvisos(){
@@ -958,12 +1149,13 @@ async function pedirAvisos(){
 function pedirAvisosSuave(){
   if (localStorage.getItem('rec_pidio')) return;
   localStorage.setItem('rec_pidio', '1');
-  tostada('¿Quieres que te avise a la hora?', 'Activar avisos', pedirAvisos, 8000);
+  tostada('¿Te aviso a la hora?', 'Activar avisos', pedirAvisos, 9000);
 }
-
 async function mostrarAviso(r, soloSistema){
+  const t = textoDe(r);
+  const titulo = t.split('\n')[0] || (r.adjuntos||[])[0]?.nombre || 'Recordatorio';
   const opciones = {
-    body: [r.notas, r.adjuntos?.length ? `📎 ${r.adjuntos.length} archivo(s)` : ''].filter(Boolean).join('\n') || 'Recordatorio',
+    body: [t.split('\n').slice(1).join('\n'), r.adjuntos?.length ? `📎 ${r.adjuntos.length} archivo(s)` : ''].filter(Boolean).join('\n') || '⏰ Recordatorio',
     tag: r.id, renotify: true, requireInteraction: r.id !== 'prueba',
     icon: 'icon-192.png', badge: 'icon-192.png', data: {id: r.id},
     actions: r.id === 'prueba' ? [] : [{action:'hecho', title:'✔ Hecho'}, {action:'pospone', title:'⏰ 10 min'}],
@@ -971,24 +1163,22 @@ async function mostrarAviso(r, soloSistema){
   let enviado = false;
   if (HAY_AVISOS && Notification.permission === 'granted'){
     try {
-      if (swReg){ await swReg.showNotification(r.titulo, opciones); enviado = true; }
-      else { delete opciones.actions; new Notification(r.titulo, opciones); enviado = true; }
+      if (swReg){ await swReg.showNotification(titulo, opciones); enviado = true; }
+      else { delete opciones.actions; new Notification(titulo, opciones); enviado = true; }
     } catch (err){ console.warn('Aviso', err); }
   }
   if (soloSistema) return;
-  if (document.visibilityState === 'visible' || !enviado) alarmaEnPantalla(r);
+  if (document.visibilityState === 'visible' || !enviado) alarmaEnPantalla(r, titulo);
   if (ajustes.sonido && document.visibilityState === 'visible') pitido();
 }
-
-function alarmaEnPantalla(r){
+function alarmaEnPantalla(r, titulo){
   document.querySelector(`.alarma[data-id="${r.id}"]`)?.remove();
   const div = document.createElement('div');
   div.className = 'alarma'; div.dataset.id = r.id;
-  // En la capa superior, para que se vea y se pueda tocar aunque haya un diálogo abierto
-  if (div.showPopover) div.popover = 'manual';
-  div.innerHTML = `<div class="t">⏰ ${esc(r.titulo)}</div>${r.notas ? `<div>${esc(r.notas)}</div>` : ''}
+  if (div.showPopover) div.popover = 'manual';   // en la capa superior, por encima de cualquier diálogo
+  div.innerHTML = `<div class="t">⏰ ${esc(titulo)}</div>
     <div class="acc"><button class="boton prim chico" data-a="hecho">✔ Hecho</button>
-    <button class="boton chico" data-a="pospone">+10 min</button><button class="boton chico" data-a="ver">Abrir</button>
+    <button class="boton chico" data-a="pospone">+10 min</button><button class="boton chico" data-a="ver">Ver</button>
     <button class="boton chico" data-a="cerrar">Cerrar</button></div>`;
   div.onclick = (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; div.remove(); if (a !== 'cerrar') accionAviso(r.id, a); };
   document.body.appendChild(div);
@@ -1008,19 +1198,17 @@ function pitido(){
     setTimeout(() => ac.close(), 800);
   } catch {}
 }
-
 async function accionAviso(id, accion){
   const r = recs.find(x => x.id === id); if (!r) return;
   if (accion === 'hecho'){ if (!r.hecho) await alternarHecho(id); }
   else if (accion === 'pospone'){
     const d = new Date(); d.setSeconds(0,0); d.setMinutes(d.getMinutes() + 10);
-    r.vence = deFecha(d); r.avisado = null; await guardarRec(r); pintar();
+    r.vence = deFecha(d); r.avisado = null; await guardarRec(r); refrescar();
     tostada('Te lo recuerdo en 10 minutos');
-  } else abrirEditor(r);
+  } else irA(id);
 }
-
-// Cada 15 s se mira si toca avisar de algo. Lo que venció hace más de un día
-// (la app estuvo cerrada) no se avisa en tromba: ya sale en «Vencidos».
+// Cada 15 s se mira si toca avisar. Lo que venció hace más de un día (la app
+// estuvo cerrada) no se avisa en tromba: ya sale en rojo.
 async function revisar(){
   const ahora = new Date();
   let cambio = false;
@@ -1032,12 +1220,18 @@ async function revisar(){
     await guardarRec(r);
     if (ahora - d < 864e5) mostrarAviso(r);
   }
-  if (cambio) pintar();
+  if (cambio) refrescar();
 }
 
 /* =====================================================================
-   Copia de seguridad
+   Ajustes y copia de seguridad
    ===================================================================== */
+const ajDlg = $('#ajustes');
+$('#b-ajustes').onclick = () => { estadoAvisos(); calcularEspacio(); $('#a-sonido').checked = ajustes.sonido; $('#a-enter').checked = ajustes.enter; ajDlg.showModal(); };
+$('#b-avisos').onclick = pedirAvisos;
+$('#a-sonido').onchange = (e) => { ajustes.sonido = e.target.checked; guardarAjustes(); };
+$('#a-enter').onchange  = (e) => { ajustes.enter  = e.target.checked; guardarAjustes(); };
+
 const aBase64 = (blob) => new Promise((ok, mal) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = mal; f.readAsDataURL(blob); });
 $('#b-exportar').onclick = async () => {
   tostada('Preparando copia…');
@@ -1046,8 +1240,8 @@ $('#b-exportar').onclick = async () => {
     const reg = await dbLeer('archivos', a.id);
     if (reg) archivos.push({id: a.id, tipo: a.tipo, datos: await aBase64(reg.blob)});
   }
-  const copia = {app:'recordatorios', version:1, exportado: new Date().toISOString(), recs, archivos};
-  bajar(new Blob([JSON.stringify(copia)], {type:'application/json'}), `recordatorios-${deFecha(new Date()).slice(0,10)}.json`);
+  bajar(new Blob([JSON.stringify({app:'recordatorios', version:1, exportado: new Date().toISOString(), recs, archivos})], {type:'application/json'}),
+    `agenda-${deFecha(new Date()).slice(0,10)}.json`);
   tostada('Copia descargada');
 };
 $('#b-importar').onclick = () => $('#i-importar').click();
@@ -1057,130 +1251,71 @@ $('#i-importar').onchange = async (e) => {
   try {
     const c = JSON.parse(await f.text());
     if (c.app !== 'recordatorios' || !Array.isArray(c.recs)) throw new Error('formato');
-    let n = 0;
     for (const a of c.archivos || []){
       const bin = Uint8Array.from(atob(a.datos), ch => ch.charCodeAt(0));
       await dbPoner('archivos', {id: a.id, blob: new Blob([bin], {type: a.tipo})});
     }
+    let n = 0;
     for (const r of c.recs){
       const mio = recs.find(x => x.id === r.id);
       if (!mio || (r.actualizado || 0) > (mio.actualizado || 0)){ await dbPoner('recs', r); n++; }
     }
-    await cargar(); calcularEspacio();
-    tostada(`Copia cargada: ${n} recordatorio(s) nuevos o actualizados`);
-  } catch (err){ console.error(err); tostada('Ese archivo no es una copia de Recordatorios'); }
-};
-$('#b-limpiar').onclick = async () => {
-  const hechos = recs.filter(r => r.hecho);
-  if (!hechos.length){ tostada('No hay nada hecho que limpiar'); return; }
-  if (!confirm(`¿Borrar ${hechos.length} recordatorio(s) hechos y sus archivos?`)) return;
-  for (const r of hechos) await borrarRec(r.id);
-  calcularEspacio(); tostada('Limpio');
+    await cargar(); pintar({bajar:true}); calcularEspacio();
+    tostada(`Copia cargada: ${n} mensaje(s) nuevos o actualizados`);
+  } catch (err){ console.error(err); tostada('Ese archivo no es una copia de la Agenda'); }
 };
 async function calcularEspacio(){
   const total = recs.reduce((s, r) => s + (r.adjuntos||[]).reduce((t, a) => t + (a.peso||0), 0), 0);
   const nAdj = recs.reduce((s, r) => s + (r.adjuntos||[]).length, 0);
-  let txt = `${recs.length} recordatorio(s), ${nAdj} archivo(s), ${fmtPeso(total)}.`;
+  let txt = `${recs.length} mensaje(s), ${nAdj} archivo(s), ${fmtPeso(total)}.`;
   if (navigator.storage?.estimate){
     const e = await navigator.storage.estimate();
-    if (e.quota) txt += ` Disponible en el navegador: ${fmtPeso(e.quota - (e.usage||0))}.`;
+    if (e.quota) txt += ` Libre en el navegador: ${fmtPeso(e.quota - (e.usage||0))}.`;
   }
   $('#a-espacio').textContent = txt;
 }
 
-/* =====================================================================
-   Tostada
-   ===================================================================== */
+/* ---------- tostada ---------- */
 let tTimer;
-function tostada(texto, accionTxt, accionFn, ms = 4500){
-  const t = $('#tostada'); const b = $('#t-accion');
-  $('#t-texto').textContent = texto;
-  b.classList.toggle('oculto', !accionTxt);
-  b.textContent = accionTxt || '';
-  b.onclick = () => { t.classList.remove('ver'); accionFn?.(); };
-  t.classList.add('ver');
-  clearTimeout(tTimer); tTimer = setTimeout(() => t.classList.remove('ver'), ms);
+function tostada(t, accionTxt, accionFn, ms = 4500){
+  const el = $('#tostada'), b = $('#t-accion');
+  $('#t-texto').textContent = t;
+  b.classList.toggle('oculto', !accionTxt); b.textContent = accionTxt || '';
+  b.onclick = () => { el.classList.remove('ver'); accionFn?.(); };
+  el.classList.add('ver');
+  clearTimeout(tTimer); tTimer = setTimeout(() => el.classList.remove('ver'), ms);
 }
 
-/* =====================================================================
-   Eventos generales
-   ===================================================================== */
-$('#lado').addEventListener('click', (e) => {
-  const b = e.target.closest('.filtro[data-f]'); if (!b) return;
-  filtro = b.dataset.f; localStorage.setItem('rec_filtro', filtro);
-  consulta = ''; $('#q').value = '';
-  pintar(); window.scrollTo({top:0});
-});
-$('#contenido').addEventListener('click', (e) => {
-  const li = e.target.closest('.item'); if (!li) return;
-  if (e.target.closest('[data-check]')) { alternarHecho(li.dataset.id); return; }
-  abrirEditor(recs.find(r => r.id === li.dataset.id));
-});
-$('#q').addEventListener('input', (e) => { consulta = e.target.value; pintar(); });
-$('#b-nuevo-esc').onclick = () => abrirEditor();
-$('#b-fab').onclick = () => abrirEditor();
-$('#f-rapido').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const t = $('#rapido').value.trim(); if (!t) return;
-  $('#rapido').value = '';   // ya: si se escribe otro mientras se guarda, no se pierde
-  let vence = null;
-  if (filtro === 'hoy'){ const d = new Date(); d.setMinutes(0,0,0); d.setHours(Math.min(d.getHours()+1, 23)); if (d.getHours() === 23 && new Date().getHours() === 23) d.setMinutes(59); vence = deFecha(d); }
-  await guardarRec({id: uid(), titulo: t, notas:'', vence, repetir:'no', imp: filtro === 'importantes', hecho:false, adjuntos:[], creado: Date.now()});
-  pintar();
-  if (vence && HAY_AVISOS && Notification.permission === 'default') pedirAvisosSuave();
-});
-const ajDlg = $('#ajustes');
-$('#b-ajustes').onclick = $('#b-ajustes-movil').onclick = () => { estadoAvisos(); calcularEspacio(); $('#a-sonido').checked = ajustes.sonido; ajDlg.showModal(); };
-$('#b-avisos').onclick = pedirAvisos;
-$('#a-sonido').onchange = (e) => { ajustes.sonido = e.target.checked; guardarAjustes(); };
+/* ---------- búsqueda ---------- */
+$('#b-buscar').onclick = () => { $('#busqueda').classList.remove('oculto'); $('#q').focus(); };
+$('#b-cerrar-busq').onclick = () => { consulta = ''; $('#q').value = ''; $('#busqueda').classList.add('oculto'); pintar({bajar:true}); };
+$('#q').addEventListener('input', (e) => { consulta = e.target.value; pintar({bajar:true}); });
+
+/* ---------- comunes ---------- */
 document.addEventListener('click', (e) => { if (e.target.closest('[data-cerrar]')) e.target.closest('dialog')?.close(); });
-// Clic en el fondo cierra visor y ajustes (no el editor, para no perder lo escrito)
-for (const d of [visor, ajDlg]) d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+for (const d of [dlgRec, panel, ajDlg]) d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ revisar(); pintar({mantener:true}); } });
 
-// Pegar en cualquier sitio: si hay archivos en el portapapeles, van al editor
-// (o abren uno nuevo). El texto se pega donde siempre.
-document.addEventListener('paste', (e) => {
-  const files = [...(e.clipboardData?.files || [])];
-  if (!files.length) return;
-  e.preventDefault();
-  if (ed.open) añadirArchivos(files);
-  else if (!visor.open && !ajDlg.open) abrirEditor(null, files);
-});
-// Soltar archivos en cualquier parte de la ventana
-window.addEventListener('dragover', (e) => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); });
-window.addEventListener('drop', (e) => {
-  if (!e.dataTransfer?.files?.length) return;
-  e.preventDefault();
-  if (ed.open) añadirArchivos(e.dataTransfer.files);
-  else abrirEditor(null, e.dataTransfer.files);
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
-    e.preventDefault(); abrirEditor();
-  }
-});
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisar(); });
-
-/* ---------- Lo compartido desde otra app (Android: «Compartir → Recordatorios») ---------- */
+/* ---------- lo compartido desde otra app (Android: Compartir → Agenda) ---------- */
 async function recogerCompartido(){
   if (!('caches' in window)) return;
   const c = await caches.open('rec-compartido');
   const claves = await c.keys();
   if (!claves.length) return;
-  const files = []; let texto = null;
+  const files = []; let t = null;
   for (const k of claves){
     const res = await c.match(k);
-    if (k.url.endsWith('/_texto')) texto = await res.json();
+    if (k.url.endsWith('/_texto')) t = await res.json();
     else {
       const blob = await res.blob();
       files.push(new File([blob], decodeURIComponent(res.headers.get('X-Nombre') || 'archivo'), {type: blob.type}));
     }
     await c.delete(k);
   }
-  abrirEditor(null, files);
-  if (texto){
-    if (texto.titulo) $('#e-titulo').value = texto.titulo;
-    $('#e-notas').value = [texto.texto, texto.enlace].filter(Boolean).join('\n');
+  añadirPendientes(files);
+  if (t){
+    texto.value = [t.titulo, t.texto, t.enlace].filter((x, i, arr) => x && arr.indexOf(x) === i).join('\n');
+    crecer(); actualizarBoton();
   }
 }
 
@@ -1189,17 +1324,19 @@ async function recogerCompartido(){
    ===================================================================== */
 (async function arranque(){
   try { db = await abrirDB(); }
-  catch (err){
-    $('#contenido').innerHTML = '<div class="vacio"><div class="grande">⚠️</div>Este navegador no deja guardar datos aquí (¿modo incógnito?).</div>';
+  catch {
+    chat.innerHTML = '<div class="vacio">⚠️ Este navegador no deja guardar datos aquí (¿modo incógnito?).</div>';
     return;
   }
   await cargar();
+  texto.value = localStorage.getItem('rec_borrador') || '';
+  crecer(); actualizarBoton();
+  pintar({bajar:true});
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
     try {
-      swReg = await navigator.serviceWorker.register('sw.js');
-      await navigator.serviceWorker.ready;
-      swReg = await navigator.serviceWorker.getRegistration() || swReg;
+      await navigator.serviceWorker.register('sw.js');
+      swReg = await navigator.serviceWorker.ready;
     } catch (err){ console.warn('SW', err); }
     navigator.serviceWorker.addEventListener('message', (e) => {
       if (e.data?.tipo === 'aviso') accionAviso(e.data.id, e.data.accion);
@@ -1207,15 +1344,15 @@ async function recogerCompartido(){
   }
 
   const p = new URLSearchParams(location.search);
-  if (p.get('r')) setTimeout(() => accionAviso(p.get('r'), p.get('a') || 'ver'), 50);
-  if (p.has('nuevo')) abrirEditor();
+  if (p.get('r')) setTimeout(() => accionAviso(p.get('r'), p.get('a') || 'ver'), 300);
   await recogerCompartido().catch(console.warn);
   if ([...p.keys()].length) history.replaceState(null, '', location.pathname);
+  if (p.has('nuevo') || (!TACTIL && !p.get('r'))) texto.focus();
 
   revisar();
   setInterval(revisar, 15000);
-  // Al cambiar de día, «Hoy» tiene que ser el nuevo hoy
-  setInterval(pintar, 60000);
+  // Para que «Hoy», «Ayer» y lo vencido se pongan al día solos
+  setInterval(() => pintar({mantener:true}), 60000);
 })();
 </script>
 </body>
