@@ -4989,8 +4989,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         <p class="sheet-note" id="codeMsg"></p>
         <p class="sheet-note">Tu llave se guarda solo en este navegador. No se sube a ningún otro lado.</p>`;
       $("mkBin").onclick = async () => {
-        const key = $("keyIn").value.trim();
+        // copied keys often bring spaces, line breaks, quotes or invisible characters: keep only what a key can have
+        const key = $("keyIn").value.replace(/[\s\u200b-\u200d\ufeff"'“”‘’`]/g, "");
         if (key.length < 20) { $("codeMsg").textContent = "Esa llave está incompleta. Cópiala completa desde jsonbin.io."; return; }
+        if (!/^\$2[aby]\$\d\d\$[./A-Za-z0-9]{53}$/.test(key)) { $("codeMsg").textContent = `Esa no parece la X-Master-Key: debe empezar con $2a$10$ y tener 60 caracteres (la tuya tiene ${key.length}). En jsonbin.io → API Keys toca el ícono de copiar junto a "X-Master-Key".`; return; }
         $("mkBin").textContent = "Creando…";
         try { const c = await createBin(key); setJb(c); try { localStorage.removeItem("caja-sync-cache"); } catch (e) {} location.reload(); }
         catch (e) { $("mkBin").textContent = "Conectar"; $("codeMsg").textContent = jbWhy(e); }
