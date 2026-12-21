@@ -1,6 +1,6 @@
 // CAJA: opens without internet, keeps PDF/Excel working offline, and never leaves anyone stuck on an old version.
 // Data sync (JSONBin) always goes straight to the network.
-const CACHE = "caja-v39";
+const CACHE = "caja-v40";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-maskable-192.png", "icon-96.png", "apple-touch-icon.png", "favicon-48.png", "favicon-32.png", "icon.svg"];
 const LIBS = ["lib/jspdf.umd.min.js", "lib/jspdf.plugin.autotable.min.js", "lib/exceljs.min.js", "lib/pdf/pdf.min.js", "lib/pdf/pdf.worker.min.js"];
 self.addEventListener("install", (e) => {
@@ -50,6 +50,12 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   // app shell: network first (always the newest version when online), cache when offline
-  e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); } return r; })
-    .catch(() => caches.match(e.request).then((r) => r || caches.match("index.html"))));
+  // with slow mobile data the saved copy is shown after 2.5 s (the download keeps going and is saved for next time)
+  const net = fetch(e.request).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); } return r; });
+  const saved = () => caches.match(e.request, { ignoreSearch: e.request.mode === "navigate" }).then((r) => r || caches.match("index.html"));
+  e.respondWith(new Promise((res) => {
+    let done = false; const give = (r) => { if (!done && r) { done = true; res(r); } };
+    const t = setTimeout(() => saved().then(give), 2500);
+    net.then((r) => { clearTimeout(t); give(r); }).catch(() => { clearTimeout(t); saved().then((r) => { if (r) give(r); else net.then(give, () => give(Response.error())); }); });
+  }));
 });

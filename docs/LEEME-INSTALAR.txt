@@ -310,3 +310,18 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
   Cada una dice "Imagen 1 de N" y "continúa"; con "Compartir" se mandan todas
   juntas. Si pasan de 15 imágenes, la última avisa que uses el PDF o el Excel.
 - Tus datos no cambian: no se tocó ningún registro ni clave guardada.
+
+25. NOVEDADES DE LA VERSIÓN 40
+------------------------------
+- Nuevos colores: azul zafiro elegante (fondo azul profundo, tarjeta de saldo
+  azul zafiro, botones azules y detalles en champán). También en el PDF, el
+  Excel y la imagen. Funciona en modo oscuro y claro.
+- Vouchers, monto: si CAJA leyó otros montos en el voucher (comisión, total,
+  importe), aparecen debajo de "Monto" como botones: toca el correcto y listo.
+  Cuando hay varios montos, elige el que está impreso más grande.
+- Vouchers, rapidez: el lector se prepara mientras eliges la foto o cuando
+  llega una compartida, se queda listo 4 minutos (antes 1,5) y se descarga
+  también con datos móviles 4G (antes solo con Wi-Fi).
+- Compartir → CAJA con internet lento: CAJA abre en 2,5 segundos como máximo
+  con la copia guardada, en vez de quedarse esperando a la red.
+- Tus datos no cambian: no se tocó ningún registro ni clave guardada.

@@ -1221,6 +1221,65 @@ html.locked .app { visibility: hidden; }
 .tk .dl.sec { background: transparent; color: var(--accent); box-shadow: none; border: 1px solid var(--line-2); }
 .tk .ex-imgs.multi { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
 .tk .ex-imgs.multi .ex-img { width: 78%; flex: none; scroll-snap-align: start; }
+
+/* ===== v40: azul zafiro elegante (fondo azul profundo, tarjeta zafiro, detalles champán) ===== */
+:root, :root[data-theme="dark"] {
+  --bg: #050e22; --wall: #071329; --surface: #0b1a38; --raise: #102347; --raise-2: #172d58; --line: #172b54; --line-2: #223a6e;
+  --ink: #f1f5fd; --muted: #a8b7d9; --faint: #7083ad;
+  --accent: #86a9ff; --accent-2: #2f5fe0; --accent-ink: #ffffff; --accent-soft: rgb(134 169 255 / .14); --gold: #e9d09a;
+  --blue: #8fb0ff; --me: #1b3d97; --me-line: #2650bd; --me-ink: #ffffff; --meta-me: rgb(255 255 255 / .62);
+  --day-bg: rgb(16 35 71 / .92); --opt-bg: rgb(134 169 255 / .07); --tick: #b7ccff; --bubble: var(--raise);
+  --c1: #86a9ff; --c2: #e9d09a; --c3: #4fd39a; --c4: #ff9473; --c5: #b8a3ff; --c6: #7fd6ff;
+  --sapph: linear-gradient(140deg, #3c6ff2, #1f48bd 55%, #14317f);
+}
+:root[data-theme="light"] {
+  --bg: #e9eef8; --wall: #edf1fa; --surface: #ffffff; --raise: #f2f5fc; --raise-2: #e3e9f7; --line: #dbe3f2; --line-2: #c4d0ea;
+  --ink: #0a1838; --muted: #4b5d86; --faint: #8392b4;
+  --accent: #1c43a8; --accent-2: #12307d; --accent-ink: #ffffff; --accent-soft: rgb(28 67 168 / .09); --gold: #b98a2e;
+  --blue: #1c43a8; --me: #dbe5fb; --me-line: #c2d2f4; --me-ink: #0a1838; --meta-me: rgb(10 24 56 / .5);
+  --day-bg: rgb(255 255 255 / .94); --opt-bg: #f0f4fc; --tick: #1c43a8; --bubble: #ffffff;
+  --c1: #1c43a8; --c2: #b98a2e; --c3: #0f9d58; --c4: #e8643c; --c5: #7a5cf0; --c6: #0aa2c0;
+  --sapph: linear-gradient(140deg, #3463e6, #1c43a8 55%, #12307d);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #e9eef8; --wall: #edf1fa; --surface: #ffffff; --raise: #f2f5fc; --raise-2: #e3e9f7; --line: #dbe3f2; --line-2: #c4d0ea;
+    --ink: #0a1838; --muted: #4b5d86; --faint: #8392b4;
+    --accent: #1c43a8; --accent-2: #12307d; --accent-ink: #ffffff; --accent-soft: rgb(28 67 168 / .09); --gold: #b98a2e;
+    --blue: #1c43a8; --me: #dbe5fb; --me-line: #c2d2f4; --me-ink: #0a1838; --meta-me: rgb(10 24 56 / .5);
+    --day-bg: rgb(255 255 255 / .94); --opt-bg: #f0f4fc; --tick: #1c43a8; --bubble: #ffffff;
+    --c1: #1c43a8; --c2: #b98a2e; --c3: #0f9d58; --c4: #e8643c; --c5: #7a5cf0; --c6: #0aa2c0;
+    --sapph: linear-gradient(140deg, #3463e6, #1c43a8 55%, #12307d);
+    color-scheme: light;
+  }
+}
+#form .send, .tb-plus, .opt.primary, .acc-edit button, .dl, .h-fijo.due .go, .reg-b.hero .ic, .dd-b.ok, .lk-help button, .send { background: var(--sapph) !important; color: #fff; border-color: transparent; box-shadow: 0 6px 18px -8px rgb(31 72 189 / .7); }
+.msg.me { background: linear-gradient(160deg, color-mix(in srgb, var(--me) 80%, #3c6ff2 20%), var(--me)); }
+.summary .sum-main {
+  background:
+    radial-gradient(110% 130% at 100% 0%, rgb(140 175 255 / .30) 0%, transparent 55%),
+    radial-gradient(90% 110% at 0% 100%, rgb(10 28 80 / .55) 0%, transparent 65%),
+    linear-gradient(150deg, #2a5ad6 0%, #1a3d9c 46%, #0d2462 100%);
+  border: 1px solid rgb(255 255 255 / .12);
+  box-shadow: 0 18px 38px -18px rgb(13 36 98 / .9), 0 1px 0 rgb(255 255 255 / .16) inset;
+}
+.summary .sum-main::after { border-color: rgb(233 208 154 / .14); }
+.summary .sum-main .daily .d { background: rgb(255 255 255 / .09); border-color: rgb(255 255 255 / .12); }
+.toast, :root[data-theme="light"] .toast { background: #0b1a38; border-color: rgb(134 169 255 / .3); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .toast { background: #0b1a38; } }
+.toast button { color: #b7ccff; }
+.theme-opt i.t-auto { background: linear-gradient(135deg, #f2f5fc 50%, #0b1a38 50%); }
+.theme-opt i.t-dark { background: #0b1a38; }
+.book-t b { background: linear-gradient(90deg, var(--ink), color-mix(in srgb, var(--accent) 75%, var(--ink))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cards .acard[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 75%, transparent); background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), var(--surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent) inset, 0 8px 20px -12px color-mix(in srgb, var(--accent) 75%, transparent); }
+/* voucher: the other amounts found, one tap to use one */
+.v-alts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -2px 0 2px; font-size: 12.5px; color: var(--muted); }
+.v-alts[hidden] { display: none; }
+.v-alts > span { flex-basis: 100%; }
+.v-alt { border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line-2)); background: var(--accent-soft); color: var(--ink); border-radius: 999px; padding: 5px 12px; font-weight: 650; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.v-alt:active { transform: scale(.96); }
 </style>
 
 
@@ -1331,7 +1390,7 @@ html.locked .app { visibility: hidden; }
     const r = document.documentElement;
     if (tema === "claro") r.dataset.theme = "light"; else if (tema === "oscuro") r.dataset.theme = "dark"; else delete r.dataset.theme;
     const light = tema === "claro" || (tema === "auto" && matchMedia("(prefers-color-scheme: light)").matches);
-    const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = light ? "#ffffff" : "#060c1d";
+    const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = light ? "#ffffff" : "#0b1a38";
   }
   applyTema();
   try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", applyTema); } catch (e) {}
@@ -2295,7 +2354,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     wb.creator = "CAJA"; wb.created = now;
     const SYMX = R.cur === "USD" ? "US$" : "S/";
     const MONEY = `"${SYMX} "#,##0.00;-"${SYMX} "#,##0.00`;
-    const INK = "FF0F172A", MUTED = "FF64708A", NAVY = "FF0B173D", GOLD = "FFF5C242", BAND = "FFF4F6FB", GREEN = "FF128C58", RED = "FFC83040";
+    const INK = "FF0F172A", MUTED = "FF64708A", NAVY = "FF1A3D9C", GOLD = "FFE9D09A", BAND = "FFF4F6FB", GREEN = "FF128C58", RED = "FFC83040";
     const fill = (c) => ({ type: "pattern", pattern: "solid", fgColor: { argb: c } });
     const logo = await logoData();
     const ws = wb.addWorksheet(clean31(R.cuenta), { views: [{ showGridLines: false }] });
@@ -2358,7 +2417,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const clean = (s) => String(s ?? "").replace(/[−–—]/g, "-").replace(/→/g, ">").replace(/[“”]/g, '"').replace(/[^\x20-\xFF\n]/g, "").replace(/\s+\n/g, "\n").trim();
     const money = (v) => clean(fmt(v, R.cur));
     const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 40;
-    const NAVY = [11, 23, 61], NAVY2 = [6, 12, 29], GOLD = [245, 194, 66], INK = [15, 23, 42], MUTED = [100, 110, 130], LINE = [226, 231, 240], PAPER = [246, 248, 252], RED = [200, 48, 64], GREEN = [18, 140, 88];
+    const NAVY = [26, 61, 156], NAVY2 = [13, 36, 98], GOLD = [233, 208, 154], INK = [15, 23, 42], MUTED = [100, 110, 130], LINE = [226, 231, 240], PAPER = [246, 248, 252], RED = [200, 48, 64], GREEN = [18, 140, 88];
     const logoImg = await logoData(), now = new Date();
     // header strip
     doc.setFillColor(...NAVY2); doc.rect(0, 0, W, 66, "F"); doc.setFillColor(...GOLD); doc.rect(0, 66, W, 2.5, "F");
@@ -2426,7 +2485,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const logoSrc = await logoData();
     const logo = logoSrc ? await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = logoSrc; }) : null;
     const F = 'Inter, "Segoe UI", Roboto, system-ui, sans-serif', W = 1080, P = 48;
-    const NAVY = "#0b173d", NAVY2 = "#060c1d", GOLD = "#f5c242", INK = "#0f172a", MUTED = "#64708a", LINE = "#e2e7f0", BAND = "#f4f6fb", GREEN = "#128c58", RED = "#c83040";
+    const NAVY = "#1a3d9c", NAVY2 = "#0d2462", GOLD = "#e9d09a", INK = "#0f172a", MUTED = "#64708a", LINE = "#e2e7f0", BAND = "#f4f6fb", GREEN = "#128c58", RED = "#c83040";
     const ins = R.rows.filter((r) => r.tipo === "Ingreso"), outs = R.rows.filter((r) => r.tipo === "Gasto"), trs = R.rows.filter((r) => /^Transferencia/.test(r.tipo));
     const secs = [["Ingresos", ins, (r) => "+" + fmt(r.entra, R.cur), GREEN, "+" + fmt(R.inn, R.cur)], ["Gastos", outs, (r) => "−" + fmt(r.sale, R.cur), RED, "−" + fmt(R.out, R.cur)],
       ["Transferencias", trs, (r) => (r.entra ? "+" + fmt(r.entra, R.cur) : "−" + fmt(r.sale, R.cur)), INK, ((R.trIn - R.trOut) >= 0 ? "+" : "−") + fmt(Math.abs(R.trIn - R.trOut), R.cur)]].filter((s) => s[1].length);
@@ -2462,7 +2521,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const perTxt = R.per.from === 0 ? "Todo el historial" : R.per.label;
       let y;
       if (pi === 0) {
-        const hg = g.createLinearGradient(0, 0, W, HEAD); hg.addColorStop(0, "#142763"); hg.addColorStop(1, NAVY2);
+        const hg = g.createLinearGradient(0, 0, W, HEAD); hg.addColorStop(0, "#2a5ad6"); hg.addColorStop(1, NAVY2);
         g.fillStyle = hg; g.fillRect(0, 0, W, HEAD); g.fillStyle = GOLD; g.fillRect(0, HEAD, W, 5);
         let lx = P;
         if (logo) { g.save(); rr(P, 44, 88, 88, 20); g.clip(); g.drawImage(logo, P, 44, 88, 88); g.restore(); lx = P + 108; }
@@ -2703,6 +2762,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       if (/yape|plin|exitos|pagaste|enviaste|recibiste|listo|monto/.test(near) && !/segur|codigo|c[oó]d|operaci|celular/.test(near)) { const v = amt(l); if (v != null) cands.push({ v, cur: null, score: 0, i }); }
     });
     if (cands.length) { cands.sort((a, b) => b.score - a.score || a.i - b.i); out.monto = cands[0].v; out.cur = cands[0].cur; out.mscore = cands[0].score; out.conf++; }
+    // every other amount printed on it (with cents or a currency mark), offered as one-tap fixes
+    out.alts = []; out.candv = cands.map((c) => c.v);
+    lines.forEach((l) => {
+      const ll = l.toLowerCase();
+      if (/operaci|codigo|c[oó]d\.|celular|dni|ruc|cci|cuenta|tarjeta|%|\d{1,2}:\d{2}|\d{1,2}\/\d{1,2}\//.test(ll)) return;
+      for (const m of l.matchAll(/(?:^|[^\d.,])((?:s\/\.?|us\$|\$)\s?)?(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d{1,6}[.,]\d{2})(?![\d])/gi)) { if (!m[1] && !/[.,]\d{2}$/.test(m[2])) continue; const v = amt(m[2]); if (v != null && v > 0) out.alts.push(v); }
+    });
     if (!out.cur && /us\$|usd|dolares/.test(low)) out.cur = "USD";
     // Yape and Plin only move soles: a small "S/" printed above the amount is often read as "$"
     if ((out.banco === "Yape" || out.banco === "Plin") && !/us\$|usd|dolares/.test(low)) out.cur = out.monto != null ? "PEN" : out.cur;
@@ -3016,7 +3082,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     ocrW.catch(() => { ocrW = null; });
     return ocrW;
   }
-  const ocrRelease = () => { clearTimeout(ocrIdle); ocrIdle = setTimeout(async () => { const w = ocrW; ocrW = null; try { (await w).terminate(); } catch (e) {} }, 90000); };
+  const ocrRelease = () => { clearTimeout(ocrIdle); ocrIdle = setTimeout(async () => { const w = ocrW; ocrW = null; try { (await w).terminate(); } catch (e) {} }, 240000); };
+  // start the reader while the person is still choosing the photo: on a phone that saves several seconds
+  const ocrWarm = () => { try { ocrWorker().then(ocrRelease, () => {}); } catch (e) {} };
   // gray, enlarged when small (720 px screenshots), and inverted when the receipt is light text on a dark/purple
   // background, so Tesseract always sees dark text on white
   function ocrCanvas(src, invert) {
@@ -3072,7 +3140,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     hs.sort((a, b) => a - b); const med = hs[Math.floor(hs.length / 2)] || 1;
     nums.sort((a, b) => b.h - a.h);
     const top = nums[0];
-    return top.h >= med * 1.45 || top.mark ? top : null;
+    top.others = nums.slice(1, 5).filter((n) => n.clean).map((n) => n.v);
+    return top.h >= med * 1.45 || top.mark ? top : { v: null, others: nums.slice(0, 4).filter((n) => n.clean).map((n) => n.v) };
   }
   // read the big number again from its pixels: glyphs much shorter than the digits at the start are a small
   // "S/" (dropped), at the end small cents ("135⁵⁰"); only the digits are read, with a digits-only reader
@@ -3116,29 +3185,34 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const n = parseFloat(v + (cents ? "." + cents : "")); return n > 0 && n < 1e6 ? { v: Math.round(n * 100) / 100, dropped: a > 0 } : null;
   }
   const VKEYS = ["monto", "cur", "fecha", "hora", "op", "quien", "banco", "tipo"];
-  const merge = (p, p2) => { for (const k of VKEYS) if ((p[k] == null || p[k] === "") && p2[k] != null && p2[k] !== "") p[k] = p2[k]; if (p2.banco && (p2.banco === "Yape" || p2.banco === "Plin") && p.cur === "USD" && !/us\$|usd|d[oó]lares/i.test(p.text || "")) p.cur = "PEN"; return p; };
+  const merge = (p, p2) => { if (p2.alts) p.alts = [...(p.alts || []), ...p2.alts]; for (const k of VKEYS) if ((p[k] == null || p[k] === "") && p2[k] != null && p2[k] !== "") p[k] = p2[k]; if (p2.banco && (p2.banco === "Yape" || p2.banco === "Plin") && p.cur === "USD" && !/us\$|usd|d[oó]lares/i.test(p.text || "")) p.cur = "PEN"; return p; };
   async function readVoucher(canvas, onProg) {
     ocrProg = onProg;
     try {
-      const w = await ocrWorker();
+      const T0 = performance.now(), w = await ocrWorker(), T1 = performance.now(); let passes = 1;
       const c1 = ocrCanvas(canvas);
       let r = await withTimeout(w.recognize(c1), 90000, "la lectura tardó demasiado"), text = r.data.text || "", p = parseVoucher(text);
       p.text = text;
-      const big = bigAmount(r.data);
+      const bigAll = bigAmount(r.data), big = bigAll && bigAll.v != null ? bigAll : null;
       if (big && big.bbox) { try { const rb = await refineBig(w, c1, big.bbox); if (rb && (rb.dropped || !big.clean || rb.v === big.v)) { big.v = rb.v; if (rb.dropped) big.mark = true; } } catch (e) {} }
       // no amount in the text, or only a weak guess: take the biggest number on the receipt
+      // the amount printed biggest wins when the text also shows it as an amount ("S/ 102.50" over "Importe S/ 100.00")
+      if (big && p.monto != null && big.v !== p.monto && (p.candv || []).includes(big.v)) { p.monto = big.v; p.big = true; }
       if (big && (p.monto == null || ((p.mscore || 0) <= 1 && big.v !== p.monto))) { p.monto = big.v; if (!p.cur || p.cur === "USD" && big.cur === "PEN") p.cur = big.cur; p.big = true; }
       if ((p.banco === "Yape" || p.banco === "Plin") && p.monto != null && !/us\$|usd|d[oó]lares/i.test(text)) p.cur = "PEN";
       if (p.monto == null || !p.op || !p.fecha) {       // scattered text: big amounts and side-by-side labels are sometimes skipped
-        await w.setParameters({ tessedit_pageseg_mode: "11" });
+        await w.setParameters({ tessedit_pageseg_mode: "11" }); passes++;
         try { const r2 = await w.recognize(c1); text += "\n" + (r2.data.text || ""); merge(p, parseVoucher(r2.data.text || "")); }
         finally { await w.setParameters({ tessedit_pageseg_mode: "3" }); }
       }
       if (p.monto == null || !p.op) {                   // white card on purple: the other polarity reads the other half
-        const r3 = await w.recognize(ocrCanvas(canvas, true)); text += "\n" + (r3.data.text || ""); merge(p, parseVoucher(r3.data.text || ""));
+        passes++; const r3 = await w.recognize(ocrCanvas(canvas, true)); text += "\n" + (r3.data.text || ""); merge(p, parseVoucher(r3.data.text || ""));
       }
       if (p.monto == null && text.trim()) { const all = parseVoucher(text); merge(p, all); }
-      p.text = text; window.__lastOcr = text; return p;
+      // the amounts that were not chosen, for the one-tap chips under "Monto"
+      const al = [...(p.alts || []), ...(bigAll ? bigAll.others || [] : []), ...parseVoucher(text).alts || []];
+      p.alts = [...new Set(al.filter((v) => v > 0 && v < 1e6).map((v) => Math.round(v * 100) / 100))].filter((v) => v !== p.monto).slice(0, 4);
+      p.text = text; window.__lastOcr = text; window.__ocrStat = { init: Math.round(T1 - T0), read: Math.round(performance.now() - T1), passes }; return p;
     } finally { ocrProg = null; ocrRelease(); }
   }
   // quick look used by "Enviar al chat": is this photo a payment receipt?
@@ -3154,6 +3228,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const vInput = () => $("vFile");
   function pickVouchers(attachId) {
     vAttach = attachId || null;
+    if (!attachId) ocrWarm();
     const i = vInput(); i.multiple = !attachId; i.value = ""; i.click();
   }
   // what people actually upload: photos, screenshots, files with no type (some file managers), and bank PDFs
@@ -3306,6 +3381,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       <div class="ed-seg v-tipo" id="vTipo" role="group" aria-label="Tipo"><button type="button" data-v="out" aria-pressed="true"><b>−</b> Gasto <small>resta</small></button><button type="button" data-v="in" aria-pressed="false"><b>+</b> Ingreso <small>suma</small></button></div>
       <div class="v-row2"><label>Monto<input class="ed-in v-amt" id="vMonto" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0.00"></label>
         <label>Moneda<select class="ed-in" id="vCur"><option value="PEN">S/ soles</option><option value="USD">US$ dólares</option></select></label></div>
+      <div class="v-alts" id="vAlts" hidden></div>
       <label><span id="vQuienL">¿A quién le pagaste?</span><input class="ed-in v-quien" id="vQuien" maxlength="50" list="vQuienList" autocomplete="off" placeholder="Persona, empresa o comercio"><datalist id="vQuienList">${knownQuien().slice(0, 60).map((x) => `<option value="${esc(x.n)}">`).join("")}</datalist></label>
       <label${cuentas.length < 2 ? ` class="v-one"` : ""}>Cuenta<select class="ed-in" id="vCuenta">${cuentas.map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)} (${c.moneda === "USD" ? "US$" : "S/"})</option>`).join("")}</select></label>
       <div class="v-bal" id="vBal"></div>
@@ -3391,6 +3467,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (p.monto != null && !$("vMonto").value) { $("vMonto").value = p.monto.toFixed(2); mark("vMonto", 1); } else if (p.monto == null) { $("vMonto").classList.add("need"); setTimeout(() => { try { $("vMonto").focus(); } catch (e) {} }, 350); }
         if (!p.quien) $("vQuien").classList.add("need");
         if (p.cur) $("vCur").value = p.cur;
+        if (p.alts && p.alts.length) {
+          $("vAlts").innerHTML = `<span>${p.monto == null ? "¿Es alguno de estos?" : "¿No es ese monto? Toca el correcto:"}</span>` + p.alts.map((v) => `<button type="button" class="v-alt" data-alt="${v}">${esc(fmt(v, $("vCur").value))}</button>`).join("");
+          $("vAlts").hidden = false;
+          $("vAlts").onclick = (e) => { const b = e.target.closest("[data-alt]"); if (!b) return; const old = $("vMonto").value; $("vMonto").value = (+b.dataset.alt).toFixed(2); $("vMonto").classList.remove("need"); mark("vMonto", 1); if (old && +old > 0 && old !== b.dataset.alt) { b.dataset.alt = old; b.textContent = fmt(+old, $("vCur").value); } else b.remove(); buzz(8); upd(); };
+        }
         const g = guessAccount(p); if (g && !$("vCuenta").dataset.touched) $("vCuenta").value = g;
         if (!descTouched) $("vDesc").value = defaultDesc(p, tipo());
         if (p.fecha) { $("vFecha").value = toLocalInput(Math.min(p.fecha, Date.now())); mark("vFecha", 1); }
@@ -3998,7 +4079,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const G = [["Registrar", ["gasto", "ingreso", cuentas.length > 1 && "transferir", "voucher", "varias", "fijos"]], ["Consultar", ["estadisticas", "resumenwa", "reportes"]],
         ["Organizar", ["cuentas", "presupuesto", "minimo", "deudas", metas.length && "metas", Object.keys(limites || {}).length && "topes", libros.length > 1 && "recuentos"]], ["Ajustes", ["apariencia", "pin", usd && "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
       body.innerHTML = G.map(([g, ks]) => `<div class="m-group"><h4>${g}</h4>${ks.filter(Boolean).filter((k) => k !== "instalar" || !standalone()).map((k) =>
-        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 39${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
+        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 40${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
       body.innerHTML = libros.map((l) => {
@@ -5121,13 +5202,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const q = location.search, nosw = /[?&]share=nosw/.test(q);
     if (/[?&]share=/.test(q)) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
     // the photo went to the web page while CAJA was still installing/updating on this phone
+    if (/[?&]share=1/.test(q)) ocrWarm();
     if (nosw) say("No me llegó lo que compartiste porque CAJA se estaba actualizando en este celular. <b>Vuelve a compartirlo ahora</b>: ya quedó lista.");
     takeShared().then(() => { if (/[?&]share=1/.test(q) && !vBusy && !vQueue.length) setTimeout(takeShared, 900); });   // a slow phone: look once more
   })();
   // the voucher reader (~10 MB) is downloaded ahead of time, on Wi-Fi, so the first voucher reads fast and offline
   setTimeout(() => {
     try {
-      const c = navigator.connection; if (navigator.onLine === false || (c && (c.saveData || /cellular|2g|3g/.test(c.type || c.effectiveType || "")))) return;
+      const c = navigator.connection; if (navigator.onLine === false || (c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || "")))) return;
       if (localStorage.getItem("caja-ocr-warm") === "35") return;
       const run = () => Promise.all(["lib/ocr/tesseract.min.js", "lib/ocr/worker.min.js", "lib/ocr/tesseract-core-simd-lstm.wasm.js", "lib/ocr/spa.traineddata.gz"].map((u) => fetch(u).then((r) => { if (!r.ok) throw 0; return r.blob(); })))
         .then(() => { try { localStorage.setItem("caja-ocr-warm", "35"); } catch (e) {} }).catch(() => {});
