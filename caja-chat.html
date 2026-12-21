@@ -426,6 +426,11 @@ select.ed-in { appearance: none; background-image: linear-gradient(45deg, transp
 .ex-acc:first-of-type { border-top: 0; margin-top: 4px; padding-top: 0; }
 .ex-acc .dl { margin-top: 8px; width: 100%; justify-content: center; font-size: 13px; }
 
+.min-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.min-row span { display: flex; flex-direction: column; min-width: 0; }
+.min-row small { color: var(--muted); font-size: 12px; }
+.min-row .ed-in { width: 130px; flex: none; text-align: right; }
+.v-bal small.warn { display: block; color: var(--red); font-weight: 600; margin-top: 2px; }
 /* stats + fijos + search */
 .stats { display: grid; gap: 14px; }
 .st-row { display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: center; }
@@ -2027,6 +2032,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
             pendingRepeat = { nombre: r.desc, monto, cur: ac, dia, cuenta: id, tipo: r.tipo, cat: r.cat || catOf(r.desc, r.tipo) };
             say(`Dijiste que se repite cada mes. ¿Lo guardo como <b>pago fijo</b> el día ${dia}? CAJA te lo recordará cada mes y nunca lo registra dos veces.<div class="opts row"><button class="opt primary" type="button" data-rep="si">Sí, guardar pago fijo</button><button class="opt" type="button" data-rep="no">No, solo esta vez</button></div>`);
           }
+          else if (!r.repeat) suggestFijo({ ts: ts0, tipo: r.tipo, monto, desc: r.desc, cuenta: id, cat: r.cat || catOf(r.desc, r.tipo) });
           if (r.when) say(`Registrado con fecha de <b>${esc(new Date(ts0).toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" }))}</b>. Lo verás en ese día del historial.`);
           else { const nb = balances()[id]; if (nb < 0) say(`Ojo: <b>${esc(accName(id))}</b> quedó en negativo (${esc(fmt(nb, ac))}). Si fue un error, escribe <b>elimínalo</b>.`); }
           break;
@@ -2467,6 +2473,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     estadisticas: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5a8 8 0 0 1 5.5 5.5H15z"/>',
     fijos: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>',
     buscar: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    minimo: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
     varias: '<path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke-width="2.6"/>',
     resumenwa: '<path d="M4 20.5 5.3 16A8.5 8.5 0 1 1 8 18.7z"/><path d="M9 10h6M9 13.5h4"/>',
     aprende: '<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3V11M21.5 9v5"/>',
@@ -2503,7 +2510,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     gasto: "Registrar gasto", ingreso: "Registrar ingreso", voucher: "Leer voucher", transferir: "Transferir", cuentas: "Cuentas",
     resumen: "Resumen", estadisticas: "Estadísticas", fijos: "Pagos fijos", buscar: "Buscar", respaldo: "Respaldo", mas: "Más", reportes: "PDF y Excel", metas: "Metas de ahorro", topes: "Topes por categoría", recuentos: "Recuentos", fotos: "Enviar fotos", instalar: "Instalar app", apariencia: "Apariencia",
     tc: "Tipo de cambio", sincronizar: "Sincronizar equipos", nuevacuenta: "Nueva cuenta", gcuentas: "Cuentas", nuevameta: "Nueva meta", nuevorecuento: "Nuevo recuento", deshacer: "Deshacer el último", ayuda: "Ayuda", presupuesto: "Presupuesto del mes", deudas: "Me deben / Debo", pin: "Bloqueo con PIN",
-    varias: "Varias a la vez", resumenwa: "Resumen por WhatsApp",
+    varias: "Varias a la vez", resumenwa: "Resumen por WhatsApp", minimo: "Aviso de saldo bajo",
   };
 
   // ---------- vouchers: read the text Tesseract found on a payment receipt ----------
@@ -2523,7 +2530,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
 
     // sent or received
     if (/te yapearon|te plinearon|recibiste|has recibido|te (enviaron|transfirieron|pagaron)|abono recibido|dinero recibido|deposito recibido|recibido de/.test(low)) out.tipo = "in";
-    else if (/yapeaste|plineaste|pagaste|enviaste|transferiste|pago (exitoso|realizado)|constancia de (pago|transferencia)|operacion exitosa|transferencia (exitosa|realizada)|enviado a|pagado a|compra/.test(low)) out.tipo = "out";
+    else if (/yapeaste|plineaste|pagaste|enviaste|transferiste|pago (exitoso|realizado)|constancia de (pago|transferencia)|operacion exitosa|transferencia (exitosa|realizada)|enviado a|pagado a|compra|pago de (servicio|recibo|tarjeta|luz|agua)|total pagado|envio de dinero/.test(low)) out.tipo = "out";
 
     // amount: prefer one with a currency mark; on "monto/importe/total" lines first; ignore commissions
     const amt = (s) => {
@@ -2640,9 +2647,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const ai = cands[0].i;
       for (const k of [ai + 1, ai + 2, ai - 1, ai + 3]) {
         const v = clean(lines[k] || "");
-        if (k >= 0 && /^(?:a |de )?[a-záéíóúñü][a-záéíóúñü.' ]{2,48}$/i.test(v) && v.split(" ").length >= 2 && isName(v) && !/yapea|plinea|^te |exitos|pago|pagad|envi|transfer|recib|abon|deposit| (a|de|por)$|dic\.?$|\d/i.test(v)) { add(v, out.banco === "Yape" || out.banco === "Plin" ? 6 : 3, null); break; }
+        if (k >= 0 && /^(?:a |de )?[a-záéíóúñü][a-záéíóúñü.'&+\- ]{2,48}$/i.test(v) && v.split(" ").length >= 2 && isName(v) && !/yapea|plinea|^te |exitos|pago|pagad|envi|transfer|recib|abon|deposit| (a|de|por)$|dic\.?$|\d/i.test(v)) { add(v, out.banco === "Yape" || out.banco === "Plin" ? 6 : 3, null); break; }
       }
     }
+    // "Pago de servicios" → the company is the next line ("Luz del Sur", "Sedapal", "Movistar")
+    { const si = lines.findIndex((l) => /^pago de (servicios?|recibos?)\b/.test(deacc(l))); if (si >= 0) for (let k = si + 1; k < Math.min(lines.length, si + 3); k++) { const v = clean(lines[k]); if (isName(v) && !/\d/.test(v)) { add(v, 6, "out"); break; } } }
     lines.forEach((l) => { if (/\b(s\.?a\.?c|s\.?r\.?l|e\.?i\.?r\.?l|s\.?a\.?a)\.?$/i.test(l.trim()) && l.trim().split(/\s+/).length >= 2) add(l, 3, null); });
     if (!cands.length) {
       const ti = lines.findIndex((l) => /yapeaste|te yapearon|plineaste|enviaste|pago exitoso|listo|transferencia exitosa|pagaste/i.test(deacc(l)));
@@ -3197,7 +3206,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       else {
         const v = cur === ac ? m : convert(m, cur, ac);
         if (v == null) line = `Saldo actual <b>${esc(fmt(now, ac))}</b> · <span class="warn">para pasar ${cur === "USD" ? "dólares a soles" : "soles a dólares"} pon el tipo de cambio (escribe “tc 3.75”).</span>`;
-        else { const after = now + (tipo() === "in" ? v : -v); line = `Saldo actual <b>${esc(fmt(now, ac))}</b> <span class="v-arrow">→</span> ${tipo() === "in" ? "Quedará" : "Te queda"} <b class="${after < 0 ? "neg" : ""}">${esc(fmt(after, ac))}</b>${cur !== ac ? `<small>${esc(fmt(m, cur))} = ${esc(fmt(v, ac))} · TC ${esc(rate().toFixed(3))}</small>` : ""}`; }
+        else { const after = now + (tipo() === "in" ? v : -v); line = `Saldo actual <b>${esc(fmt(now, ac))}</b> <span class="v-arrow">→</span> ${tipo() === "in" ? "Quedará" : "Te queda"} <b class="${after < 0 || (tipo() === "out" && minOf(id) > 0 && after < minOf(id)) ? "neg" : ""}">${esc(fmt(after, ac))}</b>${tipo() === "out" && minOf(id) > 0 && after < minOf(id) ? `<small class="warn">Queda bajo tu mínimo de ${esc(fmt(minOf(id), ac))}</small>` : ""}${cur !== ac ? `<small>${esc(fmt(m, cur))} = ${esc(fmt(v, ac))} · TC ${esc(rate().toFixed(3))}</small>` : ""}`; }
       }
       $("vBal").innerHTML = (a && m > 0 ? `<span class="v-eff ${tipo()}">${tipo() === "in" ? "Suma a" : "Resta de"} ${esc(accName(id))}</span>` : "") + line;
       try { const fd = $("vFecha").value ? new Date($("vFecha").value) : null; $("vMoreS").textContent = [$("vCat").value, fd && fd.getTime() > 0 ? fd.toLocaleDateString("es-PE", { day: "numeric", month: "short" }) : "", $("vOp").value.trim() ? "Op. " + $("vOp").value.trim() : ""].filter(Boolean).join(" · "); } catch (e) {}
@@ -3302,9 +3311,24 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       setTimeout(() => { const nm = movs.find((x) => x.foto === key); const el = nm && document.querySelector(`.rc[data-rc="${CSS.escape(nm.id)}"]`); if (el) { const row = el.closest(".row"); const me = row && row.previousElementSibling; (me || el).scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("flash"); } }, 700);
       if (vid) toast(`${t === "in" ? "Ingreso" : "Gasto"} registrado: ${fmt(amount, ac)}` + (t === "out" ? budgetNote(bpv) : ""), async () => { if (debtsBefore) await store.save({ deudas: debtsBefore }); await store.remove(vid); await dropFoto(key).catch(() => {}); });
       say(`${t === "in" ? "Ingreso" : "Gasto"} registrado con su voucher: <b>${esc(desc)}</b> ${esc(fmt(t === "in" ? amount : -amount, ac))}. ${esc(accName(cuenta))} queda en <b>${esc(fmt(after, ac))}</b>.${esc(debtNote)}`);
+      if (!dl.length) suggestFijo({ ...mov, monto: amount });
     };
   }
 
+  // the same payment as last month (same account, name and amount) → offer to keep it as a pago fijo, once per name
+  function suggestFijo(mv) {
+    if (!mv || mv.tipo === "tr" || !mv.desc || pendingRepeat) return;
+    const k = catKey(mv.desc); if (!k || k.length < 3) return;
+    if (fijos.some((f) => f.cuenta === mv.cuenta && (norm(f.nombre) === norm(mv.desc) || catKey(f.nombre) === k))) return;
+    let asked = {}; try { asked = JSON.parse(localStorage.getItem("caja-fijo-asked") || "{}") || {}; } catch (e) {}
+    if (asked[k]) return;
+    const d = new Date(mv.ts), a = new Date(d.getFullYear(), d.getMonth() - 1, 1).getTime(), z = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+    if (!movs.some((x) => x.cuenta === mv.cuenta && x.tipo === mv.tipo && x.ts >= a && x.ts < z && Math.abs(x.monto - mv.monto) < 0.005 && catKey(x.desc) === k)) return;
+    asked[k] = 1; try { localStorage.setItem("caja-fijo-asked", JSON.stringify(asked)); } catch (e) {}
+    const dia = d.getDate(), cur = accCur(mv.cuenta);
+    pendingRepeat = { nombre: mv.desc, monto: mv.monto, cur, dia, cuenta: mv.cuenta, tipo: mv.tipo, cat: mv.cat || catOf(mv.desc, mv.tipo) };
+    say(`El mes pasado también registraste <b>${esc(mv.desc)}</b> por ${esc(fmt(mv.monto, cur))}. ¿Lo guardo como <b>pago fijo</b> el día ${dia}? Te lo recuerdo cada mes y nunca se registra dos veces.<div class="opts row"><button class="opt primary" type="button" data-rep="si">Sí, guardar pago fijo</button><button class="opt" type="button" data-rep="no">No, gracias</button></div>`);
+  }
   // attach a photo to a movement that already exists (same id, nothing else changes)
   async function attachVoucher(id, file) {
     const m = movs.find((x) => x.id === id); if (!m) return say("Ese movimiento ya no existe.");
@@ -3792,7 +3816,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       case "sincronizar": return syncSheet();
       case "cuentas": return accountsSheet();
       case "resumen": return say2("Resumen", { cmd: "resumen" });
-      case "estadisticas": return statsSheet();
+      case "estadisticas": {
+        if (sel === "all" && cuentas.length) { const ms0 = monthStart(), cnt = (id) => movs.filter((m) => m.cuenta === id && m.ts >= ms0).length; const best = cuentas.slice().sort((a, b) => cnt(b.id) - cnt(a.id))[0]; setSel(best.id); }
+        return statsSheet();
+      }
       case "fijos": return fijosSheet();
       case "presupuesto": return budgetSheet();
       case "deudas": return deudasSheet();
@@ -3801,6 +3828,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       case "respaldo": return backupSheet();
       case "mas": return openSheet("acciones");
       case "varias": return bulkSheet("");
+      case "minimo": return minSheet();
       case "resumenwa": return shareResumen();
       case "nuevofijo": return startFlow("fijo");
       case "metas": return say2("Metas", { cmd: "metas" });
@@ -3831,15 +3859,15 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const body = $("sheetBody");
     if (kind === "acciones") {
       $("sheetTitle").textContent = "Menú";
-      const DESC = { varias: "Pega una lista o mensajes de WhatsApp", resumenwa: "El mes y lo de hoy, listo para mandar", gasto: "Lo que pagaste", ingreso: "Lo que te entró", transferir: "Entre tus cuentas", voucher: "Foto de Yape, Plin o banco → movimiento", fotos: "Fotos o álbum al chat, con comentario", fijos: "Alquiler, servicios, sueldo…", deshacer: "Quita el último registro",
+      const DESC = { minimo: "Te aviso si una cuenta baja de un monto", varias: "Pega una lista o mensajes de WhatsApp", resumenwa: "El mes y lo de hoy, listo para mandar", gasto: "Lo que pagaste", ingreso: "Lo que te entró", transferir: "Entre tus cuentas", voucher: "Foto de Yape, Plin o banco → movimiento", fotos: "Fotos o álbum al chat, con comentario", fijos: "Alquiler, servicios, sueldo…", deshacer: "Quita el último registro",
         estadisticas: "Mes, categorías y tendencia", buscar: "Por texto, monto u operación", reportes: "Estado de cuenta para descargar", cuentas: "Crear, renombrar o eliminar", metas: "Lo que estás ahorrando", topes: "Límite mensual por categoría", presupuesto: "Cuánto gastar como máximo al mes", deudas: "Préstamos y cobros, con recordatorio por WhatsApp", pin: "Pedir un PIN al abrir CAJA", recuentos: "Libros separados (viaje, negocio…)",
         tc: "Dólar a soles", sincronizar: "Celular y laptop con los mismos datos", respaldo: "Copia de seguridad en archivo", instalar: "Tenerla como app", apariencia: "Claro, oscuro o automático", ayuda: "Qué puedo escribir" };
       // only what's useful: extras appear when they're in use (a 2nd account, dollars, goals, caps, more recuentos)
       const usd = cuentas.some((c) => c.moneda === "USD") || movs.some((m) => m.orig && m.orig.moneda === "USD");
       const G = [["Registrar", ["gasto", "ingreso", cuentas.length > 1 && "transferir", "voucher", "varias", "fijos"]], ["Consultar", ["estadisticas", "resumenwa", "reportes"]],
-        ["Organizar", ["cuentas", "presupuesto", "deudas", metas.length && "metas", Object.keys(limites || {}).length && "topes", libros.length > 1 && "recuentos"]], ["Ajustes", ["apariencia", "pin", usd && "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
+        ["Organizar", ["cuentas", "presupuesto", "minimo", "deudas", metas.length && "metas", Object.keys(limites || {}).length && "topes", libros.length > 1 && "recuentos"]], ["Ajustes", ["apariencia", "pin", usd && "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
       body.innerHTML = G.map(([g, ks]) => `<div class="m-group"><h4>${g}</h4>${ks.filter(Boolean).filter((k) => k !== "instalar" || !standalone()).map((k) =>
-        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 35${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
+        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 36${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
       body.innerHTML = libros.map((l) => {
@@ -4134,32 +4162,61 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     }
     return n;
   }
+  async function makeBackup() {
+    const docs = localDocs(), fotos = await backupFotos(docs).catch(() => ({}));
+    const nf = Object.keys(fotos).length;
+    const blob = new Blob([JSON.stringify({ app: "CAJA", version: 1, fecha: new Date().toISOString(), docs, ...(nf ? { fotos } : {}) })], { type: "application/json" });
+    return { blob, nf, name: `CAJA-respaldo-${today()}.json` };
+  }
+  const canShareFile = () => { try { return !window.claude && !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "a.txt", { type: "text/plain" })] }); } catch (e) { return false; } };
   function backupSheet(preFile) {
     clearTimeout(sheetT);
     $("sheetTitle").textContent = "Respaldo de tus datos";
     const nMov = libros.reduce((a, l) => a + (l.id === activo ? movs.length : withLibro(l.id, () => movs.length)), 0);
     $("sheetBody").innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Guarda una copia de todo: ${libros.length} recuento${libros.length === 1 ? "" : "s"}, sus cuentas, ${nMov} movimientos, deudas, pagos fijos y las fotos de tus vouchers. Te sirve si cambias de celular o de cuenta.</p>
-      <div class="opts"><button class="opt primary" type="button" id="bkDown">Descargar respaldo</button></div>
+      <div class="opts">${canShareFile() ? `<button class="opt primary" type="button" id="bkShare">Guardar en Drive, WhatsApp o correo</button>` : ""}<button class="opt${canShareFile() ? "" : " primary"}" type="button" id="bkDown">Descargar respaldo</button></div>
+      ${canShareFile() ? `<p class="sheet-note" style="margin-top:4px">Lo más seguro: guárdalo en <b>Drive</b> o mándatelo por <b>WhatsApp</b>. Así sigue ahí aunque se borre el celular. Para restaurar, abre el archivo desde aquí.</p>` : ""}
+      <p class="sheet-note" id="bkPrep"></p>
       <h4 class="sheet-h4">Restaurar</h4>
       <p class="sheet-note" style="margin-top:0">Elige un archivo de respaldo de CAJA (.json). Reemplaza todo lo que tienes ahora.</p>
       <input type="file" id="bkFile" class="bk-file">
       <p class="sheet-note" id="bkMsg"></p>${preRestore() ? `<h4 class="sheet-h4">Copia automática</h4><p class="sheet-note" style="margin-top:0">Antes de tu última restauración (${esc(new Date(preRestore().fecha).toLocaleString("es-PE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }))}) CAJA guardó tus datos de ese momento.</p><div class="opts"><button class="opt" type="button" id="bkUndo">Volver a los datos de antes de restaurar</button></div>` : ""}`;
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+    // built as soon as the sheet opens: sharing must start right after the tap, with the file already made
+    let prep = makeBackup().catch(() => null);
+    const doneMsg = (nf, size, where) => `Respaldo ${where}${nf ? ` con ${nf} foto${nf === 1 ? "" : "s"} de vouchers` : ""} (${(size / 1048576).toFixed(1)} MB).`;
+    if ($("bkShare")) $("bkShare").onclick = async () => {
+      const b0 = $("bkShare"); if (b0.disabled) return; b0.disabled = true; const lab = b0.textContent; b0.textContent = "Preparando…";
+      const r = await prep; b0.disabled = false; b0.textContent = lab;
+      if (!r) { prep = makeBackup().catch(() => null); $("bkMsg").textContent = "No pude preparar el respaldo. Intenta de nuevo."; return; }
+      // Android only shares some file types: a .txt that holds the same backup (CAJA restores it the same way)
+      const file = new File([r.blob], r.name.replace(/\.json$/, ".txt"), { type: "text/plain" });
+      try {
+        window.__cajaExt = Date.now();
+        await navigator.share({ files: [file], title: "Respaldo de CAJA", text: `Respaldo de CAJA del ${new Date().toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" })}` });
+        try { localStorage.setItem("caja-bk-last", String(Date.now())); } catch (e) {}
+        $("bkMsg").textContent = doneMsg(r.nf, r.blob.size, "enviado") + " Si lo guardaste en Drive, ahí queda seguro.";
+        render();
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+        $("bkMsg").textContent = e && e.name === "NotAllowedError" ? "Toca otra vez el botón: ya está listo." : "Este equipo no dejó compartir el archivo. Usa “Descargar respaldo”.";
+      }
+    };
     $("bkDown").onclick = async () => {
       const b0 = $("bkDown"); if (b0.disabled) return; b0.disabled = true; const lab = b0.textContent; b0.textContent = "Preparando…";
-      const docs = localDocs(), fotos = await backupFotos(docs).catch(() => ({}));
+      let r = await prep; if (!r) r = await makeBackup().catch(() => null);
       b0.disabled = false; b0.textContent = lab;
-      const nf = Object.keys(fotos).length;
-      const blob = new Blob([JSON.stringify({ app: "CAJA", version: 1, fecha: new Date().toISOString(), docs, ...(nf ? { fotos } : {}) })], { type: "application/json" });
-      const name = `CAJA-respaldo-${today()}.json`;
+      if (!r) { $("bkMsg").textContent = "No pude preparar el respaldo. Intenta de nuevo."; return; }
+      const { blob, nf, name } = r;
       let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) {}
       try {
         if (dl) await dl.save({ filename: name, data: blob });
         else if (!window.claude) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
         else throw { code: "unavailable" };
-        $("bkMsg").textContent = `Respaldo listo${nf ? ` con ${nf} foto${nf === 1 ? "" : "s"} de vouchers` : ""} (${(blob.size / 1048576).toFixed(1)} MB). Guárdalo en un lugar seguro.`;
+        $("bkMsg").textContent = doneMsg(nf, blob.size, "listo") + " Guárdalo en un lugar seguro.";
         try { localStorage.setItem("caja-bk-last", String(Date.now())); } catch (e) {}
+        render();
       } catch (e) { if (e && e.code === "declined") return; $("bkMsg").textContent = "No se pudo descargar aquí. Ábrelo en el navegador o en una computadora."; }
     };
     if ($("bkUndo")) $("bkUndo").onclick = async () => {
@@ -4421,7 +4478,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const nearBottom = () => { const c = $("chat"); return c.scrollHeight - c.scrollTop - c.clientHeight < 160; };
   function paintToBottom() { const tb = $("toBottom"); tb.hidden = nearBottom(); $("tbN").textContent = unread ? String(unread) : ""; if (tb.hidden) unread = 0; }
   // a drawing error must never freeze CAJA: log it and keep going
-  function render() { try { renderRaw(); } catch (e) { logErr(e); } try { fitAll(); } catch (e) {} }
+  function render() { try { renderRaw(); } catch (e) { logErr(e); } try { fitAll(); } catch (e) {} try { if (cuentas.length) lowWatch(); } catch (e) {} }
   // big amounts shrink to fit instead of being cut ("S/ 1,647....")
   function fitEl(el, min) {
     if (!el || !el.offsetParent) return; el.style.fontSize = "";
@@ -4430,11 +4487,15 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   function fitAll() { fitEl($("saldo"), 18); document.querySelectorAll(".mv-sum b, .h-hero-amt, .acc-c b").forEach((el) => fitEl(el, 11)); }
   window.addEventListener("resize", () => { clearTimeout(window.__fitT); window.__fitT = setTimeout(fitAll, 150); });
+  const dayLabs = new Map();      // "Lunes, 3 de noviembre" costs a lot to format: once per day, not per message
+  const dayLab = (dd) => { const k = dd.getFullYear() * 400 + dd.getMonth() * 32 + dd.getDate(); let v = dayLabs.get(k); if (!v) { v = dd.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase()); dayLabs.set(k, v); } return v; };
   function renderRaw() {
     $("bookPill").classList.toggle("solo", libros.length < 2); $("bookPill").setAttribute("aria-label", libros.length < 2 ? "Respaldo y sincronización" : "Cambiar de recuento");
     if (sel !== "all" && !acc(sel)) sel = "all";
     if (sel === "all" && cuentas.length) sel = cuentas[0].id;
     renderSummary(); renderChips();
+    // the chat is hidden on Inicio and Movimientos: rebuild it only when it's shown (setVista renders again)
+    if (vista !== "chat" && $("chat").childElementCount) { if (store && !flow) setTimeout(checkFijos, 0); renderVista(); return; }
     const items = [];
     const mine = movs.filter((m) => (sel === "all" || touches(m, sel)) && (!filterCat || m.cat === filterCat)).sort((a, b) => a.ts - b.ts);
     const older = Math.max(0, mine.length - chatLimit);
@@ -4457,7 +4518,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     for (const it of items) {
       const dd = new Date(it.ts), t0 = new Date(); t0.setHours(0, 0, 0, 0);
       const diff = Math.round((new Date(dd.getFullYear(), dd.getMonth(), dd.getDate()) - t0) / 864e5);
-      const day = diff === 0 ? "Hoy" : diff === -1 ? "Ayer" : dd.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
+      const day = diff === 0 ? "Hoy" : diff === -1 ? "Ayer" : dayLab(dd);
       if (day !== lastDay) { html += `<div class="day">${esc(day)}</div>`; lastDay = day; prev = ""; }
       const anim = it.ts > seenTs ? " enter" : "";
       if (anim && !it.pending) fresh++;
@@ -4800,7 +4861,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       $("copyCode").onclick = async () => { try { await navigator.clipboard.writeText(shown); $("copyCode").textContent = "Copiado"; } catch (e) { const r = document.createRange(); r.selectNodeContents($("codeBox")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("copyCode").textContent = "Selecciónalo y cópialo"; } };
       $("unlink").onclick = () => { setJb(null); try { localStorage.removeItem("caja-sync-cache"); } catch (e) {} location.reload(); };
     } else {
-      b.innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0"><b>Primer dispositivo:</b> pega tu X-Master-Key de JSONBin (la ves en jsonbin.io → API Keys). CAJA crea un bin privado con tus datos.</p>
+      b.innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Guarda tus datos en la nube gratis y tenlos iguales en el celular y la laptop. Así no se pierden aunque se borre el navegador. Se hace una sola vez:</p>
+        <ol class="steps"><li>Entra a <b>jsonbin.io</b> y crea tu cuenta gratis (puedes entrar con Google).</li><li>Arriba, abre <b>API Keys</b> y copia la <b>X-Master-Key</b> (empieza con <b>$2a$10$</b>).</li><li>Pégala aquí abajo y toca <b>Conectar</b>. Tus datos de ahora se suben solos.</li><li>En la laptop: abre CAJA → Sincronizar → pega el <b>código</b> y el <b>PIN</b> que te mostrará este celular.</li></ol>
+        <p class="sheet-note" style="font-size:14px;color:var(--ink)"><b>Primer dispositivo:</b> pega tu X-Master-Key. CAJA crea un espacio privado solo para ti.</p>
         <div class="code-in"><input id="keyIn" type="password" placeholder="$2a$10$…" autocomplete="off" aria-label="X-Master-Key de JSONBin"><button class="opt primary" type="button" id="mkBin">Conectar</button></div>
         <p class="sheet-note" style="margin-top:16px"><b>¿Ya lo conectaste en otro dispositivo?</b> Pega aquí el código de enlace que te mostró:</p>
         <div class="code-in"><input id="codeIn" placeholder="CAJA2-…" autocomplete="off" aria-label="Código de enlace"><input id="pinIn" class="pin-in" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off" aria-label="PIN del código"><button class="opt primary" type="button" id="useCode">Conectar</button></div>
@@ -5057,7 +5120,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       return;
     }
     if (t.dataset.recat) return recatAll(t);
-    if (t.dataset.bkquick) { backupSheet(); setTimeout(() => { const b = $("bkDown"); if (b) b.click(); }, 120); return; }
+    if (t.dataset.bkquick) { backupSheet(); if (!canShareFile()) setTimeout(() => { const b = $("bkDown"); if (b) b.click(); }, 120); return; }
     if (t.dataset.errlog) { try { await navigator.clipboard.writeText(localStorage.getItem("caja-errlog") || "[]"); t.textContent = "Copiado ✓ · pégalo en el chat de soporte"; } catch (e) { t.textContent = "No se pudo copiar"; } return; }
     if (t.dataset.filtercat) { filterCat = t.dataset.filtercat; closeSheet(); return render(); }
     if (t.dataset.editmov) return editMovSheet(t.dataset.editmov);
@@ -5331,15 +5394,67 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (t.dataset.dpay) return pagoForm(t.dataset.dpay);
     if (t.dataset.ddel) { if (t.dataset.armed !== "1") { t.dataset.armed = "1"; t.textContent = "¿Quitar?"; return; } return store.save({ deudas: deudas.filter((x) => x.id !== t.dataset.ddel) }).then(() => deudasSheet()); }
     if (t.dataset.deudas) return deudasSheet(t.dataset.deudas);
-    if (t.dataset.avisook) { lss("caja-avisos-dia", today()); lss("caja-avisos-sem", semKey()); buzz(6); return renderHome(); }
+    if (t.dataset.cierre) { lss("caja-avisos-mes", ymKey()); setVista("chat", true); return handle("excel del mes pasado"); }
+    if (t.dataset.avisook) { lss("caja-avisos-dia", today()); lss("caja-avisos-sem", semKey()); if (new Date().getDate() <= 7) lss("caja-avisos-mes", ymKey()); buzz(6); return renderHome(); }
   });
   // ---- avisos al abrir (en Inicio) ----
   const semStart = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
   const semKey = () => String(semStart());
   function gastoEntre(a, b) { let s = 0; const by = new Map(); for (const m of movs) if (m.tipo === "out" && m.ts >= a && m.ts < b && acc(m.cuenta) && m.cat !== "Préstamo") { const v = toPEN(m.monto, accCur(m.cuenta)); s += v; by.set(m.cat, (by.get(m.cat) || 0) + v); } return { s, by }; }
+  // ---- aviso de saldo bajo: a minimum per account, kept on this device only ("caja-min"), never in your data ----
+  const minGet = () => { try { const o = JSON.parse(localStorage.getItem("caja-min") || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } };
+  const minOf = (id) => +minGet()[activo + ":" + id] || 0;
+  function minSet(id, v) { const o = minGet(), k = activo + ":" + id; if (v > 0) o[k] = Math.round(v * 100) / 100; else delete o[k]; try { localStorage.setItem("caja-min", JSON.stringify(o)); } catch (e) {} }
+  const lowAccs = () => { const b = balances(); return cuentas.filter((c) => minOf(c.id) > 0 && (b[c.id] || 0) < minOf(c.id)).map((c) => ({ c, saldo: b[c.id] || 0, min: minOf(c.id) })); };
+  let lowPrev = null, lowLib = null;
+  function lowWatch() {
+    let low; try { low = lowAccs(); } catch (e) { return; }
+    const keys = new Set(low.map((x) => x.c.id));
+    if (lowPrev && lowLib === activo) {
+      const nw = low.filter((x) => !lowPrev.has(x.c.id));
+      if (nw.length) {
+        const x = nw[0], msg = `⚠️ ${accName(x.c.id)} bajó de ${fmt(x.min, accCur(x.c.id))}: te quedan ${fmt(x.saldo, accCur(x.c.id))}`;
+        buzz([20, 60, 20]);
+        setTimeout(() => toast(msg), toastUndo ? 6000 : 300);     // never covers the "Deshacer" of what was just registered
+      }
+    }
+    lowPrev = keys; lowLib = activo;
+  }
+  function minSheet() {
+    clearTimeout(sheetT);
+    $("sheetTitle").textContent = "Aviso de saldo bajo";
+    const b = balances();
+    $("sheetBody").innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Pon el mínimo que quieres tener en cada cuenta. Si al registrar un gasto baja de ahí, CAJA te avisa y lo muestra en Inicio. Déjalo vacío para no avisar.</p>
+      ${cuentas.map((c) => `<label class="min-row"><span><b>${esc(c.nombre)}</b><small>Saldo ${esc(fmt(b[c.id] || 0, c.moneda))}</small></span><input class="ed-in" type="number" inputmode="decimal" min="0" step="any" data-min="${esc(c.id)}" value="${minOf(c.id) || ""}" placeholder="${c.moneda === "USD" ? "US$" : "S/"} mínimo"></label>`).join("")}
+      <div class="opts"><button class="opt primary" type="button" id="minOk">Guardar</button></div>
+      <p class="sheet-note">Se guarda solo en este equipo; tus movimientos no cambian.</p>`;
+    $("sheet").hidden = false; $("scrim").hidden = false;
+    requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
+    $("minOk").onclick = () => {
+      document.querySelectorAll("[data-min]").forEach((i) => minSet(i.dataset.min, parseFloat(String(i.value).replace(",", ".")) || 0));
+      lowPrev = new Set(lowAccs().map((x) => x.c.id)); lowLib = activo;
+      closeSheet(); render(); toast("Avisos de saldo guardados");
+    };
+  }
+  // ---- cierre del mes: what came in, what went out and where, compared with the month before (first week only) ----
+  function mesData(y, m) {
+    const a = new Date(y, m, 1).getTime(), z = new Date(y, m + 1, 1).getTime();
+    let ing = 0, gas = 0; const by = new Map();
+    for (const x of movs) { if (x.ts < a || x.ts >= z || x.tipo === "tr" || !acc(x.cuenta)) continue; const v = toPEN(x.monto, accCur(x.cuenta)); if (x.tipo === "in") ing += v; else { gas += v; by.set(x.cat, (by.get(x.cat) || 0) + v); } }
+    return { ing, gas, top: [...by.entries()].sort((p, q) => q[1] - p[1])[0] || null };
+  }
   function avisos() {
     const out = [], now = new Date(), dia = now.getDay();
     if (!cuentas.length) return out;
+    for (const x of lowAccs()) out.push({ ic: "🔻", t: `<b>${esc(x.c.nombre)}</b> está bajo tu mínimo: te quedan <b class="bad">${esc(fmt(x.saldo, x.c.moneda))}</b> (mínimo ${esc(fmt(x.min, x.c.moneda))}).`, act: `<button class="h-link" type="button" data-action="minimo">Cambiar</button>` });
+    if (now.getDate() <= 7 && lsg("caja-avisos-mes", "") !== ymKey(now)) {
+      const pm = new Date(now.getFullYear(), now.getMonth() - 1, 1), pp = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+      const A = mesData(pm.getFullYear(), pm.getMonth()), B = mesData(pp.getFullYear(), pp.getMonth());
+      if (A.ing || A.gas) {
+        const ah = A.ing - A.gas, diff = B.gas > 0 ? Math.round((A.gas - B.gas) / B.gas * 100) : null;
+        out.push({ ic: "🗓️", mes: 1, t: `<b>Cierre de ${esc(MESES_S[pm.getMonth()])}:</b> entró <b class="good">${esc(fmt(A.ing))}</b> y salió <b class="bad">${esc(fmt(A.gas))}</b> → ${ah >= 0 ? `ahorraste <b class="good">${esc(fmt(ah))}</b>` : `gastaste <b class="bad">${esc(fmt(-ah))}</b> más de lo que entró`}.${A.top ? ` Lo que más: ${catEmoji(A.top[0])} ${esc(A.top[0])} ${esc(fmt(A.top[1]))}.` : ""}${diff == null ? "" : diff === 0 ? ` Igual que ${esc(MESES_S[pp.getMonth()])}.` : ` Gastaste <b class="${diff < 0 ? "good" : "bad"}">${Math.abs(diff)}% ${diff < 0 ? "menos" : "más"}</b> que en ${esc(MESES_S[pp.getMonth()])}.`}`, act: `<button class="h-link" type="button" data-cierre="xlsx">Excel</button>` });
+      }
+    }
     if (lsg("caja-avisos-sem", "") !== semKey() && dia >= 1 && dia <= 3) {
       const s0 = semStart(), w1 = gastoEntre(s0 - 7 * 864e5, s0), w2 = gastoEntre(s0 - 14 * 864e5, s0 - 7 * 864e5);
       if (w1.s > 0) {
@@ -5514,7 +5629,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const s = $("sync"); if (!s || !s.classList.contains("local") || movs.length < 3) return "";
     let last = 0; try { last = +localStorage.getItem("caja-bk-last") || 0; } catch (e) {}
     if (Date.now() - last < 7 * 864e5) return "";
-    return `<div class="h-card wide h-protect"><span class="hp-i">🛡️</span><span class="hp-t"><b>Protege tus datos</b><small>${last ? `Tu último respaldo fue ${esc(hace(last))}.` : "Aún no tienes respaldo."} Si se borra el navegador o cambias de página, se pierden.</small></span><div class="hp-b"><button class="opt primary" type="button" data-action="sincronizar">Guardar en la nube</button><button class="opt" type="button" data-bkquick="1">Descargar respaldo</button></div></div>`;
+    return `<div class="h-card wide h-protect"><span class="hp-i">🛡️</span><span class="hp-t"><b>Protege tus datos</b><small>${last ? `Tu último respaldo fue ${esc(hace(last))}.` : "Aún no tienes respaldo."} Si se borra el navegador o cambias de página, se pierden.</small></span><div class="hp-b"><button class="opt primary" type="button" data-action="sincronizar">Guardar en la nube</button><button class="opt" type="button" data-bkquick="1">${canShareFile() ? "Guardar en Drive" : "Descargar respaldo"}</button></div></div>`;
   }
   function renderHome() {
     const el = $("home");

@@ -254,3 +254,25 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
      "Más detalles". El botón Registrar siempre se ve, sin bajar.
    - Con Wi-Fi, CAJA descarga el lector de vouchers por adelantado: el primer
      voucher se lee más rápido y funciona sin internet.
+
+21. VERSIÓN 36: RESPALDO A DRIVE, AVISOS Y LECTOR MÁS AFINADO
+   - Lector de vouchers: ahora entiende más formatos de BBVA, Interbank,
+     Scotiabank, BCP, Caja Huancayo, Banco de la Nación, pagos de servicios
+     (Luz del Sur, Sedapal…) y "¡Pagaste!" de Yape en tiendas (Tambo+…).
+   - Respaldo → "Guardar en Drive, WhatsApp o correo": manda el archivo
+     completo (con fotos) a donde elijas. Se guarda como .txt porque Android
+     solo deja compartir ciertos tipos de archivo; CAJA lo restaura igual.
+   - Sincronizar explica paso a paso cómo conectar JSONBin.
+   - Menú → "Aviso de saldo bajo": pones el mínimo de cada cuenta y CAJA te
+     avisa cuando un gasto la deja por debajo (y lo muestra en Inicio). Se
+     guarda solo en ese equipo.
+   - Si registras lo mismo que el mes pasado (mismo nombre y monto), CAJA
+     ofrece guardarlo como pago fijo. Pregunta una sola vez.
+   - En la primera semana del mes, Inicio muestra el cierre del mes anterior:
+     entró, salió, cuánto ahorraste, en qué gastaste más y si gastaste más o
+     menos que el mes de antes. Botón "Excel" para descargarlo.
+   - Estadísticas ya abre aunque estés viendo "Todas" las cuentas.
+   - Más rápida: cambiar entre Inicio, Movimientos y Chat tarda cerca de un
+     tercio menos.
+   Tus datos: mismas claves y mismo formato. Probado con tu respaldo: abre con
+   S/ 1,647.96 y los 40 movimientos idénticos.
