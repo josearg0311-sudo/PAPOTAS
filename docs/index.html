@@ -1161,6 +1161,78 @@ html.locked .app { visibility: hidden; }
 .v-wa-i { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: #25d366; color: #fff; }
 .v-wa-i svg { width: 18px; height: 18px; }
 .v-wa b { display: block; font-size: 14px; } .v-wa small { color: var(--muted); font-size: 12.5px; }
+
+/* ===== v37: balance card as a bank card (navy + gold, like the logo), wallet-style account cards ===== */
+.summary .sum-main {
+  --a: var(--acct); grid-template-columns: 1fr auto; gap: 0 10px; padding: 16px 16px 12px; border-radius: 22px; color: #fff;
+  background:
+    radial-gradient(100% 120% at 100% 0%, rgb(111 149 240 / .22) 0%, transparent 55%),
+    radial-gradient(90% 110% at 0% 100%, rgb(36 80 196 / .30) 0%, transparent 62%),
+    linear-gradient(150deg, #142763 0%, #0b173d 52%, #050b1d 100%);
+  border: 1px solid rgb(255 255 255 / .07);
+  box-shadow: 0 18px 38px -18px rgb(5 11 29 / .85), 0 1px 0 rgb(255 255 255 / .10) inset;
+}
+.summary .sum-main::before { opacity: .05; }
+.summary .sum-main::after { width: 150px; height: 150px; right: -48px; top: -62px; border: 16px solid color-mix(in srgb, var(--gold) 11%, transparent); }
+.summary .sum-l { grid-column: 1 / -1; grid-row: 1; min-width: 0; }
+.summary .sum-main .eyebrow { padding-right: 40px; }
+.summary .sum-main .collapse-btn { position: absolute; top: 12px; right: 12px; z-index: 1; }
+.summary.collapsed .sum-main .collapse-btn { top: 50%; margin-top: -16px; }
+.summary.collapsed .sum-main .eyebrow { padding-right: 0; }
+.summary.collapsed .sum-main { padding-right: 56px; }
+.summary .sum-main .eyebrow > span::before { background: var(--a); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a) 30%, transparent); }
+.summary .sum-main .eyebrow, .summary .sum-main .eyebrow > span { color: rgb(255 255 255 / .82); font-size: 13.5px; }
+.summary .sum-main .big { font-size: 36px; letter-spacing: -.03em; text-shadow: none; margin-top: 2px; }
+.summary .sum-main .big .cur { color: var(--gold); font-size: .5em; font-weight: 700; margin-right: 6px; }
+.summary .sum-main .big.neg { color: #ffb3b8; }
+.summary .sum-main .daily { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; flex-wrap: nowrap; }
+.summary .sum-main .daily .d { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 7px 11px; border-radius: 13px; font-size: 12px;
+  background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .08); backdrop-filter: none; }
+.summary .sum-main .daily .d small { color: rgb(255 255 255 / .62); font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.summary .sum-main .daily .d small i { font-style: normal; font-weight: 800; }
+.summary .sum-main .daily .d.in small i { color: #7ee2ad; } .summary .sum-main .daily .d.out small i { color: #ff9ea6; }
+.summary .sum-main .daily .d b { font-size: 15px; font-weight: 700; color: #fff; white-space: nowrap; }
+.summary .sum-main .daily .d.in b { color: #8ff0c0; } .summary .sum-main .daily .d.out b { color: #ffb3b8; }
+.summary .sum-main .daily .d-note { grid-column: 1 / -1; color: rgb(255 255 255 / .75); }
+.summary .sum-main .spark { grid-column: 1 / -1; grid-row: 2; width: calc(100% + 32px); height: 46px; margin: 10px -16px 0; display: block; }
+.summary .sum-main .spark .lineS { stroke: color-mix(in srgb, var(--a) 70%, #fff); stroke-width: 2; }
+.summary .sum-main .spark .area { fill: url(#spG); }
+.summary .sum-main .spark .base, .summary .sum-main .spark .end { display: none; }
+.summary .sum-main .spark-cap { grid-column: 1 / -1; grid-row: 3; display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 11.5px; color: rgb(255 255 255 / .55); font-weight: 600; }
+.summary .sum-main .spark-cap b { color: rgb(255 255 255 / .8); font-weight: 700; }
+.summary .sum-main .spark-cap b.up { color: #8ff0c0; } .summary .sum-main .spark-cap b.down { color: #ffb3b8; }
+.summary.empty .sum-main .spark-cap { display: none; }
+.summary.collapsed .sum-main .spark-cap, .summary.collapsed .sum-main .daily, .summary.collapsed .sum-main .spark { display: none; }
+.summary.collapsed .sum-main .big { font-size: 22px; margin-top: 0; }
+.cards { gap: 8px; padding-block: 4px 6px; }
+.cards .acard { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 1px; align-items: center; min-width: 150px; max-width: 220px;
+  padding: 9px 14px 9px 9px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 4px 14px -10px rgb(0 0 0 / .5); position: relative; overflow: hidden; }
+.cards .acard::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--cc); opacity: .9; }
+.cards .acard .ac-ic { grid-row: span 2; width: 36px; height: 36px; border-radius: 12px; font-size: 13px; font-weight: 800; letter-spacing: .02em; color: var(--cc);
+  background: color-mix(in srgb, var(--cc) 15%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cc) 35%, transparent); }
+.cards .acard .ac-n { grid-column: 2; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.cards .acard .ac-bal { grid-column: 2; font-size: 15px; font-weight: 750; color: var(--ink); letter-spacing: -.01em; }
+.cards .acard .ac-bal.neg { color: var(--red); }
+.cards .acard[aria-pressed="true"] { border-color: color-mix(in srgb, var(--gold) 70%, transparent); background: linear-gradient(150deg, color-mix(in srgb, var(--gold) 9%, var(--surface)), var(--surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent) inset, 0 8px 20px -12px color-mix(in srgb, var(--gold) 70%, transparent); }
+.cards .acard[aria-pressed="true"] .ac-n { color: var(--ink); }
+.cards .acard.add { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; max-width: none; padding: 9px 16px; color: var(--accent); font-size: 13.5px; font-weight: 650;
+  background: transparent; border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, var(--line-2)); box-shadow: none; white-space: nowrap; }
+.cards .acard.add::before { display: none; }
+.cards .acard.add::after { content: none !important; }
+.cards .acard.add .ac-plus { width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; font-size: 17px; font-weight: 700; background: var(--accent-soft); }
+.summary.empty .cards .acard.add { background: var(--accent-soft); }
+@media (min-width: 960px) {
+  .summary { grid-auto-rows: max-content; }
+  .summary .sum-main { padding: 20px 18px 14px; }
+  .summary .sum-main .spark { width: calc(100% + 36px); margin-inline: -18px; height: 64px; }
+  .summary .sum-main .big { font-size: 38px; }
+  .summary.collapsed .sum-main .daily { display: grid; } .summary.collapsed .sum-main .spark { display: block; } .summary.collapsed .sum-main .spark-cap { display: flex; }
+  .summary.collapsed .sum-main .big { font-size: 38px; }
+  .cards .acard { max-width: none; min-width: 0; }
+}
+@media (max-width: 380px) { .summary .sum-main .big { font-size: 30px; } .summary .sum-main .daily .d b { font-size: 13.5px; } }
+.privacy .summary .sum-main .daily .d b, .privacy .summary .sum-main .spark-cap b { filter: blur(7px); }
 </style>
 </head>
 <body>
@@ -1191,6 +1263,7 @@ html.locked .app { visibility: hidden; }
         <div class="daily" id="daily"></div>
       </div>
       <svg class="spark" id="spark" viewBox="0 0 104 38" preserveAspectRatio="none" role="button" aria-label="Saldo de los últimos 30 días"></svg>
+      <div class="spark-cap" id="sparkCap"></div>
       <button class="icon-btn collapse-btn" id="collapse" type="button" aria-label="Contraer resumen"></button>
     </div>
     <div class="cards" id="tabs" aria-label="Cuentas"></div>
@@ -2225,13 +2298,18 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const fechaLarga = (d) => d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit", year: "numeric" }) + " " + d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false });
   const perRange = (per) => per.from === 0 ? "Todo el historial" : `${new Date(per.from).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" })} al ${new Date(Math.min(per.to - 1, Date.now())).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" })}`;
 
+  // the app's own icon on every report (same navy + gold as CAJA); null if it can't be read → drawn fallback
+  let logoP = null;
+  const logoData = () => (logoP = logoP || fetch("icon-192.png").then((r) => (r.ok ? r.blob() : null)).then((b) => b && /^image\//.test(b.type) ? new Promise((res) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => res(null); f.readAsDataURL(b); }) : null).catch(() => null));
+  const hexRgb = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null; };
   async function buildExcel(R) {
     await loadLibs("excel");
     const wb = new window.ExcelJS.Workbook(), now = new Date();
     wb.creator = "CAJA"; wb.created = now;
     const SYMX = R.cur === "USD" ? "US$" : "S/";
     const MONEY = `"${SYMX} "#,##0.00;[Red]-"${SYMX} "#,##0.00`;
-    const INK = "FF1C1813", MUTED = "FF7A7064", HEAD = "FF2A231C", GOLD = "FFE0A526", BAND = "FFF8F4EC", GREEN = "FF1E8A57", RED = "FFC2414F";
+    const INK = "FF0F172A", MUTED = "FF5B6478", HEAD = "FF0B173D", GOLD = "FFF5C242", BAND = "FFF3F6FB", GREEN = "FF15975F", RED = "FFD2404F";
+    const logo = await logoData();
     const head = (row) => { row.height = 20; row.eachCell({ includeEmpty: false }, (c) => { c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: HEAD } }; c.alignment = { vertical: "middle" }; c.border = { bottom: { style: "medium", color: { argb: GOLD } } }; }); };
     const band = (row, cols) => { for (let i = 1; i <= cols; i++) row.getCell(i).fill = { type: "pattern", pattern: "solid", fgColor: { argb: BAND } }; };
     const section = (ws, t) => { ws.addRow([]); const r = ws.addRow([t]); r.font = { bold: true, size: 12, color: { argb: INK } }; r.height = 20; };
@@ -2239,6 +2317,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const ws = wb.addWorksheet("Resumen", { views: [{ showGridLines: false }] });
     ws.columns = [{ width: 34 }, { width: 20 }, { width: 14 }, { width: 14 }, { width: 18 }];
     ws.mergeCells("A1:E1"); const t1 = ws.getCell("A1"); t1.value = `CAJA · Estado de cuenta · ${R.cuenta}`; t1.font = { bold: true, size: 16, color: { argb: "FFFFFFFF" } }; t1.fill = { type: "pattern", pattern: "solid", fgColor: { argb: HEAD } }; t1.alignment = { vertical: "middle", indent: 1 }; ws.getRow(1).height = 30;
+    ws.getRow(1).height = 46; t1.alignment = { vertical: "middle", indent: 1 }; if (logo) t1.value = "\u2003\u2003\u2003" + t1.value;   // room for the logo (indent is ignored by some apps) t1.border = { bottom: { style: "thick", color: { argb: GOLD } } };
+    if (logo) { try { ws.addImage(wb.addImage({ base64: logo, extension: "png" }), { tl: { col: 0.08, row: 0.1 }, ext: { width: 40, height: 40 } }); } catch (e) {} }
     [["Cuenta", `${R.cuenta} (${R.cur === "USD" ? "dólares" : "soles"})`], ["Recuento", R.libro], ["Periodo", `${R.per.label} · ${perRange(R.per)}`], ["Generado", fechaLarga(now)]].forEach(([k, v]) => { const r = ws.addRow([k, v]); r.getCell(1).font = { color: { argb: MUTED } }; r.getCell(2).font = { bold: true, color: { argb: INK } }; });
     section(ws, "Resultado del periodo");
     head(ws.addRow(["Concepto", "Monto"]));
@@ -2250,8 +2330,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     section(ws, "Gastos por categoría");
     head(ws.addRow(["Categoría", "Monto", "% del gasto", "Movimientos", "Tope mensual"]));
     const catFirst = ws.rowCount + 1;
-    R.catRows.forEach((c, i) => { const r = ws.addRow([c.cat, c.v, c.pct, c.n, c.tope]); r.getCell(2).numFmt = MONEY; r.getCell(3).numFmt = "0.0%"; r.getCell(5).numFmt = MONEY; if (i % 2) band(r, 5); if (c.tope && c.v > c.tope) r.getCell(5).font = { color: { argb: RED }, bold: true }; });
-    if (R.catRows.length) ws.addConditionalFormatting({ ref: `C${catFirst}:C${catFirst + R.catRows.length - 1}`, rules: [{ type: "dataBar", minLength: 0, maxLength: 100, cfvo: [{ type: "num", value: 0 }, { type: "num", value: 1 }], color: { argb: "FFE0A526" }, gradient: true }] });
+    R.catRows.forEach((c, i) => { const r = ws.addRow([`● ${c.cat}`, c.v, c.pct, c.n, c.tope]); { const rgb = hexRgb(CAT_COL[c.cat]) || [120, 120, 120]; r.getCell(1).font = { color: { argb: "FF" + rgb.map((v) => Math.round(v * .62).toString(16).padStart(2, "0")).join("").toUpperCase() }, bold: true }; } r.getCell(2).numFmt = MONEY; r.getCell(3).numFmt = "0.0%"; r.getCell(5).numFmt = MONEY; if (i % 2) band(r, 5); if (c.tope && c.v > c.tope) r.getCell(5).font = { color: { argb: RED }, bold: true }; });
+    if (R.catRows.length) ws.addConditionalFormatting({ ref: `C${catFirst}:C${catFirst + R.catRows.length - 1}`, rules: [{ type: "dataBar", minLength: 0, maxLength: 100, cfvo: [{ type: "num", value: 0 }, { type: "num", value: 1 }], color: { argb: "FFF5C242" }, gradient: true }] });
     if (!R.catRows.length) ws.addRow(["Sin gastos en este periodo"]).font = { italic: true, color: { argb: MUTED } };
     if (R.months.length > 1) {
       section(ws, "Mes a mes");
@@ -2294,27 +2374,30 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const clean = (s) => String(s ?? "").replace(/[−–—]/g, "-").replace(/→/g, ">").replace(/[“”]/g, '"').replace(/[^\x20-\xFF\n]/g, "").replace(/\s+\n/g, "\n").trim();
     const money = (v) => clean(fmt(v, R.cur));
     const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 40;
-    const DARK = [33, 27, 21], GOLD = [224, 165, 38], GOLDL = [253, 243, 221], INK = [30, 26, 22], MUTED = [118, 109, 98], LINE = [232, 226, 214], PAPER = [250, 247, 241], RED = [194, 65, 79], GREEN = [30, 138, 87];
-    const PAL = [[224, 165, 38], [91, 141, 239], [111, 199, 160], [239, 122, 98], [167, 139, 250], [240, 191, 74], [96, 187, 210], [214, 120, 170]];
+    const DARK = [11, 23, 61], NAVY2 = [6, 12, 29], GOLD = [245, 194, 66], GOLDL = [254, 247, 226], INK = [15, 23, 42], MUTED = [91, 100, 120], LINE = [222, 227, 236], PAPER = [245, 247, 251], RED = [210, 64, 79], GREEN = [21, 151, 95];
+    const PAL = [[245, 194, 66], [111, 149, 240], [111, 199, 160], [239, 122, 98], [167, 139, 250], [96, 187, 210], [214, 120, 170], [140, 207, 255]];
+    const catRgb = (k, i) => hexRgb(CAT_COL[k]) || PAL[i % PAL.length];
+    const logoImg = await logoData();
     const now = new Date();
-    const logo = (x, y, s) => { // CAJA open box
-      doc.setFillColor(...GOLD); doc.roundedRect(x, y + s * .38, s, s * .62, s * .1, s * .1, "F");
-      doc.setFillColor(181, 120, 10); doc.triangle(x, y + s * .38, x + s * .5, y + s * .12, x + s * .5, y + s * .38, "F"); doc.triangle(x + s, y + s * .38, x + s * .5, y + s * .12, x + s * .5, y + s * .38, "F");
-      doc.setFillColor(255, 222, 120); doc.circle(x + s * .5, y + s * .3, s * .14, "F");
-      doc.setDrawColor(120, 78, 4); doc.setLineWidth(.6); doc.line(x + s * .5, y + s * .4, x + s * .5, y + s);
+    const logo = (x, y, s) => { // the app icon; if it can't load, a navy tile with the gold S/ coin
+      if (logoImg) { try { doc.addImage(logoImg, "PNG", x, y, s, s, "cajalogo", "FAST"); return; } catch (e) {} }
+      doc.setFillColor(...NAVY2); doc.setDrawColor(255, 255, 255); doc.setLineWidth(.6); doc.roundedRect(x, y, s, s, s * .24, s * .24, "FD");
+      doc.setFillColor(...GOLD); doc.circle(x + s * .5, y + s * .5, s * .26, "F");
+      doc.setTextColor(...NAVY2); doc.setFont("helvetica", "bold"); doc.setFontSize(s * .3); doc.text("S/", x + s * .5, y + s * .6, { align: "center" });
     };
     function header(first) {
-      doc.setFillColor(...DARK); doc.rect(0, 0, W, first ? 118 : 54, "F");
+      const hh = first ? 118 : 54;   // navy band, darker towards the bottom like the app's balance card
+      for (let k = 0; k < 6; k++) { const t = k / 5; doc.setFillColor(Math.round(DARK[0] + (NAVY2[0] - DARK[0]) * t), Math.round(DARK[1] + (NAVY2[1] - DARK[1]) * t), Math.round(DARK[2] + (NAVY2[2] - DARK[2]) * t)); doc.rect(0, (hh / 6) * k, W, hh / 6 + .5, "F"); }
       doc.setFillColor(...GOLD); doc.rect(0, first ? 118 : 54, W, 3, "F");
       logo(M, first ? 26 : 12, first ? 34 : 26);
       doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(first ? 20 : 14); doc.text("CAJA", M + (first ? 44 : 34), first ? 50 : 32);
       doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...GOLD); doc.text("ESTADO DE CUENTA", M + (first ? 44 : 34), first ? 64 : 44, { charSpace: 1.2 });
       doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(first ? 17 : 12); doc.text(clean(R.cuenta), W - M, first ? 46 : 30, { align: "right" });
-      doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(214, 204, 188);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(200, 210, 232);
       doc.text(clean(`${R.cur === "USD" ? "Dólares (US$)" : "Soles (S/)"} · ${R.libro}`), W - M, first ? 62 : 44, { align: "right" });
       if (first) {
         doc.text(clean(R.per.from === 0 ? "Todo el historial" : `${R.per.label} · ${perRange(R.per)}`), W - M, 78, { align: "right" });
-        doc.setFontSize(8); doc.setTextColor(170, 158, 140); doc.text(clean(`Generado el ${fechaLarga(now)}`), W - M, 98, { align: "right" });
+        doc.setFontSize(8); doc.setTextColor(150, 165, 200); doc.text(clean(`Generado el ${fechaLarga(now)}`), W - M, 98, { align: "right" });
       }
     }
     const label = (t, x, y) => { doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(...MUTED); doc.text(clean(t).toUpperCase(), x, y, { charSpace: .6 }); };
@@ -2329,9 +2412,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const gap = 14, cw = (W - 2 * M - gap * 4) / 5;
     cards.forEach(([k, v, col, op], i) => {
       const x = M + i * (cw + gap), last = i === 4;
-      doc.setFillColor(...(last ? GOLDL : PAPER)); doc.setDrawColor(...(last ? GOLD : LINE)); doc.setLineWidth(last ? 1.2 : .7); doc.roundedRect(x, y, cw, 56, 8, 8, "FD");
-      label(k, x + 9, y + 19);
-      doc.setFont("helvetica", "bold"); doc.setFontSize(v.length > 13 ? 9.6 : v.length > 11 ? 10.8 : 12); doc.setTextColor(...col); doc.text(v, x + 9, y + 40);
+      doc.setFillColor(...(last ? DARK : PAPER)); doc.setDrawColor(...(last ? GOLD : LINE)); doc.setLineWidth(last ? 1.2 : .7); doc.roundedRect(x, y, cw, 56, 8, 8, "FD");
+      if (last) { doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(200, 210, 232); doc.text(clean(k).toUpperCase(), x + 9, y + 19, { charSpace: .6 }); }
+      else label(k, x + 9, y + 19);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(v.length > 13 ? 9.6 : v.length > 11 ? 10.8 : 12); doc.setTextColor(...(last ? GOLD : col)); doc.text(v, x + 9, y + 40);
       if (op && i > 0) { doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(...MUTED); doc.text(op === "=" ? "=" : op === "+" ? "+" : "-", x - gap / 2, y + 33, { align: "center" }); }
     });
     y += 66;
@@ -2359,10 +2443,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     else {
       const lw = 118, aw = 92, bx = M + lw, bw = W - 2 * M - lw - aw - 10;
       R.catRows.forEach((c, i) => {
-        y = room(y, 22); const col = PAL[i % PAL.length];
+        y = room(y, 22); const col = catRgb(c.cat, i);
         doc.setFillColor(...col); doc.circle(M + 4, y + 6, 3.2, "F");
         doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(...INK); doc.text(clean(c.cat), M + 13, y + 9);
-        doc.setFillColor(240, 235, 225); doc.roundedRect(bx, y + 1, bw, 9, 4.5, 4.5, "F");
+        doc.setFillColor(234, 238, 245); doc.roundedRect(bx, y + 1, bw, 9, 4.5, 4.5, "F");
         doc.setFillColor(...col); doc.roundedRect(bx, y + 1, Math.max(6, bw * c.pct), 9, 4.5, 4.5, "F");
         if (c.tope) { const tx = bx + Math.min(1, c.tope / (R.catRows[0].v || 1)) * bw; }
         doc.setFont("helvetica", "bold"); doc.text(money(c.v), W - M - 34, y + 9, { align: "right" });
@@ -2394,7 +2478,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     for (const r of R.rows) {
       const k = r.fecha.toDateString();
       if (k !== lastDay) { lastDay = k; const g = byDay[k];
-        body.push([{ content: clean(`${DIAS_L[r.fecha.getDay()]} ${r.fecha.getDate()} de ${MESES[r.fecha.getMonth()]}   ·   ${g.n} movimiento${g.n === 1 ? "" : "s"}${g.in ? `   ·   +${money(g.in)}` : ""}${g.out ? `   ·   -${money(g.out)}` : ""}`), colSpan: 6, styles: { fontStyle: "bold", fontSize: 8.2, textColor: [120, 84, 10], fillColor: [251, 241, 214], cellPadding: { top: 4, bottom: 4, left: 6, right: 6 } } }]); rowMov.push(null); }
+        body.push([{ content: clean(`${DIAS_L[r.fecha.getDay()]} ${r.fecha.getDate()} de ${MESES[r.fecha.getMonth()]}   ·   ${g.n} movimiento${g.n === 1 ? "" : "s"}${g.in ? `   ·   +${money(g.in)}` : ""}${g.out ? `   ·   -${money(g.out)}` : ""}`), colSpan: 6, styles: { fontStyle: "bold", fontSize: 8.2, textColor: DARK, fillColor: [232, 238, 250], cellPadding: { top: 4, bottom: 4, left: 6, right: 6 } } }]); rowMov.push(null); }
       body.push([r.fecha.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false }),
         clean(r.desc) + (r.nota ? "\n" + clean(r.nota) : ""), clean(r.cat),
         r.entra ? "+" + money(r.entra) : "", r.sale ? "-" + money(r.sale) : "", money(r.saldo)]);
@@ -3885,7 +3969,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const G = [["Registrar", ["gasto", "ingreso", cuentas.length > 1 && "transferir", "voucher", "varias", "fijos"]], ["Consultar", ["estadisticas", "resumenwa", "reportes"]],
         ["Organizar", ["cuentas", "presupuesto", "minimo", "deudas", metas.length && "metas", Object.keys(limites || {}).length && "topes", libros.length > 1 && "recuentos"]], ["Ajustes", ["apariencia", "pin", usd && "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
       body.innerHTML = G.map(([g, ks]) => `<div class="m-group"><h4>${g}</h4>${ks.filter(Boolean).filter((k) => k !== "instalar" || !standalone()).map((k) =>
-        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 36${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
+        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 37${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
       body.innerHTML = libros.map((l) => {
@@ -4372,7 +4456,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function shortDate(f) { if (!f) return ""; const [y, m, d] = f.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("es-PE", { day: "numeric", month: "short" }); }
   function drawSpark() {
     const svg = $("spark");
-    if (!cuentas.length) { svg.innerHTML = ""; return; }
+    if (!cuentas.length) { svg.innerHTML = ""; $("sparkCap").textContent = ""; return; }
     const pts = [], now = new Date();
     const mine = movs.filter((m) => sel === "all" || touches(m, sel));
     const first = mine.length ? Math.min(...mine.map((m) => m.ts)) : Date.now();
@@ -4388,6 +4472,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const xy = pts.map((v, i) => [i * (W / (pts.length - 1)), span ? H - pad - ((v - min) / span) * (H - 2 * pad) : H / 2]);
     const line = xy.map((p, i) => { if (!i) return "M" + p[0].toFixed(1) + " " + p[1].toFixed(1); const q = xy[i - 1], mx = ((q[0] + p[0]) / 2).toFixed(1); return `C${mx} ${q[1].toFixed(1)} ${mx} ${p[1].toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`; }).join(" ");
     const [lx, ly] = xy[xy.length - 1];
+    try { const dv = pts[pts.length - 1] - pts[0], cc = sel === "all" ? "PEN" : accCur(sel);
+      $("sparkCap").innerHTML = `<span>Últimos ${nDays} días</span><b class="${dv > 0.004 ? "up" : dv < -0.004 ? "down" : ""}">${Math.abs(dv) < 0.005 ? "Sin cambios" : (dv > 0 ? "▲ +" : "▼ −") + esc(fmt(Math.abs(dv), cc))}</b>`; } catch (e) {}
     svg.innerHTML = `<defs><linearGradient id="spG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acct, #ffc83d);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--acct, #ffc83d);stop-opacity:0"/></linearGradient></defs><line class="base" x1="0" x2="${W}" y1="${H - .5}" y2="${H - .5}"></line><path class="area" d="${line} L${W} ${H} L0 ${H}Z"></path><path class="lineS" d="${line}"></path><circle class="end" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.6"></circle>`;
   }
   // balance counts up/down to the new value
@@ -4430,7 +4516,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const ms = monthStart(); let mi = 0, mo = 0;
       for (const m of movs) { if (m.ts < ms || m.cuenta !== sel) continue; if (m.tipo === "in") mi += m.monto; else if (m.tipo === "out") mo += m.monto; }
       const fs = (v) => (Math.abs(v) >= 10000 ? SYM[T.cur] + " " + Math.round(Math.abs(v)).toLocaleString("en-US") : fmt(Math.abs(v), T.cur));
-      daily.innerHTML = `<span class="d in" title="Entró este mes"><i>↓</i><b>${esc(fs(mi))}</b></span><span class="d out" title="Salió este mes"><i>↑</i><b>${esc(fs(mo))}</b></span><span class="d-lab">este mes</span>`;
+      daily.innerHTML = `<span class="d in" title="Entró este mes"><small><i>↓</i> Entró este mes</small><b>${mi ? "+" : ""}${esc(fs(mi))}</b></span><span class="d out" title="Salió este mes"><small><i>↑</i> Salió este mes</small><b>${mo ? "−" : ""}${esc(fs(mo))}</b></span>`;
     }
     const tcb = $("tc"), stale = !tc || tc.fecha !== today();
     tcb.hidden = !hasUSD();
@@ -4454,13 +4540,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     cuentas.forEach((a, i) => {
       const el = document.createElement("button");
       el.type = "button"; el.className = "acard"; el.dataset.id = a.id; el.style.setProperty("--cc", acctColor(a, i));
-      const ic = document.createElement("span"); ic.className = "ac-ic"; ic.textContent = (a.nombre.trim()[0] || "•").toUpperCase(); ic.setAttribute("aria-hidden", "true"); el.append(ic);
+      const ic = document.createElement("span"); ic.className = "ac-ic"; const wd = a.nombre.trim().split(/\s+/).filter((w) => /^[\p{L}\d]/u.test(w)); ic.textContent = ((wd[0] || "•")[0] + (wd[1] ? wd[1][0] : "")).toUpperCase(); ic.setAttribute("aria-hidden", "true"); el.append(ic);
       el.setAttribute("aria-pressed", String(sel === a.id));
       const n = document.createElement("span"); n.className = "ac-n"; n.textContent = a.nombre;
       const v = document.createElement("span"); v.className = "ac-bal" + ((bal[a.id] || 0) < 0 ? " neg" : ""); v.textContent = fmt(bal[a.id] || 0, a.moneda);
       el.append(n, v); cards.append(el);
     });
-    const add = document.createElement("button"); add.type = "button"; add.className = "acard add"; add.dataset.action = "nuevacuenta"; add.setAttribute("aria-label", "Nueva cuenta"); add.textContent = empty ? "+ Crear cuenta" : "+"; cards.append(add);
+    const add = document.createElement("button"); add.type = "button"; add.className = "acard add"; add.dataset.action = "nuevacuenta"; add.setAttribute("aria-label", "Nueva cuenta"); add.innerHTML = `<span class="ac-plus">+</span><span>${empty ? "Crear cuenta" : "Nueva cuenta"}</span>`; cards.append(add);
   }
   function renderChips() {
     $("summary").classList.toggle("collapsed", vista === "chat" && (collapsedPref() || !!flow));

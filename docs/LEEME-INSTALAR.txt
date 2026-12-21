@@ -276,3 +276,16 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
      tercio menos.
    Tus datos: mismas claves y mismo formato. Probado con tu respaldo: abre con
    S/ 1,647.96 y los 40 movimientos idénticos.
+
+22. VERSIÓN 37: TARJETA DE SALDO, CUENTAS, PDF Y EXCEL CON EL ESTILO DE LA APP
+   - La tarjeta del saldo ahora es como la de una app de banco: azul casi
+     negro con detalles dorados (como el logo), "S/" en dorado, y dos
+     recuadros claros: "Entró este mes" y "Salió este mes".
+   - El gráfico ocupa todo el ancho de la tarjeta y abajo dice cuánto subió
+     o bajó tu saldo en los últimos días.
+   - Las cuentas son tarjetitas con el color de su banco y sus iniciales
+     (BCP Sueldo → BS); la que estás viendo se marca en dorado. El botón
+     "+ Nueva cuenta" se entiende a la primera.
+   - PDF y Excel con el mismo estilo: logo real de CAJA, azul y dorado, y
+     cada categoría con el mismo color que en la app. En el PDF, el "Saldo
+     final" se ve como la tarjeta de la app.
