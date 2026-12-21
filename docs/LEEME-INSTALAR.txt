@@ -325,3 +325,18 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
 - Compartir → CAJA con internet lento: CAJA abre en 2,5 segundos como máximo
   con la copia guardada, en vez de quedarse esperando a la red.
 - Tus datos no cambian: no se tocó ningún registro ni clave guardada.
+
+26. NOVEDADES DE LA VERSIÓN 41
+------------------------------
+- Azul medianoche: más oscuro y elegante, con detalles champán (app, PDF,
+  Excel e imagen).
+- Se quitaron "Me deben / Debo", "Metas de ahorro" y "Bloqueo con PIN".
+  Lo que tenías guardado de esas funciones NO se borra: sigue en tus datos.
+  Si escribes "meta…" o "ahorré…", CAJA lo explica y no registra nada.
+- Sincronizar (JSONBin): ahora dice el motivo real cuando falla (por ejemplo,
+  si tu cuenta gratis de JSONBin se quedó sin solicitudes). Usa muchas menos
+  solicitudes: agrupa los cambios seguidos y revisa la nube cada 5 minutos
+  (antes cada minuto). Lo que registres sin poder subir queda guardado en el
+  equipo. "Desconectar" ahora guarda primero todo en el equipo.
+- Para el segundo equipo usa el CÓDIGO y el PIN del primero; la llave solo
+  se usa la primera vez.
