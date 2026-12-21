@@ -340,3 +340,10 @@ CAJA - publicar en Netlify, instalar y sincronizar con JSONBin
   equipo. "Desconectar" ahora guarda primero todo en el equipo.
 - Para el segundo equipo usa el CÓDIGO y el PIN del primero; la llave solo
   se usa la primera vez.
+
+27. NOVEDADES DE LA VERSIÓN 42
+------------------------------
+- Conectar otro equipo con un enlace: en el equipo ya conectado ve a
+  Menú → Sincronizar equipos → "Enviar enlace al otro equipo" (por WhatsApp o
+  correo a ti mismo). En el otro equipo abre el enlace y escribe el PIN de 6
+  números que muestra el primero. Sin copiar la llave ni el código.

@@ -3953,7 +3953,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const G = [["Registrar", ["gasto", "ingreso", cuentas.length > 1 && "transferir", "voucher", "varias", "fijos"]], ["Consultar", ["estadisticas", "resumenwa", "reportes"]],
         ["Organizar", ["cuentas", "presupuesto", "minimo", Object.keys(limites || {}).length && "topes", libros.length > 1 && "recuentos"]], ["Ajustes", ["apariencia", usd && "tc", "sincronizar", "respaldo", "instalar", "ayuda"]]];
       body.innerHTML = G.map(([g, ks]) => `<div class="m-group"><h4>${g}</h4>${ks.filter(Boolean).filter((k) => k !== "instalar" || !standalone()).map((k) =>
-        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 41${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
+        `<button class="m-row" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span class="m-t"><b>${esc(ACTIONS[k])}</b><small>${esc(DESC[k] || "")}</small></span></button>`).join("")}</div>`).join("") + `<p class="sheet-note" style="text-align:center;opacity:.7">CAJA · versión 42${(() => { try { return JSON.parse(localStorage.getItem("caja-errlog") || "[]").length ? ` · <button type="button" class="linkish" data-errlog="1">Copiar informe de errores</button>` : ""; } catch (e) { return ""; } })()}</p>`;
     } else {
       $("sheetTitle").textContent = "Tus recuentos";
       body.innerHTML = libros.map((l) => {
@@ -4950,7 +4950,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         <p class="sheet-note">Para conectar otro dispositivo, abre CAJA allí, toca “Sincronizar”, pega este código y escribe el PIN.</p>
         <div class="code-box small" id="codeBox">${canLock() ? "Generando código protegido…" : esc(linkCode(cfg))}</div>
         <div class="pin-box" id="pinWrap" ${canLock() ? "" : "hidden"}><span>PIN</span><b id="pinBox">······</b><small>Escríbelo a mano en el otro dispositivo. No lo envíes junto con el código.</small></div>
-        <div class="opts row"><button class="opt primary" type="button" id="copyCode">Copiar código</button><button class="opt" type="button" id="unlink">Desconectar</button></div>
+        <div class="opts row"><button class="opt primary" type="button" id="shareLink">Enviar enlace al otro equipo</button><button class="opt" type="button" id="copyCode">Copiar código</button><button class="opt" type="button" id="unlink">Desconectar</button></div>
+        <p class="sheet-note">El enlace lleva el código cifrado: ábrelo en la laptop (o el otro celular) y escribe el PIN de arriba. Sin el PIN no sirve.</p>
         <p class="sheet-note">El código va cifrado con el PIN: sin el PIN no sirve. ${canLock() ? `<button type="button" class="linkish" id="classicCode">Usar código clásico</button> (solo para versiones antiguas de CAJA; no lleva PIN).` : ""}</p>`;
       paintFc();
       let shown = linkCode(cfg);
@@ -4959,6 +4960,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         lockedCode(cfg, pin).then((c) => { shown = c; if ($("codeBox")) { $("codeBox").textContent = c; $("pinBox").textContent = pin; } }).catch(() => { if ($("codeBox")) { $("codeBox").textContent = linkCode(cfg); $("pinWrap").hidden = true; } });
         $("classicCode").onclick = () => { shown = linkCode(cfg); $("codeBox").textContent = shown; $("pinWrap").hidden = true; };
       }
+      // one link: the other device opens it and only types the PIN (the code travels after "#", it never reaches Netlify)
+      $("shareLink").onclick = async () => {
+        const url = location.origin + location.pathname + "#enlace=" + encodeURIComponent(shown);
+        window.__cajaExt = Date.now();
+        try { if (navigator.share) { await navigator.share({ title: "Conectar CAJA", text: "Abre este enlace en tu otro equipo para conectar CAJA (te pedirá el PIN):", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+        try { await navigator.clipboard.writeText(url); $("shareLink").textContent = "Enlace copiado ✓"; } catch (e) { $("codeBox").textContent = url; }
+      };
       $("copyCode").onclick = async () => { try { await navigator.clipboard.writeText(shown); $("copyCode").textContent = "Copiado"; } catch (e) { const r = document.createRange(); r.selectNodeContents($("codeBox")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("copyCode").textContent = "Selecciónalo y cópialo"; } };
       // disconnecting keeps everything you see on this device (also changes JSONBin had not received yet)
       $("unlink").onclick = () => {
@@ -5113,6 +5121,18 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       (window.requestIdleCallback || ((f) => setTimeout(f, 1)))(run);
     } catch (e) {}
   }, 8000);
+  // "Enviar enlace al otro equipo": CAJA opened with #enlace=CAJA2-… → connect sheet with the code filled in, only the PIN left
+  (function enlace() {
+    const m = location.hash.match(/[#&]enlace=([^&]+)/); if (!m) return;
+    const code = decodeURIComponent(m[1]);
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    const go = () => { if (!store) return setTimeout(go, 300);
+      if (getJb()) return toast("Este equipo ya está sincronizado.");
+      syncSheet(); const ci = $("codeIn"); if (!ci) return; ci.value = code;
+      $("codeMsg").textContent = "Escribe el PIN de 6 números que muestra tu otro equipo y toca Conectar.";
+      setTimeout(() => { try { $("pinIn").focus(); } catch (e) {} }, 300); };
+    setTimeout(go, 500);
+  })();
   // home-screen shortcuts (long-press the CAJA icon): ./?a=gasto · voucher · varias · movs
   (function shortcut() {
     const a = (location.search.match(/[?&]a=(\w+)/) || [])[1]; if (!a) return;
