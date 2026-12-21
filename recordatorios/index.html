@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16140F" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recordatorios">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Recordatorios con avisos, archivos adjuntos y capturas de pantalla.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Recordatorios</title>
+<style>
+/* ==========================================================================
+   RECORDATORIOS
+   Una lista que te avisa, y donde cada cosa puede llevar pegado lo que hace
+   falta para hacerla: la foto, el PDF, la captura de pantalla.
+   Todo vive en este aparato (IndexedDB). Nada se descarga de internet.
+   ========================================================================== */
+:root{
+  color-scheme: light dark;
+  --fondo:   #F4F1EC;
+  --hoja:    #FFFFFF;
+  --hoja-2:  #FAF8F5;
+  --linea:   #E6E1D8;
+  --tinta:   #1F1C17;
+  --tinta-2: #6B645A;
+  --tinta-3: #9C948A;
+  --acento:  #D9562B;
+  --acento-2:#F7E3D9;
+  --rojo:    #C23B33;
+  --verde:   #2F8A57;
+  --sombra:  0 1px 2px rgba(40,30,20,.06), 0 8px 24px rgba(40,30,20,.08);
+  --radio:   14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --fondo:   #16140F;
+    --hoja:    #211E18;
+    --hoja-2:  #1B1914;
+    --linea:   #332E26;
+    --tinta:   #F1ECE3;
+    --tinta-2: #B3AA9C;
+    --tinta-3: #7D7568;
+    --acento:  #F07A4B;
+    --acento-2:#3A2519;
+    --rojo:    #F0675E;
+    --verde:   #5CC48A;
+    --sombra:  0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fondo); color: var(--tinta);
+  -webkit-tap-highlight-color: transparent;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.oculto{display:none !important}
+
+/* ---------- estructura ---------- */
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh;max-width:1200px;margin:0 auto}
+.lado{padding:28px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;margin:0 8px 18px}
+.marca img{width:32px;height:32px;border-radius:9px}
+.filtro{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:10px 12px;border:0;border-radius:10px;background:none;text-align:left;
+  color:var(--tinta-2);font-weight:500;
+}
+.filtro:hover{background:var(--hoja)}
+.filtro[aria-current="true"]{background:var(--hoja);color:var(--tinta);box-shadow:var(--sombra)}
+.filtro .ico{width:20px;text-align:center}
+.filtro .n{margin-left:auto;font-size:13px;color:var(--tinta-3);font-variant-numeric:tabular-nums}
+.filtro[data-f="vencidos"] .n:not(:empty){color:var(--rojo);font-weight:700}
+.lado .pie{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+
+main{padding:28px 28px 120px;min-width:0}
+.cabeza{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.cabeza h1{margin:0;font-size:28px;letter-spacing:-.02em}
+.cabeza .sub{color:var(--tinta-3);font-size:14px}
+.buscar{
+  margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--hoja);
+  border:1px solid var(--linea);border-radius:999px;padding:6px 12px;min-width:0;
+}
+.buscar input{border:0;outline:0;background:none;width:160px}
+
+.boton{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid var(--linea);background:var(--hoja);border-radius:10px;padding:9px 14px;font-weight:600;
+}
+.boton:hover{border-color:var(--tinta-3)}
+.boton.prim{background:var(--acento);border-color:var(--acento);color:#fff}
+.boton.prim:hover{filter:brightness(1.05)}
+.boton.peligro{color:var(--rojo)}
+.boton.chico{padding:6px 10px;font-size:13px;border-radius:8px}
+.boton:disabled{opacity:.5;cursor:default}
+
+/* ---------- alta rápida ---------- */
+.rapido{
+  display:flex;gap:8px;align-items:center;background:var(--hoja);border:1px solid var(--linea);
+  border-radius:var(--radio);padding:6px 6px 6px 16px;margin-bottom:10px;box-shadow:var(--sombra);
+}
+.rapido input{flex:1;border:0;outline:0;background:none;padding:8px 0;min-width:0}
+.pista{color:var(--tinta-3);font-size:13px;margin:0 4px 22px}
+.pista kbd{font:12px ui-monospace,monospace;background:var(--hoja);border:1px solid var(--linea);border-radius:5px;padding:1px 5px}
+
+/* ---------- lista ---------- */
+.grupo{margin:22px 4px 8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tinta-3)}
+.grupo.rojo{color:var(--rojo)}
+.lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.item{
+  display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;
+  background:var(--hoja);border:1px solid var(--linea);border-radius:var(--radio);padding:14px 14px 14px 12px;
+  cursor:pointer;transition:transform .12s, box-shadow .12s;
+}
+.item:hover{box-shadow:var(--sombra)}
+.item.hecho .titulo{text-decoration:line-through;color:var(--tinta-3)}
+.check{
+  width:24px;height:24px;border-radius:50%;border:2px solid var(--tinta-3);background:none;padding:0;margin-top:1px;
+  display:grid;place-items:center;flex:none;
+}
+.check:hover{border-color:var(--acento)}
+.item.imp .check{border-color:var(--acento)}
+.item.hecho .check{background:var(--verde);border-color:var(--verde)}
+.item.hecho .check::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.titulo{font-weight:600;word-break:break-word}
+.notas{color:var(--tinta-2);font-size:14px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:13px;color:var(--tinta-2)}
+.meta .tarde{color:var(--rojo);font-weight:600}
+.meta .imp{color:var(--acento);font-weight:700}
+.miniaturas{display:flex;gap:6px;align-items:center}
+.miniaturas img,.miniaturas .doc{
+  width:52px;height:52px;border-radius:9px;object-fit:cover;border:1px solid var(--linea);background:var(--hoja-2);
+}
+.miniaturas .doc{display:grid;place-items:center;font-size:10px;font-weight:700;color:var(--tinta-2);text-transform:uppercase}
+.miniaturas .mas{font-size:13px;color:var(--tinta-3);font-weight:600}
+
+.vacio{text-align:center;color:var(--tinta-3);padding:60px 20px}
+.vacio .grande{font-size:46px;margin-bottom:8px}
+
+.fab{
+  display:none;position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));
+  width:60px;height:60px;border-radius:50%;border:0;background:var(--acento);color:#fff;font-size:30px;
+  box-shadow:0 6px 20px rgba(217,86,43,.45);z-index:5;
+}
+
+/* ---------- diálogos ---------- */
+dialog{
+  border:0;padding:0;border-radius:18px;background:var(--hoja);color:var(--tinta);
+  width:min(640px, calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 20px 60px rgba(0,0,0,.35);
+}
+dialog::backdrop{background:rgba(20,15,10,.45);backdrop-filter:blur(2px)}
+.dlg{display:flex;flex-direction:column;max-height:calc(100vh - 24px)}
+.dlg-cab{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--linea)}
+.dlg-cab h2{margin:0;font-size:18px;flex:1}
+.cerrar{border:0;background:none;font-size:24px;line-height:1;color:var(--tinta-2);padding:4px 8px;border-radius:8px}
+.cerrar:hover{background:var(--hoja-2)}
+.dlg-cuerpo{padding:18px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.dlg-pie{display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--linea);flex-wrap:wrap}
+.dlg-pie .der{margin-left:auto;display:flex;gap:8px}
+
+.campo{display:flex;flex-direction:column;gap:6px}
+.campo>span{font-size:13px;font-weight:600;color:var(--tinta-2)}
+.entrada{
+  width:100%;border:1px solid var(--linea);background:var(--hoja-2);border-radius:10px;padding:10px 12px;outline:0;
+}
+.entrada:focus{border-color:var(--acento);box-shadow:0 0 0 3px var(--acento-2)}
+textarea.entrada{min-height:84px;resize:vertical}
+#e-titulo{font-size:18px;font-weight:600}
+.fila{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.atajos{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--linea);background:var(--hoja-2);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:500}
+.chip:hover{border-color:var(--acento);color:var(--acento)}
+.interruptor{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer;user-select:none}
+.interruptor input{width:18px;height:18px;accent-color:var(--acento)}
+
+.adjuntar{display:flex;flex-wrap:wrap;gap:8px}
+.soltar{
+  border:2px dashed var(--linea);border-radius:12px;padding:14px;text-align:center;color:var(--tinta-3);font-size:13px;
+}
+.soltar.encima{border-color:var(--acento);background:var(--acento-2);color:var(--acento)}
+.adjuntos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.adj{
+  position:relative;border:1px solid var(--linea);border-radius:12px;overflow:hidden;background:var(--hoja-2);
+  display:flex;flex-direction:column;
+}
+.adj .vista{aspect-ratio:4/3;display:grid;place-items:center;cursor:zoom-in;overflow:hidden;background:var(--linea)}
+.adj .vista img,.adj .vista video{width:100%;height:100%;object-fit:cover;display:block}
+.adj .vista .ext{font-weight:800;font-size:18px;color:var(--tinta-2);text-transform:uppercase}
+.adj .info{padding:6px 8px;font-size:12px;line-height:1.3}
+.adj .nombre{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.adj .peso{color:var(--tinta-3)}
+.adj .quitar{
+  position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;
+  background:rgba(0,0,0,.6);color:#fff;font-size:15px;line-height:1;
+}
+
+#visor{width:min(1100px, calc(100vw - 24px));background:#000;color:#fff}
+#visor .dlg-cab{border-color:#222}
+#visor .cerrar{color:#ddd}
+#visor .lienzo{display:grid;place-items:center;min-height:50vh;max-height:calc(100vh - 140px);overflow:auto}
+#visor .lienzo img,#visor .lienzo video{max-width:100%;max-height:calc(100vh - 140px);display:block}
+#visor .lienzo iframe{width:100%;height:calc(100vh - 140px);border:0;background:#fff}
+#visor .lienzo audio{width:90%}
+
+.ajuste{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--linea)}
+.ajuste:last-child{border-bottom:0}
+.ajuste p{margin:2px 0 0;color:var(--tinta-2);font-size:13px}
+.ajuste b{display:block}
+.nota-aviso{background:var(--acento-2);border-radius:10px;padding:10px 12px;font-size:13px}
+
+.tostada{
+  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:var(--tinta);color:var(--fondo);border-radius:12px;padding:12px 16px;display:flex;gap:14px;align-items:center;
+  opacity:0;pointer-events:none;transition:.2s;z-index:50;max-width:calc(100vw - 32px);box-shadow:var(--sombra);
+}
+.tostada.ver{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.tostada button{background:none;border:0;color:var(--acento);font-weight:700}
+
+.alarma{
+  margin:0;inset:auto;color:var(--tinta);
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;width:min(460px,calc(100vw - 24px));
+  background:var(--hoja);border:2px solid var(--acento);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.3);
+  padding:14px 16px;display:flex;flex-direction:column;gap:10px;animation:sube .25s;
+}
+.alarma .t{font-weight:700;font-size:16px}
+.alarma .acc{display:flex;gap:8px;flex-wrap:wrap}
+@keyframes sube{from{transform:translate(-50%,-20px);opacity:0}}
+
+/* ---------- teléfono ---------- */
+@media (max-width: 760px){
+  .app{grid-template-columns:1fr;align-content:start}
+  .lado{
+    position:sticky;top:0;z-index:4;height:auto;flex-direction:row;overflow-x:auto;padding:10px 12px;gap:6px;
+    background:var(--fondo);border-bottom:1px solid var(--linea);scrollbar-width:none;align-items:center;
+  }
+  .lado::-webkit-scrollbar{display:none}
+  .marca,.lado .pie{display:none}
+  .filtro{width:auto;white-space:nowrap;padding:7px 12px;border-radius:999px;border:1px solid var(--linea);background:var(--hoja);flex:none}
+  .filtro[aria-current="true"]{background:var(--tinta);color:var(--fondo);border-color:var(--tinta)}
+  .filtro[aria-current="true"] .n{color:inherit}
+  .filtro .n:empty{display:none}
+  main{padding:16px 14px 120px}
+  .cabeza{flex-wrap:wrap}
+  .cabeza h1{font-size:24px}
+  .buscar{order:3;margin-left:0;width:100%}
+  .buscar input{width:100%}
+  #b-nuevo-esc{display:none}
+  #b-ajustes-movil{display:inline-flex !important;margin-left:auto}
+  .fab{display:block}
+  .pista{display:none}
+  dialog{width:100vw;max-width:100vw;height:100%;max-height:100%;border-radius:0;margin:0}
+  .dlg{height:100%;max-height:100%}
+  .dlg-cuerpo{flex:1}
+  .dlg-pie{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .fila{grid-template-columns:1fr 1fr}
+  .fila .campo:last-child{grid-column:1/-1}
+  .item{padding:12px}
+  .miniaturas img,.miniaturas .doc{width:44px;height:44px}
+  .item{grid-template-columns:auto 1fr}
+  .item .miniaturas{grid-column:2}
+  .item > span:empty{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <nav class="lado" id="lado" aria-label="Listas">
+    <div class="marca"><img src="icon-192.png" alt="">Recordatorios</div>
+    <button class="filtro" data-f="hoy"><span class="ico">☀️</span>Hoy<span class="n"></span></button>
+    <button class="filtro" data-f="proximos"><span class="ico">📅</span>Próximos<span class="n"></span></button>
+    <button class="filtro" data-f="vencidos"><span class="ico">⏰</span>Vencidos<span class="n"></span></button>
+    <button class="filtro" data-f="importantes"><span class="ico">⭐</span>Importantes<span class="n"></span></button>
+    <button class="filtro" data-f="adjuntos"><span class="ico">📎</span>Con archivos<span class="n"></span></button>
+    <button class="filtro" data-f="sinfecha"><span class="ico">📝</span>Sin fecha<span class="n"></span></button>
+    <button class="filtro" data-f="todos"><span class="ico">📋</span>Pendientes<span class="n"></span></button>
+    <button class="filtro" data-f="hechos"><span class="ico">✅</span>Hechos<span class="n"></span></button>
+    <div class="pie">
+      <button class="filtro" id="b-ajustes"><span class="ico">⚙️</span>Ajustes y avisos</button>
+    </div>
+  </nav>
+
+  <main>
+    <div class="cabeza">
+      <div>
+        <h1 id="h-titulo">Hoy</h1>
+        <div class="sub" id="h-sub"></div>
+      </div>
+      <button class="boton chico oculto" id="b-ajustes-movil" aria-label="Ajustes">⚙️</button>
+      <label class="buscar"><span aria-hidden="true">🔎</span><input id="q" type="search" placeholder="Buscar…" autocomplete="off"></label>
+      <button class="boton prim" id="b-nuevo-esc">＋ Nuevo</button>
+    </div>
+
+    <form class="rapido" id="f-rapido">
+      <input id="rapido" placeholder="Añadir un recordatorio rápido…" autocomplete="off" enterkeyhint="done">
+      <button class="boton prim chico" type="submit">Añadir</button>
+    </form>
+    <p class="pista">Pega una captura con <kbd>Ctrl</kbd>+<kbd>V</kbd> o suelta archivos en la ventana y se crea un recordatorio con ellos.</p>
+
+    <div id="contenido"></div>
+  </main>
+</div>
+
+<button class="fab" id="b-fab" aria-label="Nuevo recordatorio">＋</button>
+
+<!-- ===================== Editor ===================== -->
+<dialog id="editor">
+  <form class="dlg" id="f-editor" method="dialog">
+    <div class="dlg-cab">
+      <h2 id="e-cab">Nuevo recordatorio</h2>
+      <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+    </div>
+    <div class="dlg-cuerpo">
+      <input id="e-titulo" class="entrada" placeholder="¿Qué hay que recordar?" autocomplete="off">
+      <label class="campo"><span>Notas</span>
+        <textarea id="e-notas" class="entrada" placeholder="Detalles, enlaces, lo que haga falta…"></textarea>
+      </label>
+      <div class="fila">
+        <label class="campo"><span>Fecha</span><input id="e-fecha" type="date" class="entrada"></label>
+        <label class="campo"><span>Hora</span><input id="e-hora" type="time" class="entrada"></label>
+        <label class="campo"><span>Repetir</span>
+          <select id="e-repetir" class="entrada">
+            <option value="no">No se repite</option>
+            <option value="dia">Cada día</option>
+            <option value="laborable">Días laborables</option>
+            <option value="semana">Cada semana</option>
+            <option value="mes">Cada mes</option>
+            <option value="anio">Cada año</option>
+          </select>
+        </label>
+      </div>
+      <div class="atajos" id="atajos">
+        <button type="button" class="chip" data-at="1h">En 1 hora</button>
+        <button type="button" class="chip" data-at="hoy18">Hoy 18:00</button>
+        <button type="button" class="chip" data-at="man9">Mañana 9:00</button>
+        <button type="button" class="chip" data-at="lun9">Lunes 9:00</button>
+        <button type="button" class="chip" data-at="sem">En una semana</button>
+        <button type="button" class="chip" data-at="nada">Sin fecha</button>
+      </div>
+      <label class="interruptor"><input type="checkbox" id="e-imp"> ⭐ Importante</label>
+
+      <div class="campo">
+        <span>Archivos y capturas</span>
+        <div class="adjuntar">
+          <button type="button" class="boton chico" id="b-subir">📎 Subir archivos</button>
+          <button type="button" class="boton chico" id="b-foto">📷 Foto / galería</button>
+          <button type="button" class="boton chico" id="b-pantalla">🖥️ Capturar pantalla</button>
+          <button type="button" class="boton chico" id="b-pegar">📋 Pegar captura</button>
+        </div>
+        <input type="file" id="i-archivos" multiple hidden>
+        <input type="file" id="i-foto" accept="image/*" multiple hidden>
+        <div class="soltar" id="soltar">Suelta aquí archivos o pega una captura (Ctrl+V)</div>
+        <div class="adjuntos" id="e-adjuntos"></div>
+      </div>
+    </div>
+    <div class="dlg-pie">
+      <button type="button" class="boton peligro chico" id="b-borrar">Borrar</button>
+      <button type="button" class="boton chico" id="b-ics" title="Crea un evento con alarma en el calendario del teléfono">📅 Al calendario</button>
+      <div class="der">
+        <button type="button" class="boton" data-cerrar>Cancelar</button>
+        <button type="submit" class="boton prim" id="b-guardar">Guardar</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<!-- ===================== Visor ===================== -->
+<dialog id="visor">
+  <div class="dlg">
+    <div class="dlg-cab">
+      <h2 id="v-nombre"></h2>
+      <a class="boton chico" id="v-bajar" download>⬇️ Descargar</a>
+      <button class="boton chico oculto" id="v-compartir">↗️ Compartir</button>
+      <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+    </div>
+    <div class="lienzo" id="v-lienzo"></div>
+  </div>
+</dialog>
+
+<!-- ===================== Ajustes ===================== -->
+<dialog id="ajustes">
+  <div class="dlg">
+    <div class="dlg-cab">
+      <h2>Ajustes y avisos</h2>
+      <button class="cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+    </div>
+    <div class="dlg-cuerpo">
+      <div class="ajuste">
+        <div><b>Avisos en el aparato</b><p id="a-estado-avisos"></p></div>
+        <button class="boton chico prim" id="b-avisos">Activar</button>
+      </div>
+      <div class="ajuste">
+        <div><b>Sonido al avisar</b><p>Un pitido corto cuando salta un recordatorio con la app abierta.</p></div>
+        <label class="interruptor"><input type="checkbox" id="a-sonido"></label>
+      </div>
+      <p class="nota-aviso">
+        Los navegadores solo dejan avisar mientras la app está abierta o en segundo plano.
+        Si algo no puede fallar, ábrelo y pulsa <b>📅 Al calendario</b>: crea un evento con alarma
+        en el calendario del teléfono, que suena aunque esta app esté cerrada.
+      </p>
+      <div class="ajuste">
+        <div><b>Espacio usado</b><p id="a-espacio">Calculando…</p></div>
+      </div>
+      <div class="ajuste">
+        <div><b>Copia de seguridad</b><p>Un solo archivo con todos los recordatorios y sus adjuntos. Tus datos viven solo en este aparato: guárdala de vez en cuando.</p></div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button class="boton chico" id="b-exportar">⬇️ Descargar</button>
+          <button class="boton chico" id="b-importar">⬆️ Cargar</button>
+          <input type="file" id="i-importar" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <div class="ajuste">
+        <div><b>Limpiar hechos</b><p>Borra los recordatorios marcados como hechos y sus archivos.</p></div>
+        <button class="boton chico peligro" id="b-limpiar">Limpiar</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="tostada" id="tostada"><span id="t-texto"></span><button id="t-accion" class="oculto"></button></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Datos: IndexedDB con dos almacenes.
+   - recs:     los recordatorios. Cada uno lleva la lista de sus adjuntos
+               (solo nombre, tipo y peso), para pintar sin leer archivos.
+   - archivos: los bytes de cada adjunto {id, blob}.
+   ===================================================================== */
+const DB_NOMBRE = 'recordatorios', DB_VER = 1;
+let db;
+function abrirDB(){
+  return new Promise((ok, mal) => {
+    const r = indexedDB.open(DB_NOMBRE, DB_VER);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('recs')) d.createObjectStore('recs', {keyPath:'id'});
+      if (!d.objectStoreNames.contains('archivos')) d.createObjectStore('archivos', {keyPath:'id'});
+    };
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => mal(r.error);
+  });
+}
+function tx(store, modo, fn){
+  return new Promise((ok, mal) => {
+    const t = db.transaction(store, modo);
+    const s = t.objectStore(store);
+    const res = fn(s);
+    t.oncomplete = () => ok(res && 'result' in res ? res.result : undefined);
+    t.onerror = () => mal(t.error);
+    t.onabort = () => mal(t.error || new Error('Operación cancelada'));
+  });
+}
+const dbTodos   = (st)      => tx(st, 'readonly',  s => s.getAll());
+const dbLeer    = (st, id)  => tx(st, 'readonly',  s => s.get(id));
+const dbPoner   = (st, obj) => tx(st, 'readwrite', s => s.put(obj));
+const dbBorrar  = (st, id)  => tx(st, 'readwrite', s => s.delete(id));
+
+/* ===================================================================== */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = (n) => String(n).padStart(2, '0');
+
+let recs = [];
+let filtro = localStorage.getItem('rec_filtro') || 'hoy';
+let consulta = '';
+const ajustes = Object.assign({sonido:true}, JSON.parse(localStorage.getItem('rec_ajustes') || '{}'));
+const guardarAjustes = () => localStorage.setItem('rec_ajustes', JSON.stringify(ajustes));
+
+/* ---------- fechas ----------
+   La fecha se guarda como hora local «AAAA-MM-DDTHH:MM»: un recordatorio a
+   las 9 es a las 9 donde estés, no a las 9 de Greenwich. */
+const aFecha = (s) => { if (!s) return null; const [d, h='09:00'] = s.split('T'); const [y,m,dd] = d.split('-').map(Number); const [hh,mm] = h.split(':').map(Number); return new Date(y, m-1, dd, hh, mm); };
+const deFecha = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const inicioDia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const mismoDia = (a, b) => inicioDia(a).getTime() === inicioDia(b).getTime();
+const fmtHora = new Intl.DateTimeFormat('es', {hour:'2-digit', minute:'2-digit'});
+const fmtDia  = new Intl.DateTimeFormat('es', {weekday:'long', day:'numeric', month:'long'});
+const fmtCorto= new Intl.DateTimeFormat('es', {weekday:'short', day:'numeric', month:'short'});
+
+function etiquetaDia(d){
+  const hoy = inicioDia(new Date());
+  const dif = Math.round((inicioDia(d) - hoy) / 864e5);
+  if (dif === 0) return 'Hoy';
+  if (dif === 1) return 'Mañana';
+  if (dif === -1) return 'Ayer';
+  const t = fmtDia.format(d);
+  return t.charAt(0).toUpperCase() + t.slice(1) + (d.getFullYear() !== hoy.getFullYear() ? ' ' + d.getFullYear() : '');
+}
+function textoVence(r){
+  const d = aFecha(r.vence); if (!d) return '';
+  const hoy = new Date();
+  if (mismoDia(d, hoy)) return 'Hoy, ' + fmtHora.format(d);
+  const dif = Math.round((inicioDia(d) - inicioDia(hoy)) / 864e5);
+  if (dif === 1) return 'Mañana, ' + fmtHora.format(d);
+  if (dif === -1) return 'Ayer, ' + fmtHora.format(d);
+  return fmtCorto.format(d) + (d.getFullYear() !== hoy.getFullYear() ? ' ' + d.getFullYear() : '') + ', ' + fmtHora.format(d);
+}
+const REPITE = {no:'', dia:'Cada día', laborable:'Días laborables', semana:'Cada semana', mes:'Cada mes', anio:'Cada año'};
+
+function siguiente(fechaStr, rep){
+  const base = aFecha(fechaStr); if (!base) return null;
+  const sumar = (d) => {
+    const n = new Date(d);
+    switch (rep){
+      case 'dia': n.setDate(n.getDate()+1); break;
+      case 'laborable': do { n.setDate(n.getDate()+1); } while (n.getDay() === 0 || n.getDay() === 6); break;
+      case 'semana': n.setDate(n.getDate()+7); break;
+      case 'mes': case 'anio': {
+        // El 31 de enero + 1 mes es el 28/29 de febrero, no el 3 de marzo.
+        const dia = base.getDate();
+        n.setDate(1);
+        if (rep === 'mes') n.setMonth(n.getMonth()+1); else n.setFullYear(n.getFullYear()+1);
+        const ult = new Date(n.getFullYear(), n.getMonth()+1, 0).getDate();
+        n.setDate(Math.min(dia, ult));
+        break;
+      }
+    }
+    return n;
+  };
+  let n = sumar(base);
+  const ahora = new Date();
+  let guarda = 0;
+  while (n <= ahora && guarda++ < 5000) n = sumar(n);
+  return deFecha(n);
+}
+
+const fmtPeso = (b) => b < 1024 ? b + ' B' : b < 1048576 ? (b/1024).toFixed(0) + ' KB' : (b/1048576).toFixed(1) + ' MB';
+const extension = (nombre, tipo) => { const m = /\.([a-z0-9]{1,5})$/i.exec(nombre || ''); return m ? m[1] : (tipo || '').split('/')[1]?.slice(0,4) || 'archivo'; };
+const esImagen = (t) => /^image\//.test(t || '');
+
+/* ---------- URLs de los archivos (se reutilizan) ---------- */
+const urls = new Map();
+async function urlDe(id){
+  if (urls.has(id)) return urls.get(id);
+  const a = await dbLeer('archivos', id);
+  if (!a) return null;
+  const u = URL.createObjectURL(a.blob);
+  urls.set(id, u);
+  return u;
+}
+function soltarUrl(id){ const u = urls.get(id); if (u){ URL.revokeObjectURL(u); urls.delete(id); } }
+
+/* =====================================================================
+   Filtrado y pintado
+   ===================================================================== */
+const FILTROS = {
+  hoy:        {t:'Hoy',          f: r => !r.hecho && r.vence && aFecha(r.vence) < finHoy()},
+  proximos:   {t:'Próximos',     f: r => !r.hecho && r.vence && aFecha(r.vence) >= finHoy()},
+  vencidos:   {t:'Vencidos',     f: r => !r.hecho && r.vence && aFecha(r.vence) < new Date()},
+  importantes:{t:'Importantes',  f: r => !r.hecho && r.imp},
+  adjuntos:   {t:'Con archivos', f: r => !r.hecho && r.adjuntos?.length},
+  sinfecha:   {t:'Sin fecha',    f: r => !r.hecho && !r.vence},
+  todos:      {t:'Pendientes',   f: r => !r.hecho},
+  hechos:     {t:'Hechos',       f: r => r.hecho},
+};
+function finHoy(){ const d = inicioDia(new Date()); d.setDate(d.getDate()+1); return d; }
+
+function ordenar(a, b){
+  if (filtro === 'hechos') return (b.hechoEn || 0) - (a.hechoEn || 0);
+  const da = a.vence ? aFecha(a.vence).getTime() : Infinity, dbb = b.vence ? aFecha(b.vence).getTime() : Infinity;
+  if (da !== dbb) return da - dbb;
+  if (!!b.imp !== !!a.imp) return b.imp ? 1 : -1;
+  return (b.creado || 0) - (a.creado || 0);
+}
+
+function pintar(){
+  // contadores
+  for (const b of $$('.filtro[data-f]')){
+    const n = recs.filter(FILTROS[b.dataset.f].f).length;
+    $('.n', b).textContent = (b.dataset.f === 'hechos' || !n) ? '' : n;
+    b.setAttribute('aria-current', b.dataset.f === filtro);
+  }
+  $('#h-titulo').textContent = FILTROS[filtro].t;
+  const hoyTxt = fmtDia.format(new Date());
+  $('#h-sub').textContent = filtro === 'hoy' ? hoyTxt.charAt(0).toUpperCase() + hoyTxt.slice(1) : '';
+
+  const q = consulta.trim().toLowerCase();
+  let lista = q
+    ? recs.filter(r => (r.titulo + ' ' + (r.notas||'') + ' ' + (r.adjuntos||[]).map(a=>a.nombre).join(' ')).toLowerCase().includes(q))
+    : recs.filter(FILTROS[filtro].f);
+  lista.sort(ordenar);
+  if (q) $('#h-titulo').textContent = `Buscando «${consulta.trim()}»`;
+
+  const cont = $('#contenido');
+  if (!lista.length){
+    const msg = q ? ['🔍','Nada coincide con la búsqueda.']
+      : filtro === 'hechos' ? ['🌱','Aún no has terminado nada. Ya llegará.']
+      : filtro === 'vencidos' ? ['🎉','Nada atrasado. Bien.']
+      : ['☕','No hay nada aquí. Añade un recordatorio arriba, o pega una captura de pantalla.'];
+    cont.innerHTML = `<div class="vacio"><div class="grande">${msg[0]}</div>${msg[1]}</div>`;
+    return;
+  }
+
+  // Agrupar por día cuando la lista lleva fechas
+  const agrupar = ['proximos','todos','importantes','adjuntos'].includes(filtro) || q;
+  let html = '', grupoAct = null, abierto = false;
+  const ahora = new Date();
+  for (const r of lista){
+    if (agrupar){
+      const d = aFecha(r.vence);
+      const g = r.hecho ? 'Hechos' : !d ? 'Sin fecha' : d < ahora ? 'Vencidos' : etiquetaDia(d);
+      if (g !== grupoAct){
+        if (abierto) html += '</ul>';
+        html += `<div class="grupo ${g==='Vencidos'?'rojo':''}">${esc(g)}</div><ul class="lista">`;
+        grupoAct = g; abierto = true;
+      }
+    } else if (!abierto){ html += '<ul class="lista">'; abierto = true; }
+    html += itemHTML(r, ahora);
+  }
+  if (abierto) html += '</ul>';
+  cont.innerHTML = html;
+  cargarMiniaturas(cont);
+}
+
+function itemHTML(r, ahora){
+  const d = aFecha(r.vence);
+  const tarde = d && !r.hecho && d < ahora;
+  const adj = r.adjuntos || [];
+  const metas = [];
+  if (r.imp) metas.push('<span class="imp">⭐ Importante</span>');
+  if (d) metas.push(`<span class="${tarde?'tarde':''}">⏰ ${esc(textoVence(r))}</span>`);
+  if (r.repetir && r.repetir !== 'no') metas.push(`<span>🔁 ${REPITE[r.repetir]}</span>`);
+  if (adj.length) metas.push(`<span>📎 ${adj.length}</span>`);
+  const mini = adj.slice(0, 3).map(a => esImagen(a.tipo)
+    ? `<img data-mini="${a.id}" alt="" loading="lazy">`
+    : `<span class="doc">${esc(extension(a.nombre, a.tipo))}</span>`).join('')
+    + (adj.length > 3 ? `<span class="mas">+${adj.length-3}</span>` : '');
+  return `<li class="item ${r.hecho?'hecho':''} ${r.imp?'imp':''}" data-id="${r.id}">
+    <button class="check" data-check aria-label="${r.hecho?'Marcar pendiente':'Marcar hecho'}"></button>
+    <div>
+      <div class="titulo">${esc(r.titulo)}</div>
+      ${r.notas ? `<div class="notas">${esc(r.notas)}</div>` : ''}
+      ${metas.length ? `<div class="meta">${metas.join('')}</div>` : ''}
+    </div>
+    ${adj.length ? `<div class="miniaturas">${mini}</div>` : '<span></span>'}
+  </li>`;
+}
+async function cargarMiniaturas(raiz){
+  for (const img of $$('img[data-mini]', raiz)){
+    const u = await urlDe(img.dataset.mini);
+    if (u) img.src = u;
+  }
+}
+
+/* =====================================================================
+   Acciones sobre la lista
+   ===================================================================== */
+async function cargar(){ recs = await dbTodos('recs'); pintar(); }
+
+async function guardarRec(r){
+  r.actualizado = Date.now();
+  await dbPoner('recs', r);
+  const i = recs.findIndex(x => x.id === r.id);
+  if (i >= 0) recs[i] = r; else recs.push(r);
+}
+
+async function alternarHecho(id){
+  const r = recs.find(x => x.id === id); if (!r) return;
+  if (!r.hecho && r.repetir && r.repetir !== 'no' && r.vence){
+    // Uno que se repite no se tacha: salta a la próxima vez.
+    const antes = r.vence;
+    r.vence = siguiente(r.vence, r.repetir);
+    r.avisado = null;
+    await guardarRec(r); pintar();
+    tostada(`Hecho. Próxima vez: ${textoVence(r)}`, 'Deshacer', async () => { r.vence = antes; await guardarRec(r); pintar(); });
+    return;
+  }
+  r.hecho = !r.hecho;
+  r.hechoEn = r.hecho ? Date.now() : null;
+  await guardarRec(r); pintar();
+  if (r.hecho) tostada('Hecho ✔', 'Deshacer', async () => { r.hecho = false; r.hechoEn = null; await guardarRec(r); pintar(); });
+}
+
+async function borrarRec(id){
+  const r = recs.find(x => x.id === id); if (!r) return;
+  for (const a of r.adjuntos || []){ await dbBorrar('archivos', a.id); soltarUrl(a.id); }
+  await dbBorrar('recs', id);
+  recs = recs.filter(x => x.id !== id);
+  pintar();
+}
+
+/* =====================================================================
+   Editor
+   ===================================================================== */
+const ed = $('#editor');
+let borrador = null;          // copia de trabajo
+let nuevosEnSesion = [];      // archivos guardados durante esta edición (se borran si se cancela)
+let quitadosEnSesion = [];    // archivos quitados (se borran al guardar)
+let guardado = false;
+
+function abrirEditor(r, archivosIniciales){
+  guardado = false; nuevosEnSesion = []; quitadosEnSesion = [];
+  const esNuevo = !r;
+  borrador = r ? structuredClone(r) : {id: uid(), titulo:'', notas:'', vence:null, repetir:'no', imp:false, hecho:false, adjuntos:[], creado: Date.now()};
+  $('#e-cab').textContent = esNuevo ? 'Nuevo recordatorio' : 'Editar recordatorio';
+  $('#e-titulo').value = borrador.titulo;
+  $('#e-notas').value = borrador.notas || '';
+  ponerFechaEnEditor(borrador.vence);
+  $('#e-repetir').value = borrador.repetir || 'no';
+  $('#e-imp').checked = !!borrador.imp;
+  $('#b-borrar').classList.toggle('oculto', esNuevo);
+  pintarAdjuntos();
+  ed.showModal();
+  if (archivosIniciales?.length) añadirArchivos(archivosIniciales);
+  if (esNuevo && !archivosIniciales?.length) setTimeout(() => $('#e-titulo').focus(), 30);
+}
+function ponerFechaEnEditor(v){
+  const d = aFecha(v);
+  $('#e-fecha').value = d ? `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}` : '';
+  $('#e-hora').value = d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : '';
+}
+function leerFechaDeEditor(){
+  const f = $('#e-fecha').value, h = $('#e-hora').value;
+  if (!f && !h) return null;
+  const dia = f || deFecha(new Date()).slice(0,10);
+  return `${dia}T${h || '09:00'}`;
+}
+
+$('#atajos').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-at]'); if (!b) return;
+  const d = new Date(); d.setSeconds(0, 0);
+  switch (b.dataset.at){
+    case '1h': d.setMinutes(d.getMinutes() + 60); break;
+    case 'hoy18': d.setHours(18, 0); if (d < new Date()) d.setDate(d.getDate()+1); break;
+    case 'man9': d.setDate(d.getDate()+1); d.setHours(9, 0); break;
+    case 'lun9': d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); d.setHours(9, 0); break;
+    case 'sem': d.setDate(d.getDate()+7); d.setHours(9, 0); break;
+    case 'nada': ponerFechaEnEditor(null); $('#e-repetir').value = 'no'; return;
+  }
+  ponerFechaEnEditor(deFecha(d));
+});
+
+function pintarAdjuntos(){
+  const cont = $('#e-adjuntos');
+  cont.innerHTML = borrador.adjuntos.map(a => `
+    <div class="adj" data-id="${a.id}">
+      <div class="vista" data-ver>${esImagen(a.tipo) ? `<img data-mini="${a.id}" alt="">` : `<span class="ext">${esc(extension(a.nombre, a.tipo))}</span>`}</div>
+      <div class="info"><div class="nombre" title="${esc(a.nombre)}">${esc(a.nombre)}</div><div class="peso">${fmtPeso(a.peso)}</div></div>
+      <button type="button" class="quitar" data-quitar aria-label="Quitar">×</button>
+    </div>`).join('');
+  cargarMiniaturas(cont);
+}
+
+const LIMITE = 200 * 1048576;  // 200 MB por archivo: más ya no cabe con gracia en el navegador
+async function añadirArchivos(lista){
+  const archivos = [...lista].filter(Boolean);
+  if (!archivos.length) return;
+  let n = 0;
+  for (const f of archivos){
+    if (f.size > LIMITE){ tostada(`«${f.name}» pesa demasiado (máx. 200 MB)`); continue; }
+    const id = uid();
+    const nombre = f.name && f.name !== 'image.png' ? f.name : nombreCaptura(f.type);
+    try {
+      await dbPoner('archivos', {id, blob: f});
+    } catch (err){
+      tostada('No cabe más en este aparato. Borra algo o descarga una copia.'); console.error(err); break;
+    }
+    nuevosEnSesion.push(id);
+    borrador.adjuntos.push({id, nombre, tipo: f.type || 'application/octet-stream', peso: f.size, añadido: Date.now()});
+    n++;
+  }
+  pintarAdjuntos();
+  if (n && navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
+  if (n && !$('#e-titulo').value.trim()){
+    $('#e-titulo').placeholder = n === 1 && esImagen(archivos[0].type) ? 'Ponle nombre a esta captura…' : '¿Qué hay que hacer con esto?';
+    $('#e-titulo').focus();
+  }
+}
+function nombreCaptura(tipo){
+  const d = new Date();
+  const ext = (tipo || 'image/png').split('/')[1]?.replace('jpeg','jpg') || 'png';
+  return `Captura ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())}.${ext}`;
+}
+
+$('#e-adjuntos').addEventListener('click', (e) => {
+  const caja = e.target.closest('.adj'); if (!caja) return;
+  const id = caja.dataset.id;
+  if (e.target.closest('[data-quitar]')){
+    borrador.adjuntos = borrador.adjuntos.filter(a => a.id !== id);
+    quitadosEnSesion.push(id);
+    pintarAdjuntos();
+  } else if (e.target.closest('[data-ver]')){
+    verAdjunto(borrador.adjuntos.find(a => a.id === id));
+  }
+});
+
+$('#b-subir').onclick = () => $('#i-archivos').click();
+$('#b-foto').onclick  = () => $('#i-foto').click();
+$('#i-archivos').onchange = (e) => { añadirArchivos(e.target.files); e.target.value = ''; };
+$('#i-foto').onchange     = (e) => { añadirArchivos(e.target.files); e.target.value = ''; };
+
+// Capturar pantalla: el navegador pide qué compartir, se toma un fotograma y se corta.
+if (!navigator.mediaDevices?.getDisplayMedia) $('#b-pantalla').classList.add('oculto');
+$('#b-pantalla').onclick = async () => {
+  let flujo;
+  try {
+    flujo = await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'monitor'}, audio:false});
+    const v = document.createElement('video');
+    v.srcObject = flujo; v.muted = true; v.playsInline = true;
+    await v.play();
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 250)));
+    const c = document.createElement('canvas');
+    c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext('2d').drawImage(v, 0, 0);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    await añadirArchivos([new File([blob], nombreCaptura('image/png'), {type:'image/png'})]);
+  } catch (err){
+    if (err?.name !== 'NotAllowedError') tostada('No se pudo capturar la pantalla');
+  } finally {
+    flujo?.getTracks().forEach(t => t.stop());
+  }
+};
+
+// Pegar desde el portapapeles con un botón (útil en el teléfono, donde no hay Ctrl+V)
+if (!navigator.clipboard?.read) $('#b-pegar').classList.add('oculto');
+$('#b-pegar').onclick = async () => {
+  try {
+    const items = await navigator.clipboard.read();
+    const files = [];
+    for (const it of items){
+      const tipo = it.types.find(t => t.startsWith('image/'));
+      if (tipo){ const b = await it.getType(tipo); files.push(new File([b], nombreCaptura(tipo), {type: tipo})); }
+    }
+    if (files.length) añadirArchivos(files);
+    else tostada('No hay ninguna imagen copiada');
+  } catch { tostada('El navegador no dejó leer el portapapeles. Prueba con Ctrl+V.'); }
+};
+
+// Arrastrar y soltar dentro del editor
+const zona = $('#soltar');
+['dragenter','dragover'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.add('encima'); }));
+['dragleave','drop'].forEach(ev => zona.addEventListener(ev, e => { e.preventDefault(); zona.classList.remove('encima'); }));
+zona.addEventListener('drop', e => { e.stopPropagation(); añadirArchivos(e.dataTransfer.files); });
+
+$('#f-editor').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const titulo = $('#e-titulo').value.trim() || (borrador.adjuntos.length ? borrador.adjuntos[0].nombre.replace(/\.[^.]+$/, '') : '');
+  if (!titulo){ $('#e-titulo').focus(); return; }
+  const venceAntes = borrador.vence;
+  borrador.titulo = titulo;
+  borrador.notas = $('#e-notas').value.trim();
+  borrador.vence = leerFechaDeEditor();
+  borrador.repetir = borrador.vence ? $('#e-repetir').value : 'no';
+  borrador.imp = $('#e-imp').checked;
+  if (borrador.vence !== venceAntes) borrador.avisado = null;
+  for (const id of quitadosEnSesion){ await dbBorrar('archivos', id); soltarUrl(id); }
+  await guardarRec(borrador);
+  guardado = true;
+  ed.close();
+  pintar();
+  if (borrador.vence && HAY_AVISOS && Notification.permission === 'default') pedirAvisosSuave();
+});
+ed.addEventListener('close', async () => {
+  if (!guardado){ for (const id of nuevosEnSesion){ await dbBorrar('archivos', id); soltarUrl(id); } }
+  borrador = null;
+});
+$('#b-borrar').onclick = async () => {
+  if (!confirm('¿Borrar este recordatorio y sus archivos?')) return;
+  const id = borrador.id;
+  guardado = true; ed.close();
+  for (const i of nuevosEnSesion){ await dbBorrar('archivos', i); }
+  await borrarRec(id);
+  tostada('Borrado');
+};
+$('#b-ics').onclick = () => {
+  const v = leerFechaDeEditor();
+  if (!v){ tostada('Pon primero una fecha'); return; }
+  const titulo = $('#e-titulo').value.trim() || 'Recordatorio';
+  descargarICS({...borrador, titulo, notas: $('#e-notas').value.trim(), vence: v, repetir: $('#e-repetir').value});
+};
+
+/* ---------- .ics: un evento con alarma para el calendario del teléfono ---------- */
+function descargarICS(r){
+  const d = aFecha(r.vence);
+  const f = (x) => `${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`;
+  const e = (t) => String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  const rr = {dia:'FREQ=DAILY', laborable:'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', semana:'FREQ=WEEKLY', mes:'FREQ=MONTHLY', anio:'FREQ=YEARLY'}[r.repetir];
+  const ahora = new Date();
+  const utc = `${ahora.getUTCFullYear()}${pad(ahora.getUTCMonth()+1)}${pad(ahora.getUTCDate())}T${pad(ahora.getUTCHours())}${pad(ahora.getUTCMinutes())}${pad(ahora.getUTCSeconds())}Z`;
+  const adj = (r.adjuntos||[]).length ? `\n\nArchivos en la app Recordatorios: ${r.adjuntos.map(a=>a.nombre).join(', ')}` : '';
+  const lineas = [
+    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Recordatorios//ES','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    `UID:${r.id}@recordatorios`, `DTSTAMP:${utc}`, `DTSTART:${f(d)}`, 'DURATION:PT15M',
+    `SUMMARY:${e(r.titulo)}`, `DESCRIPTION:${e((r.notas||'') + adj)}`,
+    ...(rr ? [`RRULE:${rr}`] : []),
+    'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(r.titulo)}`,'TRIGGER:PT0M','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'];
+  bajar(new Blob([lineas.join('\r\n')], {type:'text/calendar'}), (r.titulo.replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,40) || 'recordatorio') + '.ics');
+}
+function bajar(blob, nombre){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* =====================================================================
+   Visor de adjuntos
+   ===================================================================== */
+const visor = $('#visor');
+async function verAdjunto(a){
+  if (!a) return;
+  const u = await urlDe(a.id);
+  if (!u){ tostada('Ese archivo ya no está'); return; }
+  $('#v-nombre').textContent = a.nombre;
+  $('#v-bajar').href = u; $('#v-bajar').download = a.nombre;
+  const L = $('#v-lienzo');
+  const t = a.tipo || '';
+  if (esImagen(t)) L.innerHTML = `<img src="${u}" alt="">`;
+  else if (t.startsWith('video/')) L.innerHTML = `<video src="${u}" controls autoplay playsinline></video>`;
+  else if (t.startsWith('audio/')) L.innerHTML = `<audio src="${u}" controls autoplay></audio>`;
+  else if (t === 'application/pdf' || /^text\//.test(t)) L.innerHTML = `<iframe src="${u}" title="${esc(a.nombre)}"></iframe>`;
+  else L.innerHTML = `<div style="text-align:center;padding:40px;color:#bbb"><div style="font-size:56px">📄</div><p>${esc(a.nombre)} · ${fmtPeso(a.peso)}</p><p>Este tipo de archivo no se puede ver aquí. Descárgalo para abrirlo.</p></div>`;
+  const bc = $('#v-compartir');
+  bc.classList.add('oculto');
+  if (navigator.canShare){
+    const reg = await dbLeer('archivos', a.id);
+    const file = new File([reg.blob], a.nombre, {type: t});
+    if (navigator.canShare({files:[file]})){
+      bc.classList.remove('oculto');
+      bc.onclick = () => navigator.share({files:[file], title:a.nombre}).catch(()=>{});
+    }
+  }
+  visor.showModal();
+}
+visor.addEventListener('close', () => { $('#v-lienzo').innerHTML = ''; });
+
+/* =====================================================================
+   Avisos
+   ===================================================================== */
+const HAY_AVISOS = 'Notification' in window;
+let swReg = null;
+
+function estadoAvisos(){
+  const p = HAY_AVISOS ? Notification.permission : 'no';
+  const txt = {granted:'Activados. Te avisa a la hora de cada recordatorio.',
+               denied:'Bloqueados en el navegador. Actívalos en los permisos del sitio (el candado junto a la dirección).',
+               default:'Aún no activados.', no:'Este navegador no permite avisos.'}[p];
+  $('#a-estado-avisos').textContent = txt;
+  $('#b-avisos').classList.toggle('oculto', p !== 'default');
+}
+async function pedirAvisos(){
+  if (!HAY_AVISOS) return;
+  const p = await Notification.requestPermission();
+  estadoAvisos();
+  if (p === 'granted') mostrarAviso({id:'prueba', titulo:'Avisos activados 👍', notas:'Así te llegarán los recordatorios.'}, true);
+}
+function pedirAvisosSuave(){
+  if (localStorage.getItem('rec_pidio')) return;
+  localStorage.setItem('rec_pidio', '1');
+  tostada('¿Quieres que te avise a la hora?', 'Activar avisos', pedirAvisos, 8000);
+}
+
+async function mostrarAviso(r, soloSistema){
+  const opciones = {
+    body: [r.notas, r.adjuntos?.length ? `📎 ${r.adjuntos.length} archivo(s)` : ''].filter(Boolean).join('\n') || 'Recordatorio',
+    tag: r.id, renotify: true, requireInteraction: r.id !== 'prueba',
+    icon: 'icon-192.png', badge: 'icon-192.png', data: {id: r.id},
+    actions: r.id === 'prueba' ? [] : [{action:'hecho', title:'✔ Hecho'}, {action:'pospone', title:'⏰ 10 min'}],
+  };
+  let enviado = false;
+  if (HAY_AVISOS && Notification.permission === 'granted'){
+    try {
+      if (swReg){ await swReg.showNotification(r.titulo, opciones); enviado = true; }
+      else { delete opciones.actions; new Notification(r.titulo, opciones); enviado = true; }
+    } catch (err){ console.warn('Aviso', err); }
+  }
+  if (soloSistema) return;
+  if (document.visibilityState === 'visible' || !enviado) alarmaEnPantalla(r);
+  if (ajustes.sonido && document.visibilityState === 'visible') pitido();
+}
+
+function alarmaEnPantalla(r){
+  document.querySelector(`.alarma[data-id="${r.id}"]`)?.remove();
+  const div = document.createElement('div');
+  div.className = 'alarma'; div.dataset.id = r.id;
+  // En la capa superior, para que se vea y se pueda tocar aunque haya un diálogo abierto
+  if (div.showPopover) div.popover = 'manual';
+  div.innerHTML = `<div class="t">⏰ ${esc(r.titulo)}</div>${r.notas ? `<div>${esc(r.notas)}</div>` : ''}
+    <div class="acc"><button class="boton prim chico" data-a="hecho">✔ Hecho</button>
+    <button class="boton chico" data-a="pospone">+10 min</button><button class="boton chico" data-a="ver">Abrir</button>
+    <button class="boton chico" data-a="cerrar">Cerrar</button></div>`;
+  div.onclick = (e) => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; div.remove(); if (a !== 'cerrar') accionAviso(r.id, a); };
+  document.body.appendChild(div);
+  div.showPopover?.();
+}
+function pitido(){
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    [0, .22].forEach(t => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = 880; o.type = 'sine';
+      g.gain.setValueAtTime(.0001, ac.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(.25, ac.currentTime + t + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t + .18);
+      o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .2);
+    });
+    setTimeout(() => ac.close(), 800);
+  } catch {}
+}
+
+async function accionAviso(id, accion){
+  const r = recs.find(x => x.id === id); if (!r) return;
+  if (accion === 'hecho'){ if (!r.hecho) await alternarHecho(id); }
+  else if (accion === 'pospone'){
+    const d = new Date(); d.setSeconds(0,0); d.setMinutes(d.getMinutes() + 10);
+    r.vence = deFecha(d); r.avisado = null; await guardarRec(r); pintar();
+    tostada('Te lo recuerdo en 10 minutos');
+  } else abrirEditor(r);
+}
+
+// Cada 15 s se mira si toca avisar de algo. Lo que venció hace más de un día
+// (la app estuvo cerrada) no se avisa en tromba: ya sale en «Vencidos».
+async function revisar(){
+  const ahora = new Date();
+  let cambio = false;
+  for (const r of recs){
+    if (r.hecho || !r.vence || r.avisado === r.vence) continue;
+    const d = aFecha(r.vence);
+    if (d > ahora) continue;
+    r.avisado = r.vence; cambio = true;
+    await guardarRec(r);
+    if (ahora - d < 864e5) mostrarAviso(r);
+  }
+  if (cambio) pintar();
+}
+
+/* =====================================================================
+   Copia de seguridad
+   ===================================================================== */
+const aBase64 = (blob) => new Promise((ok, mal) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = mal; f.readAsDataURL(blob); });
+$('#b-exportar').onclick = async () => {
+  tostada('Preparando copia…');
+  const archivos = [];
+  for (const r of recs) for (const a of r.adjuntos || []){
+    const reg = await dbLeer('archivos', a.id);
+    if (reg) archivos.push({id: a.id, tipo: a.tipo, datos: await aBase64(reg.blob)});
+  }
+  const copia = {app:'recordatorios', version:1, exportado: new Date().toISOString(), recs, archivos};
+  bajar(new Blob([JSON.stringify(copia)], {type:'application/json'}), `recordatorios-${deFecha(new Date()).slice(0,10)}.json`);
+  tostada('Copia descargada');
+};
+$('#b-importar').onclick = () => $('#i-importar').click();
+$('#i-importar').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const c = JSON.parse(await f.text());
+    if (c.app !== 'recordatorios' || !Array.isArray(c.recs)) throw new Error('formato');
+    let n = 0;
+    for (const a of c.archivos || []){
+      const bin = Uint8Array.from(atob(a.datos), ch => ch.charCodeAt(0));
+      await dbPoner('archivos', {id: a.id, blob: new Blob([bin], {type: a.tipo})});
+    }
+    for (const r of c.recs){
+      const mio = recs.find(x => x.id === r.id);
+      if (!mio || (r.actualizado || 0) > (mio.actualizado || 0)){ await dbPoner('recs', r); n++; }
+    }
+    await cargar(); calcularEspacio();
+    tostada(`Copia cargada: ${n} recordatorio(s) nuevos o actualizados`);
+  } catch (err){ console.error(err); tostada('Ese archivo no es una copia de Recordatorios'); }
+};
+$('#b-limpiar').onclick = async () => {
+  const hechos = recs.filter(r => r.hecho);
+  if (!hechos.length){ tostada('No hay nada hecho que limpiar'); return; }
+  if (!confirm(`¿Borrar ${hechos.length} recordatorio(s) hechos y sus archivos?`)) return;
+  for (const r of hechos) await borrarRec(r.id);
+  calcularEspacio(); tostada('Limpio');
+};
+async function calcularEspacio(){
+  const total = recs.reduce((s, r) => s + (r.adjuntos||[]).reduce((t, a) => t + (a.peso||0), 0), 0);
+  const nAdj = recs.reduce((s, r) => s + (r.adjuntos||[]).length, 0);
+  let txt = `${recs.length} recordatorio(s), ${nAdj} archivo(s), ${fmtPeso(total)}.`;
+  if (navigator.storage?.estimate){
+    const e = await navigator.storage.estimate();
+    if (e.quota) txt += ` Disponible en el navegador: ${fmtPeso(e.quota - (e.usage||0))}.`;
+  }
+  $('#a-espacio').textContent = txt;
+}
+
+/* =====================================================================
+   Tostada
+   ===================================================================== */
+let tTimer;
+function tostada(texto, accionTxt, accionFn, ms = 4500){
+  const t = $('#tostada'); const b = $('#t-accion');
+  $('#t-texto').textContent = texto;
+  b.classList.toggle('oculto', !accionTxt);
+  b.textContent = accionTxt || '';
+  b.onclick = () => { t.classList.remove('ver'); accionFn?.(); };
+  t.classList.add('ver');
+  clearTimeout(tTimer); tTimer = setTimeout(() => t.classList.remove('ver'), ms);
+}
+
+/* =====================================================================
+   Eventos generales
+   ===================================================================== */
+$('#lado').addEventListener('click', (e) => {
+  const b = e.target.closest('.filtro[data-f]'); if (!b) return;
+  filtro = b.dataset.f; localStorage.setItem('rec_filtro', filtro);
+  consulta = ''; $('#q').value = '';
+  pintar(); window.scrollTo({top:0});
+});
+$('#contenido').addEventListener('click', (e) => {
+  const li = e.target.closest('.item'); if (!li) return;
+  if (e.target.closest('[data-check]')) { alternarHecho(li.dataset.id); return; }
+  abrirEditor(recs.find(r => r.id === li.dataset.id));
+});
+$('#q').addEventListener('input', (e) => { consulta = e.target.value; pintar(); });
+$('#b-nuevo-esc').onclick = () => abrirEditor();
+$('#b-fab').onclick = () => abrirEditor();
+$('#f-rapido').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const t = $('#rapido').value.trim(); if (!t) return;
+  $('#rapido').value = '';   // ya: si se escribe otro mientras se guarda, no se pierde
+  let vence = null;
+  if (filtro === 'hoy'){ const d = new Date(); d.setMinutes(0,0,0); d.setHours(Math.min(d.getHours()+1, 23)); if (d.getHours() === 23 && new Date().getHours() === 23) d.setMinutes(59); vence = deFecha(d); }
+  await guardarRec({id: uid(), titulo: t, notas:'', vence, repetir:'no', imp: filtro === 'importantes', hecho:false, adjuntos:[], creado: Date.now()});
+  pintar();
+  if (vence && HAY_AVISOS && Notification.permission === 'default') pedirAvisosSuave();
+});
+const ajDlg = $('#ajustes');
+$('#b-ajustes').onclick = $('#b-ajustes-movil').onclick = () => { estadoAvisos(); calcularEspacio(); $('#a-sonido').checked = ajustes.sonido; ajDlg.showModal(); };
+$('#b-avisos').onclick = pedirAvisos;
+$('#a-sonido').onchange = (e) => { ajustes.sonido = e.target.checked; guardarAjustes(); };
+document.addEventListener('click', (e) => { if (e.target.closest('[data-cerrar]')) e.target.closest('dialog')?.close(); });
+// Clic en el fondo cierra visor y ajustes (no el editor, para no perder lo escrito)
+for (const d of [visor, ajDlg]) d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+
+// Pegar en cualquier sitio: si hay archivos en el portapapeles, van al editor
+// (o abren uno nuevo). El texto se pega donde siempre.
+document.addEventListener('paste', (e) => {
+  const files = [...(e.clipboardData?.files || [])];
+  if (!files.length) return;
+  e.preventDefault();
+  if (ed.open) añadirArchivos(files);
+  else if (!visor.open && !ajDlg.open) abrirEditor(null, files);
+});
+// Soltar archivos en cualquier parte de la ventana
+window.addEventListener('dragover', (e) => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); });
+window.addEventListener('drop', (e) => {
+  if (!e.dataTransfer?.files?.length) return;
+  e.preventDefault();
+  if (ed.open) añadirArchivos(e.dataTransfer.files);
+  else abrirEditor(null, e.dataTransfer.files);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+    e.preventDefault(); abrirEditor();
+  }
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisar(); });
+
+/* ---------- Lo compartido desde otra app (Android: «Compartir → Recordatorios») ---------- */
+async function recogerCompartido(){
+  if (!('caches' in window)) return;
+  const c = await caches.open('rec-compartido');
+  const claves = await c.keys();
+  if (!claves.length) return;
+  const files = []; let texto = null;
+  for (const k of claves){
+    const res = await c.match(k);
+    if (k.url.endsWith('/_texto')) texto = await res.json();
+    else {
+      const blob = await res.blob();
+      files.push(new File([blob], decodeURIComponent(res.headers.get('X-Nombre') || 'archivo'), {type: blob.type}));
+    }
+    await c.delete(k);
+  }
+  abrirEditor(null, files);
+  if (texto){
+    if (texto.titulo) $('#e-titulo').value = texto.titulo;
+    $('#e-notas').value = [texto.texto, texto.enlace].filter(Boolean).join('\n');
+  }
+}
+
+/* =====================================================================
+   Arranque
+   ===================================================================== */
+(async function arranque(){
+  try { db = await abrirDB(); }
+  catch (err){
+    $('#contenido').innerHTML = '<div class="vacio"><div class="grande">⚠️</div>Este navegador no deja guardar datos aquí (¿modo incógnito?).</div>';
+    return;
+  }
+  await cargar();
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    try {
+      swReg = await navigator.serviceWorker.register('sw.js');
+      await navigator.serviceWorker.ready;
+      swReg = await navigator.serviceWorker.getRegistration() || swReg;
+    } catch (err){ console.warn('SW', err); }
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (e.data?.tipo === 'aviso') accionAviso(e.data.id, e.data.accion);
+    });
+  }
+
+  const p = new URLSearchParams(location.search);
+  if (p.get('r')) setTimeout(() => accionAviso(p.get('r'), p.get('a') || 'ver'), 50);
+  if (p.has('nuevo')) abrirEditor();
+  await recogerCompartido().catch(console.warn);
+  if ([...p.keys()].length) history.replaceState(null, '', location.pathname);
+
+  revisar();
+  setInterval(revisar, 15000);
+  // Al cambiar de día, «Hoy» tiene que ser el nuevo hoy
+  setInterval(pintar, 60000);
+})();
+</script>
+</body>
+</html>
