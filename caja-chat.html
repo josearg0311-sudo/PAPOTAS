@@ -1314,6 +1314,7 @@ button.h-kpi { border: 0; text-align: left; font: inherit; color: inherit; curso
 .app[data-vista="chat"][data-multi="1"] .chat-back svg { width: 17px; height: 17px; }
 .eyebrow { align-items: center; }
 @media (min-width: 960px) { .app[data-vista="chat"][data-multi="1"] .chat-back { display: none; } }
+.msg.welcome b.w-acc { display: inline; font-size: inherit; margin: 0; color: var(--accent); }
 .app[data-clist="1"] .chat, .app[data-clist="1"] .chips, .app[data-clist="1"] #form, .app[data-clist="1"] .to-bottom, .app[data-clist="1"] .summary { display: none !important; }
 .clist { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 12px calc(env(safe-area-inset-bottom, 0px) + 110px); background: var(--wall); }
 .clist[hidden] { display: none; }
@@ -4306,7 +4307,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         <div class="st-kpis">
           <div><small>Gastaste este mes</small><b class="out">${esc(fmt(M.gas, cur))}</b></div>
           <div><small>Te entró</small><b class="in">${esc(fmt(M.ing, cur))}</b></div>
-          ${diff == null ? `<div><small>Mes pasado a esta fecha</small><b>—</b></div>` : `<div><small>vs. mes pasado a esta fecha</small><b class="${diff > 0 ? "out" : "in"}">${diff > 0 ? "▲ " : "▼ "}${Math.abs(diff)}% ${diff > 0 ? "más" : "menos"}</b></div>`}
+          ${diff == null ? `<div><small>Balance del mes</small><b class="${M.ing - M.gas < 0 ? "out" : "in"}">${M.ing - M.gas < 0 ? "−" : "+"}${esc(fmt(Math.abs(M.ing - M.gas), cur))}</b></div>` : `<div><small>vs. mes pasado a esta fecha</small><b class="${diff > 0 ? "out" : "in"}">${diff > 0 ? "▲ " : "▼ "}${Math.abs(diff)}% ${diff > 0 ? "más" : "menos"}</b></div>`}
         </div></div>
       ${(() => { const rc = reCands(); if (!rc.length) return ""; const by = {}; rc.forEach((x) => (by[x.c] = (by[x.c] || 0) + 1)); return `<div class="st-fix"><span class="st-fix-i">✨</span><span><b>Puedo ordenar ${rc.length} gasto${rc.length === 1 ? "" : "s"} mal clasificado${rc.length === 1 ? "" : "s"}</b><small>${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${catEmoji(c)} ${esc(c)} ${n}`).join(" · ")}</small></span><button class="opt primary" type="button" data-recat="1">Ordenar</button></div>`; })()}
       <div class="st-legend">${M.cats.map(([k, v]) => `<button type="button" class="st-cat" data-filtercat="${esc(k)}"><i style="background:${CAT_COL[k] || "#a89a8a"}"></i><span>${catEmoji(k)} ${esc(k)}</span><b>${esc(fmt(v, cur))}</b><small>${Math.round((v / M.gas) * 100)}%</small></button>`).join("") || `<p class="sheet-note">Cuando registres gastos verás aquí en qué se te va la plata.</p>`}</div>
@@ -4787,7 +4788,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const L = libro(activo);
     const menu = `<div class="opts grid menu">${["gasto", "ingreso", "voucher", "transferir"].map((k) =>
       `<button class="opt" type="button" data-action="${k}"><span class="ic">${svgI(k)}</span><span>${esc(ACTIONS[k])}</span></button>`).join("")}</div>`;
-    let html = `<div class="row"><div class="msg bot welcome"><b>Hola, soy CAJA.</b>Escríbeme como en un chat: <i>“pagué 18 de menú con BCP”</i>, <i>“me pagaron 1800”</i>, <i>“ayer taxi 12”</i>. También puedes mandarme fotos de tus vouchers.${menu}${noData() ? recoverBox() : ""}</div></div>`;
+    const multiW = cuentas.length >= 2 && acc(sel);
+    let html = multiW ? `<div class="row"><div class="msg bot welcome"><b>Chat de ${esc(acc(sel).nombre)}</b>Lo que escribas o fotografíes aquí se registra en <b class="w-acc">${esc(acc(sel).nombre)}</b>. Ejemplos: <i>“pagué 18 de menú”</i>, <i>“me pagaron 1800”</i>, <i>“ayer taxi 12”</i>.${menu}</div></div>` : `<div class="row"><div class="msg bot welcome"><b>Hola, soy CAJA.</b>Escríbeme como en un chat: <i>“pagué 18 de menú con BCP”</i>, <i>“me pagaron 1800”</i>, <i>“ayer taxi 12”</i>. También puedes mandarme fotos de tus vouchers.${menu}${noData() ? recoverBox() : ""}</div></div>`;
     if (older) html += `<div class="older"><button class="older-btn" type="button" data-older="1">Ver ${Math.min(older, 100)} movimientos anteriores <small>(${older} en total)</small></button></div>`;
     let lastDay = "", prev = "bot", fresh = 0;
     let maxTs = seenTs;
