@@ -1279,13 +1279,79 @@ button.h-kpi { border: 0; text-align: left; font: inherit; color: inherit; curso
 .v-alts > span { flex-basis: 100%; }
 .v-alt { border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line-2)); background: var(--accent-soft); color: var(--ink); border-radius: 999px; padding: 5px 12px; font-weight: 650; font-size: 13.5px; font-variant-numeric: tabular-nums; }
 .v-alt:active { transform: scale(.96); }
+
+/* ===== v51: azul casi negro (noche profunda), acentos azul hielo y champán ===== */
+:root, :root[data-theme="dark"] {
+  --bg: #01040b; --wall: #020611; --surface: #050b19; --raise: #091326; --raise-2: #0e1b36; --line: #0b1730; --line-2: #142546;
+  --ink: #eef3fc; --muted: #9eadcc; --faint: #63739a;
+  --accent: #9fb8f2; --accent-2: #2147ad; --accent-ink: #ffffff; --accent-soft: rgb(159 184 242 / .11); --gold: #dcc28a;
+  --blue: #9fb8f2; --me: #0f2558; --me-line: #173276; --me-ink: #ffffff; --meta-me: rgb(255 255 255 / .62);
+  --green: #43d39a; --red: #ff6f7d;
+  --day-bg: rgb(9 19 38 / .94); --opt-bg: rgb(159 184 242 / .055); --tick: #b9cbf5; --bubble: #081227;
+  --c1: #9fb8f2; --c2: #dcc28a; --c3: #43d39a; --c4: #f5967a; --c5: #b7a6f5; --c6: #7fd0ec;
+  --sapph: linear-gradient(140deg, #2a55c6 0%, #16368f 50%, #0a1f5a 100%);
+}
+:root[data-theme="light"] { --accent: #0f2a6e; --accent-2: #0a1d52; --c1: #0f2a6e; --tick: #0f2a6e; --blue: #0f2a6e; }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) { --accent: #0f2a6e; --accent-2: #0a1d52; --c1: #0f2a6e; --tick: #0f2a6e; --blue: #0f2a6e; } }
+.summary .sum-main {
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(90 130 235 / .20) 0%, transparent 52%),
+    radial-gradient(80% 110% at 0% 100%, rgb(1 4 11 / .75) 0%, transparent 65%),
+    linear-gradient(150deg, #10275f 0%, #081739 46%, #030a1e 100%);
+  border: 1px solid rgb(220 194 138 / .18);
+  box-shadow: 0 20px 40px -20px rgb(0 0 0 / .95), 0 1px 0 rgb(255 255 255 / .10) inset;
+}
+.msg.me { background: linear-gradient(160deg, #183a86, var(--me) 70%); border-color: var(--me-line); }
+.toast, :root[data-theme="light"] .toast { background: #050b19; border-color: rgb(159 184 242 / .28); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .toast { background: #050b19; } }
+.theme-opt i.t-auto { background: linear-gradient(135deg, #f2f5fc 50%, #050b19 50%); }
+.theme-opt i.t-dark { background: #050b19; }
+.tabbar { background: color-mix(in srgb, var(--bg) 92%, transparent); }
+
+/* ===== v51: un chat por cuenta ===== */
+.chat-back { display: none; }
+.app[data-vista="chat"][data-multi="1"] .chat-back { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; padding: 0; margin: -4px 4px -4px -6px; border-radius: 50%; color: #fff; background: rgb(255 255 255 / .10); border: 1px solid rgb(255 255 255 / .12); align-self: center; }
+.app[data-vista="chat"][data-multi="1"] .chat-back svg { width: 17px; height: 17px; }
+.eyebrow { align-items: center; }
+@media (min-width: 960px) { .app[data-vista="chat"][data-multi="1"] .chat-back { display: none; } }
+.app[data-clist="1"] .chat, .app[data-clist="1"] .chips, .app[data-clist="1"] #form, .app[data-clist="1"] .to-bottom, .app[data-clist="1"] .summary { display: none !important; }
+.clist { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 12px calc(env(safe-area-inset-bottom, 0px) + 110px); background: var(--wall); }
+.clist[hidden] { display: none; }
+.cl-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 4px 6px 14px; }
+.cl-head h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.cl-head small { color: var(--muted); font-size: 13px; }
+.cl-tot { text-align: right; display: grid; }
+.cl-tot small { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+.cl-tot b { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--gold); }
+.privacy .cl-tot b, .privacy .cl-bal, .privacy .cl-p b { filter: blur(7px); }
+.cl-list { display: grid; gap: 8px; }
+.cl-row { display: flex; align-items: center; gap: 13px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(150deg, color-mix(in srgb, var(--cc, var(--accent)) 7%, var(--surface)), var(--surface)); transition: transform .12s, border-color .15s, background .15s; }
+.cl-row:hover { border-color: color-mix(in srgb, var(--cc, var(--accent)) 40%, var(--line-2)); }
+.cl-row:active { transform: scale(.985); }
+.cl-av { flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 17px; letter-spacing: .02em; color: #fff;
+  background: radial-gradient(120% 120% at 30% 20%, color-mix(in srgb, var(--cc, var(--accent)) 85%, #fff 15%), color-mix(in srgb, var(--cc, var(--accent)) 70%, #000 30%));
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--cc, var(--accent)) 80%, transparent), 0 0 0 2px var(--surface), 0 0 0 3.5px color-mix(in srgb, var(--cc, var(--accent)) 45%, transparent); }
+.cl-mid { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.cl-top, .cl-bot { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.cl-n { font-size: 16.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-t { flex: none; font-size: 12px; color: var(--faint); }
+.cl-p { min-width: 0; font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-p b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.cl-p b.in { color: var(--green); } .cl-p b.out { color: var(--ink); }
+.cl-empty { color: var(--faint); font-style: italic; }
+.cl-bal { flex: none; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.cl-bal.neg { color: var(--red); }
+.cl-add { background: none; border-style: dashed; }
+.cl-add .cl-av { background: var(--accent-soft); color: var(--accent); box-shadow: none; font-size: 24px; font-weight: 500; }
+.msg .fl-date { display: block; width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--raise); color: var(--ink); color-scheme: dark; }
+:root[data-theme="light"] .msg .fl-date { color-scheme: light; }
 </style>
 
 
 
 <div class="app" id="app">
   <header class="bar">
-    <img class="bar-logo" src="icon-192.png" alt="" width="34" height="34">
+    <img class="bar-logo" src="icon-192.png?v=50" alt="" width="34" height="34">
     <button class="book" id="bookPill" type="button" aria-label="Cambiar de recuento"><span class="book-t"><b id="bookName">Personal</b><span class="sync" id="sync">Conectando…</span></span></button>
     <div class="bar-acts">
       <button class="icon-btn" id="searchBtn" type="button" data-action="buscar" aria-label="Buscar"></button>
@@ -1298,7 +1364,7 @@ button.h-kpi { border: 0; text-align: left; font: inherit; color: inherit; curso
   <section class="summary" id="summary" aria-label="Saldo">
     <div class="sum-main">
       <div class="sum-l">
-        <div class="eyebrow"><span id="heroLabel">Saldo</span><button class="tc" id="tc" type="button" title="Tipo de cambio del dólar" hidden>TC</button></div>
+        <div class="eyebrow"><button class="icon-btn chat-back" id="chatBack" type="button" aria-label="Volver a los chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="heroLabel">Saldo</span><button class="tc" id="tc" type="button" title="Tipo de cambio del dólar" hidden>TC</button></div>
         <div class="big" id="saldo"><span class="cur">S/</span>—</div>
         <div class="daily" id="daily"></div>
       </div>
@@ -1330,6 +1396,7 @@ button.h-kpi { border: 0; text-align: left; font: inherit; color: inherit; curso
     </div>
     <div class="mv-list" id="mvList"></div>
   </section>
+  <section class="clist" id="chatList" aria-label="Chats por cuenta" hidden></section>
   <div class="chat" id="chat" aria-live="polite"></div>
   <button class="to-bottom" id="toBottom" type="button" aria-label="Ir al último mensaje" hidden><span class="tb-n" id="tbN"></span></button>
 
@@ -1373,6 +1440,7 @@ button.h-kpi { border: 0; text-align: left; font: inherit; color: inherit; curso
   let data = {};      // recuento id -> {cuentas, metas, limites, movs}
   try { activo = localStorage.getItem("caja-libro") || "principal"; } catch (e) {}
   let ephemeral = [];
+  let chatOpen = false;   // v51: with 2+ accounts the Chat tab opens on a list, one conversation per account
   let store = null;
   let pendingReset = false, pendingDelete = null, pendingText = null, pendingDebt = null;
   let sel = "all";
@@ -1385,7 +1453,7 @@ button.h-kpi { border: 0; text-align: left; font: inherit; color: inherit; curso
     const r = document.documentElement;
     if (tema === "claro") r.dataset.theme = "light"; else if (tema === "oscuro") r.dataset.theme = "dark"; else delete r.dataset.theme;
     const light = tema === "claro" || (tema === "auto" && matchMedia("(prefers-color-scheme: light)").matches);
-    const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = light ? "#ffffff" : "#071226";
+    const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = light ? "#ffffff" : "#020611";
   }
   applyTema();
   try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", applyTema); } catch (e) {}
@@ -3025,14 +3093,37 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (inv) for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = 255 - d[i];
     x.putImageData(im, 0, 0); return c;
   }
+  // last try for hard photos (blurry, dark, low contrast): each pixel is compared with its own neighbourhood,
+  // so dark text on a gray card and light text on purple both come out black on white. invert = the other polarity
+  function ocrBinary(src, invert) {
+    const k = Math.max(1, Math.min(2.5, 1600 / src.width));
+    const W = Math.round(src.width * k), H = Math.round(src.height * k);
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, W, H);
+    const im = x.getImageData(0, 0, W, H), d = im.data, g = new Float32Array(W * H), I = new Float64Array((W + 1) * (H + 1));
+    for (let i = 0, p = 0; p < W * H; i += 4, p++) { const v = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114; g[p] = invert ? 255 - v : v; }
+    for (let y = 0; y < H; y++) { let row = 0; for (let xx = 0; xx < W; xx++) { row += g[y * W + xx]; I[(y + 1) * (W + 1) + xx + 1] = I[y * (W + 1) + xx + 1] + row; } }
+    const r = Math.max(8, Math.round(W / 40));
+    for (let y = 0; y < H; y++) {
+      const y0 = Math.max(0, y - r), y1 = Math.min(H, y + r + 1);
+      for (let xx = 0; xx < W; xx++) {
+        const x0 = Math.max(0, xx - r), x1 = Math.min(W, xx + r + 1);
+        const sum = I[y1 * (W + 1) + x1] - I[y0 * (W + 1) + x1] - I[y1 * (W + 1) + x0] + I[y0 * (W + 1) + x0];
+        const mean = sum / ((x1 - x0) * (y1 - y0)), p = y * W + xx, v = g[p] < mean - Math.max(7, mean * 0.06) ? 0 : 255, o = p * 4;
+        d[o] = d[o + 1] = d[o + 2] = v;
+      }
+    }
+    x.putImageData(im, 0, 0); return c;
+  }
   // the amount is almost always the biggest number printed on a receipt: measure every number's height
-  function bigAmount(data) {
-    const lines = [];
+  function bigAmount(data, H0, W0) {
+    const lines = [], phone = H0 && W0 && H0 / W0 > 1.6, barY = phone ? H0 * 0.045 : -1;
     for (const b of (data && data.blocks) || []) for (const pa of b.paragraphs || []) for (const ln of pa.lines || []) lines.push(ln);
     const hs = [], nums = [];
     for (const ln of lines) {
       const lt = String(ln.text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      const bad = /operaci|codigo|cod\.|celular|segur|cuenta|nro|n°|dni|ruc|cci|tarjeta|cliente|%|\d{1,2}:\d{2}|\d{1,2}\/\d{1,2}\/|(ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)\b/.test(lt);
+      const bad = /operaci|codigo|cod\.|celular|segur|cuenta|nro|n°|dni|ruc|cci|tarjeta|cliente|%|\d{1,2}:\d{2}|\d{1,2}\/\d{1,2}\/|(ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)\b|\b[ap]\.?\s?m\.?(\s|$)|\bhrs?\b|\bhoras?\b/.test(lt)
+        || (phone && ln.bbox && ln.bbox.y1 < barY);       // the phone's status bar: the clock "9:10" is never the amount
       const ws = ln.words || [];
       for (let k = 0; k < ws.length; k++) {
         const w = ws[k], h = w.bbox ? w.bbox.y1 - w.bbox.y0 : 0; if (h > 0) hs.push(h);
@@ -3098,18 +3189,22 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
       x.drawImage(src, x0 + from, y0, to - from, H, ph, ph, to - from, H);
       if (bg < 128) { const im = x.getImageData(0, 0, c.width, c.height); for (let i = 0; i < im.data.length; i += 4) { const g = 255 - im.data[i]; im.data[i] = im.data[i + 1] = im.data[i + 2] = g; } x.putImageData(im, 0, 0); }
-      await w.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789.," });
+      await w.setParameters({ tessedit_pageseg_mode: "7", tessedit_char_whitelist: "0123456789.,S/$" });
       try { const r = await w.recognize(c); return String(r.data.text || "").replace(/\s/g, ""); }
       finally { await w.setParameters({ tessedit_pageseg_mode: "3", tessedit_char_whitelist: "" }); }
     };
-    let core = await readPart(big[a].a, big[z - 1].b + 1);
+    let core = await readPart(big[a].a, big[z - 1].b + 1), pre = false;
     core = core.replace(/[.,]+$/, "");
+    // "S/30", "S/ 30", "$30", or the S read as a 5 or 9 before the slash ("5/30"): the mark goes, the digits stay
+    { const m = core.match(/^(?:[S$]+\/?|\/|[59S]\/)\.?(?=\d)/i); if (m) { core = core.slice(m[0].length); pre = true; } }
+    core = core.replace(/S/gi, "5");            // inside the number an S is a 5
+    if (/[$\/]/.test(core)) return null;
     if (!/^\d{1,3}(?:[.,]?\d{3})*(?:[.,]\d{1,2})?$/.test(core)) return null;
     let cents = "";
     const tail = big.slice(z).filter((g) => g.bot < baseBot - (Hmax * 0.25) || isSmall(g));
     if (tail.length && !/[.,]\d{1,2}$/.test(core)) { const t = (await readPart(tail[0].a, tail[tail.length - 1].b + 1)).replace(/[^\d]/g, ""); if (/^\d{2}$/.test(t)) cents = t; }
     let v = core; if (/^\d{1,3}([.,]\d{3})+$/.test(v)) v = v.replace(/[.,]/g, ""); else v = v.replace(/,(?=\d{3}\b)/g, "").replace(",", ".");
-    const n = parseFloat(v + (cents ? "." + cents : "")); return n > 0 && n < 1e6 ? { v: Math.round(n * 100) / 100, dropped: a > 0 } : null;
+    const n = parseFloat(v + (cents ? "." + cents : "")); return n > 0 && n < 1e6 ? { v: Math.round(n * 100) / 100, dropped: a > 0 || pre } : null;
   }
   const VKEYS = ["monto", "cur", "fecha", "hora", "op", "quien", "banco", "tipo"];
   const merge = (p, p2) => { if (p2.alts) p.alts = [...(p.alts || []), ...p2.alts]; for (const k of VKEYS) if ((p[k] == null || p[k] === "") && p2[k] != null && p2[k] !== "") p[k] = p2[k]; if (p2.banco && (p2.banco === "Yape" || p2.banco === "Plin") && p.cur === "USD" && !/us\$|usd|d[oó]lares/i.test(p.text || "")) p.cur = "PEN"; return p; };
@@ -3120,8 +3215,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const c1 = ocrCanvas(canvas);
       let r = await withTimeout(w.recognize(c1), 90000, "la lectura tardó demasiado"), text = r.data.text || "", p = parseVoucher(text);
       p.text = text;
-      const bigAll = bigAmount(r.data), big = bigAll && bigAll.v != null ? bigAll : null;
+      const bigAll = bigAmount(r.data, c1.height, c1.width), big = bigAll && bigAll.v != null ? bigAll : null;
       if (big && big.bbox) { try { const rb = await refineBig(w, c1, big.bbox); if (rb && (rb.dropped || !big.clean || rb.v === big.v)) { big.v = rb.v; if (rb.dropped) big.mark = true; } } catch (e) {} }
+      if (big && !big.mark) {
+        const sv = String(big.v), cv = p.candv || [];
+        for (const k of [2, 1]) { const rest = parseFloat(sv.slice(k)); if (/^[59]/.test(sv) && sv.length > k && rest > 0 && cv.includes(rest) && !cv.includes(big.v)) { big.v = rest; big.mark = true; break; } }
+      }
       // no amount in the text, or only a weak guess: take the biggest number on the receipt
       // the amount printed biggest wins when the text also shows it as an amount ("S/ 102.50" over "Importe S/ 100.00")
       if (big && p.monto != null && big.v !== p.monto && (p.candv || []).includes(big.v)) { p.monto = big.v; p.big = true; }
@@ -3135,7 +3234,22 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       if (p.monto == null || !p.op) {                   // white card on purple: the other polarity reads the other half
         passes++; const r3 = await w.recognize(ocrCanvas(canvas, true)); text += "\n" + (r3.data.text || ""); merge(p, parseVoucher(r3.data.text || ""));
       }
+      const hardFrom = p.monto == null;
+      if (p.monto == null) {                            // blurry photo or low contrast: black & white, bigger
+        try {
+          for (const inv of [false, true]) {
+            if (p.monto != null) break;
+            passes++;
+            const cb = ocrBinary(canvas, inv);
+            await w.setParameters({ tessedit_pageseg_mode: "11" });
+            let r4; try { r4 = await w.recognize(cb); } finally { await w.setParameters({ tessedit_pageseg_mode: "3" }); }
+            text += "\n" + (r4.data.text || ""); merge(p, parseVoucher(r4.data.text || ""));
+            if (p.monto == null) { const b4 = bigAmount(r4.data, cb.height, cb.width); if (b4 && b4.v != null) { p.monto = b4.v; if (!p.cur) p.cur = b4.cur; p.big = true; } else if (b4 && b4.others) p.alts = [...(p.alts || []), ...b4.others]; }
+          }
+        } catch (e) {}
+      }
       if (p.monto == null && text.trim()) { const all = parseVoucher(text); merge(p, all); }
+      if (hardFrom && p.monto != null) p.dudoso = true;   // read from a hard photo: shown, but marked to check
       // the amounts that were not chosen, for the one-tap chips under "Monto"
       const al = [...(p.alts || []), ...(bigAll ? bigAll.others || [] : []), ...parseVoucher(text).alts || []];
       p.alts = [...new Set(al.filter((v) => v > 0 && v < 1e6).map((v) => Math.round(v * 100) / 100))].filter((v) => v !== p.monto).slice(0, 4);
@@ -3344,7 +3458,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const key = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       try {
         await fotoPut(key, { blob: ph.full, thumb: ph.thumb, w: ph.w, h: ph.h, ts: Date.now(), name: String(name || "").slice(0, 80) });
-        await store.addNota({ id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), texto: "", fotos: [key] });
+        await store.addNota({ id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), texto: "", fotos: [key], ...(acc(sel) ? { cuenta: sel } : {}) });
         buzz(12); finish();
       } catch (e) { b.disabled = false; $("vMsg").textContent = "No se pudo enviar. Intenta de nuevo."; }
     };
@@ -3354,7 +3468,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       .then((r) => {
         if (done || !$("vRead")) return; p = r;
         const got = [p.monto != null && "monto", p.fecha && "fecha", p.op && "operación", p.quien && (p.tipo === "in" ? "quién te pagó" : "a quién")].filter(Boolean);
-        $("vRead").innerHTML = got.length ? `<b>${p.banco ? esc(p.banco) + " · " : ""}Leí: ${esc(got.join(", "))}</b><small>Revisa y corrige lo que haga falta antes de registrar.</small>` : `<b>No pude leer este voucher</b><small>Completa los datos a mano. Una foto más nítida y derecha ayuda.</small>`;
+        $("vRead").innerHTML = got.length ? `<b>${p.banco ? esc(p.banco) + " · " : ""}Leí: ${esc(got.join(", "))}</b><small>${p.dudoso ? "⚠ La foto está borrosa u oscura: <b>confirma el monto</b> antes de registrar." : "Revisa y corrige lo que haga falta antes de registrar."}</small>` : `<b>No pude leer este voucher</b><small>Completa los datos a mano. Una foto más nítida y derecha ayuda.</small>`;
         $("vRead").classList.add(got.length ? "ok" : "bad");
         ($("vRead").closest(".v-top") || $("vRead")).insertAdjacentHTML("afterend", `<details class="v-raw"><summary>Ver lo que leyó${p.pdf ? " del PDF" : ""}</summary><pre>${esc(String(p.text || "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 3000) || "(no encontró texto)")}</pre><button type="button" class="linkish" data-copyraw="1">Copiar texto</button></details>`);
         const cr = document.querySelector("[data-copyraw]"); if (cr) cr.onclick = () => { try { navigator.clipboard.writeText(String(p.text || "")); cr.textContent = "Copiado ✓"; } catch (e) {} };
@@ -3362,7 +3476,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         quienLbl();
         const mark = (id, ok) => $(id).classList.toggle("got", !!ok);
         if (p.quien && !$("vQuien").value) { $("vQuien").value = p.quien; mark("vQuien", 1); }
-        if (p.monto != null && !$("vMonto").value) { $("vMonto").value = p.monto.toFixed(2); mark("vMonto", 1); } else if (p.monto == null) { $("vMonto").classList.add("need"); setTimeout(() => { try { $("vMonto").focus(); } catch (e) {} }, 350); }
+        if (p.monto != null && !$("vMonto").value) { $("vMonto").value = p.monto.toFixed(2); if (p.dudoso) $("vMonto").classList.add("need"); else mark("vMonto", 1); } else if (p.monto == null) { $("vMonto").classList.add("need"); setTimeout(() => { try { $("vMonto").focus(); } catch (e) {} }, 350); }
         if (!p.quien) $("vQuien").classList.add("need");
         if (p.cur) $("vCur").value = p.cur;
         if (p.alts && p.alts.length) {
@@ -3605,7 +3719,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         } catch (er) {}
       }
       if (!keys.length) { b.disabled = false; $("cmpVou").disabled = false; b.querySelector("span").textContent = "Enviar"; return say("No pude guardar las fotos en este equipo (¿memoria llena?)."); }
-      const n = { id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), texto: $("cmpTxt").value.trim().slice(0, 4000), fotos: keys };
+      const n = { id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), texto: $("cmpTxt").value.trim().slice(0, 4000), fotos: keys, ...(acc(sel) ? { cuenta: sel } : {}) };
       dropCompose(); closeSheet(); buzz(12);
       try { await store.addNota(n); } catch (er) { for (const k of keys) await dropFoto(k); return say("No se pudo enviar. Intenta de nuevo."); }
       if (keys.length < want) say("Algunas fotos no se pudieron abrir.");
@@ -3698,6 +3812,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const amountOpts = (list) => list.map((n) => ({ label: fmt(n).replace(".00", ""), val: n }));
   const accountOpts = (except) => cuentas.filter((c) => c.id !== except).map((c) => ({ label: c.nombre, sub: fmt(balances()[c.id], c.moneda), val: c.id }));
   const row = (k, v, cls = "") => `<div class="tk-foot"><span>${esc(k)}</span><b class="${cls}">${esc(v)}</b></div>`;
+  const ymdOf = (ts) => { const d = new Date(ts); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  const fechaTxt = (ts) => { if (!ts) return "Hoy"; const t0 = new Date(); t0.setHours(0, 0, 0, 0); const d = new Date(ts); d.setHours(0, 0, 0, 0); const k = Math.round((t0 - d) / 864e5); return k <= 0 ? "Hoy" : k === 1 ? "Ayer" : new Date(ts).toLocaleDateString("es-PE", { weekday: "short", day: "numeric", month: "short", year: d.getFullYear() !== t0.getFullYear() ? "numeric" : undefined }); };
+  // a chosen day keeps the current time of day, so the order inside that day stays natural; never in the future
+  const dayTs = (y, mo, dd) => { const n = new Date(), x = new Date(y, mo, dd, n.getHours(), n.getMinutes(), n.getSeconds()); return Math.min(x.getTime(), Date.now()); };
   const amtTxt = (d, acCur) => (d.cur && d.cur !== acCur ? fmt(d.monto, d.cur) : fmt(d.monto, acCur || "PEN"));
 
   const FLOWS = {
@@ -3713,17 +3831,19 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           const sug = c ? c.w.slice(0, 4).map((w) => cap(w)) : [];
           return ask("¿Quieres agregar una nota?", [...sug.map((s) => ({ label: s, val: s })), { label: "Omitir", val: "" }], "chips", "text");
         }
+        if (d.pickDate) return ask(`¿Qué fecha le pongo?<div class="tk-sub">Elige o escoge en el calendario. También puedes escribir “15/12” o “el lunes”.</div><input class="ed-in fl-date" type="date" max="${today()}" value="${esc(ymdOf(d.when || Date.now()))}" data-flstep="${stepSeq + 1}" aria-label="Fecha">`,
+          [{ label: "Hoy", val: "D:0" }, { label: "Ayer", val: "D:1" }, { label: "Anteayer", val: "D:2" }], "chips", "fecha");
         const cur = accCur(d.cuenta);
         return ask(`<div class="tk"><span class="tk-title">Confirma tu ${gasto ? "gasto" : "ingreso"}</span><div class="cf-amt ${gasto ? "out" : "in"}">${gasto ? "−" : "+"}${esc(amtTxt(d, cur))}</div>` +
-          `<div class="tk-foot"><span>Cuenta</span>${accTag(d.cuenta)}</div>` + (gasto ? row("Categoría", d.cat) : "") + row(gasto ? "Nota" : "Origen", d.desc || "—") +
+          `<div class="tk-foot"><span>Cuenta</span>${accTag(d.cuenta)}</div>` + (gasto ? row("Categoría", d.cat) : "") + row(gasto ? "Nota" : "Origen", d.desc || "—") + row("Fecha", fechaTxt(d.when)) +
           (d.cur && d.cur !== cur && rate() ? row("Se registra como", fmt(convert(d.monto, d.cur, cur), cur)) : "") + `</div>`,
-          [{ label: "Confirmar", val: "ok", primary: true }, { label: "Cancelar", val: "no" }, ...(cuentas.length > 1 ? [{ label: "Cambiar cuenta", val: "acct" }] : [])], "row");
+          [{ label: "Confirmar", val: "ok", primary: true }, { label: "Cancelar", val: "no" }, { label: "📅 Cambiar fecha", val: "fecha" }, ...(cuentas.length > 1 ? [{ label: "Cambiar cuenta", val: "acct" }] : [])], "row");
       },
       async commit(f) {
         const d = f.d, gasto = f.tipo === "out";
         const text = `${gasto ? "Gasto" : "Ingreso"} de ${amtTxt(d, accCur(d.cuenta))}${d.desc ? " · " + d.desc : ""}`;
         endFlow();
-        await handle(text, null, { cmd: "mov", tipo: f.tipo, monto: d.monto, cur: d.cur, desc: d.desc ? cap(d.desc) : "", cat: gasto ? d.cat : "Ingreso", ids: [d.cuenta] });
+        await handle(text, null, { cmd: "mov", tipo: f.tipo, monto: d.monto, cur: d.cur, desc: d.desc ? cap(d.desc) : "", cat: gasto ? d.cat : "Ingreso", ids: [d.cuenta], ...(d.when ? { when: d.when } : {}) });
       },
     },
     transferir: {
@@ -3811,8 +3931,16 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (!store) return;
     closeSheet();
     ephemeral = ephemeral.filter((e) => !e.tmp);
-    flow = { kind, d: {}, ...extra };
+    const fromList = cuentas.length >= 2 && (!chatOpen || vista !== "chat");
+    chatOpen = true;
+    flow = { kind, d: {}, fromList, t0: Date.now() - 1, ...extra };
     FLOWS[kind].next(flow);
+  }
+  // the question started in one chat but the money is in another account: the conversation follows it
+  function moveFlowTo(f, id) {
+    if (!id || !acc(id) || id === sel || cuentas.length < 2) return;
+    for (const e of ephemeral) if (e.ts >= f.t0 && (e.acc === sel || e.acc === undefined)) e.acc = id;
+    chatLimit = 50; sel = id; try { localStorage.setItem("caja-sel", id); } catch (e) {}
   }
   async function answer(v) {
     const f = flow;
@@ -3827,15 +3955,29 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       if (typeof v === "number") { f.d.monto = v; f.d.cur = null; } else { f.d.monto = v.monto; f.d.cur = v.cur; }
       if (f.kind === "mov" || f.kind === "transferir") await ensureDefault();
       if (f.kind === "mov" && cuentas.length === 1) f.d.cuenta = cuentas[0].id;
-      if (f.kind === "mov" && sel !== "all" && acc(sel)) f.d.cuenta = sel;
+      if (f.kind === "mov" && sel !== "all" && acc(sel) && !f.fromList) f.d.cuenta = sel;
       return def.next(f);
     }
     const last = ephemeral.filter((e) => e.step === f.step)[0];
     const q = last ? last.html : "";
-    if (v === "acct") { f.d.cuenta = null; return def.next(f); }
+    if (v === "acct") { f.d.cuenta = null; f.fromList = true; return def.next(f); }
+    if (v === "fecha") { f.d.pickDate = true; return def.next(f); }
+    if (f.d.pickDate) {
+      let ts = null;
+      if (typeof v === "string" && /^D:\d$/.test(v)) { const n = new Date(); ts = +v.slice(2) ? dayTs(n.getFullYear(), n.getMonth(), n.getDate() - +v.slice(2)) : null; }
+      else if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) { const [y, mo, dd] = v.split("-").map(Number); ts = dayTs(y, mo - 1, dd); if (ymdOf(ts) === today()) ts = null; }
+      else if (v && typeof v === "object" && "fecha" in v) {
+        const tx = String(v.fecha).trim(), low = norm(tx);
+        if (/^hoy$/.test(low)) ts = null;
+        else if (/^ayer$/.test(low)) { const n = new Date(); ts = dayTs(n.getFullYear(), n.getMonth(), n.getDate() - 1); }
+        else if (/^anteayer|antes de ayer$/.test(low)) { const n = new Date(); ts = dayTs(n.getFullYear(), n.getMonth(), n.getDate() - 2); }
+        else { const dt = takeDate("x " + tx + " x"); if (!dt || dt.invalid || dt.future) { say(dt && dt.future ? "Esa fecha todavía no llega. Elige un día de hoy hacia atrás." : "No entendí esa fecha. Prueba con “15/12”, “ayer” o elígela en el calendario."); return def.next(f); } ts = Math.min(dt.ts, Date.now()); }
+      } else return def.next(f);
+      f.d.when = ts; f.d.pickDate = false; return def.next(f);
+    }
     if (v === "ok" || v === "no") { if (v === "no") return cancelFlow(); return def.commit(f); }
     if (f.kind === "mov") {
-      if (!f.d.cuenta) f.d.cuenta = v;
+      if (!f.d.cuenta) { f.d.cuenta = v; moveFlowTo(f, v); }
       else if (f.tipo === "out" && !f.d.cat) f.d.cat = v;
       else f.d.desc = v;
     } else if (f.kind === "transferir") { if (!f.d.desde) f.d.desde = v; else f.d.hacia = v; }
@@ -3972,10 +4114,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     clearTimeout(sheetT); sheetT = setTimeout(() => { $("sheet").hidden = true; $("scrim").hidden = true; }, 220);
   }
   // Android "atrás": closes the open sheet or photo instead of leaving CAJA
+  let backCheck = () => {};
   (function backButton() {
     let pushed = false, skip = 0, t = null;
     const lb = () => document.getElementById("lightbox");
-    const isOpen = () => !!lb() || (!$("sheet").hidden && $("sheet").classList.contains("open"));
+    const overlay = () => !!lb() || (!$("sheet").hidden && $("sheet").classList.contains("open"));
+    const inChat = () => vista === "chat" && chatOpen && cuentas.length >= 2 && !matchMedia("(min-width: 960px)").matches;
+    const isOpen = () => overlay() || inChat();
     const check = () => { clearTimeout(t); t = setTimeout(() => {
       const open = isOpen();
       if (open && !pushed) { pushed = true; try { history.pushState({ cajaOv: 1 }, ""); } catch (e) { pushed = false; } }
@@ -3983,12 +4128,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     }, 280); };
     new MutationObserver(check).observe($("sheet"), { attributes: true, attributeFilter: ["class", "hidden"] });
     new MutationObserver(check).observe(document.body, { childList: true });
+    backCheck = check;
     window.addEventListener("popstate", () => {
       if (skip > 0) { skip--; return; }
       if (!pushed) return;
       pushed = false;
       const l = lb(); if (l) { const c = l.querySelector("[data-lbclose]"); if (c) c.click(); else l.remove(); setTimeout(check, 400); return; }
-      closeSheet();
+      if (overlay()) { closeSheet(); setTimeout(check, 400); return; }
+      if (inChat()) closeChat();
     });
   })();
 
@@ -4576,11 +4723,53 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   window.addEventListener("resize", () => { clearTimeout(window.__fitT); window.__fitT = setTimeout(fitAll, 150); });
   const dayLabs = new Map();      // "Lunes, 3 de noviembre" costs a lot to format: once per day, not per message
   const dayLab = (dd) => { const k = dd.getFullYear() * 400 + dd.getMonth() * 32 + dd.getDate(); let v = dayLabs.get(k); if (!v) { v = dd.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase()); dayLabs.set(k, v); } return v; };
+  const wideMQ = matchMedia("(min-width: 960px)");
+  try { wideMQ.addEventListener("change", () => render()); } catch (e) {}
+  function chatWhen(ts) {
+    const d = new Date(ts), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    const k = Math.round((t0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+    return k <= 0 ? hhmm(ts) : k === 1 ? "Ayer" : k < 7 ? d.toLocaleDateString("es-PE", { weekday: "long" }) : d.toLocaleDateString("es-PE", { day: "numeric", month: "short", year: d.getFullYear() !== t0.getFullYear() ? "2-digit" : undefined });
+  }
+  function renderChatList() {
+    const bal = balances(), last = new Map(), cnt = new Map();
+    for (const m of movs) for (const id of m.tipo === "tr" ? [m.desde, m.hacia] : [m.cuenta]) {
+      if (!id) continue; cnt.set(id, (cnt.get(id) || 0) + 1);
+      const p = last.get(id); if (!p || m.ts > p.ts) last.set(id, m);
+    }
+    const rows = cuentas.map((a, i) => ({ a, i, m: last.get(a.id) })).sort((x, y) => ((y.m ? y.m.ts : 0) - (x.m ? x.m.ts : 0)) || x.i - y.i);
+    const ini = (n) => { const wd = n.trim().split(/\s+/).filter((w) => /^[\p{L}\d]/u.test(w)); return ((wd[0] || "•")[0] + (wd[1] ? wd[1][0] : "")).toUpperCase(); };
+    const prev = (a, m) => {
+      if (!m) return `<span class="cl-empty">Sin movimientos aún · escribe el primero</span>`;
+      if (m.tipo === "tr") { const out = m.desde === a.id; return `🔁 ${out ? "A " + esc(accName(m.hacia)) : "De " + esc(accName(m.desde))} · <b class="${out ? "out" : "in"}">${out ? "−" : "+"}${esc(fmt(out ? m.monto : (m.montoDest != null ? m.montoDest : m.monto), a.moneda))}</b>`; }
+      return `${catEmoji(m.cat)} ${esc(m.desc || m.texto || m.cat || "Movimiento")} · <b class="${m.tipo}">${m.tipo === "out" ? "−" : "+"}${esc(fmt(m.monto, a.moneda))}</b>`;
+    };
+    const tot = cuentas.reduce((s, c) => s + toPEN(bal[c.id] || 0, c.moneda), 0);
+    $("chatList").innerHTML = `<div class="cl-head"><div><h2>Chats</h2><small>Una conversación por cuenta · ${cuentas.length} cuentas</small></div><div class="cl-tot"><small>Total</small><b>${esc(fmt(tot, "PEN"))}</b></div></div>` +
+      `<div class="cl-list">` + rows.map(({ a, i, m }) =>
+        `<button type="button" class="cl-row" data-chat="${esc(a.id)}" style="--cc:${acctColor(a, i)}"><span class="cl-av">${esc(ini(a.nombre))}</span>` +
+        `<span class="cl-mid"><span class="cl-top"><b class="cl-n">${esc(a.nombre)}</b><span class="cl-t">${m ? esc(chatWhen(m.ts)) : ""}</span></span>` +
+        `<span class="cl-bot"><span class="cl-p">${prev(a, m)}</span><span class="cl-bal${(bal[a.id] || 0) < 0 ? " neg" : ""}">${esc(fmt(bal[a.id] || 0, a.moneda))}</span></span></span></button>`).join("") +
+      `<button type="button" class="cl-row cl-add" data-action="nuevacuenta"><span class="cl-av">+</span><span class="cl-mid"><b class="cl-n">Nueva cuenta</b><span class="cl-p">Cada cuenta tiene su propio chat</span></span></button></div>`;
+  }
+  function openChat(id) {
+    if (id && acc(id)) { chatLimit = 50; sel = id; try { localStorage.setItem("caja-sel", id); } catch (e) {} }
+    chatOpen = true; filterCat = null; buzz(8); render();
+    const c = $("chat"); requestAnimationFrame(() => { c.scrollTop = c.scrollHeight; });
+  }
+  function closeChat() { if (flow) endFlow(); chatOpen = false; filterCat = null; render(); $("chatList").scrollTop = 0; }
   function renderRaw() {
     $("bookPill").classList.toggle("solo", libros.length < 2); $("bookPill").setAttribute("aria-label", libros.length < 2 ? "Respaldo y sincronización" : "Cambiar de recuento");
     if (sel !== "all" && !acc(sel)) sel = "all";
     if (sel === "all" && cuentas.length) sel = cuentas[0].id;
     renderSummary(); renderChips();
+    // v51: one conversation per account. Bot messages belong to the chat where they were said.
+    for (const e of ephemeral) if (e.acc === undefined) e.acc = sel;
+    // laptop: accounts on the left, the chosen account's chat on the right (no separate list screen)
+    const multi = cuentas.length >= 2, listMode = vista === "chat" && multi && !chatOpen && !flow && !wideMQ.matches;
+    $("app").dataset.multi = multi ? "1" : ""; $("app").dataset.clist = listMode ? "1" : "";
+    $("chatList").hidden = !listMode;
+    if (listMode) { renderChatList(); if (store && !flow) setTimeout(checkFijos, 0); backCheck(); return; }
+    backCheck();
     // the chat is hidden on Inicio and Movimientos: rebuild it only when it's shown (setVista renders again)
     if (vista !== "chat" && $("chat").childElementCount) { if (store && !flow) setTimeout(checkFijos, 0); renderVista(); return; }
     const items = [];
@@ -4591,8 +4780,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       items.push({ ts: m.ts + 0.5, who: "bot", html: movReply(m), pending: m.ts === freshTs && Date.now() - freshTs < 420 });
     }
     const firstTs = older ? mine[older].ts : -Infinity;
-    if (!filterCat) for (const n of notas) if (n.ts >= firstTs) items.push({ ts: n.ts, who: "me", id: n.id, html: notaHtml(n), photo: n.fotos.length > 0, nota: n.id });
-    for (const e of ephemeral) items.push(e);
+    const firstAcc = cuentas.length ? cuentas[0].id : null, notaAcc = (n) => (n.cuenta && acc(n.cuenta) ? n.cuenta : firstAcc);
+    if (!filterCat) for (const n of notas) if (n.ts >= firstTs && (!multi || notaAcc(n) === sel)) items.push({ ts: n.ts, who: "me", id: n.id, html: notaHtml(n), photo: n.fotos.length > 0, nota: n.id });
+    for (const e of ephemeral) if (!multi || e.acc === sel || e.acc === "all" || !acc(e.acc)) items.push(e);
     items.sort((a, b) => a.ts - b.ts);
     const L = libro(activo);
     const menu = `<div class="opts grid menu">${["gasto", "ingreso", "voucher", "transferir"].map((k) =>
@@ -4680,9 +4870,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const fotos = Array.isArray(v.fotos) ? v.fotos.filter((k) => typeof k === "string" && k.length < 200).slice(0, 10) : [];
     const texto = String(v.texto || "").slice(0, 4000);
     if (!fotos.length && !texto.trim()) return null;
-    return { id, ts: Number(v.ts) || 0, texto, fotos };
+    const o = { id, ts: Number(v.ts) || 0, texto, fotos };
+    if (typeof v.cuenta === "string" && v.cuenta) o.cuenta = v.cuenta;
+    return o;
   }
-  const notaDoc = (n) => ({ kind: "nota", ts: n.ts, texto: n.texto, fotos: n.fotos });
+  const notaDoc = (n) => { const d = { kind: "nota", ts: n.ts, texto: n.texto, fotos: n.fotos }; if (n.cuenta) d.cuenta = n.cuenta; return d; };
   const ajId = (id) => (id === "principal" ? "ajustes" : "ajustes-" + id);
   const ajDoc = (d) => { const o = { cuentas: d.cuentas, metas: d.metas, limites: d.limites, fijos: d.fijos || [] }; if (d.presupuesto > 0) o.presupuesto = d.presupuesto; if (d.deudas && d.deudas.length) o.deudas = d.deudas; return o; };
 
@@ -5225,6 +5417,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       if (/^(cancelar|cancela|salir)$/.test(norm(v))) { echo(v); cancelFlow(); return; }
       if (flow.input === "amount") { const a = amountIn(v); if (a) { echo(v); answer({ monto: a.v, cur: curIn(v) }); return; } }
       else if (flow.input === "text") { echo(v); answer(v.trim()); return; }
+      else if (flow.input === "fecha") { echo(v); answer({ fecha: v }); return; }
       if (flow.opts && flow.opts.length) {
         const n = norm(v).replace(/[!.¡?¿]/g, "").trim();
         let i = flow.opts.findIndex((o) => norm(String(o.label)) === n);
@@ -5235,6 +5428,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       endFlow();
     }
     handle(v);
+  });
+  // the calendar inside the "¿Qué fecha le pongo?" bubble
+  document.addEventListener("change", (ev) => {
+    const el = ev.target; if (!el.classList || !el.classList.contains("fl-date") || !el.value) return;
+    if (!flow || flow.step !== +el.dataset.flstep) return;
+    const [y, mo, dd] = el.value.split("-").map(Number);
+    echo(new Date(y, mo - 1, dd).toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long" })); buzz(8);
+    answer(el.value);
   });
   // one delegated handler for every button the app draws
   document.addEventListener("click", async (ev) => {
@@ -5506,6 +5707,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function setVista(v, quiet) {
     if (!VISTAS.includes(v)) v = "chat";
     const was = vista; vista = v;
+    if (v === "chat" && was === "chat" && !quiet && chatOpen && cuentas.length >= 2 && !flow) chatOpen = false;
     $("app").dataset.vista = v;
     $("home").hidden = v !== "inicio"; $("movsView").hidden = v !== "movs";
     document.querySelectorAll(".tb[data-vista]").forEach((b) => { if (b.dataset.vista === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
@@ -5746,8 +5948,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (!store) return;
     if (k === "scan") { const i = $("vcFile"); i.value = ""; i.click(); return; }
     if (k === "subir") return pickVouchers();
-    if (k === "fotos") { setVista("chat", true); return pickPhotos(); }
-    if (k === "escribir") { setVista("chat", true); setTimeout(() => $("entrada").focus(), 60); return; }
+    if (k === "fotos") { chatOpen = true; setVista("chat", true); return pickPhotos(); }
+    if (k === "escribir") { chatOpen = true; setVista("chat", true); setTimeout(() => $("entrada").focus(), 60); return; }
     setVista("chat", true); runAction(k);
   }
   $("vcFile").addEventListener("change", () => { const fs = [...$("vcFile").files]; $("vcFile").value = ""; if (fs.length) queueVouchers(fs, "file"); });
@@ -5755,6 +5957,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   document.addEventListener("click", (ev) => {
     const t = ev.target.closest("button"); if (!t || !$("app").contains(t)) return;
     if (t.dataset.vista) { closeSheet(); return setVista(t.dataset.vista); }
+    if (t.dataset.chat) return openChat(t.dataset.chat);
+    if (t.id === "chatBack") return closeChat();
     if (t.dataset.reg) return doReg(t.dataset.reg);
     if (t.dataset.budget) return budgetSheet();
     if (t.dataset.mvd) return movDetail(t.dataset.mvd);
