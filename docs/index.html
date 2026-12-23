@@ -1844,6 +1844,13 @@ body { background: var(--bg) !important; }
 .acard .ac-ic.has-ico svg { width: 18px; height: 18px; }
 .cl-av.has-ico, .acard .ac-ic.has-ico { display: grid !important; place-items: center; color: color-mix(in srgb, var(--cc) 70%, #fff) !important; }
 :root[data-theme="light"] .cl-av.has-ico, :root[data-theme="light"] .acard .ac-ic.has-ico { color: color-mix(in srgb, var(--cc) 80%, #000) !important; }
+
+/* v63: recuadros Entró/Salió a todo el ancho, sin cortar el texto */
+.summary .sum-main .daily { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; width: 100% !important; grid-column: 1 / -1 !important; }
+.summary .sum-main .daily .d { min-width: 0 !important; width: auto !important; max-width: none !important; display: grid !important; gap: 2px; padding: 9px 12px !important; }
+.summary .sum-main .daily .d small { white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important; font-size: 12.5px !important; max-width: none !important; }
+.summary .sum-main .daily .d b { white-space: nowrap; }
+@media (max-width: 959px) { .summary.collapsed .sum-main .daily { display: none !important; } }
 </style>
 </head>
 <body>
