@@ -458,7 +458,7 @@ function ficha(d) {
 
 /* --- Anotar rápido --- */
 let movT = 'gasto', editaC = '';
-function abreMov(t) { movT = t; $('f-mov').reset(); $('mv-tit').textContent = t === 'gasto' ? '¿Cuánto gastaste?' : '¿Cuánto te entró?'; $('mv-que').textContent = t === 'gasto' ? 'En qué (opcional)' : 'De dónde (opcional)'; notaMov(); $('dlg-mov').showModal(); $('mv-monto').focus(); }
+function abreMov(t) { movT = t; $('dlg-mov').dataset.c = t === 'gasto' ? 'cobre' : 'verde'; $('f-mov').reset(); $('mv-tit').textContent = t === 'gasto' ? '¿Cuánto gastaste?' : '¿Cuánto te entró?'; $('mv-que').textContent = t === 'gasto' ? 'En qué (opcional)' : 'De dónde (opcional)'; notaMov(); $('dlg-mov').showModal(); $('mv-monto').focus(); }
 function notaMov() { const m = M.leerNumero($('mv-monto').value), l = limite(); $('mv-nota').textContent = movT === 'gasto' ? !m ? `Hoy puedes gastar ${din(l.hay)}.` : m > l.hay + .5 ? `Te pasas ${din(m - l.hay)} de lo de hoy. Lo recupero de los días que siguen.` : `Te quedarían ${din(l.hay - m)} para hoy.` : `Tendrías ${din(E.fondo + m)} y rehago tu plan.`; }
 const RAPIDAS = [['Alquiler', 'corta'], ['Luz', 'corta'], ['Agua', 'corta'], ['Gas', 'corta'], ['Internet', 'mora'], ['Celular', 'mora'], ['Colegio', 'mora'], ['Seguro', 'mora']];
 function abreCuenta(id) {
@@ -983,7 +983,7 @@ function abreCampo(c) {
     const op = (o) => `<button type="button" role="radio" aria-checked="${o.selected}" data-op="${esc(o.value)}"><span>${esc(o.textContent)}</span>${o.selected ? PALOMA : ''}</button>`;
     $('op-cuerpo').innerHTML = `<div class="opc" role="radiogroup" aria-labelledby="op-tit">${[...c.children].map((x) => x.tagName === 'OPTGROUP' ? `<h3>${esc(x.label)}</h3>${[...x.children].map(op).join('')}` : op(x)).join('')}</div>`;
   }
-  $('dlg-op').showModal(); const s = $('op-cuerpo').querySelector('[aria-checked=true],[aria-pressed=true]'); if (s) { s.scrollIntoView({ block: 'center' }); s.focus({ preventScroll: true }); }
+  { const o = c.closest('[data-c]'); $('dlg-op').dataset.c = o ? o.dataset.c : 'verde'; } $('dlg-op').showModal(); const s = $('op-cuerpo').querySelector('[aria-checked=true],[aria-pressed=true]'); if (s) { s.scrollIntoView({ block: 'center' }); s.focus({ preventScroll: true }); }
 }
 function pintaMes() {
   const [a, m] = opMes.split('-').map(Number), h = hoyT(), max = campo.max || '9999', v = campo.value, MES = Array.from({ length: 12 }, (_, i) => new Date(a, i, 1).toLocaleDateString('es', { month: 'long' })), mas = (n) => { const f = local(h); f.setDate(f.getDate() + n); return f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0'); };

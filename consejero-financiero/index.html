@@ -92,10 +92,10 @@
     <div><div class="campos" style="margin-top:0"><label class="campo">Dinero que tengo hoy<input class="in der" id="fondo" inputmode="decimal" autocomplete="off"></label>
       <label class="campo">Moneda<select class="in" id="moneda"></select></label></div>
       <p class="soft">Efectivo y cuentas que puedas usar esta semana. No incluyas lo que ya apartaste para una meta.</p>
-      <div class="tit" style="margin-top:34px"><h3>Lo que entra cada mes</h3><b class="num" id="t-ing"></b></div><div id="l-ingresos"></div><button class="bt mas" data-a="mas" data-l="ingresos">Agregar ingreso</button>
+      <div class="tit" style="margin-top:34px"><h3>Lo que entra cada mes</h3><b class="num" id="t-ing"></b></div><div id="l-ingresos" data-c="verde"></div><button class="bt mas" data-a="mas" data-l="ingresos">Agregar ingreso</button>
       <label class="check" style="margin-top:14px"><input type="checkbox" id="variable"> Mis ingresos cambian de un mes a otro</label></div>
-    <div><div class="tit"><h3>Dinero que podría conseguir</h3><b class="num" id="t-pos"></b></div><p class="soft">Algo que puedes vender, un trabajo extra, una gratificación. Si alguien te debe, va en «Me deben».</p><div id="l-posibles"></div><button class="bt mas" data-a="mas" data-l="posibles">Agregar dinero posible</button>
-      <div class="tit" style="margin-top:34px"><h3>Lo que gastas en vivir</h3><b class="num" id="t-gas"></b></div><div id="l-gastos"></div><button class="bt mas" data-a="mas" data-l="gastos">Agregar gasto</button>
+    <div><div class="tit"><h3>Dinero que podría conseguir</h3><b class="num" id="t-pos"></b></div><p class="soft">Algo que puedes vender, un trabajo extra, una gratificación. Si alguien te debe, va en «Me deben».</p><div id="l-posibles" data-c="mar"></div><button class="bt mas" data-a="mas" data-l="posibles">Agregar dinero posible</button>
+      <div class="tit" style="margin-top:34px"><h3>Lo que gastas en vivir</h3><b class="num" id="t-gas"></b></div><div id="l-gastos" data-c="cobre"></div><button class="bt mas" data-a="mas" data-l="gastos">Agregar gasto</button>
       <p class="soft" style="margin-top:14px">Solo el día a día: comida, pasajes, salidas. Lo que tiene fecha va en Debo, y así no se cuenta dos veces.</p></div>
   </div></div></section>
   <section><div class="w"><div class="tit"><h2>Me deben</h2><b class="num" id="c-tot" style="font-size:28px"></b></div><p class="soft" id="c-baj"></p><div class="dg" id="c-lista" style="margin-top:14px"></div><button class="bt p mas" data-a="cobro">Anotar quién me debe</button></div></section>
@@ -115,7 +115,7 @@
 
 <div data-v="metas" hidden>
   <section><div class="w"><h2 id="m-tit"></h2><p>La fecha estimada supone que antes terminas tus deudas y completas el fondo.</p>
-    <div id="l-metas" style="margin-top:18px"></div><button class="bt mas" data-a="mas" data-l="metas">Agregar meta</button></div></section>
+    <div id="l-metas" data-c="oro" style="margin-top:18px"></div><button class="bt mas" data-a="mas" data-l="metas">Agregar meta</button></div></section>
 </div>
 
 <div data-v="futuro" hidden>
@@ -152,19 +152,19 @@
   <section><div class="w"><h2>Preguntas, con tus números</h2><div id="preg" style="margin-top:14px"></div></div></section>
 </div>
 </main>
-<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 18</b></footer>
+<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 19</b></footer>
 <div id="toast" role="status" hidden><p></p><button data-a="deshacer">Deshacer</button></div>
 
-<dialog id="dlg-mas"><h2>¿Qué quieres anotar?</h2><div class="elige">
-  <button data-a="pago"><b>Pagué una deuda</b>Entera o una parte</button><button data-a="mov" data-t="gasto"><b>Gasté dinero</b>Comida, pasajes, lo que sea</button><button data-a="mov" data-t="ingreso"><b>Me entró dinero</b>Sueldo, una venta, un regalo</button>
-  <button data-a="nueva"><b>Debo dinero</b>A un banco, a una persona, de la casa</button><button data-a="nuevacuenta"><b>Tengo una cuenta por pagar</b>Luz, alquiler, colegio, un encargo</button><button data-a="cobro"><b>Me deben dinero</b>Le presté a alguien o me deben un trabajo</button></div>
+<dialog id="dlg-mas" data-c="verde"><h2>¿Qué quieres anotar?</h2><div class="elige">
+  <button data-c="verde" data-a="pago"><b>Pagué una deuda</b>Entera o una parte</button><button data-c="cobre" data-a="mov" data-t="gasto"><b>Gasté dinero</b>Comida, pasajes, lo que sea</button><button data-c="verde" data-a="mov" data-t="ingreso"><b>Me entró dinero</b>Sueldo, una venta, un regalo</button>
+  <button data-c="oro" data-a="nueva"><b>Debo dinero</b>A un banco, a una persona, de la casa</button><button data-c="cobre" data-a="nuevacuenta"><b>Tengo una cuenta por pagar</b>Luz, alquiler, colegio, un encargo</button><button data-c="mar" data-a="cobro"><b>Me deben dinero</b>Le presté a alguien o me deben un trabajo</button></div>
   <div class="op fin"><button class="bt" data-a="cerrar">Cerrar</button></div></dialog>
-<dialog id="dlg-mov"><form id="f-mov"><h2 id="mv-tit"></h2>
+<dialog id="dlg-mov" data-c="cobre"><form id="f-mov"><h2 id="mv-tit"></h2>
   <label class="campo">Cuánto<input class="in der grande" id="mv-monto" inputmode="decimal" autocomplete="off" required placeholder="0"></label>
   <label class="campo" style="margin-top:14px"><span id="mv-que"></span><input class="in" id="mv-nombre" maxlength="60" autocomplete="off"></label>
   <p class="soft" id="mv-nota" aria-live="polite" style="margin-top:14px;min-height:52px"></p>
   <div class="op fin"><button class="bt p">Guardar</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div></form></dialog>
-<dialog id="dlg-cuenta"><form id="f-cuenta"><h2 id="cu-tit"></h2>
+<dialog id="dlg-cuenta" data-c="cobre"><form id="f-cuenta"><h2 id="cu-tit"></h2>
   <div class="op" id="cu-rap"></div>
   <label class="campo" style="margin-top:16px">Qué es<input class="in" id="cu-nombre" maxlength="60" autocomplete="off" required></label>
   <div class="campos"><label class="campo">Cuánto<input class="in der" id="cu-monto" inputmode="decimal" autocomplete="off" required></label><label class="campo">Cuándo vence<input class="in" id="cu-fecha" type="date" required></label></div>
@@ -172,7 +172,7 @@
   <label class="campo" style="margin-top:16px">Si no pago…<select class="in" id="cu-clase"></select></label>
   <p class="soft" id="cu-nota" aria-live="polite" style="margin-top:12px;min-height:26px"></p>
   <div class="op fin"><button class="bt p">Guardar</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div></form></dialog>
-<dialog id="dlg-pago"><form id="f-pago">
+<dialog id="dlg-pago" data-c="verde"><form id="f-pago">
   <h2>Anotar un pago</h2>
   <label class="campo">¿Cuál pagaste?<select class="in" id="pg-deuda"></select></label>
   <div class="campos"><label class="campo">Cuánto<input class="in der" id="pg-monto" inputmode="decimal" autocomplete="off" required></label>
@@ -182,7 +182,7 @@
   <p class="soft" id="pg-nota" aria-live="polite" style="margin-top:14px;min-height:52px"></p>
   <div class="op fin"><button class="bt p">Guardar pago</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div>
 </form></dialog>
-<dialog id="dlg-deuda"><form id="f-deuda">
+<dialog id="dlg-deuda" data-c="oro"><form id="f-deuda">
   <h2 id="nd-tit">Agregar una deuda</h2>
   <label class="campo">¿Qué clase de deuda es?<select class="in" id="nd-tipo"></select></label>
   <label class="campo">Nombre o a quién le debes<input class="in" id="nd-nombre" maxlength="60" autocomplete="off" required></label>
@@ -204,7 +204,7 @@
   <p class="soft" id="nd-nota" aria-live="polite" style="margin-top:14px;min-height:52px"></p>
   <div class="op fin"><button class="bt p">Guardar deuda</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div>
 </form></dialog>
-<dialog id="dlg-cobro"><form id="f-cobro"><h2 id="co-tit"></h2>
+<dialog id="dlg-cobro" data-c="mar"><form id="f-cobro"><h2 id="co-tit"></h2>
   <label class="campo">Quién te debe<input class="in" id="co-nombre" maxlength="60" autocomplete="off" required></label>
   <label class="campo">Cuánto te debe hoy<input class="in der" id="co-saldo" inputmode="decimal" autocomplete="off" required></label>
   <p class="campo">¿Cómo te paga?</p>
@@ -217,20 +217,20 @@
   <label class="check" style="margin-top:10px"><input type="checkbox" id="co-sale"> Se lo presto hoy: restarlo de mi dinero</label>
   <p class="soft" id="co-nota2" aria-live="polite" style="margin-top:14px;min-height:52px"></p>
   <div class="op fin"><button class="bt p">Guardar</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div></form></dialog>
-<dialog id="dlg-recibo"><form id="f-recibo"><h2 id="re-tit"></h2>
+<dialog id="dlg-recibo" data-c="verde"><form id="f-recibo"><h2 id="re-tit"></h2>
   <div class="campos"><label class="campo">Cuánto<input class="in der" id="re-monto" inputmode="decimal" autocomplete="off" required></label><label class="campo">Cuándo<input class="in" id="re-fecha" type="date" required></label></div>
   <label class="check"><input type="checkbox" id="re-suma"> Sumarlo al dinero que tengo hoy</label>
   <p class="soft" id="re-nota" aria-live="polite" style="margin-top:14px;min-height:26px"></p>
   <div class="op fin"><button class="bt p">Guardar</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div></form></dialog>
-<dialog id="dlg-avisos"><h2>Avisos al celular</h2><p id="av-est" style="margin-bottom:14px"></p>
+<dialog id="dlg-avisos" data-c="mar"><h2>Avisos al celular</h2><p id="av-est" style="margin-bottom:14px"></p>
   <div id="av-ops"><label class="campo">A qué hora<select class="in" id="av-hora"></select></label><label class="check" style="margin-top:10px"><input type="checkbox" id="av-monto"> Mostrar nombres y montos en el aviso</label></div>
   <p class="soft" id="av-nota" aria-live="polite" style="margin-top:12px;min-height:26px"></p>
   <div class="op" id="av-bot"></div><div class="op fin" style="margin-top:22px"><button class="bt" data-a="cerrar">Cerrar</button></div></dialog>
-<dialog id="dlg-op" aria-labelledby="op-tit"><h2 id="op-tit"></h2><div id="op-cuerpo"></div><div class="op fin"><button class="bt" type="button" data-a="cerrar">Cancelar</button></div></dialog>
-<dialog id="dlg-msj"><h2 id="mj-tit"></h2><p class="soft" style="margin-bottom:12px" id="mj-tip"></p>
+<dialog id="dlg-op" data-c="verde" aria-labelledby="op-tit"><h2 id="op-tit"></h2><div id="op-cuerpo"></div><div class="op fin"><button class="bt" type="button" data-a="cerrar">Cancelar</button></div></dialog>
+<dialog id="dlg-msj" data-c="mar"><h2 id="mj-tit"></h2><p class="soft" style="margin-bottom:12px" id="mj-tip"></p>
   <textarea class="in" id="mj-txt" aria-label="Mensaje"></textarea>
   <div class="op fin"><button class="bt p" data-a="copiamsj">Copiar mensaje</button><button class="bt" data-a="whats">Abrir WhatsApp</button><button class="bt" data-a="cerrar">Cerrar</button></div></dialog>
-<dialog id="dlg-cta"><div id="ct-fuera"><h2 id="ct-tit"></h2>
+<dialog id="dlg-cta" data-c="verde"><div id="ct-fuera"><h2 id="ct-tit"></h2>
   <p class="soft" id="ct-para" style="margin-bottom:14px"></p>
   <form id="f-cta"><div class="op" role="radiogroup" aria-label="Qué quieres hacer" id="ct-modo"><label><input type="radio" name="ctmodo" value="entrar" checked><span>Ya tengo cuenta</span></label><label><input type="radio" name="ctmodo" value="crear"><span>Crear cuenta</span></label></div>
   <label class="campo" style="margin-top:16px">Correo<input class="in" id="ct-correo" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="200" required></label>
@@ -243,7 +243,7 @@
   <div class="op"><button class="bt p" data-a="sinc">Sincronizar ahora</button><button class="bt" data-a="salir" id="ct-salir">Cerrar sesión</button></div>
   <form id="f-clave" style="margin-top:22px"><label class="campo">Cambiar mi clave<input class="in" id="ct-nueva" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Clave nueva, 8 letras o más"></label><p class="soft" id="ct-nota2" aria-live="polite"></p><button class="bt">Guardar clave nueva</button></form>
   <div class="op fin" style="margin-top:26px"><button class="bt" data-a="borracta" id="ct-borra">Borrar mis datos de CrediCero</button><button class="bt" data-a="cerrar">Cerrar</button></div></div></dialog>
-<dialog id="dlg-elige"><h2>Hay datos en los dos lados</h2><p id="el-txt"></p>
+<dialog id="dlg-elige" data-c="mar"><h2>Hay datos en los dos lados</h2><p id="el-txt"></p>
   <div class="pila"><button class="bt p" data-a="elige" data-q="nube">Quedarme con lo de mi cuenta</button><button class="bt" data-a="elige" data-q="equipo">Quedarme con lo de este equipo</button><button class="bt" data-a="elige" data-q="juntar">Juntar todo</button></div>
   <p class="soft" style="margin-top:14px">Al juntar, si anotaste lo mismo en los dos, saldrá repetido y tendrás que quitar uno.</p></dialog>
 <script src="motor.js"></script>
