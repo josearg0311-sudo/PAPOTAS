@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const CAMPOS = ['marca', 'prenda', 'color', 'talla', 'precio', 'costo', 'estado', 'descripcion'];
-let cfg = { extra: '', extraNavidad: 'Incluye bolsita navideña ❄️🎄', moneda: 'S/.', contacto: '', pasos: '', desc: false, tema: 'nana', porHoja: 3 };
+let cfg = { extra: '', extraNavidad: 'Incluye bolsita navideña ❄️🎄', moneda: 'S/.', contacto: '', whatsapp: '', pasos: '', desc: false, tema: 'nana', porHoja: 3 };
 let db, assets, sample, downloads, items = [], abierto = null, cargado = false;
 const sel = new Set(), cards = new Map(), enCurso = new Set();
 
@@ -19,8 +19,9 @@ const num = v => {
 };
 const valor = p => p == null ? '' : cfg.moneda + (Number.isInteger(p) ? p : p.toFixed(2));
 const titulo = i => i.marca || i.prenda || 'Sin nombre';
-const falta = i => ['precio', 'talla'].filter(k => i[k] == null || i[k] === '');
-const urlFoto = i => '/_blob/' + encodeURIComponent(i.foto);
+const falta = i => ['precio', 'talla', !i.marca && !i.prenda && 'marca'].filter(k => k && (i[k] == null || i[k] === ''));
+const seVe = i => i.estado !== 'vendido' && i.precio != null && !!(i.marca || i.prenda);
+const urlFoto = (i, chica) => window.nanaFoto(i.foto, chica);
 const texto = i => {
   const l = [`*${titulo(i)}* ✨`];
   if (i.marca && i.prenda) l.push(i.prenda);
@@ -123,10 +124,20 @@ const describir = (id, blob, nota) => {
 };
 
 // ---------- subir ----------
+// Saca marca, talla y precio de un mensaje como «Adidas ✨ / Talla S / S/.89». Si trae varios precios no adivina.
+const leeMensaje = t => {
+  const o = {}, uno = L => { const s = [...new Set(L)]; return s.length === 1 ? s[0] : ''; };
+  const p = uno([...t.matchAll(/s\/\.?\s*(\d+(?:[.,]\d{1,2})?)/gi)].map(m => m[1])); if (p) o.precio = num(p);
+  const varios = (t.match(/s\/\.?\s*\d/gi) || []).length > 1; if (varios) return p ? { precio: num(p) } : {};
+  const g = t.match(/(?:talla|tama[ñn]o)\s*:?\s*([^\n,]+?)(?=\s*(?:s\/|[\n,]|$))/i); if (g) o.talla = g[1].trim().slice(0, 60);
+  const c = t.match(/color\s*:?\s*([^\n,]+)/i); if (c) o.color = c[1].trim().slice(0, 80);
+  const m = t.split(/[\n,]/)[0].replace(/[^\p{L}\p{N}&'. -]/gu, '').trim(); if (m && m.length <= 40 && !/talla|tama|color|incluye|^s\b|\d{2}/i.test(m)) o.marca = m;
+  return o;
+};
 const subir = async lista => {
   const fs = [...lista].filter(f => f.type.startsWith('image/') || !f.type);
   if (!fs.length || subiendo) return;
-  if (!db || !assets) return aviso('Espera un momento: el catálogo todavía no está listo para guardar. Si sigue así, abre la página desde tu cuenta de Claude.');
+  if (!db || !assets) return aviso('Espera un momento: el catálogo todavía está cargando.');
   subiendo = true; aviso(''); const nota = $('nota').value.trim(); let mal = 0, n = 0, parar = '';
   for (const f of fs) {
     $('txtsube').textContent = `Subiendo ${++n} de ${fs.length}`;
@@ -137,7 +148,7 @@ const subir = async lista => {
       const blob = await aJpeg(img, 1600);
       subida = await assets.upload(blob);
       const ref = db.collection('prendas').doc();
-      await ref.set({ foto: subida.id, marca: '', prenda: '', color: '', talla: '', precio: null, costo: null, descripcion: '', estado: 'disponible', ia: 'falta', nota: nota.slice(0, 3000), creado: Date.now() });
+      await ref.set({ foto: subida.id, marca: '', prenda: '', color: '', talla: '', precio: null, costo: null, descripcion: '', estado: 'disponible', creado: Date.now(), ...leeMensaje(nota) });
       lote.push(ref.id); if (sample) describir(ref.id, blob, nota);
     } catch (e) {
       mal++;
@@ -148,7 +159,7 @@ const subir = async lista => {
   subiendo = false; avance(); $('fotos').value = '';
   if (parar) aviso(parar);
   else if (mal) aviso(`${mal} ${mal === 1 ? 'foto no se pudo' : 'fotos no se pudieron'} subir. Prueba con JPG o PNG.`);
-  else { $('nota').value = ''; if (!sample) aviso('Fotos guardadas. La IA no está disponible aquí, así que llena los datos tocando cada foto.'); }
+  else { $('nota').value = ''; if (!sample) aviso('Fotos guardadas. Escribe marca, talla y precio en cada una y tus clientas las verán al momento.'); }
   if ($('filtro').value !== 'disponible' && $('filtro').value !== 'todo') { $('filtro').value = 'disponible'; pinta(); }
   if (sample) finLote(false); else lote = [];
 };
@@ -176,15 +187,15 @@ function pinta() {
       c.el.className = `c ${i.estado === 'vendido' ? 'vendido' : ''} ${sel.has(i.id) ? 'sel' : ''}`; c.el.dataset.id = i.id;
       const h = mirando ? '<h3>Mirando la foto</h3><p class="m">La IA está anotando los datos</p>' :
         `<h3>${nom}</h3>${i.marca && i.prenda ? `<p>${esc(i.prenda)}</p>` : ''}<p class="m">${esc([i.color, i.talla && 'Talla ' + i.talla].filter(Boolean).join(', '))}</p>` +
-        (x.length ? `<p class="falta">Falta ${x.join(' y ')}</p>` : '') +
+        (x.length ? `<p class="falta">Falta ${x.join(', ')}${seVe(i) || i.estado === 'vendido' ? '' : '. Tus clientas aún no lo ven'}</p>` : '') +
         (i.captura ? '<p class="m">Es una captura: con la foto original se verá mejor</p>' : '');
-      const b = mirando ? '' : i.ia === 'falta' && sample ? '<button data-a="ia">Completar con IA</button>' : x.length ? '<div class="rap">' + x.slice().reverse().map(k => `<label>${k === 'talla' ? 'Talla' : 'Precio'}<input data-q="${k}" id="q-${k}-${esc(i.id)}" ${k === 'precio' ? 'inputmode="decimal"' : ''}></label>`).join('') + '</div>' : '<button data-a="copia">Copiar texto</button>';
+      const b = mirando ? '' : i.ia === 'falta' && sample ? '<button data-a="ia">Completar con IA</button>' : x.length ? '<div class="rap">' + x.slice().reverse().map(k => `<label>${k[0].toUpperCase() + k.slice(1)}<input data-q="${k}" id="q-${k}-${esc(i.id)}" ${k === 'precio' ? 'inputmode="decimal"' : ''}></label>`).join('') + '</div>' : '<button data-a="copia">Copiar texto</button>';
       if (!c.info) {
         c.el.innerHTML = `<div class="f"><button data-a="abre"><img loading="lazy" alt=""></button><span class="e"></span><span class="v"></span><label><input type="checkbox" data-a="sel"></label></div><div class="info"></div><div class="ac"></div>`;
         c.info = c.el.querySelector('.info'); 
       }
       c.info.innerHTML = h; const ac = c.el.querySelector('.ac');
-      if (c.foto !== i.foto) { c.foto = i.foto; c.el.querySelector('img').src = urlFoto(i); }
+      if (c.foto !== i.foto) { c.foto = i.foto; c.el.querySelector('img').src = urlFoto(i, true); }
       if (c.b !== b && !c.escribe) { c.b = b; ac.innerHTML = b; }
       c.el.querySelector('.f button').setAttribute('aria-label', 'Abrir ' + titulo(i));
       const ck = c.el.querySelector('.f input'); ck.checked = sel.has(i.id); ck.setAttribute('aria-label', 'Elegir ' + titulo(i));
@@ -196,7 +207,7 @@ function pinta() {
   $('vacio').hidden = ver.length > 0;
   if (cargado) {
     $('vt').textContent = items.length ? 'Nada por aquí' : 'Aún no hay productos';
-    $('vp').textContent = items.length ? 'Cambia el filtro o la búsqueda para ver los demás.' : 'Toca “Subir fotos” y elige las que te llegaron. La IA anota marca, prenda y color de cada una, y también talla y precio si están escritos.';
+    $('vp').textContent = items.length ? 'Cambia el filtro o la búsqueda para ver los demás.' : 'Toca “Subir fotos” y elige las que te llegaron. Después escribe marca, talla y precio en cada una.';
     const d = items.filter(i => i.estado === 'disponible'), p = d.filter(i => falta(i).length).length;
     $('cuenta').textContent = items.length ? `${d.length} ${d.length === 1 ? 'disponible' : 'disponibles'}${p ? `, ${p} por completar` : ''}` : '';
   }
@@ -256,7 +267,7 @@ $('e-ia').onclick = async () => {
 };
 $('e-entera').onclick = async () => {
   const i = items.find(x => x.id === abierto), corte = i.foto;
-  try { await db.doc('prendas/' + i.id).update({ foto: i.original, original: null }); $('edf').src = '/_blob/' + encodeURIComponent(i.original); $('e-entera').hidden = true; assets?.delete(corte).catch(() => {}); }
+  try { await db.doc('prendas/' + i.id).update({ foto: i.original, original: null }); $('edf').src = window.nanaFoto(i.original); $('e-entera').hidden = true; assets?.delete(corte).catch(() => {}); }
   catch { toast('No se pudo cambiar la foto'); }
 };
 $('e-borra').onclick = async () => {
@@ -363,7 +374,7 @@ const crear = async () => {
   try {
     await Promise.all([...[PLAY, BOD, FIG, FIGB].map(f => document.fonts.load(f.replace('#', 40)))]).catch(() => {});
     const n = +$('porhoja').value, bl = [], mete = async c => bl.push(await new Promise(r => c.toBlob(r, 'image/jpeg', .92)));
-    if (L.length > 1) { await mete(portada(t, await imagenDe('logo.png'), await Promise.all(L.slice(0, 2).map(i => imagenDe(urlFoto(i)))))); if (cfg.pasos.trim()) await mete(pasos(t)); }
+    if (L.length > 1) { await mete(portada(t, await imagenDe('../logo.png'), await Promise.all(L.slice(0, 2).map(i => imagenDe(urlFoto(i)))))); if (cfg.pasos.trim()) await mete(pasos(t)); }
     for (let k = 0; k < L.length; k += n) { $('hop').textContent = `Armando ${Math.min(k + n, L.length)} de ${L.length} productos`; await mete(await hoja(t, L.slice(k, k + n))); if (yo !== turno) return; }
     if (yo !== turno) return;
     paginas.forEach(p => URL.revokeObjectURL(p.url)); paginas = bl.map(b => ({ b, url: URL.createObjectURL(b) }));
@@ -393,12 +404,21 @@ $('pdf').onclick = async () => {
 // ---------- ajustes ----------
 let guardando = Promise.resolve();
 const guardaCfg = () => guardando = guardando.catch(() => {}).then(() => db.doc('ajustes/general').set({ ...cfg }));
-$('ajustes').onclick = () => { for (const k of ['extra', 'extraNavidad', 'moneda', 'contacto', 'pasos', 'tema']) $('a-' + k).value = cfg[k]; $('a-desc').checked = cfg.desc; $('aj').showModal(); };
+$('ajustes').onclick = () => { for (const k of ['extra', 'extraNavidad', 'moneda', 'contacto', 'whatsapp', 'pasos', 'tema']) $('a-' + k).value = cfg[k]; $('a-desc').checked = cfg.desc; $('aj').showModal(); };
 $('fa').onsubmit = async e => {
   e.preventDefault(); if (!db || !cfgLista) return toast('Todavía está cargando. Intenta en unos segundos.');
-  for (const k of ['extra', 'extraNavidad', 'moneda', 'contacto', 'pasos', 'tema']) cfg[k] = $('a-' + k).value.trim(); cfg.desc = $('a-desc').checked;
+  for (const k of ['extra', 'extraNavidad', 'moneda', 'contacto', 'whatsapp', 'pasos', 'tema']) cfg[k] = $('a-' + k).value.trim(); cfg.desc = $('a-desc').checked;
+  cfg.whatsapp = cfg.whatsapp.replace(/\D/g, ''); if (/^9\d{8}$/.test(cfg.whatsapp)) cfg.whatsapp = '51' + cfg.whatsapp;
   try { await guardaCfg(); $('aj').close(); toast('Ajustes guardados'); vestir(); pinta(); } catch { toast('No se pudo guardar'); }
 };
+
+// ---------- enlace para clientas ----------
+$('enlace').onclick = async () => {
+  const url = window.nanaPublico;
+  if (matchMedia('(pointer:coarse)').matches && navigator.share) { try { return await navigator.share({ title: 'Catálogo Nana Import', url }); } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); toast('Enlace copiado'); } catch { toast(url); }
+};
+$('ver').href = window.nanaPublico;
 
 // ---------- arranque ----------
 let cfgLista = false, volver = null;
@@ -415,7 +435,7 @@ vestir(); $('porhoja').value = cfg.porHoja;
   usa('assets').then(a => assets = a); usa('downloads').then(a => downloads = a);
   usa('sample').then(async s => { const l = s && await s.limits().catch(() => null); if (l?.images) { sample = s; pinta(); } });
   db = await usa('db');
-  if (!db) return sinDatos('Abre esta página desde tu cuenta de Claude para ver y guardar tus productos.');
+  if (!db) return sinDatos('Recarga la página.');
   const reloj = setTimeout(() => sinDatos('La conexión está lenta. Tus productos aparecerán en cuanto responda.'), 10000);
   db.doc('ajustes/general').onSnapshot(s => { if (s.exists) { cfg = { ...cfg, ...s.data() }; if (!T[cfg.tema]) cfg.tema = 'nana'; vestir(); if (ACOMODO[cfg.porHoja]) $('porhoja').value = cfg.porHoja; pinta(); } if (!s.metadata.fromCache) cfgLista = true; }, () => {});
   db.collection('prendas').onSnapshot(s => {
