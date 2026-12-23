@@ -306,3 +306,8 @@ button:active,.bt:active,.op label:active span{opacity:.75}
 .fl input[type=date]::-webkit-datetime-edit{display:none}
 #dlg-op{padding-top:0}#dlg-op h2{position:sticky;top:0;z-index:1;margin:0;padding:20px 0 12px;background:var(--bg)}
 @media(max-width:600px){.elige{gap:8px}.elige button{padding:9px 16px}.elige b{font-size:19px}}
+.cierra{float:right;position:sticky;top:-12px;z-index:3;width:44px;height:44px;margin:-12px -12px -32px 0;padding:0;border:0;border-radius:50%;background:var(--panel);color:var(--ink)}
+.cierra svg{display:block;width:20px;height:20px;margin:auto}
+dialog h2{padding-right:46px}#dlg-op .cierra{top:10px;margin-top:10px;margin-bottom:-54px}
+@media(max-width:600px){.cierra{margin-right:-8px}}
+#dlg-cta .fin{position:static;margin:14px 0 0;padding:0}
