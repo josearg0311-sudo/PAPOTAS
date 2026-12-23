@@ -118,8 +118,10 @@
       const echar = (falta) => { const x = Math.min(bolsa, Math.max(0, falta)); bolsa -= x; return x; };
       const abonar = (d) => { d.saldo -= echar(d.saldo); if (d.saldo <= NADA) d.saldo = 0; };
       hueco -= echar(hueco);
-      fondo += echar(colchon - fondo);
-      caras.forEach(abonar);
+      /* «orden» es la estrategia elegida en el plan: con ella, primero las deudas
+         y después el fondo y las metas. Solo «caja» junta antes un mes de gastos. */
+      if (!e.orden || e.orden === 'caja') fondo += echar(colchon - fondo);
+      (!e.orden ? caras : e.orden === 'cuotas' ? ds.slice().sort((a, b) => a.saldo / (a.cuota || 1e-9) - b.saldo / (b.cuota || 1e-9)) : porTasa).forEach(abonar);
       fondo += echar(completo() - fondo);
       metas.forEach((x) => { x.falta -= echar(x.falta); });
       porTasa.forEach(abonar);

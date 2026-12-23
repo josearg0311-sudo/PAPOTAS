@@ -184,4 +184,9 @@ const entra1 = (c, o) => M.estrategia(est({ deudas: [cu()], cobros: [c], recibos
 a.deepStrictEqual(entra1(co()), [['2027-01-08', 300]]); a.deepStrictEqual(entra1(co({ conf: 'probable' })), []); a.deepStrictEqual(entra1(co({ conf: 'probable' }), { probable: true }), [['2027-01-08', 300]]);
 a.deepStrictEqual(entra1(co({ fecha: '2027-01-02' })), []); a.deepStrictEqual(entra1(co({ forma: 'libre' })), []);
 a.deepStrictEqual(entra1(co({ forma: 'cuotas', cada: 'semana', pago: 150, cuota: 650, ancla: '2027-01-01' })), [['2027-01-08', 150]]);
+// --- La ruta larga sigue la estrategia del plan: primero las deudas, luego fondo y metas.
+{ const e = base({ fondo: 0, deudas: [{ saldo: 900, tasa: 60, cuota: 50 }, { saldo: 600, tasa: 5, cuota: 50 }], metas: [{ id: 'm', nombre: 'x', total: 500, guardado: 0 }] });
+  const m = (o, id) => M.ruta({ ...e, orden: o }, 0).find((h) => h.id === id).mes;
+  for (const o of ['interes', 'cuotas']) { a.ok(m(o, 'deudas') <= m(o, 'colchon'), o); a.ok(m(o, 'deudas') < m(o, 'meta'), o); }
+  a.ok(m('caja', 'colchon') <= m('caja', 'deudas') && m('caja', 'deudas') < m('caja', 'meta')); a.ok(m('interes', 'deudas') <= m(undefined, 'deudas')); }
 console.log('Todas las pruebas pasan');

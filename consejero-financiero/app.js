@@ -55,6 +55,7 @@ const EJEMPLO = () => {
 const VACIO = () => ({ moneda: E.moneda, avisos: E.avisos, ingresos: [{ nombre: 'Sueldo' }], gastos: ['Comida', 'Transporte'].map((nombre) => ({ nombre })).concat({ nombre: 'Salidas', tipo: 'gusto' }),
   compra: { modo: 'contado', n: 12 }, crecer: { mes: 100, tasa: 5, anos: 10 } });
 
+const NOMBRE_M = { 'S/': 'soles', $: 'pesos o dólares', US$: 'dólares', RD$: 'pesos dominicanos', MX$: 'pesos mexicanos', COP$: 'pesos colombianos', '€': 'euros', Q: 'quetzales', L: 'lempiras', C$: 'córdobas', Bs: 'bolivianos o bolívares', '₡': 'colones', '₲': 'guaraníes' };
 const HORAS = [[7, '7 de la mañana'], [9, '9 de la mañana'], [12, 'Mediodía'], [18, '6 de la tarde'], [20, '8 de la noche']];
 const GOLPES = [['paro', 'Me quedo sin ingresos', 3, 60, 'meses'], ['gasto', 'Un gasto imprevisto', 3000, 1e9, ''], ['sube', 'Todo sube de precio', 10, 300, '%'], ['sueldo', 'Me aumentan el ingreso', 15, 300, '%']];
 /* Todo lo que entra de fuera pasa por aquí: nada sin tipo llega a la pantalla. */
@@ -102,7 +103,7 @@ const pct = (x) => Math.round(x * 100) + '\u00a0%';
 const fechaEn = (m) => { const f = hoy(), d = new Date(f.getFullYear(), f.getMonth() + m, 1); return d.toLocaleDateString('es', { month: 'long' }) + ' de ' + d.getFullYear(); };
 const corta = (m) => { const f = hoy(), d = new Date(f.getFullYear(), f.getMonth() + m, 1); return d.toLocaleDateString('es', { month: 'short' }).replace('.', '') + ' ' + d.getFullYear(); };
 const dura = (m) => { if (m < 12) return m + (m === 1 ? ' mes' : ' meses'); const a = Math.floor(m / 12), r = m % 12; return a + (a === 1 ? ' año' : ' años') + (r ? ' y ' + r + (r === 1 ? ' mes' : ' meses') : ''); };
-const meses1 = (x) => { const v = x >= 100 ? '100+' : (Math.floor(x * 10) / 10).toLocaleString('es'); return v + (v === '1' ? ' mes' : ' meses'); };
+const meses1 = (x) => { const v = x >= 100 ? '100+' : (Math.floor(x * 10) / 10).toLocaleString('en-US'); return v + (v === '1' ? ' mes' : ' meses'); };
 const tope = (el, max, v) => { el.max = max; el.step = max > 20000 ? 500 : max > 4000 ? 50 : 10; el.value = v; el.style.setProperty('--p', (max ? el.value / max * 100 : 0) + '%'); };
 
 /* --- La ruta: un logro por parada, en orden de fecha --- */
@@ -113,8 +114,17 @@ function rotulo(h) {
   return `<b>${esc(h.nombre)}</b><span>${h.mes === 0 ? 'Ya lo tienes' : h.mes === null ? 'Sin fecha' : corta(h.mes)}</span><span>${esc(din(h.vale))}</span>` +
     (gana > 0 ? `<em>${dura(gana)} antes</em>` : h.antes === null && h.mes ? '<em>Ahora sí llegas</em>' : '');
 }
+/* La ruta usa la misma estrategia del plan, y «Cero deudas» es su misma fecha. */
+const modoAhora = () => plan().p.modo;
+const enOrden = (modo) => ({ ...E, orden: modo || modoAhora() });
+function rutaDe(x) {
+  const modo = modoAhora(), R = M.ruta(enOrden(modo), x), d = R.find((h) => h.id === 'deudas'); if (!d || !d.mes) return R;
+  const p = M.estrategia(x ? { ...E, ingresos: E.ingresos.concat({ id: 'mas', nombre: '', monto: x, dia: 1 }) } : E, hoyT(), { ...opciones(), modo });
+  if (p.fin !== null && p.fechaFin) { d.mes = Math.max(0, (+p.fechaFin.slice(0, 4) - hoy().getFullYear()) * 12 + +p.fechaFin.slice(5, 7) - 1 - hoy().getMonth()); const c = R.find((h) => h.id === 'caras'); if (c && c.mes > d.mes) c.mes = d.mes; }
+  return R;
+}
 function mapa() {
-  const sin = M.ruta(E, 0), est = M.ruta(E, extra).map((h, i) => ({ ...h, antes: sin[i].mes })).filter((h) => h.vale >= 1);
+  const sin = rutaDe(0), est = rutaDe(extra).map((h, i) => ({ ...h, antes: sin[i].mes })).filter((h) => h.vale >= 1);
   const L = [...est.filter((h) => h.mes === 0), ...est.filter((h) => h.mes !== 0).sort((a, b) => (a.mes || 9999) - (b.mes || 9999))];
   $('lins').innerHTML = LINEAS.filter(([id]) => L.some((h) => h.linea === id)).map(([id, n]) => `<li style="--k:${color(id)}">${n}</li>`).join('');
   $('mapa').innerHTML = L.map((h) => `<li class="${h.mes === 0 ? 'ya' : h.mes === null ? 'no' : ''}" style="--k:${color(h.linea)}">${rotulo(h)}</li>`).join('');
@@ -124,7 +134,7 @@ function hero() {
   const r = M.resumen(E), max = Math.max(200, Math.ceil(Math.max(r.ingreso * .3, -r.sobra * 1.5) / 50) * 50);
   extra = Math.min(extra, max); tope($('extra'), max, extra); extra = +$('extra').value;
   $('extra-o').textContent = '+ ' + din(extra);
-  const f = (x) => M.ruta(E, x).find((h) => h.id === 'fondo').mes, b = f(0), a = f(extra);
+  const f = (x) => rutaDe(x).find((h) => h.id === 'fondo').mes, b = f(0), a = f(extra);
   let t, s;
   if (!r.ingreso) { t = 'Pon tus números y dibujo tu ruta'; s = 'Empieza por lo que entra y lo que sale en un mes normal, en Tengo.'; }
   else if (a === null && r.sobra + extra < 0) { t = 'Cada mes te faltan ' + din(-r.sobra - extra); s = 'Mientras salga más de lo que entra, no hay avance. Mueve el control para ver cuánto hace falta.'; }
@@ -144,11 +154,13 @@ function consejos() {
   const nom = (d) => d.nombre || 'sin nombre';
   if (r.sobra < 0) pon('Cierra el hueco de ' + din(-r.sobra), gusto ? `Sale más de lo que entra. ${gusto.monto >= -r.sobra ? `Con recortar ${din(-r.sobra)} de «${gusto.nombre}» ya cuadra` : `Quitar «${gusto.nombre}» cubre ${din(gusto.monto)}, y el resto tiene que salir de otro gasto o de un ingreso más`}.` : 'Sale más de lo que entra y no hay gustos que recortar. Toca renegociar un gasto fijo, bajar una cuota o sumar un ingreso.');
   r.vivas.filter(M.noBaja).forEach((d) => pon(`«${nom(d)}» no baja nunca`, `La cuota de ${din(d.cuota)} no cubre el interés, que es de ${din(d.saldo * M.mensual(d.tasa))} al mes. Paga más que eso o pide refinanciarla.`));
-  if (r.cobertura < 1 && r.sobra >= 0) pon(`Junta ${din(r.basico - E.fondo)} de colchón`, r.sobra > 0 ? `Es lo que falta para cubrir un mes de gastos necesarios y cuotas. Apartando los ${din(r.sobra)} que te quedan, tardas ${dura(Math.ceil((r.basico - E.fondo) / r.sobra))}. Así un imprevisto no acaba en la tarjeta.` : 'No te queda nada libre a fin de mes. Busca primero un gasto que bajar: hasta un poco al mes te pone en marcha.');
+  const P = plan().p, antes = P.modo === 'caja' || !r.deuda, colchon = () => pon(`${antes ? 'Junta' : 'Después, junta'} ${din(r.basico - E.fondo)} de colchón`, r.sobra > 0 ? `Es lo que falta para cubrir un mes de gastos necesarios y cuotas. Apartando los ${din(r.sobra)} que te quedan, tardas ${dura(Math.ceil((r.basico - E.fondo) / r.sobra))}. Así un imprevisto no acaba en la tarjeta.` : 'No te queda nada libre a fin de mes. Busca primero un gasto que bajar: hasta un poco al mes te pone en marcha.');
+  const faltaCol = r.cobertura < 1 && r.sobra >= 0; if (faltaCol && antes) colchon();
   if (caras.length) {
-    const d = caras[0], min = M.pagar(r.vivas, 0, 'minimos'), av = M.pagar(r.vivas, Math.max(0, r.sobra), 'avalancha');
-    pon(`Ataca «${nom(d)}»`, `Te cobra ${d.tasa}\u00a0% al año, y ninguna inversión segura rinde eso. ${r.sobra > 0 && av.interes !== null ? min.interes === null ? `Con ${din(r.sobra)} extra al mes sales de todas las deudas en ${dura(av.meses)}.` : `Meter ${din(r.sobra)} extra al mes te ahorra ${din(min.interes - av.interes)} de interés.` : 'Pregunta si otro banco te la compra con una tasa más baja.'}`);
+    const x = P.acciones.find((y) => y.tipo === 'extra'), d = caras.find((y) => x && y.id === x.id) || caras[0], min = M.pagar(r.vivas, 0, 'minimos'), av = M.pagar(r.vivas, Math.max(0, r.sobra), 'avalancha');
+    pon(`Ataca «${nom(d)}»`, `Te cobra ${tasaTxt(d.tasa)}, y ninguna inversión segura rinde eso. ${r.sobra > 0 && av.interes !== null ? min.interes === null ? `Con ${din(r.sobra)} extra al mes sales de todas las deudas en ${dura(av.meses)}.` : `Meter ${din(r.sobra)} extra al mes te ahorra ${din(min.interes - av.interes)} de interés.` : 'Pregunta si otro banco te la compra con una tasa más baja.'}`);
   }
+  if (faltaCol && !antes) colchon();
   if (r.cuotas > .35 * r.ingreso) pon('No tomes más deuda', `Las cuotas ya se llevan ${pct(r.cuotas / r.ingreso)} de lo que ganas. Por encima de 35 % cualquier bache aprieta.`);
   if (r.gustos > .3 * r.ingreso) pon(`Baja los gustos a ${din(.3 * r.ingreso)}`, `Hoy van ${din(r.gustos)}, el ${pct(r.gustos / r.ingreso)} de tus ingresos. Una guía común es no pasar de 30 %.`);
   if (r.necesario > .6 * r.ingreso) { const g = E.gastos.filter((x) => x.tipo !== 'gusto').sort((a, b) => b.monto - a.monto)[0]; pon('Revisa tu gasto más pesado', `Lo necesario se lleva ${pct(r.necesario / r.ingreso)} de lo que ganas. Empieza por «${g.nombre || 'sin nombre'}», que son ${din(g.monto)}.`); }
@@ -159,7 +171,7 @@ function consejos() {
   return c.slice(0, 5);
 }
 function retrasadas() {
-  return M.ruta(E, 0).filter((h) => h.id === 'meta' && h.mes !== 0).map((h) => ({ ...E.metas.find((m) => m.id === h.meta), mes: h.mes }))
+  return M.ruta(enOrden(), 0).filter((h) => h.id === 'meta' && h.mes !== 0).map((h) => ({ ...E.metas.find((m) => m.id === h.meta), mes: h.mes }))
     .filter((m) => m.fecha && (m.mes === null || m.mes > M.mesesHasta(m.fecha, hoy())));
 }
 
@@ -188,7 +200,7 @@ function vAvance() {
 /* --- Futuro --- */
 let viajeAnos = 10, viajeMes = 60;
 function vViaje() {
-  const { serie } = M.viaje(E, 0), n = viajeAnos * 12, r = M.resumen(E);
+  const { serie } = M.viaje(enOrden(), 0), n = viajeAnos * 12, r = M.resumen(E);
   viajeMes = Math.min(viajeMes, n);
   const c = $('v-mes'); c.max = n; c.value = viajeMes; c.style.setProperty('--p', viajeMes / n * 100 + '%');
   document.querySelectorAll('[name=anos]').forEach((x) => { x.checked = +x.value === viajeAnos; });
@@ -203,7 +215,7 @@ function vViaje() {
 function vFuturo() {
   vViaje();
   const g = {}; GOLPES.forEach(([k]) => { if (E.golpes[k].on) g[k] = k === 'paro' ? Math.round(E.golpes[k].v) : E.golpes[k].v; });
-  const s = M.simulacro(E, g), r = M.resumen(E), hay = Object.values(g).some((v) => v > 0), ra = [];
+  const s = M.simulacro(enOrden(), g), r = M.resumen(E), hay = Object.values(g).some((v) => v > 0), ra = [];
   let t;
   if (!r.ingreso) t = 'Faltan tus ingresos';
   else if (!hay) { t = 'Marca un golpe para probar'; ra.push(`Hoy tus ahorros cubren ${meses1(r.cobertura)} de gastos necesarios y cuotas.`); }
@@ -235,7 +247,7 @@ function vNumeros() {
   if (document.activeElement !== $('fondo')) $('fondo').value = E.fondo || '';
   $('reparto').innerHTML = [['Necesario', r.necesario, .5, 'Guía: hasta 50 %'], ['Gustos', r.gustos, .3, 'Guía: hasta 30 %'], ['Cuotas de deudas', r.cuotas, .35, 'Tope prudente: 35 %'], ['Te queda', r.sobra, .2, 'Guía: 20 % o más']]
     .map(([n, v, g, t]) => `<div><p><span>${n}</span><span class="num">${din(v)}</span></p>${barra(r.ingreso ? v / I : 0, g)}<small>${r.ingreso ? pct(v / I) + ' de lo que entra. ' : ''}${t}.</small></div>`).join('');
-  const p = M.palancas(E, .2), may = Math.max(1, ...p.lista.map((x) => x.ano));
+  const p = M.palancas(enOrden(), .2), may = Math.max(1, ...p.lista.map((x) => x.ano));
   $('p-tit').textContent = p.lista.length ? 'Si recortas un 20 %, esto ganas al año' : '';
   $('palancas').innerHTML = p.lista.map((x) => `<div><p><span>${esc(x.nombre || 'Sin nombre')}</span><span class="num">${din(x.ano)}</span></p>${barra(x.ano / may)}<small>${din(x.recorte)} menos al mes. ${x.desbloquea ? 'Con eso ya avanzas.' : x.gana > 0 ? `Llegas a ${p.id === 'fondo' ? 'terreno firme' : '«Vivir de lo tuyo»'} ${dura(x.gana)} antes.` : 'Por sí solo no adelanta la fecha.'}</small></div>`).join('');
 }
@@ -252,7 +264,7 @@ function listas() {
   for (const l in FILA) $('l-' + l).innerHTML = E[l].map(FILA[l]).join('') || `<p class="vacio">${NADA[l]}</p>`;
   $('z-lista').innerHTML = GOLPES.map(([k, t, , , u]) => `<div><label class="check"><input type="checkbox" id="z-${k}" data-g="${k}"${E.golpes[k].on ? ' checked' : ''}> ${t}${u ? ` (${u})` : ''}</label><input class="in der" id="z-${k}-v" data-g="${k}" inputmode="decimal" autocomplete="off" aria-label="${t}: cantidad" value="${E.golpes[k].v || ''}"></div>`).join('');
   $('variable').checked = E.variable; $('fondo').value = E.fondo || '';
-  $('moneda').innerHTML = MONEDAS.map((m) => `<option${m === E.moneda ? ' selected' : ''}>${m}</option>`).join('');
+  $('moneda').innerHTML = MONEDAS.map((m) => `<option value="${m}"${m === E.moneda ? ' selected' : ''}>${m}${NOMBRE_M[m] ? ' · ' + NOMBRE_M[m] : ''}</option>`).join('');
   const c = E.compra, g = E.crecer;
   document.querySelectorAll('[name=modo]').forEach((x) => { x.checked = x.value === c.modo; });
   for (const [i, v] of [['c-precio', c.precio], ['c-n', c.n], ['c-tasa', c.tasa], ['g-ini', g.ini], ['g-mes', g.mes], ['g-tasa', g.tasa], ['g-anos', g.anos]]) $(i).value = v || '';
@@ -267,7 +279,7 @@ function grafico(caja, A, B, nA, nB, titulo, op) {
     const H = 260, todo = A ? A.concat(B) : B, n = Math.max(A ? A.length : 0, B.length), max = Math.max(0, ...todo), min = Math.min(0, ...todo), rango = Math.max(max - min, 1);
     const p10 = 10 ** Math.floor(Math.log10(rango / 3)), pasoY = [1, 2, 5, 10].map((x) => x * p10).find((x) => rango / x <= 4.5);
     const hi = Math.max(Math.ceil(max / pasoY - 1e-9), min < 0 ? 0 : 1) * pasoY, lo = Math.floor(min / pasoY + 1e-9) * pasoY, mayor = Math.max(hi, -lo);
-    const corto = (v) => (v < 0 ? '−' : '') + (!Math.round(v / pasoY) ? '0' : mayor >= 1e6 ? (Math.abs(v) / 1e6).toLocaleString('es', { maximumFractionDigits: 1 }) + ' M' : mayor >= 1e4 ? (Math.abs(v) / 1e3).toLocaleString('es', { maximumFractionDigits: 1 }) + ' mil' : Math.abs(v).toLocaleString('en-US'));
+    const corto = (v) => (v < 0 ? '−' : '') + (!Math.round(v / pasoY) ? '0' : mayor >= 1e6 ? (Math.abs(v) / 1e6).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' M' : mayor >= 1e4 ? (Math.abs(v) / 1e3).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' mil' : Math.abs(v).toLocaleString('en-US'));
     const x0 = 58, x = (i) => x0 + i / Math.max(1, n - 1) * (W - x0 - 10), y = (v) => 10 + (hi - v) / (hi - lo) * (H - 40);
     const d = (S) => { const s = Math.max(1, Math.floor(S.length / 200)); return S.map((v, i) => i % s && i < S.length - 1 ? '' : (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(''); };
     let g = ''; for (let q = Math.round(lo / pasoY); q <= Math.round(hi / pasoY); q++) { const v = q * pasoY; g += `<line x1="${x0}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(${!q && lo < 0 ? '--gris' : '--line'})"/><text x="${x0 - 8}" y="${y(v) + 4}" text-anchor="end">${corto(v)}</text>`; }
@@ -343,7 +355,9 @@ const Pilas = (() => {
       return Object.assign(p, { k: x.k, n: x.n, monto: x.monto, i, x: xx, y: base, r, meta });
     });
     if (!quieto.matches) antes.forEach((p) => { if (L.length && !L.some((x) => x.id === p.id) || !L.length) lanza(p, Math.min(12, cuantas(p))); });
-    $('manos').innerHTML = cabe.map((x, i) => `<button data-pila="${x.id}" aria-pressed="${x.id === sel}" style="left:${x0 + col * i}px;width:${col}px" aria-label="${esc(x.nombre)}: ${esc(din(x.monto))}"><b class="${ancho ? '' : 'c'}" style="top:${Math.max(0, base - R[i].meta - r * .34 - 28)}px">${esc(ancho ? din(x.monto) : Math.round(x.monto).toLocaleString('en-US'))}</b><span class="${ancho ? '' : 'c'}" style="top:${H - pie + 4}px;-webkit-line-clamp:${H < 230 ? 1 : 2}">${esc(x.nombre)}</span></button>`).join('');
+    /* Una palabra que no cabe se abrevia con punto, no se corta a la mitad. */
+    X.font = `${ancho ? 16 : 13}px Alegreya`; const breve = (t) => t.split(/\s+/).map((w) => { if (X.measureText(w).width <= col - 4) return w; let k = w.length - 1; while (k > 2 && X.measureText(w.slice(0, k) + '.').width > col - 4) k--; return w.slice(0, k) + '.'; }).join(' ');
+    $('manos').innerHTML = cabe.map((x, i) => `<button data-pila="${x.id}" aria-pressed="${x.id === sel}" style="left:${x0 + col * i}px;width:${col}px" aria-label="${esc(x.nombre)}: ${esc(din(x.monto))}"><b class="${ancho ? '' : 'c'}" style="top:${Math.max(0, base - R[i].meta - r * .34 - 28)}px">${esc(ancho ? din(x.monto) : Math.round(x.monto).toLocaleString('en-US'))}</b><span class="${ancho ? '' : 'c'}" style="top:${H - pie + 4}px;-webkit-line-clamp:${H < 230 ? 1 : 2}">${esc(breve(x.nombre))}</span></button>`).join('');
     anda(); return cabe.length;
   }
   addEventListener('load', () => {
@@ -427,7 +441,7 @@ const negocia = (id, monto, falta, fecha, c, tasa) => `<button class="bt ${c || 
 /* Las cuotas que quedan de una deuda, con su total y su última fecha. */
 function cuotasDe(d) { const c = M.cronograma(d, d.conf ? E.recibos : E.pagos, hoyT()), t = c.lista.reduce((a, x) => a + x.falta, 0), u = c.lista[c.lista.length - 1]; return { ...c, total: t, interes: Math.max(0, t - d.saldo), fin: u && u.fecha }; }
 const CADA = { mes: 'cada mes', quincena: 'cada quincena', semana: 'cada semana', dia: 'cada día' };
-const tasaTxt = (t) => t > 5e5 ? `${(+((Math.pow(1 + t / 100, 1 / 365) - 1) * 100).toFixed(1)).toLocaleString('es')}\u00a0% al día` : t > 300 ? `${(+(M.mensual(t) * 100).toFixed(1)).toLocaleString('es')}\u00a0% al mes` : `${(+t.toFixed(1)).toLocaleString('es')}\u00a0% al año`;
+const tasaTxt = (t) => t > 5e5 ? `${(+((Math.pow(1 + t / 100, 1 / 365) - 1) * 100).toFixed(1)).toLocaleString('en-US')}\u00a0% al día` : t > 300 ? `${(+(M.mensual(t) * 100).toFixed(1)).toLocaleString('en-US')}\u00a0% al mes` : `${(+t.toFixed(1)).toLocaleString('en-US')}\u00a0% al año`;
 const nomCuota = (k) => k.length > 7 ? local(k).getDate() + ' ' + nomMes(k) : nomMes(k);
 function hechas(d) { const s = {}; E.pagos.forEach((p) => { if (p.deuda === d.id && p.mes) { const x = s[p.mes] = s[p.mes] || [0, p.cuota || M.porVez(d)]; x[0] += p.monto; } }); return Object.values(s).filter(([a, c]) => a >= c - .5).length; }
 function resumeCuotas(d, c) {
@@ -438,7 +452,7 @@ function ficha(d) {
   const cu = d.forma === 'cuotas' && d.cuota, c = cu && cuotasDe(d), n = E.pagos.filter((x) => x.deuda === d.id).length, h = cu ? hechas(d) : 0;
   const e = !cu ? d.tasa ? `Crece ${din(d.saldo * M.mensual(d.tasa))} al mes por interés.` : '' : c.acaba ? `${h ? `Llevas ${h} ${h === 1 ? 'cuota pagada' : 'cuotas pagadas'}. ` : ''}${resumeCuotas(d, c)}` : `No termina: el interés es de ${din(d.saldo * M.mensual(d.tasa))} al mes y la cuota casi no baja la deuda.`;
   const ver = cu && c.acaba ? c.lista.slice(0, 6) : [], mas = cu && c.acaba ? c.lista.length - ver.length : 0;
-  return `<p class="soft">${tipoDe(d)[1]}. ${d.tasa ? `Interés de ${tasaTxt(d.tasa)}` : 'Sin interés'}. ${n ? `${n} ${n === 1 ? 'pago hecho' : 'pagos hechos'}` : 'Sin pagos anotados'}.</p>${e ? `<p${cu && !c.acaba ? ' class="mal"' : ''}>${esc(e)}</p>` : ''}` +
+  return `<p class="soft">${tipoDe(d)[1]}. ${d.tasa ? `Interés de ${tasaTxt(d.tasa)}` : 'Sin interés'}. ${h ? '' : n ? `${n} ${n === 1 ? 'pago hecho' : 'pagos hechos'}.` : 'Sin pagos anotados.'}</p>${e ? `<p${cu && !c.acaba ? ' class="mal"' : ''}>${esc(e)}</p>` : ''}` +
     (ver.length ? `<table class="hist num"><tr><th>Cuota</th><th>Monto</th></tr>${ver.map((x) => `<tr><td${x.dias < 0 ? ' class="mal"' : ''}>${diaLargo(x.fecha)}${x.dias < 0 ? ', atrasada' : ''}${x.parcial ? ' (lo que falta)' : ''}</td><td>${din(x.falta)}</td></tr>`).join('')}${mas ? `<tr><td>${mas === 1 ? 'Y una más' : `Y ${mas} más`}, hasta el ${diaLargo(c.fin)}</td><td>${din(c.lista.slice(6).reduce((t, x) => t + x.falta, 0))}</td></tr>` : ''}</table>` : '') + (d.nota ? `<p>Acuerdo: ${esc(d.nota)}</p>` : '');
 }
 
@@ -564,7 +578,7 @@ function pagaCuenta(id) {
 }
 /* --- Metas --- */
 function vMetas() {
-  const h = M.ruta(E, 0).filter((x) => x.id === 'meta'), r = M.resumen(E), tarde = retrasadas();
+  const h = M.ruta(enOrden(), 0).filter((x) => x.id === 'meta'), r = M.resumen(E), tarde = retrasadas();
   const n = E.metas.filter((m) => m.total).length;
   $('m-tit').textContent = !n ? '¿A dónde quieres llegar?' : !tarde.length ? (n === 1 ? 'Tu meta va a tiempo' : `Tus ${n} metas van a tiempo`) : tarde.length === 1 ? `«${tarde[0].nombre || 'Tu meta'}» llega tarde` : `${tarde.length} metas llegan tarde`;
   E.metas.forEach((m) => { const el = $('res-' + m.id); if (!el) return; const x = h.find((y) => y.meta === m.id);
@@ -587,7 +601,7 @@ function vConsultas() {
   document.querySelectorAll('.cu').forEach((e) => { e.hidden = c.modo !== 'cuotas'; });
   if (!c.precio || !r.ingreso) $('c-res').innerHTML = `<p class="soft">${r.ingreso ? 'Pon el precio y te digo cómo te deja.' : 'Antes necesito tus ingresos y gastos, en Tengo.'}</p>`;
   else {
-    const v = M.compra(E, c), ra = [];
+    const v = M.compra(enOrden(), c), ra = [];
     if (c.modo === 'cuotas') {
       ra.push(`Cuota de ${din(v.cuota)} al mes; en total pagas ${din(v.total)}${v.total - c.precio >= 1 ? `, ${din(v.total - c.precio)} más que de contado` : ''}.`);
       ra.push(v.sobra < 0 ? `El mes dejaría de cerrar: te faltarían ${din(-v.sobra)}.` : `Te quedarían ${din(v.sobra)} libres al mes.`);
@@ -601,7 +615,7 @@ function vConsultas() {
   }
   const cara = r.vivas.slice().sort((a, b) => b.tasa - a.tasa)[0], abierto = [...$('preg').children].map((d) => d.open);
   const Q = [
-    ['¿Ahorro o pago deudas?', !cara ? 'No tienes deudas: todo lo libre va a tu fondo y a tus metas.' : cara.tasa >= M.TASA_CARA ? `Primero un mes de colchón (${din(r.basico)})${r.cobertura >= 1 ? ', que ya tienes,' : ''} y después todo a «${cara.nombre}», que cobra ${cara.tasa}\u00a0% al año. Pagarla equivale a ganar ese interés sin riesgo.` : `Tus deudas cobran menos de ${M.TASA_CARA} % al año. Sigue con las cuotas y completa antes el fondo.`],
+    ['¿Ahorro o pago deudas?', !cara ? 'No tienes deudas: todo lo libre va a tu fondo y a tus metas.' : modoAhora() === 'caja' ? `Tu estrategia es ir sobre seguro: primero un mes de colchón (${din(r.basico)})${r.cobertura >= 1 ? ', que ya tienes,' : ''} y después todo a tus deudas.` : `Primero tus deudas, como en tu plan, sin bajar de ${din(plan().p.piso)} en mano. ${cara.tasa >= M.TASA_CARA ? `Pagar «${cara.nombre}», que cobra ${tasaTxt(cara.tasa)}, equivale a ganar ese interés sin riesgo. ` : ''}Al terminar, esas cuotas pasan a tu fondo.`],
     ['¿Cuánto debo tener para emergencias?', `${din(r.basico * r.mesesFondo)}: ${r.mesesFondo} meses de lo necesario y las cuotas. ${E.variable ? 'Son seis porque tus ingresos cambian.' : 'Con ingresos que cambian cada mes serían seis.'} Hoy tienes ${din(E.fondo)}.`],
     ['¿Qué cuota nueva aguanto?', r.sobra <= 0 ? 'Ninguna por ahora: no te queda dinero libre.' : (() => { const m = Math.max(0, Math.min(r.sobra - .1 * r.ingreso, .35 * r.ingreso - r.cuotas)); return m > 0 ? `Hasta ${din(m)} al mes. Así todas tus cuotas no pasan de 35 % de lo que ganas y te sigue quedando un 10 % libre.` : 'Ninguna que sea prudente: pasarías de 35 % en cuotas o te quedarías con menos de un 10 % libre.'; })()],
     ['¿Cuándo empiezo a invertir?', r.vivas.some((d) => d.tasa >= M.TASA_CARA) || r.cobertura < r.mesesFondo ? 'Cuando tengas el fondo completo y ninguna deuda cara. Invertir antes te obliga a vender en mal momento si surge algo.' : 'Ya puedes, con dinero que no necesites en cinco años. Diversifica, compara comisiones y desconfía de quien prometa ganancias fijas altas.'],
@@ -821,9 +835,9 @@ function abreDeuda(id) {
     for (const [i, v] of [['nombre', d.nombre], ['saldo', d.saldo], ['cuota', M.porVez(d)], ['cada', d.cada], ['dia', d.dia], ['atr', pen.filter((p) => p.dias < 0).length], ['prox', prox], ['fecha', d.fecha], ['tasa', +d.tasa.toFixed(2)], ['nota2', d.nota]]) $('nd-' + i).value = v || '';
     marca('ndforma', d.forma); marca('ndint', d.tasa ? 'tasa' : 'no'); $('nd-clase').value = d.clase; tasaPuesta = $('nd-tasa').value; $('nd-cada').value = d.cada;
   } else { marca('ndint', 'no'); porTipo(); }
-  notaDeuda(); $('dlg-deuda').showModal(); if (!d) $('nd-tipo').focus();
+  notaDeuda(); $('dlg-deuda').showModal(); $('dlg-deuda').scrollTop = 0; if (!d) $('nd-nombre').blur();
 }
-function porTipo() { const t = TIPOS.find((x) => x[0] === $('nd-tipo').value); marca('ndforma', t[3]); $('nd-clase').value = t[4]; if (t[0] === 'prestamista') { marca('ndint', 'tasa'); $('nd-per').value = 'mes'; } }
+function porTipo() { if (editando) return; const t = TIPOS.find((x) => x[0] === $('nd-tipo').value); marca('ndforma', t[3]); $('nd-clase').value = t[4]; if (t[0] === 'prestamista') { marca('ndint', 'tasa'); $('nd-per').value = 'mes'; } }
 function leeDeuda() {
   const f = cual('ndforma'), cu = f === 'cuotas', q = !cu && cual('ndint') === 'n' ? 'no' : cual('ndint'), num = (i, t) => M.leerNumero($(i).value, t), h = hoyT(), x = E.deudas.find((y) => y.id === editando);
   const cada = cu ? $('nd-cada').value : 'mes', n = Math.min(2000, Math.round(num('nd-n'))), t = num('nd-tasa', true), atr = cu ? Math.min(400, Math.round(num('nd-atr'))) : 0;
@@ -848,7 +862,7 @@ function notaDeuda() {
 /* --- Navegación y pintado --- */
 const VISTAS = { hoy: vHoy, debo: vDebo, tengo: vNumeros, plan: vPlan, pagos: vPagos, ruta: vRuta, metas: vMetas, futuro: vFuturo, consultas: vConsultas };
 const actual = () => { const h = location.hash.slice(1); return VISTAS[h] ? h : 'hoy'; };
-function pintar() { $('ejemplo').hidden = !E.ejemplo; vCta(); VISTAS[actual()](); }
+function pintar() { $('ejemplo').hidden = !E.ejemplo; vCta(); VISTAS[actual()](); fechas(); }
 function ver(sube) {
   const v = actual();
   document.querySelectorAll('[data-v]').forEach((d) => { d.hidden = d.dataset.v !== v; });
@@ -956,6 +970,46 @@ document.addEventListener('click', async (ev) => {
   if (a === 'deshacer' && previo) { E = limpiar(JSON.parse(previo)); previo = null; guardar(); listas(); ver(); $('toast').hidden = true; }
   if (a === 'copiar') { const t = JSON.stringify({ app: 'consejero', version: 1, ...E }); try { await navigator.clipboard.writeText(t); avisa('Copiado. Pégalo en una nota y guárdala.'); } catch (e) { $('pegado').value = t; $('pegado').focus(); $('pegado').select(); avisa('No pude copiar. Te dejé el texto en el recuadro para copiarlo a mano.'); } }
 });
+/* --- Elegir de una lista o una fecha ---
+   En lugar del menú del celular, una ficha de la app. El campo real sigue
+   debajo: guarda el valor y avisa del cambio igual que siempre. */
+let campo = null, opMes = '', opAnos = false;
+const PALOMA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const campoDe = (t) => { const l = t.closest && t.closest('label'); return l && l.querySelector('select.in,input[type=date]'); };
+function abreCampo(c) {
+  campo = c; const l = c.closest('label').cloneNode(true); l.querySelectorAll('select,input').forEach((x) => x.remove()); $('op-tit').textContent = l.textContent.trim();
+  if (c.type === 'date') { opAnos = false; opMes = (c.value || hoyT()).slice(0, 7); pintaMes(); }
+  else {
+    const op = (o) => `<button type="button" role="radio" aria-checked="${o.selected}" data-op="${esc(o.value)}"><span>${esc(o.textContent)}</span>${o.selected ? PALOMA : ''}</button>`;
+    $('op-cuerpo').innerHTML = `<div class="opc" role="radiogroup" aria-labelledby="op-tit">${[...c.children].map((x) => x.tagName === 'OPTGROUP' ? `<h3>${esc(x.label)}</h3>${[...x.children].map(op).join('')}` : op(x)).join('')}</div>`;
+  }
+  $('dlg-op').showModal(); const s = $('op-cuerpo').querySelector('[aria-checked=true],[aria-pressed=true]'); if (s) { s.scrollIntoView({ block: 'center' }); s.focus({ preventScroll: true }); }
+}
+function pintaMes() {
+  const [a, m] = opMes.split('-').map(Number), h = hoyT(), max = campo.max || '9999', v = campo.value, MES = Array.from({ length: 12 }, (_, i) => new Date(a, i, 1).toLocaleDateString('es', { month: 'long' })), mas = (n) => { const f = local(h); f.setDate(f.getDate() + n); return f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0'); };
+  const cab = `<div class="tit"><button type="button" class="bt" data-paso="-1" aria-label="${opAnos ? 'Año' : 'Mes'} anterior">‹</button><button type="button" class="bt mesb" data-anos aria-live="polite">${opAnos ? a : MES[m - 1][0].toUpperCase() + MES[m - 1].slice(1) + ' ' + a}</button><button type="button" class="bt" data-paso="1" aria-label="${opAnos ? 'Año' : 'Mes'} siguiente">›</button></div>`;
+  if (opAnos) { $('op-cuerpo').innerHTML = cab + `<div class="meses">${MES.map((t, i) => { const k = a + '-' + String(i + 1).padStart(2, '0'); return `<button type="button" data-mes="${k}" aria-pressed="${k === v.slice(0, 7)}"${k > max.slice(0, 7) ? ' disabled' : ''}>${t}</button>`; }).join('')}</div>`; return; }
+  const n = new Date(a, m, 0).getDate(), va = (new Date(a, m - 1, 1).getDay() + 6) % 7, rap = (max < '9999' ? [['Hoy', 0], ['Ayer', -1], ['Hace una semana', -7]] : [['Hoy', 0], ['Mañana', 1], ['En una semana', 7]]);
+  $('op-cuerpo').innerHTML = cab + `<div class="cal">${['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'].map((x) => `<span>${x}</span>`).join('')}${'<div></div>'.repeat(va)}${Array.from({ length: n }, (_, i) => { const k = opMes + '-' + String(i + 1).padStart(2, '0'); return `<button type="button" data-op="${k}" aria-pressed="${k === v}" aria-label="${diaLargo(k)}"${k === h ? ' class="hoy"' : ''}${k > max ? ' disabled' : ''}>${i + 1}</button>`; }).join('')}</div>` +
+    `<div class="op" style="margin-top:14px">${rap.map(([t, x]) => `<button type="button" class="bt" data-op="${mas(x)}">${t}</button>`).join('')}${v && !campo.required ? '<button type="button" class="bt" data-op="">Sin fecha</button>' : ''}</div>`;
+}
+$('dlg-op').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (ev.target === $('dlg-op')) return $('dlg-op').close(); if (!b) return; const D = b.dataset;
+  if (D.paso) { if (opAnos) opMes = (+opMes.slice(0, 4) + +D.paso) + opMes.slice(4); else opMes = M.masMes(opMes, +D.paso); pintaMes(); $('op-cuerpo').querySelector(`[data-paso="${D.paso}"]`).focus(); }
+  else if ('anos' in D) { opAnos = !opAnos; pintaMes(); }
+  else if (D.mes) { opMes = D.mes; opAnos = false; pintaMes(); }
+  else if ('op' in D) { const c = campo; $('dlg-op').close(); if (c.value !== D.op) { c.value = D.op; c.dispatchEvent(new Event('input', { bubbles: true })); c.dispatchEvent(new Event('change', { bubbles: true })); } }
+});
+document.addEventListener('click', (ev) => { const c = campoDe(ev.target); if (c && !c.disabled) { ev.preventDefault(); abreCampo(c); } });
+document.addEventListener('keydown', (ev) => {
+  const t = ev.target; if (t.matches && t.matches('select.in,input[type=date]') && (ev.key === 'Enter' || ev.key === ' ' || t.tagName === 'SELECT' && /^Arrow(Up|Down)$/.test(ev.key))) { ev.preventDefault(); abreCampo(t); }
+  const g = t.closest && t.closest('.opc'); if (g && /^Arrow(Up|Down)$/.test(ev.key)) { ev.preventDefault(); const L = [...g.querySelectorAll('button')], x = L[L.indexOf(t) + (ev.key === 'ArrowDown' ? 1 : -1)]; if (x) x.focus(); }
+});
+/* La fecha se lee en palabras. Solo donde el navegador deja escribir encima. */
+if (/Chrome\//.test(navigator.userAgent)) document.documentElement.classList.add('fl');
+function fechas() { document.querySelectorAll('input[type=date]').forEach((c) => { const v = c.value; c.dataset.t = v ? local(v).getDate() + ' ' + local(v).toLocaleDateString('es', { month: 'short' }).replace('.', '') + ' ' + v.slice(0, 4) : 'Elegir'; c.classList.toggle('nada', !v); }); }
+for (const t of ['click', 'input', 'submit', 'keyup', 'hashchange', 'load']) addEventListener(t, () => { fechas(); requestAnimationFrame(fechas); });
+$('dlg-mas').addEventListener('click', (ev) => { if (ev.target === $('dlg-mas')) $('dlg-mas').close(); });
 document.addEventListener('input', (ev) => {
   const t = ev.target, { l, i, k } = t.dataset, v = t.value;
   if (t.closest('dialog')) { if (t.name === 'ctmodo') modoCta(); else if (t.id === 'ct-ver') $('ct-clave').type = t.checked ? 'text' : 'password'; else if (t.id === 'pg-deuda') sugiere(); else if (t.closest('#dlg-cobro')) notaCobro(); else if (t.id === 'av-hora' || t.id === 'av-monto') { E.avisos.hora = +$('av-hora').value; E.avisos.monto = $('av-monto').checked; guardar(); Nube.subeAvisos().then(() => vAvisos('Guardado.'), () => vAvisos('Guardado aquí. Se sube cuando haya conexión.')); } else if (t.closest('#dlg-mov')) notaMov(); else if (t.closest('#dlg-pago')) notaPago(); else if (t.closest('#dlg-deuda')) { if (t.id === 'nd-tipo') porTipo(); notaDeuda(); } return; }

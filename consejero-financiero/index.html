@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>CrediCero</title>
 <meta name="claude:search" content="CrediCero: consejero de deudas en español. Anotas deudas con bancos, personas o de la casa, tus cuentas por pagar y el dinero que tienes o podrías conseguir. Arma tres estrategias, recomienda una y da los pasos por fecha, con mensajes para negociar. Con cuenta, sincroniza tus equipos.">
 <meta name="description" content="Anota lo que debes y el dinero que tienes: te armo la estrategia para pagarlo.">
@@ -102,10 +102,10 @@
   <section class="gris"><div class="w"><h2 id="n-tit"></h2><p>Pon un mes normal. Si algo lo pagas una vez al año, divídelo entre doce.</p>
     <div class="dos" style="margin-top:8px"><div class="sen" id="reparto"></div>
       <div><h3 style="margin-top:22px" id="p-tit"></h3><div class="sen" id="palancas"></div></div></div></div></section>
-  <section id="t-cta" hidden><div class="w"><h2>Tu cuenta</h2><p class="soft" id="t-ctat" style="margin:8px 0 14px"></p><button class="bt p" data-a="cuenta" id="t-ctab"></button> <button class="bt" data-a="avabre">Avisos al celular</button></div></section>
+  <section id="t-cta" hidden><div class="w"><h2>Tu cuenta</h2><p class="soft" id="t-ctat" style="margin:8px 0 14px"></p><div class="op"><button class="bt p" data-a="cuenta" id="t-ctab"></button><button class="bt" data-a="avabre">Avisos al celular</button></div></div></section>
   <section><div class="w dos">
     <div><h2>Traer mis datos</h2><p class="soft" style="margin:8px 0 14px">Elige un respaldo de la app Cuentas y calculo tu mes medio con los últimos tres meses. También sirve una copia de CrediCero.</p>
-      <input class="in" type="file" id="archivo" accept=".json,application/json,text/plain" aria-label="Archivo de respaldo">
+      <label class="bt arch">Elegir archivo<input type="file" id="archivo" accept=".json,application/json,text/plain"></label>
       <label class="campo" style="margin-top:12px">O pega aquí el texto de la copia<textarea class="in" id="pegado" rows="3"></textarea></label>
       <button class="bt mas" data-a="cargar">Cargar lo pegado</button></div>
     <div><h2>Guardar una copia</h2><p class="soft" style="margin:8px 0 14px" id="t-copia"></p>
@@ -114,7 +114,7 @@
 </div>
 
 <div data-v="metas" hidden>
-  <section><div class="w"><h2 id="m-tit"></h2><p>La fecha estimada supone que antes completas el fondo y sales de las deudas caras.</p>
+  <section><div class="w"><h2 id="m-tit"></h2><p>La fecha estimada supone que antes terminas tus deudas y completas el fondo.</p>
     <div id="l-metas" style="margin-top:18px"></div><button class="bt mas" data-a="mas" data-l="metas">Agregar meta</button></div></section>
 </div>
 
@@ -158,7 +158,7 @@
 <dialog id="dlg-mas"><h2>¿Qué quieres anotar?</h2><div class="elige">
   <button data-a="pago"><b>Pagué una deuda</b>Entera o una parte</button><button data-a="mov" data-t="gasto"><b>Gasté dinero</b>Comida, pasajes, lo que sea</button><button data-a="mov" data-t="ingreso"><b>Me entró dinero</b>Sueldo, una venta, un regalo</button>
   <button data-a="nueva"><b>Debo dinero</b>A un banco, a una persona, de la casa</button><button data-a="nuevacuenta"><b>Tengo una cuenta por pagar</b>Luz, alquiler, colegio, un encargo</button><button data-a="cobro"><b>Me deben dinero</b>Le presté a alguien o me deben un trabajo</button></div>
-  <button class="bt mas" data-a="cerrar">Cerrar</button></dialog>
+  <div class="op fin"><button class="bt" data-a="cerrar">Cerrar</button></div></dialog>
 <dialog id="dlg-mov"><form id="f-mov"><h2 id="mv-tit"></h2>
   <label class="campo">Cuánto<input class="in der grande" id="mv-monto" inputmode="decimal" autocomplete="off" required placeholder="0"></label>
   <label class="campo" style="margin-top:14px"><span id="mv-que"></span><input class="in" id="mv-nombre" maxlength="60" autocomplete="off"></label>
@@ -226,6 +226,7 @@
   <div id="av-ops"><label class="campo">A qué hora<select class="in" id="av-hora"></select></label><label class="check" style="margin-top:10px"><input type="checkbox" id="av-monto"> Mostrar nombres y montos en el aviso</label></div>
   <p class="soft" id="av-nota" aria-live="polite" style="margin-top:12px;min-height:26px"></p>
   <div class="op" id="av-bot"></div><div class="op fin" style="margin-top:22px"><button class="bt" data-a="cerrar">Cerrar</button></div></dialog>
+<dialog id="dlg-op" aria-labelledby="op-tit"><h2 id="op-tit"></h2><div id="op-cuerpo"></div><div class="op fin"><button class="bt" type="button" data-a="cerrar">Cancelar</button></div></dialog>
 <dialog id="dlg-msj"><h2 id="mj-tit"></h2><p class="soft" style="margin-bottom:12px" id="mj-tip"></p>
   <textarea class="in" id="mj-txt" aria-label="Mensaje"></textarea>
   <div class="op fin"><button class="bt p" data-a="copiamsj">Copiar mensaje</button><button class="bt" data-a="whats">Abrir WhatsApp</button><button class="bt" data-a="cerrar">Cerrar</button></div></dialog>
