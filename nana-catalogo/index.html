@@ -1,57 +1,69 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nana Import: catálogo</title>
 <meta name="description" content="Ropa y accesorios importados. Mira lo disponible hoy y pide por WhatsApp.">
 <meta property="og:title" content="Catálogo Nana Import"><meta property="og:description" content="Mira lo disponible hoy y pide por WhatsApp.">
 <meta property="og:image" content="https://nanaimport.pages.dev/logo.png">
-<link rel="icon" href="logo.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600&family=Figtree:wght@400;600;700&family=Playball&display=swap">
+<meta name="theme-color" content="#fdeef1">
+<link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-apple.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Playball&display=swap">
 <style>
-:root{--f:#cf1b42;--t:#fff;--s:#ffe3e9;--bg:#fff;--soft:#f6f1f1;--ink:#141012;--mute:#66595d;--line:#ddd2d5;--red:#d91f47}
-[data-tema=rosa]{--f:#fbdfe6;--t:#c3163b;--s:#76424f}
-[data-tema=navidad]{--f:#0f4035;--t:#fff;--s:#d5e8e1}
+:root{--ro:#fdeef1;--ro2:#f9d6de;--ink:#2a1219;--mute:#7a5a64;--red:#d91f47;--dk:#b31237;--play:Playball,"Brush Script MT",cursive;--m:max(16px,4vw)}
+[data-tema=rojo]{--ro:#cf1b42;--ro2:#e8637f;--cab:#fff}[data-tema=navidad]{--ro:#0f4035;--ro2:#7fb069;--cab:#fff}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;color-scheme:light}
-.w{max-width:1240px;margin:auto;padding-inline:max(18px,4vw)}
-h1,h2,h3,p{margin:0;font-weight:400}
-header{background:var(--f);color:var(--s)}
-header .w{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:clamp(16px,4vw,48px);padding-block:clamp(22px,4vw,48px)}
-header img{width:clamp(112px,24vw,230px);display:block}
-h1,h2{font-family:Playball,cursive;line-height:1.05}h1{font-size:clamp(46px,11vw,112px);color:var(--t)}h2{font-size:36px}
-.tira{height:12px;background:repeating-linear-gradient(120deg,#d91f47 0 20px,#fff 20px 40px)}body:not([data-tema=navidad]) .tira{display:none}
-.filtros{display:flex;gap:10px;flex-wrap:wrap;padding-block:22px}
-input,select,button,.b{font:400 16px/1.3 Figtree,system-ui,sans-serif;min-height:46px;padding:10px 18px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
-input{flex:1 1 220px}select{flex:1 1 130px}
-button,.b{font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
-.p{background:var(--red);border-color:var(--red);color:#fff}.on{background:var(--ink);border-color:var(--ink);color:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;color-scheme:light}
+h1,h2,h3,p,ol{margin:0}h1,h2{font:400 40px/1.05 var(--play);color:var(--dk)}h3{font-size:17px;line-height:1.25;font-weight:700}
+.w{max-width:1240px;margin:auto;padding-inline:var(--m)}
+button,.b,input,select{font:600 15px/1.2 Figtree,system-ui,sans-serif;min-height:46px;padding:11px 18px;border:0;border-radius:99px;background:#fdeef1;color:var(--dk)}
+button,.b{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+input,select{font-weight:400;font-size:16px;color:var(--ink)}input::placeholder{color:var(--mute)}
+.p{background:var(--red);color:#fff}.on{background:var(--ink);color:#fff}button:disabled{background:#f3edef;color:var(--mute);cursor:default}
 :focus-visible{outline:3px solid #f28aa3;outline-offset:2px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:36px 22px;padding-bottom:48px}
-@media(max-width:560px){#grid{grid-template-columns:1fr 1fr;gap:28px 14px}}
-article{display:flex;flex-direction:column;gap:2px}
-.f{position:relative;margin-bottom:10px}.f button{padding:0;border:0;border-radius:22px;overflow:hidden;display:block;width:100%;background:var(--soft)}
-.f img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
-.v{background:var(--red);color:#fff;font-weight:700;font-size:17px;padding:7px 14px 7px 30px;clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%);position:relative;display:inline-block}
-.v::before{content:"";position:absolute;left:14px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#fff}
-.f .v{position:absolute;right:-4px;bottom:16px}
-.e{position:absolute;left:12px;top:12px;background:#fff;padding:4px 12px;border-radius:99px;font-weight:600;font-size:14px}
-h3{font:600 21px/1.15 "Bodoni Moda",Didot,serif}.m{color:var(--mute);font-size:15px}
-article>button{margin-top:auto}article .m{padding-bottom:10px}
-#vacio{background:var(--soft);border-radius:28px;padding:clamp(28px,6vw,60px);margin-bottom:48px}
-#pasos{background:var(--soft)}#pasos .w{padding-block:44px}#pasos ol{margin:14px 0 0;padding-left:1.3em;max-width:65ch;font-size:18px}#pasos li{padding-block:5px}
-footer{background:var(--ink);color:#fff}footer .w{padding-block:28px 110px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}footer b{font:400 26px Playball,cursive}
-#pie{position:fixed;inset:auto 0 0;background:#fff;box-shadow:0 -8px 30px #14101226;padding:12px 0 max(12px,env(safe-area-inset-bottom));z-index:3}
-#pie .w{display:flex;gap:10px}#pie .p{flex:1}@media(min-width:760px){#pie .w{justify-content:flex-end}#pie .p{flex:none;padding-inline:36px}}
-dialog{border:0;border-radius:28px;padding:0;width:min(860px,calc(100vw - 20px));max-height:calc(100dvh - 20px);color:var(--ink)}dialog::backdrop{background:#141012a6}
-.d{display:grid;grid-template-columns:1.2fr 1fr}.d>img{width:100%;height:100%;max-height:84vh;object-fit:cover;background:50% 25%/cover}.i{padding:24px;display:grid;gap:12px;align-content:center;justify-items:start}.i h3{font-size:36px}.i>button,.i>a{width:100%}
-@media(max-width:640px){.d{grid-template-columns:1fr}.d>img{height:52vh;object-position:50% 25%}#q{flex-basis:100%}}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header{background:var(--ro);border-radius:0 0 50% 50%/0 0 34px 34px;padding-bottom:86px;text-align:center;color:var(--cab,var(--mute))}
+header .w{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding-top:14px}header img{width:clamp(120px,32vw,170px);grid-column:2}
+#instala{justify-self:end;grid-column:3;grid-row:1;padding-inline:14px;background:#fff}
+header p{padding-top:6px}
+#hist{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:0 var(--m);margin-top:-68px;justify-content:safe center}
+#hist button{background:none;padding:4px 0;flex:none;width:80px;flex-direction:column;gap:7px;font-size:13px;color:var(--ink)}#hist i{display:block;width:76px;height:76px;border-radius:50%;padding:3px;background:var(--ro2);border:3px solid #fff;outline:3px solid transparent;outline-offset:-1px}#hist img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 15%;display:block}#hist [aria-pressed=true]{color:var(--dk)}#hist [aria-pressed=true] i{background:#fff;outline-color:var(--red)}
+#hist span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nuevo{padding-top:26px}#nuevo h2{padding-inline:var(--m);margin-bottom:12px}
+#carr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline:var(--m);scroll-padding-inline:var(--m)}
+#carr button{flex:0 0 min(74vw,330px);aspect-ratio:4/5;padding:0;border-radius:26px;overflow:hidden;position:relative;scroll-snap-align:start;background:#fdeef1 50% 20%/cover}#carr img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+@media(min-width:900px){#nuevo .in,#nuevo h2{max-width:1240px;margin-inline:auto}#nuevo h2{margin-bottom:14px}}
+.filtros{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-block:30px 6px}#q{grid-column:1/-1}.filtros select:only-of-type{grid-column:1/-1}
+@media(min-width:760px){.filtros{display:flex}.filtros>*{flex:1}#q{flex:3}}
+#cuantos{padding-block:12px 16px;color:var(--mute)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 18px;padding-bottom:70px}
+@media(max-width:560px){#grid{grid-template-columns:1fr 1fr;gap:22px 12px;padding-bottom:90px}article:nth-child(even){position:relative;top:30px}}
+article{display:flex;flex-direction:column;gap:1px}
+.f{position:relative;margin-bottom:9px}.f>button:first-child{padding:0;border-radius:22px;overflow:hidden;display:block;width:100%}.f img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 20%;display:block}
+.mas{position:absolute;right:8px;bottom:8px;width:46px;height:46px;padding:0;border-radius:50%;background:#fff;color:var(--red);box-shadow:0 4px 14px #2a121933}.mas.on{background:var(--red);color:#fff}
+.v{font-weight:700;color:var(--dk);font-size:18px}s{color:var(--mute);font-size:14px;margin-left:6px}
+.e{position:absolute;left:10px;top:10px;background:#fff;color:var(--dk);padding:4px 11px;border-radius:99px;font-weight:600;font-size:13px}
+#carr .t{position:absolute;inset:auto 10px 10px;background:#fff;color:var(--ink);border-radius:18px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;text-align:left}
+.m{color:var(--mute);font-size:14px}
+#vacio{background:#fdeef1;border-radius:26px;padding:34px 24px;margin-bottom:60px;font:400 30px/1.2 var(--play);color:var(--dk);text-align:center}
+#pasos{background:#fdeef1;border-radius:34px 34px 0 0}#pasos .w{padding-block:40px 36px;max-width:760px}#pasos ol{list-style:none;padding:0;counter-reset:n;font-size:18px;margin-top:12px}#pasos li{counter-increment:n;display:flex;gap:16px;align-items:center;padding-block:9px}#pasos li::before{content:counter(n);font:400 26px/46px var(--play);color:var(--dk);background:#fff;border-radius:50%;width:46px;text-align:center;flex:none}
+footer .w{padding-block:26px 120px;text-align:center;display:grid;gap:4px}footer b{font:400 30px var(--play);color:var(--dk)}footer a{color:var(--dk);padding-block:10px}
+#pie{position:fixed;inset:auto 0 max(14px,env(safe-area-inset-bottom));z-index:3;display:flex;justify-content:center;gap:8px;padding-inline:14px}#pie>*{box-shadow:0 8px 26px #2a121940;min-height:56px}#pide{flex:0 1 430px;font-size:16px;gap:10px}#quita{background:#fff}
+dialog{border:0;padding:0;background:#fff;color:var(--ink);width:min(900px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:30px}dialog::backdrop{background:#2a121980}
+.d{display:grid;grid-template-columns:1.1fr 1fr}.g{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.g img{flex:0 0 100%;width:100%;height:min(80vh,680px);object-fit:cover;object-position:50% 20%;scroll-snap-align:start;background:#fdeef1 50% 20%/cover}
+.i{padding:24px;display:grid;gap:8px;align-content:center}.i h2{font-size:42px}.i .v{font-size:26px}#dd{white-space:pre-line}.i>button{width:100%;margin-top:4px}#dx{position:absolute;right:12px;top:12px;width:46px;height:46px;padding:0;background:#fff;margin:0}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+@media(max-width:700px){dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:30px 30px 0 0;max-height:94dvh}dialog[open]{animation:s .28s ease-out}@keyframes s{from{transform:translateY(60px);opacity:0}}.d{grid-template-columns:1fr}.g img{height:52vh}.i{padding:18px 18px max(18px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 </style></head><body>
-<header><div class="w"><img src="logo.png" alt="Nana Import"><div><h1>Catálogo</h1><p>Compra fácil, recibe seguro</p></div></div><div class="tira"></div></header>
-<main class="w">
-<div class="filtros"><input id="q" type="search" placeholder="Buscar marca, prenda o color" aria-label="Buscar"><select id="marca" aria-label="Marca"></select><select id="talla" aria-label="Talla"></select><select id="orden" aria-label="Ordenar"><option value="">Lo más nuevo</option><option value="1">Menor precio</option><option value="-1">Mayor precio</option></select></div>
-<div id="vacio" role="status">Cargando el catálogo</div><div id="grid"></div></main>
+<header><div class="w"><img src="logo.png" alt="Nana Import"><button id="instala" hidden>Instalar</button></div><h1 class="vh" style="position:absolute;opacity:0">Catálogo Nana Import</h1></header>
+<div id="hist" role="group" aria-label="Categorías"></div>
+<section id="nuevo" hidden><h2>Lo más lindo de hoy</h2><div class="in" id="carr"></div></section>
+<main class="w"><div class="filtros"><input id="q" type="search" placeholder="Buscar marca, prenda o color" aria-label="Buscar"><select id="marca" aria-label="Marca"></select><select id="talla" aria-label="Talla"></select><select id="orden" aria-label="Ordenar"><option value="">Lo más nuevo</option><option value="1">Menor precio</option><option value="-1">Mayor precio</option></select></div>
+<p id="cuantos"></p><div id="vacio" role="status">Cargando el catálogo</div><div id="grid"></div></main>
 <section id="pasos" hidden><div class="w"><h2>Cómo comprar</h2><ol id="lp"></ol></div></section>
-<footer><div class="w"><b>Nana Import</b><span id="con"></span></div></footer>
-<div id="pie" hidden><div class="w"><button id="quita">Quitar</button><a class="b p" id="pide" target="_blank" rel="noopener"></a></div></div>
-<dialog id="de" aria-labelledby="dn"><div class="d"><img id="df" alt=""><div class="i"><h3 id="dn"></h3><p id="dp"></p><p class="m" id="dc"></p><span class="v" id="dv"></span><p id="dd"></p><button class="p" id="db"></button><button id="dx">Cerrar</button></div></div></dialog>
+<footer><div class="w"><b>Nana Import</b><span>Compra fácil, recibe seguro</span><span id="con"></span><a id="ig" target="_blank" rel="noopener" hidden></a></div></footer>
+<div id="pie" hidden><button id="quita">Vaciar</button><a class="b p" id="pide" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM8.5 10V7a3.5 3.5 0 0 1 7 0v3"/></svg><span></span></a></div>
+<dialog id="de" aria-labelledby="dn"><div class="d"><div class="g" id="dg" tabindex="0" aria-label="Fotos"></div><div class="i"><h2 id="dn"></h2><p id="dp"></p><p class="m" id="dc"></p><p><span class="v" id="dv"></span><s id="da"></s></p><p id="dd"></p><p class="m" id="df"></p><button class="p" id="db"></button><button id="ds">Compartir</button></div></div><button id="dx" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></dialog>
+<dialog id="io" aria-labelledby="iot"><div class="i"><h2 id="iot">Instalar en iPhone</h2><p>En Safari toca el botón Compartir y elige “Agregar a inicio”.</p><button class="p" onclick="io.close()">Entendido</button></div></dialog>
 <script src="catalogo.js"></script></body></html>

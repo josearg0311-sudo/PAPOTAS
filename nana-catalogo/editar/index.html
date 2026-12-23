@@ -1,148 +1,80 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Editar catálogo Nana Import</title>
-<link rel="icon" href="../logo.png">
-<meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600&family=Figtree:wght@400;600;700&family=Playball&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#171113);--ink:light-dark(#141012,#fbf3f5);--rosa:light-dark(#f6f1f1,#271a1e);--soft:light-dark(#f6f1f1,#271a1e);--line:light-dark(#ddd2d5,#54434a);--red:#d91f47;--redink:light-dark(#c3163b,#ff9db2);--mute:light-dark(#66595d,#c9bcc0);--sombra:0 10px 30px light-dark(#1410121c,#0006)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:130px}
-.w{max-width:1240px;margin:auto;padding-inline:max(18px,4vw)}
-h1,h2,h3{line-height:1.1;margin:0;font-weight:400}
-h1,h2{font-family:Playball,"Brush Script MT",cursive}
-h1{font-size:clamp(40px,7vw,68px)}h2{font-size:34px}
-h3{font:600 21px/1.15 "Bodoni Moda",Didot,serif}
-p{margin:0}
-.tira{display:none}
-#todo{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-[data-tema=rosa]{--rosa:light-dark(#fbdfe6,#3d1a26);--soft:light-dark(#fdf1f4,#2c161e);--line:light-dark(#efcfd8,#5a2f3d)}
-header{background:var(--rosa)}
-header .w{display:grid;grid-template-columns:auto 1fr;gap:18px clamp(16px,4vw,56px);align-items:center;padding-block:clamp(20px,4vw,44px)}
-header img{width:clamp(104px,25vw,250px);display:block;filter:drop-shadow(0 8px 18px #14101226)}
-#cuenta{color:var(--mute)}
-.sube{display:grid;gap:14px;grid-column:2;background:var(--bg);padding:18px;border-radius:24px;box-shadow:var(--sombra)}
-@media(max-width:640px){.sube{grid-column:1/-1}}
-@media(min-width:641px){header img{grid-row:1/3}}
-button,.b{font:600 16px/1.2 Figtree,system-ui,sans-serif;min-height:46px;padding:11px 20px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
-button:hover,.b:hover{border-color:var(--red)}
-.p,.sube .b{background:var(--red);border-color:var(--red);color:#fff}
-.sube .b{font-size:18px;min-height:58px}
-.sube.on{outline:3px dashed var(--red)}
-:focus-visible,.b:focus-within{outline:3px solid #f28aa3;outline-offset:2px}
-button:disabled{opacity:.5;cursor:default}
-input,textarea,select{font:400 16px/1.4 Figtree,system-ui,sans-serif;width:100%;min-height:46px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
-textarea{resize:vertical}
-label{display:grid;gap:5px;font-weight:600;font-size:14px}
-.vh{position:absolute;width:1px;height:1px;min-height:0;opacity:0;overflow:hidden;padding:0}
-.barra{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;padding-block:26px 22px}
-.barra input,.barra select{border-radius:99px;padding-inline:18px}
-@media(max-width:640px){.barra{grid-template-columns:1fr 1fr}.barra input,#todo{grid-column:1/-1}#todo{order:-1}}
-#aviso{background:var(--soft);padding:14px 18px;border-radius:16px;margin-top:18px}
-#aviso button{margin-left:8px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:34px 22px}
-@media(max-width:560px){#grid{grid-template-columns:1fr 1fr;gap:28px 14px}h3{font-size:19px}}
-.c{display:flex;flex-direction:column;gap:2px}
-.f{position:relative;margin-bottom:10px}
-.f>button{padding:0;border:0;display:block;width:100%;border-radius:22px;overflow:hidden;background:var(--soft)}
-.f img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
-.c.sel .f>button{outline:4px solid var(--red);outline-offset:3px}
-.f label{position:absolute;top:2px;right:2px;width:52px;height:52px;display:grid;place-items:center;cursor:pointer}
-.f input{appearance:none;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;background:#24131855;cursor:pointer}
-.f input:checked{background:var(--red)}
-.f input:checked::after{content:"";display:block;width:7px;height:13px;margin:4px auto;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
-.e{position:absolute;left:12px;top:12px;background:#fff;color:#241318;padding:4px 12px;border-radius:99px;font-weight:600;font-size:14px}
-.v{position:absolute;right:-4px;bottom:16px;background:var(--red);color:#fff;font-weight:700;font-size:17px;padding:7px 14px 7px 30px;clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%)}
-.v::before{content:"";position:absolute;left:14px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#fff}
-.c.vendido img{filter:grayscale(1);opacity:.55}
-.falta{color:var(--redink);font-weight:600;font-size:14px}
-.m{color:var(--mute);font-size:15px}
-.rap{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rap input{padding:8px 10px}
-.c .ac{margin-top:auto;padding-top:10px;display:grid;gap:8px}
-#vacio{background:var(--soft);border-radius:28px;padding:clamp(28px,6vw,60px);display:grid;gap:10px}
-#pie{position:fixed;inset:auto 0 0;background:var(--rosa);padding:14px 0 max(14px,env(safe-area-inset-bottom));z-index:5;box-shadow:0 -8px 30px #14101222}
-#pie .w{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#pie strong{flex:1 0 100%}#pie button{flex:1;padding-inline:12px}
-@media(min-width:760px){#pie strong{flex:1}#pie button{flex:none;padding-inline:20px}}
-dialog{border:0;border-radius:28px;padding:0;width:min(900px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:#141012a6}
-.d{padding:clamp(18px,4vw,30px);display:grid;gap:18px}
-.cab{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.dos{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px}
-.dos>img{width:100%;border-radius:20px}
-.campos{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start;align-items:end}
-.campos .t{grid-column:1/-1}
-@media(max-width:640px){.dos{grid-template-columns:1fr}.dos>img{max-height:46vh;object-fit:contain}}
-.fila{display:flex;gap:10px;flex-wrap:wrap}
-pre{margin:0;background:var(--soft);padding:16px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
-#hojas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px}
-#hojas img{width:100%;display:block;border-radius:10px;margin-bottom:10px;box-shadow:var(--sombra)}#hojas button{width:100%}
-#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#241318;color:#fff;padding:12px 22px;border-radius:99px;z-index:9;font-weight:600;width:max-content;max-width:90vw}
-[data-tema=navidad] header{background:#0f4035;color:#fff}[data-tema=navidad] h1{color:#fff}[data-tema=navidad] #cuenta{color:#cfe3dc}
-[data-tema=navidad] .sube{color:var(--ink)}
-[data-tema=navidad] .tira{display:block;height:12px;background:repeating-linear-gradient(120deg,#d91f47 0 20px,#fff 20px 40px)}
-#entrar{position:fixed;inset:0;z-index:8;background:var(--rosa);overflow:auto;display:grid;place-items:center;padding:20px}
-#entrar form{background:var(--bg);border-radius:28px;padding:28px;display:grid;gap:14px;width:min(420px,100%);box-shadow:var(--sombra)}
-#entrar img{width:130px;margin:auto}#entrar h1{font-size:38px;text-align:center}.fuera{overflow:hidden}
-</style></head><body>
-<div class="tira"></div>
-<header><div class="w">
-<img src="../logo.png" alt="Nana Import. Compra fácil, recibe seguro">
-<div><h1>Mi catálogo</h1><p id="cuenta"></p><div class="fila" style="margin-top:12px"><button id="enlace">Compartir con clientas</button><a class="b" id="ver" target="_blank" rel="noopener">Ver como clienta</a></div></div>
-<div class="sube" id="zona">
-<label for="nota">Pega el mensaje que te llegó (opcional: llena marca, talla y precio en todas las fotos que subas juntas)
-<textarea id="nota" rows="2" placeholder="Adidas, talla S, S/.89"></textarea></label>
-<label class="b" for="fotos"><span id="txtsube">Subir fotos</span><input class="vh" type="file" id="fotos" accept="image/*" multiple></label>
-</div></div></header>
-<div class="tira"></div>
-<main class="w">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Administrar Nana Import</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#fdeef1">
+<link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-apple.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Playball&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head><body>
+<nav id="nav" aria-label="Secciones">
+<img src="../logo.png" alt="Nana Import">
+<button data-ir="inicio"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Inicio</button>
+<button data-ir="productos"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>Productos</button>
+<button id="bsubir" class="p" aria-label="Subir fotos"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Subir fotos</span></button>
+<button data-ir="ventas"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Ventas</button>
+<button data-ir="mas"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 14c3 .6 4 3 4 6"/></svg><span id="nmas">Equipo</span></button>
+</nav>
+<main>
 <div id="aviso" role="status" hidden></div>
-<div class="barra">
-<input id="busca" type="search" placeholder="Buscar marca, color, talla" aria-label="Buscar">
-<select id="filtro" aria-label="Mostrar"><option value="disponible">Disponibles</option><option value="separado">Separados</option><option value="vendido">Vendidos</option><option value="falta">Por completar</option><option value="todo">Todos</option></select>
-<button id="ajustes">Ajustes</button><button id="todo" class="p" hidden>Crear catálogo con todo</button></div>
-<div id="vacio"><h2 id="vt">Cargando tu catálogo</h2><p id="vp"></p></div>
-<div id="grid"></div>
+<section id="s-inicio"><div class="cab"><h1 id="hola">Hola</h1><img class="lg" src="../logo.png" alt=""><div class="fila"><button id="enlace">Compartir catálogo</button><a class="b" id="ver" target="_blank" rel="noopener">Ver como clienta</a></div></div><div id="resumen"><p>Cargando</p></div></section>
+<section id="s-productos" hidden><div class="cab"><h1>Productos</h1><div class="fila"><button id="todo">Crear catálogo PDF</button><button id="csvp">Descargar Excel</button></div></div>
+<div class="barra"><input id="busca" type="search" placeholder="Buscar marca, color, talla" aria-label="Buscar"><select id="orden" aria-label="Ordenar"><option value="nuevo">Más nuevos</option><option value="viejo">Más antiguos</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option></select></div>
+<div class="hist" id="filtros" role="group" aria-label="Mostrar"></div>
+<div id="vacio" hidden></div><div id="grid"></div></section>
+<section id="s-ventas" hidden></section>
+<section id="s-mas" hidden><div class="cab"><h1 id="tmas">Equipo</h1></div><div id="equipo"></div><div id="ajustes"></div><div class="fila fin"><button id="instala" hidden>Instalar app</button><button id="clave">Cambiar mi clave</button><button id="salir">Cerrar sesión</button></div></section>
 </main>
-<div id="pie" hidden><div class="w"><strong id="nsel"></strong><button id="todas">Elegir todas</button><button id="nada">Quitar</button><button id="copiar">Copiar textos</button><button id="hacer" class="p">Crear catálogo</button></div></div>
+<div id="pie" hidden><strong id="nsel"></strong><button id="todas">Elegir todas</button><button id="nada">Quitar</button><button id="copiar">Copiar textos</button><button id="mandar">Enviar fotos</button><button id="cambiar">Cambiar varias</button><button id="hacer" class="p">Crear catálogo</button></div>
 
-<dialog id="ed" aria-labelledby="edt"><form class="d" id="fe">
-<div class="cab"><h2 id="edt">Producto</h2><button type="button" data-cierra>Cerrar</button></div>
-<div class="dos"><img id="edf" alt="Foto del producto"><div class="campos">
-<label>Marca<input id="e-marca"></label><label>Prenda o producto<input id="e-prenda"></label>
-<label>Color<input id="e-color"></label><label>Talla o tamaño<input id="e-talla"></label>
-<label>Precio de venta<input id="e-precio" inputmode="decimal"></label><label>Lo que te costó (solo tú lo ves)<input id="e-costo" inputmode="decimal"></label>
-<label class="t">Estado<select id="e-estado"><option value="disponible">Disponible</option><option value="separado">Separado</option><option value="vendido">Vendido</option></select></label>
-<label class="t">Descripción<textarea id="e-descripcion" rows="3"></textarea></label>
-<div class="t fila"><button class="p">Guardar</button><button type="button" id="e-entera" hidden>Usar la foto completa</button><button type="button" id="e-ia">Completar con IA</button><button type="button" id="e-borra">Eliminar</button></div>
+<dialog id="su" aria-labelledby="sut"><div class="d"><div class="cab"><h2 id="sut">Subir fotos</h2><button data-cierra>Cerrar</button></div>
+<label>Mensaje que te llegó (opcional)<textarea id="nota" rows="3" placeholder="Adidas, talla S, S/.89"></textarea></label><p class="m">Si lo pegas, se llenan solos la marca, la talla y el precio.</p>
+<label class="ck"><input type="checkbox" id="junto">Todas las fotos son del mismo producto</label>
+<div id="llegaron" hidden></div>
+<label class="b p gde" for="fotos"><span id="txtsube">Elegir fotos</span><input class="vh" type="file" id="fotos" accept="image/*" multiple></label></div></dialog>
+
+<dialog id="ed" aria-labelledby="edt"><form class="d" id="fe"><div class="cab"><h2 id="edt">Producto</h2><button type="button" data-cierra>Cerrar</button></div>
+<div class="dos"><div><img id="edf" alt="Foto del producto"><div id="minis"></div></div><div class="campos">
+<label>Marca<input name="marca" list="l-marca" maxlength="80"></label><label>Prenda o producto<input name="prenda" maxlength="120"></label>
+<label>Categoría<input name="categoria" list="l-categoria" maxlength="40" placeholder="Polos, zapatillas"></label><label>Color<input name="color" maxlength="80"></label>
+<label>Talla o tamaño<input name="talla" maxlength="60"></label><label>Unidades<input name="cantidad" type="number" min="0" max="9999" step="1" required></label>
+<label>Precio de venta<input name="precio" inputmode="decimal"></label><label>Precio anterior (opcional)<input name="antes" inputmode="decimal"></label>
+<label data-costo>Lo que costó (no lo ven las clientas)<input name="costo" inputmode="decimal"></label><p data-costo id="margen" class="m"></p>
+<label class="t">Estado<select name="estado"><option value="disponible">Disponible</option><option value="separado">Separado</option><option value="vendido">Vendido</option></select></label>
+<fieldset class="t campos" id="fsep"><legend>Quién lo separó</legend><label>Nombre<input name="s_clienta" maxlength="80"></label><label>WhatsApp<input name="s_telefono" inputmode="tel" maxlength="20"></label><label>Adelanto<input name="s_adelanto" inputmode="decimal"></label><label>Separado hasta<input name="s_hasta" type="date"></label></fieldset>
+<label class="t">Descripción<textarea name="descripcion" rows="3" maxlength="1000"></textarea></label>
+<label class="ck t"><input type="checkbox" name="destacado">Destacar en la portada</label><label class="ck t"><input type="checkbox" name="oculto">Ocultar a las clientas</label>
 </div></div>
-<div><p><strong>Texto para WhatsApp</strong></p><pre id="e-texto"></pre></div>
-<div class="fila"><button type="button" id="e-copia">Copiar texto</button><button type="button" id="e-foto">Guardar foto</button><a class="b" id="e-wa" target="_blank" rel="noopener">Abrir en WhatsApp</a></div>
-</form></dialog>
+<div class="fila"><button class="p">Guardar</button><button type="button" id="e-vende">Registrar venta</button><button type="button" id="e-manda">Compartir</button><button type="button" id="e-copia">Copiar texto</button><button type="button" id="e-dup">Duplicar</button><button type="button" id="e-borra">Eliminar</button></div></form></dialog>
 
-<dialog id="ho" aria-labelledby="hot"><div class="d">
-<div class="cab"><h2 id="hot">Tu catálogo</h2><button data-cierra>Cerrar</button></div>
-<div class="fila"><label>Diseño<select id="tema"><option value="nana">Nana Import</option><option value="rosa">Rosa</option><option value="navidad">Navidad</option></select></label><label>Productos por hoja<select id="porhoja"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option></select></label></div>
+<dialog id="ve" aria-labelledby="vet"><form class="d" id="fv"><div class="cab"><h2 id="vet">Registrar venta</h2><button type="button" data-cierra>Cerrar</button></div><p id="ve-n"></p>
+<div class="campos"><label>Precio por unidad<input name="precio" inputmode="decimal" required></label><label>Unidades<input name="unidades" type="number" min="1" step="1" required></label>
+<label>Clienta (opcional)<input name="clienta" maxlength="80"></label><label>WhatsApp (opcional)<input name="telefono" inputmode="tel" maxlength="20"></label>
+<label class="t">Cómo pagó<select name="pago"><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Efectivo</option><option>Tarjeta</option><option>Otro</option></select></label><label class="t">Nota (opcional)<input name="nota" maxlength="300"></label></div>
+<button class="p">Guardar venta</button></form></dialog>
+
+<dialog id="lo" aria-labelledby="lot"><form class="d" id="fl"><div class="cab"><h2 id="lot">Cambiar varias</h2><button type="button" data-cierra>Cerrar</button></div><p class="m">Solo cambia lo que llenes.</p>
+<div class="campos"><label class="t">Subir o bajar precios (%)<input name="pct" inputmode="numeric" placeholder="-20 para rebajar 20%"></label><label>Categoría<input name="categoria" list="l-categoria" maxlength="40"></label><label>Marca<input name="marca" list="l-marca" maxlength="80"></label>
+<label>Estado<select name="estado"><option value="">Sin cambio</option><option value="disponible">Disponible</option><option value="separado">Separado</option></select></label><label>Clientas<select name="oculto"><option value="">Sin cambio</option><option value="0">Mostrar</option><option value="1">Ocultar</option></select></label></div>
+<button class="p">Aplicar</button></form></dialog>
+
+<dialog id="iv" aria-labelledby="ivt"><form class="d" id="fi"><div class="cab"><h2 id="ivt">Invitar a tu equipo</h2><button type="button" data-cierra>Cerrar</button></div>
+<label>Nombre<input name="nombre" maxlength="60" required></label><p>Podrá subir y editar productos. Elige qué más puede hacer:</p>
+<label class="ck"><input type="checkbox" name="ventas" checked>Ver y registrar ventas</label><label class="ck"><input type="checkbox" name="costos">Ver y editar los costos</label><label class="ck"><input type="checkbox" name="borrar">Eliminar productos</label>
+<button class="p">Crear invitación</button></form></dialog>
+
+<dialog id="li" aria-labelledby="lit"><div class="d"><div class="cab"><h2 id="lit"></h2><button data-cierra>Cerrar</button></div><p id="li-p"></p><pre id="li-u"></pre><button class="p" id="li-b">Enviar enlace</button></div></dialog>
+<dialog id="co" aria-labelledby="cot"><div class="d"><h2 id="cot"></h2><p id="co-p"></p><div class="fila"><button class="p" id="co-si"></button><button data-cierra>Cancelar</button></div></div></dialog>
+
+<dialog id="ho" aria-labelledby="hot"><div class="d"><div class="cab"><h2 id="hot">Tu catálogo</h2><button data-cierra>Cerrar</button></div>
+<div class="fila"><label>Diseño<select id="tema"><option value="nana">Nana Import</option><option value="rojo">Rojo</option><option value="navidad">Navidad</option></select></label><label>Productos por hoja<select id="porhoja"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select></label></div>
 <p id="hop"></p><button class="p" id="pdf">Guardar todo en PDF</button><div id="hojas"></div></div></dialog>
 
-<dialog id="aj" aria-labelledby="ajt"><form class="d" id="fa">
-<div class="cab"><h2 id="ajt">Ajustes</h2><button type="button" data-cierra>Cerrar</button></div>
-<label>Apariencia<select id="a-tema"><option value="nana">Nana Import</option><option value="rosa">Rosa</option><option value="navidad">Navidad</option></select></label>
-<label>Línea final de cada texto (opcional)<input id="a-extra"></label>
-<label>Línea extra, solo con la apariencia Navidad<input id="a-extraNavidad"></label>
-<label>Símbolo de precio<input id="a-moneda"></label>
-<label>WhatsApp para recibir pedidos<input id="a-whatsapp" inputmode="tel" placeholder="987654321"></label>
-<label>Contacto en el PDF<input id="a-contacto" placeholder="Tu WhatsApp o Instagram"></label>
-<label>Cómo comprar (un paso por línea; si lo llenas, sale en la web y en el PDF)<textarea id="a-pasos" rows="5"></textarea></label>
-<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="a-desc" style="width:24px;min-height:24px;flex:none">Incluir la descripción en los textos</label>
-<div class="fila"><button class="p">Guardar ajustes</button><button type="button" id="salir">Cerrar sesión</button></div></form></dialog>
+<datalist id="l-marca"></datalist><datalist id="l-categoria"></datalist>
 <div id="toast" role="status" hidden></div>
-<div id="entrar" hidden><form id="fen"><img src="../logo.png" alt="Nana Import"><h1 id="en-t">Entra a tu catálogo</h1><p id="en-p"></p>
-<label>Usuario<input id="en-usuario" autocomplete="username" autocapitalize="none" required maxlength="60"></label>
+<div id="entrar" hidden><form id="fen"><img src="../logo.png" alt="Nana Import"><h1 id="en-t">Entra</h1><p id="en-p"></p>
+<label id="en-lu">Usuario<input id="en-usuario" autocomplete="username" autocapitalize="none" required maxlength="60"></label>
 <label>Clave<input id="en-clave" type="password" required maxlength="72"></label>
 <p id="en-e" class="falta" role="alert"></p><button class="p" id="en-b">Entrar</button></form></div>
-<script src="nube.js"></script><script src="app.js"></script>
+<script src="nube.js"></script><script src="hojas.js"></script><script src="app.js"></script>
 </body></html>
