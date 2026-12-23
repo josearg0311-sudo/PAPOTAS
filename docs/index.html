@@ -1859,10 +1859,10 @@ body { background: var(--bg) !important; }
 .summary .sum-main .eyebrow .tc { flex: none; font-size: 11px !important; padding: 2px 7px !important; }
 .summary .sum-main .big { white-space: nowrap; max-width: 100%; }
 /* barra del chat (plegada): nombre se acorta, el saldo siempre entra */
-.summary.collapsed .sum-l { grid-template-columns: minmax(0, 1fr) auto !important; align-items: center !important; }
-.summary.collapsed .sum-main .eyebrow .tc { display: none !important; }
-.summary.collapsed .sum-main .big { font-size: clamp(18px, 6.2vw, 28px) !important; }
-.summary.collapsed .sum-main .big .cur { font-size: .45em !important; } .summary.collapsed .sum-main .big .dec { font-size: .55em !important; }
+@media (max-width: 959px) { .summary.collapsed .sum-l { grid-template-columns: minmax(0, 1fr) auto !important; align-items: center !important; } }
+@media (max-width: 959px) { .summary.collapsed .sum-main .eyebrow .tc { display: none !important; } }
+@media (max-width: 959px) { .summary.collapsed .sum-main .big { font-size: clamp(18px, 6.2vw, 28px) !important; } }
+@media (max-width: 959px) { .summary.collapsed .sum-main .big .cur { font-size: .45em !important; } .summary.collapsed .sum-main .big .dec { font-size: .55em !important; } }
 /* lista de chats */
 .cl-head { flex-wrap: wrap; row-gap: 6px; }
 .cl-head > div:first-child, .cl-head > :first-child { min-width: 0; flex: 1 1 180px; }
@@ -1890,13 +1890,28 @@ body { background: var(--bg) !important; }
 /* nada se sale a lo ancho */
 html, body { overflow-x: hidden; }
 
-/* v64b */
+/* v64b (solo celular) */
+@media (max-width: 959px) {
 .summary.collapsed .sum-main { padding-right: 54px !important; }
 .summary.collapsed .sum-main .sum-l { display: flex !important; align-items: center !important; gap: 8px !important; min-width: 0; width: 100%; }
 .summary.collapsed .sum-main .eyebrow { flex: 1 1 auto; min-width: 0; overflow: hidden; }
 .summary.collapsed .sum-main .big { flex: none; margin-left: auto; }
+}
 .cl-tot { text-align: left !important; display: grid; justify-items: start; }
 @media (min-width: 400px) { .cl-tot { text-align: right !important; justify-items: end; } }
+
+/* v64c: en computadora el resumen siempre se ve completo */
+@media (min-width: 960px) {
+  .summary.collapsed .sum-main { padding: 18px 16px 12px !important; }
+  .summary .sum-main .big, .summary.collapsed .sum-main .big { font-size: 46px !important; }
+  .summary .sum-main .big .cur, .summary.collapsed .sum-main .big .cur { font-size: 19px !important; }
+  .summary .sum-main .big .dec, .summary.collapsed .sum-main .big .dec { font-size: 24px !important; }
+  .summary .sum-main .daily { grid-template-columns: 1fr 1fr !important; }
+  .summary .sum-main .daily .d { padding: 8px 10px !important; }
+  .summary .sum-main .daily .d small { font-size: 11.5px !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+  .summary .sum-main .daily .d b { font-size: 18px !important; }
+  .summary.collapsed .sum-main .collapse-btn { display: none !important; }
+}
 </style>
 </head>
 <body>
