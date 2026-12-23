@@ -1,6 +1,6 @@
 /* Consejero · abre sin conexión. Primero la red; la copia solo entra si no la hay.
    Tus datos no pasan por aquí: viven en el navegador y, si entras, en tu cuenta. */
-const CACHE = 'consejero-v12';
+const CACHE = 'consejero-v13';
 const BASICOS = ['./', './index.html', './estilo.css', './app.js', './motor.js', './nube.js', './letra/400.woff2', './letra/500.woff2', './letra/700.woff2', './letra/900.woff2', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon-apple-180.png'];
 self.addEventListener('install', (ev) => { self.skipWaiting(); ev.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASICOS))); });
 /* Solo se borran las copias viejas de ESTA app: en la misma dirección pueden
@@ -15,4 +15,16 @@ self.addEventListener('fetch', (ev) => {
     if (res.ok) { const copia = res.clone(); caches.open(CACHE).then((c) => c.put(req, copia)).catch(() => {}); }
     return res;
   }).catch(async () => (await caches.match(req)) || (req.mode === 'navigate' && await caches.match('./index.html')) || Response.error()));
+});
+/* Avisos: llegan aunque la app esté cerrada. Al tocarlos se abre en Hoy. */
+self.addEventListener('push', (ev) => {
+  let a = {}; try { a = ev.data.json(); } catch (e) { /* aviso vacío */ }
+  ev.waitUntil(self.registration.showNotification(a.t || 'CrediCero', { body: a.c || 'Tienes algo que ver hoy.', icon: 'icon-192.png', badge: 'icon-aviso.png', tag: 'credicero', renotify: true, lang: 'es', data: './index.html#hoy' }));
+});
+self.addEventListener('notificationclick', (ev) => {
+  ev.notification.close();
+  const u = new URL(ev.notification.data || './index.html', self.registration.scope).href;
+  ev.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => {
+    const c = l.find((x) => x.url.startsWith(self.registration.scope)); return c ? c.focus() : self.clients.openWindow(u);
+  }));
 });

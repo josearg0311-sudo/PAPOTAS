@@ -162,8 +162,8 @@ dialog textarea{width:100%;min-height:210px}
 #manos span{position:absolute;left:0;right:0;padding-inline:3px;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15;font-size:16px;color:var(--heros)}#manos span.c{font-size:13px;padding-inline:1px}
 #manos button[aria-pressed=true] span{color:var(--enhero)}
 #manos button:focus-visible{outline-offset:-3px}
-#y-ficha .fi{margin-top:26px;padding:18px 20px;background:#0003;border-radius:14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
-#y-ficha p{flex:1 1 220px}#y-ficha b{font-size:21px}#y-ficha small{display:block;font-size:17px;color:var(--heros)}
+#y-ficha .fi,#y-cob .fi{margin-top:26px;padding:18px 20px;background:#0003;border-radius:14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+#y-ficha p,#y-cob .fi p{flex:1 1 220px}#y-ficha b,#y-cob b{font-size:21px}#y-ficha small,#y-cob small{display:block;font-size:17px;color:var(--heros)}
 #y-ficha .pista{color:var(--heros);font-size:17px;margin-top:18px}
 #s-llego:not(:empty){margin-top:20px}#s-llego .op{margin-top:10px}
 @media(min-width:900px),(min-width:640px) and (orientation:landscape){

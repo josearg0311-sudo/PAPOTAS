@@ -178,4 +178,10 @@ for (let k = 0; k < 300; k++) {
   // El plan sin adelantos termina el mismo día que la última cuota.
   if (k < 60) { const e = cu({ base: saldo, saldo, cada, pago: c, cuota: c, dia: d.dia, ancla: d.ancla, tasa: d.tasa }); a.strictEqual(M.estrategia(est({ fondo: 1e5, deudas: [e] }), C, { modo: 'interes', sinExtra: true }).fin, di, 'plan ' + k); }
 }
+// --- Lo que me deben: lo seguro entra en su fecha; lo dudoso, solo si se pide; lo atrasado, nunca.
+const co = (o) => cu({ id: 'c', nombre: 'Beto', saldo: 300, base: 300, forma: 'fecha', fecha: '2027-01-08', cuota: 0, conf: 'seguro', ...o });
+const entra1 = (c, o) => M.estrategia(est({ deudas: [cu()], cobros: [c], recibos: [] }), C, { modo: 'caja', dias: 40, ...o }).acciones.filter((x) => x.tipo === 'entra').map((x) => [x.fecha, x.monto]);
+a.deepStrictEqual(entra1(co()), [['2027-01-08', 300]]); a.deepStrictEqual(entra1(co({ conf: 'probable' })), []); a.deepStrictEqual(entra1(co({ conf: 'probable' }), { probable: true }), [['2027-01-08', 300]]);
+a.deepStrictEqual(entra1(co({ fecha: '2027-01-02' })), []); a.deepStrictEqual(entra1(co({ forma: 'libre' })), []);
+a.deepStrictEqual(entra1(co({ forma: 'cuotas', cada: 'semana', pago: 150, cuota: 650, ancla: '2027-01-01' })), [['2027-01-08', 150]]);
 console.log('Todas las pruebas pasan');

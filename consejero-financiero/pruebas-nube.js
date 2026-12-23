@@ -29,4 +29,8 @@ for (let k = 0; k < 3000; k++) {
   x.fuera.forEach((i) => a.strictEqual(t.has(i), y.cambia.includes(i))); y.fuera.forEach((i) => a.strictEqual(t.has(i), x.cambia.includes(i)));
   const s = (z) => huella({ pagos: z.pagos.slice().sort((p, q) => p.id < q.id ? -1 : 1) }); a.strictEqual(s(m), s(w));
 }
+{ // Un cobro anotado en un equipo y un pago en el otro: quedan los dos y el dinero cuadra.
+  const b = { fondo: 100, pagos: [], movs: [], cobros: [{ id: 'c1', base: 50 }], recibos: [], historial: [] }, r = J(b, { ...b, fondo: 150, recibos: [{ id: 'r1', deuda: 'c1', monto: 50, fecha: '2027-01-02' }] }, { ...b, fondo: 80, pagos: [{ id: 'p1', monto: 20, fecha: '2027-01-02' }] });
+  if (r.fondo !== 130 || r.recibos.length !== 1 || r.pagos.length !== 1 || r.cobros.length !== 1) throw new Error('cobros ' + JSON.stringify(r));
+}
 console.log('La nube junta bien');

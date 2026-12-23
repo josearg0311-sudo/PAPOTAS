@@ -14,8 +14,8 @@ const CTA = 'consejero_cuenta', BASE = 'consejero_base', SIN = 'consejero_sin_cu
 const orden = (v) => Array.isArray(v) ? v.map(orden) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, orden(v[k])])) : v;
 const txt = (v) => JSON.stringify(orden(v)) || '';
 /* El saldo se calcula del libro de pagos: no cuenta como cambio. */
-const huella = (e) => txt(e && { ...e, deudas: (e.deudas || []).map(({ saldo, ...d }) => d) });
-const LISTAS = { ingresos: 'id', gastos: 'id', cuentas: 'id', posibles: 'id', deudas: 'id', pagos: 'id', movs: 'id', metas: 'id', historial: 'mes' };
+const huella = (e) => { if (!e) return ''; const l = (k) => (e[k] || []).map(({ saldo, ...d }) => d); return txt({ ...e, deudas: l('deudas'), cobros: l('cobros') }); };
+const LISTAS = { ingresos: 'id', gastos: 'id', cuentas: 'id', posibles: 'id', deudas: 'id', pagos: 'id', movs: 'id', metas: 'id', cobros: 'id', recibos: 'id', historial: 'mes' };
 function campos(b, m, t) {
   const r = {};
   for (const k of new Set([...Object.keys(t), ...Object.keys(m)])) { const v = txt(m[k]) !== txt(b[k]) ? m[k] : t[k]; if (v !== undefined) r[k] = v; }
@@ -34,15 +34,15 @@ function lista(b, m, t, id) {
 function juntar(base, mio, otro) {
   const b = base || {}, r = campos(b, mio, otro);
   for (const k in LISTAS) r[k] = lista(b[k], mio[k], otro[k], LISTAS[k]);
-  for (const k of ['pagos', 'movs']) r[k].sort((x, y) => String(x.fecha).localeCompare(String(y.fecha)));
+  for (const k of ['pagos', 'movs', 'recibos']) r[k].sort((x, y) => String(x.fecha).localeCompare(String(y.fecha)));
   r.historial.sort((x, y) => String(x.mes).localeCompare(String(y.mes)));
   /* El dinero de hoy: si los dos anotaron gastos o pagos, se restan todos. Si
      uno escribió el monto a mano, ese manda y se le aplica lo que anotó el otro. */
   const f = b.fondo, a = mio.fondo, c = otro.fondo;
   if (base && a !== f && c !== f && a !== c) {
     const anotado = (e) => { const n = (l) => { const v = new Set((b[l] || []).map((x) => x.id)); return (e[l] || []).filter((x) => !v.has(x.id)); };
-      const mv = n('movs').reduce((s, x) => s + (x.tipo === 'ingreso' ? x.monto : -x.monto), 0), pg = n('pagos').reduce((s, x) => s - x.monto, 0), d = e.fondo - f;
-      return Math.abs(d - mv) < .01 || Math.abs(d - mv - pg) < .01; };
+      const mv = n('movs').reduce((s, x) => s + (x.tipo === 'ingreso' ? x.monto : -x.monto), 0), pg = n('pagos').reduce((s, x) => s - x.monto, 0), rc = n('recibos').reduce((s, x) => s + x.monto, 0), d = e.fondo - f;
+      return [0, pg, rc, pg + rc].some((x) => Math.abs(d - mv - x) < .01); };
     if (anotado(mio)) r.fondo = Math.max(0, c + a - f); else if (anotado(otro)) r.fondo = Math.max(0, a + c - f);
     r.fondo = Math.round(r.fondo * 100) / 100;
   }
@@ -138,7 +138,7 @@ function sincroniza() {
   if (!S || S.caduca) return Promise.resolve();
   if (marcha) { otra = true; return marcha; }
   clearTimeout(reloj); dice('subiendo');
-  marcha = turno('nube', pasada).then(() => { ultima = Date.now(); dice('listo'); }, (e) => {
+  marcha = turno('nube', pasada).then(() => { subeAvisos().catch(() => {}); ultima = Date.now(); dice('listo'); }, (e) => {
     if (e.codigo === 'ocupado') { dice('listo'); luego(4000); }
     else if (e.codigo === 'espera') dice('espera');
     else if (e.codigo === 'fuera') dice('fuera');
@@ -152,7 +152,7 @@ const pendiente = () => { if (!S) return false; const m = app.lee(), b = lee(BAS
 /* --- Entrar y salir --- */
 async function adentro(r) {
   const u = r.user, antes = S;
-  if (antes && antes.uid !== u.id) {                                                // entra otra persona: lo de la anterior no se le muestra ni se le sube
+  if (antes && antes.uid !== u.id) { await calla();                                              // entra otra persona: lo de la anterior no se le muestra ni se le sube
     if (pendiente()) pon('consejero_de_' + antes.uid, { datos: app.lee(), base: lee(BASE), version: antes.version });
     pon(BASE, null); duenio = ''; app.nuevo();
   }
@@ -172,8 +172,8 @@ const sitio = () => location.origin + location.pathname;
 const olvide = (correo) => pide('/auth/v1/recover?redirect_to=' + encodeURIComponent(sitio()), { metodo: 'POST', cuerpo: { email: correo } });
 const cambiaClave = (clave) => conSesion('/auth/v1/user', { metodo: 'PUT', cuerpo: { password: clave } });
 function fuera() { S = null; pon(CTA, null); pon(BASE, null); clearTimeout(reloj); duenio = ''; const g = lee(SIN); pon(SIN, null); g ? app.pon(app.limpia(g)) : app.nuevo(); dice('quieto'); }
-async function salir() { try { if (!S.caduca) await pide('/auth/v1/logout?scope=local', { metodo: 'POST', acceso: await acceso() }); } catch (e) { /* sin red: igual se cierra aquí */ } fuera(); }
-async function borrarCuenta() { await conSesion('/rest/v1/rpc/borrar_mi_cuenta', { metodo: 'POST', cuerpo: {} }); fuera(); }
+async function salir() { await calla(); try { if (!S.caduca) await pide('/auth/v1/logout?scope=local', { metodo: 'POST', acceso: await acceso() }); } catch (e) { /* sin red: igual se cierra aquí */ } fuera(); }
+async function borrarCuenta() { await calla(); await conSesion('/rest/v1/rpc/borrar_mi_cuenta', { metodo: 'POST', cuerpo: {} }); fuera(); }
 
 /* Vuelta desde un enlace del correo: se guarda la sesión y se limpia la dirección. */
 async function delCorreo() {
@@ -185,6 +185,43 @@ async function delCorreo() {
   r.user = await pide('/auth/v1/user', { acceso: r.access_token });
   await adentro(r); return tipo;
 }
+
+/* --- Avisos al celular ---
+   La app deja en la cuenta la lista de avisos ya escrita; el servidor solo la
+   envía en su día. Cualquier equipo con la cuenta la pone al día. */
+const EQUIPO = 'consejero_equipo', LISTA = 'consejero_lista';
+const puedeAvisar = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const registro = async () => { if (!puedeAvisar()) return null; const r = await navigator.serviceWorker.getRegistration(); return r ? navigator.serviceWorker.ready : null; };
+const avisaAqui = () => { const e = lee(EQUIPO); return !!(S && !S.caduca && e && e.uid === S.uid && puedeAvisar() && Notification.permission === 'granted'); };
+async function inscribe() {
+  const r = await registro(); if (!r) throw new Fallo('sin_avisos');
+  const { llave } = await conSesion('/functions/v1/avisar', { metodo: 'POST', cuerpo: { que: 'llave' } });
+  const k = Uint8Array.from(atob(llave.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  let s = await r.pushManager.getSubscription();
+  if (s && s.options.applicationServerKey && String(new Uint8Array(s.options.applicationServerKey)) !== String(k)) { await s.unsubscribe(); s = null; }
+  try { s = s || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }); } catch (e) { throw new Fallo('sin_avisos'); }
+  const j = s.toJSON(); await conSesion('/rest/v1/rpc/pon_equipo', { metodo: 'POST', cuerpo: { e: j.endpoint, p: j.keys.p256dh, a: j.keys.auth } });
+  pon(EQUIPO, { uid: S.uid, e: j.endpoint, dia: new Date().toDateString() });
+}
+/* El permiso se pide antes que nada: el iPhone solo lo acepta justo al tocar. */
+async function avisar() { if (!puedeAvisar()) throw new Fallo('sin_avisos'); if (await Notification.requestPermission() !== 'granted') throw new Fallo('sin_permiso'); await inscribe(); }
+async function subeAvisos(fuerza) {
+  if (!S || S.caduca) return;
+  const q = lee(EQUIPO); if (avisaAqui() && q.dia !== new Date().toDateString()) await inscribe();   // la dirección del equipo puede cambiar
+  const a = app.avisos(); if (!a) return;
+  const c = { lista: a.lista, hora: a.hora, zona: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Lima' }, h = S.uid + txt(c);
+  if (!fuerza && lee(LISTA) === h) return;
+  await conSesion('/rest/v1/recordatorios?on_conflict=user_id', { metodo: 'POST', cuerpo: c, prefer: 'resolution=merge-duplicates,return=minimal' }); pon(LISTA, h);
+}
+/* Este equipo deja de recibir. Devuelve cuántos equipos de la cuenta siguen. */
+async function calla() {
+  const q = lee(EQUIPO); let n = null; if (!q) return n;
+  pon(EQUIPO, null); pon(LISTA, null);
+  try { if (S && !S.caduca && q.uid === S.uid) n = await conSesion('/rest/v1/rpc/quita_equipo', { metodo: 'POST', cuerpo: { e: q.e } }); } catch (e) { /* sin red: la dirección muere abajo */ }
+  try { const r = await registro(), s = r && await r.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch (e) { /* ya no estaba */ }
+  return n;
+}
+const pruebaAviso = () => conSesion('/functions/v1/avisar', { metodo: 'POST', cuerpo: { que: 'prueba' } });
 
 const toma = (marca) => { duenio = S && marca === S.uid ? S.uid : ''; };
 function inicia(a) {
@@ -201,7 +238,7 @@ function inicia(a) {
   });
   app.estado(); sincroniza();
 }
-raiz.Nube = { inicia, vale, ajena, toma, get duenio() { return duenio; }, juntar, huella, sincroniza, entrar, crear, olvide, cambiaClave, salir, borrarCuenta, delCorreo, pendiente,
+raiz.Nube = { inicia, vale, ajena, toma, get duenio() { return duenio; }, juntar, huella, sincroniza, entrar, crear, olvide, cambiaClave, salir, borrarCuenta, delCorreo, pendiente, puedeAvisar, avisar, calla, subeAvisos, pruebaAviso, get avisaAqui() { return avisaAqui(); },
   cambio: () => { if (S && estado !== 'espera') luego(1500); },
   get cuenta() { return S; }, get estado() { return estado; }, get ultima() { return ultima; },
   /* La vista previa del artefacto no puede llamar afuera: allí no se ofrece la cuenta. */

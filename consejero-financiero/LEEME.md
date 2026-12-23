@@ -29,6 +29,19 @@ Las cuotas salen todas de `M.cronograma`: qué toca, cuándo y de cuánto. Hoy,
 Debo, el calendario, los avisos y el plan leen esa misma lista. `cuota` es lo
 que sale al mes; `pago`, lo que se da cada vez (mes, quincena, semana o día).
 
+## Lo que me deben
+
+`cobros` y `recibos` son el espejo de `deudas` y `pagos`: usan el mismo libro y
+las mismas cuotas. Al plan solo entra lo seguro que aún no vence.
+
+## Avisos al celular
+
+La app escribe la lista de avisos de los próximos 90 días en `recordatorios`.
+Una tarea de Supabase (`avisos.sql`, cada hora) llama a la función `avisar/`,
+que manda a cada persona el suyo, cifrado, a la hora que eligió. Las llaves del
+envío se crean solas en `avisos_config` y no salen de ahí. Al cerrar sesión, el
+equipo deja de recibir. En iPhone hace falta instalar la app.
+
 ## Datos
 
 Publicado en https://josearg0311-sudo.github.io/PAPOTAS/consejero/

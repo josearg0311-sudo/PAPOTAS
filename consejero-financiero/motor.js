@@ -315,6 +315,9 @@
     e.ingresos.forEach((x) => { for (let k = 0; k < nMeses; k++) llega(dias(hoy, vence(masMes(este, k), x.dia)), x.monto, x.nombre || 'Ingreso'); });
     (e.posibles || []).filter((x) => x.tipo === 'seguro' || (x.tipo === 'probable' && o.probable))
       .forEach((x) => llega(x.fecha ? dias(hoy, x.fecha) : 30, x.monto, x.nombre || 'Dinero extra'));
+    // Lo que te deben: solo lo que aún no vence. Lo atrasado no se da por hecho.
+    (e.cobros || []).filter((c) => c.saldo > NADA && (c.conf === 'seguro' || o.probable)).forEach((c) =>
+      (c.forma === 'fecha' ? pendientes(c, [], hoy) : cronograma(c, e.recibos || [], hoy).lista).forEach((x) => llega(x.dias, x.falta, 'Cobro a ' + (c.nombre || 'alguien'))));
     (e.cuentas || []).filter((c) => !c.pagada && c.monto > 0 && c.fecha).forEach((c) => {
       const x = { id: c.id, tipo: 'cuenta', nombre: c.nombre || 'Cuenta', prio: PRIO[c.clase] || 2, monto: c.monto };
       if (c.repite !== 'mes') return toca(dias(hoy, c.fecha), { ...x, fecha: c.fecha });
