@@ -11,7 +11,7 @@ const pide = async cuerpo => {
   catch { throw { code: 'red' }; }
   const d = await r.json().catch(() => ({}));
   if (r.status === 401 && token) { ponToken(''); puerta(); }
-  if (!r.ok) throw { code: d.error || 'servidor' };
+  if (!r.ok) throw { code: d.error || 'servidor', producto: d.producto };
   return d;
 };
 // ---------- entrar ----------
@@ -62,7 +62,7 @@ const hace = async c => {
 let marca = '';
 const mira = async () => {
   if (document.hidden || !token || !ultimo) return;
-  try { const r = await fetch(SB + '/rest/v1/nana_ajustes?select=version', { headers: { apikey: 'sb_publishable_Fihjr1sqj6X8iYzrIQxAxw_SIlB7WWc' } }), v = (await r.json())[0]?.version; if (v && v !== marca) { const habia = marca; marca = v; if (habia) await trae(); } } catch {}
+  try { const r = await fetch(SB + '/rest/v1/nana_ajustes?select=version', { headers: { apikey: 'sb_publishable_Fihjr1sqj6X8iYzrIQxAxw_SIlB7WWc' } }), v = (await r.json())[0]?.version; if (v && v !== marca) { marca = v; await trae(); } } catch {}
 };
 setInterval(mira, 8000); setInterval(() => { if (!document.hidden) trae(); }, 45000);
 addEventListener('visibilitychange', () => { if (!document.hidden) trae(); }); addEventListener('online', trae);

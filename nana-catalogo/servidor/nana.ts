@@ -140,6 +140,14 @@ Deno.serve(async (req) => {
       if (data === "ocupado" || data === "pendiente") return mal(data, 409);
       return data ? di({ token: data }) : mal(p.a === "entra" ? "clave" : p.a === "rescata" ? "rescate" : "codigo", 403);
     }
+    // El pedido lo manda la clienta, sin sesión. No devuelve ningún dato.
+    if (p.a === "pide") {
+      const L = Array.isArray(p.items) ? p.items.slice(0, 60) : [], nombre = texto(p.nombre, 80);
+      if (!UUID.test(String(p.id)) || !nombre || !L.length || !L.every((x: D) => UUID.test(String(x?.id)) && Number.isInteger(x.n) && x.n > 0 && x.n < 1000)) return mal("datos");
+      const origen = await huella("nana" + (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0] ?? ""));
+      const r = ok(await db.rpc("nana_pide", { p_id: p.id, p_nombre: nombre, p_telefono: texto(p.telefono, 20), p_distrito: texto(p.distrito, 80), p_nota: texto(p.nota, 300), p_items: L.map((x: D) => ({ id: x.id, n: x.n })), p_origen: origen }));
+      return r === "ok" ? di({}) : mal(r, r === "espera" ? 429 : 409);
+    }
     const yo = await quien();
     if (!yo) return mal("sesion", 401);
     const jefa = yo.rol === "principal", no = () => mal("permiso", 403);
@@ -151,7 +159,7 @@ Deno.serve(async (req) => {
     if (p.a === "lista") {
       cuida();
       const caja = puede(yo, "ventas");
-      const [i, j, v, m, e, h, pa] = await Promise.all([
+      const [i, j, v, m, e, h, pa, pe] = await Promise.all([
         todo((a, b) => db.from("nana_prendas").select("*").is("borrado", null).order("creado", { ascending: false }).order("id").range(a, b)),
         db.from("nana_ajustes").select("datos").single(),
         caja ? todo((a, b) => db.from("nana_ventas").select("*").order("fecha", { ascending: false }).order("id").range(a, b)) : null,
@@ -159,8 +167,9 @@ Deno.serve(async (req) => {
         jefa ? db.rpc("nana_equipo") : null,
         jefa ? db.from("nana_actividad").select("*").order("id", { ascending: false }).limit(60) : null,
         puede(yo, "borrar") ? db.from("nana_prendas").select("id, foto, marca, prenda, color, talla, precio, borrado, borrado_por").not("borrado", "is", null).order("borrado", { ascending: false }).limit(1000) : null,
+        caja ? db.from("nana_pedidos").select("id, codigo, nombre, telefono, distrito, nota, items, total, estado, quien, creado, cambio").order("creado", { ascending: false }).limit(500) : null,
       ]);
-      const d = { yo, lee: !!LLAVE_IA, prendas: i.map(sin), ajustes: ok(j)!.datos, ventas: v ? v.map(sin) : null, movimientos: m, equipo: e ? ok(e) : null, actividad: h ? ok(h) : null, papelera: pa ? ok(pa) : null };
+      const d = { yo, lee: !!LLAVE_IA, prendas: i.map(sin), ajustes: ok(j)!.datos, ventas: v ? v.map(sin) : null, movimientos: m, equipo: e ? ok(e) : null, actividad: h ? ok(h) : null, papelera: pa ? ok(pa) : null, pedidos: pe ? ok(pe) : null };
       // Si nada cambió desde la última vez, no se vuelve a enviar todo
       const ve = await huella(JSON.stringify(d));
       return di(p.v === ve ? { igual: true } : { ...d, v: ve });
@@ -290,8 +299,22 @@ Deno.serve(async (req) => {
       await anota(venta ? "anuló una venta" : "borró un ingreso o gasto");
       return di({});
     }
+    if (p.a === "pedido") {
+      if (!puede(yo, "ventas")) return no();
+      const que = String(p.que), anotado = p.anotado == null ? 0 : dinero(p.anotado);
+      if (anotado == null) return mal("datos");
+      if (que === "borra") {
+        // Solo se borra un pedido cancelado: los demás tienen unidades apartadas o ventas
+        return ok(await db.from("nana_pedidos").delete().eq("id", p.id).eq("estado", "cancelado").select("id").maybeSingle()) ? di({}) : mal("cambio", 409);
+      }
+      const r = String(ok(await db.rpc("nana_pedido", { p_id: p.id, p_que: que, p_quien: yo.nombre, p_pago: texto(p.pago, 30), p_anotado: anotado })));
+      if (r !== "ok") return r.startsWith("falta:") ? di({ error: "falta", producto: r.slice(6) }, 409) : mal(r, 409);
+      await anota(`${({ confirma: "confirmó", entrega: "entregó", cancela: "canceló" } as D)[que]} el pedido ${String(p.id).slice(0, 5).toUpperCase()}`);
+      return di({});
+    }
     if (p.a === "borra") {
       if (!puede(yo, "borrar")) return no();
+      if (ok(await db.from("nana_prendas").select("id").eq("id", p.id).gt("apartado", 0).maybeSingle())) return mal("apartado", 409);
       const x = ok(await db.from("nana_prendas").update({ borrado: new Date().toISOString(), borrado_por: yo.nombre }).eq("id", p.id).is("borrado", null).select().maybeSingle());
       if (x) await anota(`eliminó ${nombre(x)}`);
       return di({});

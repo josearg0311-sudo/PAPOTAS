@@ -13,8 +13,8 @@
 <button data-ir="inicio"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Inicio</button>
 <button data-ir="productos"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>Productos</button>
 <button id="bsubir" class="p" aria-label="Subir fotos"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Subir fotos</span></button>
-<button data-ir="ventas"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Dinero</button>
-<button data-ir="mas"><i class="yo"></i><span>Perfil</span><b id="nb" hidden></b></button>
+<button data-ir="ventas"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Ventas<b class="nb" id="npe" hidden></b></button>
+<button data-ir="mas"><i class="yo"></i><span>Perfil</span><b class="nb" id="nb" hidden></b></button>
 </nav>
 <main>
 <div id="aviso" role="status" hidden></div>
@@ -23,7 +23,7 @@
 <div class="barra"><input id="busca" type="search" placeholder="Buscar marca, color, talla" aria-label="Buscar"><select id="orden" aria-label="Ordenar"><option value="nuevo">Más nuevos</option><option value="viejo">Más antiguos</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option></select></div>
 <div class="hist" id="filtros" role="group" aria-label="Mostrar"></div>
 <div id="vacio" hidden></div><div id="grid"></div><i id="fin"></i></section>
-<section id="s-ventas" hidden></section>
+<section id="s-ventas" hidden><div class="cab"><h1>Ventas</h1></div><div class="pest" id="vtab" role="group" aria-label="Ver"><button data-v="pedidos">Pedidos</button><button data-v="dinero">Dinero</button></div><div id="pedidos"></div><div id="dinero"></div></section>
 <section id="s-mas" hidden><div class="cab perf"><button class="yo" id="yof" aria-label="Cambiar mi foto"></button><div><h1 id="tmas"></h1><p id="ymas"></p></div></div>
 <div class="pest" id="pest" role="group" aria-label="Secciones del perfil"><button data-p="perfil">Mi perfil</button><button data-p="equipo">Equipo</button><button data-p="tienda">Tienda</button></div>
 <div id="m-perfil" class="menu"><button id="editap"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>Editar nombre y foto</button><button id="clave"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Cambiar mi clave</button><button data-rescate><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3"/></svg>Código para recuperar mi clave</button><button id="papelera"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><span>Papelera</span></button><button data-instala hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Instalar la app</button><button id="salir"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Cerrar sesión</button><p id="puedo" class="m"></p></div>
@@ -66,6 +66,9 @@
 <label>Clienta (opcional)<input name="clienta" maxlength="80"></label><label>WhatsApp (opcional)<input name="telefono" inputmode="tel" maxlength="20"></label>
 <label class="t">Cómo pagó<select name="pago"><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Efectivo</option><option>Tarjeta</option><option>Otro</option></select></label><label class="t">Adelanto que ya anotaste en Dinero (opcional)<input name="anotado" inputmode="decimal"></label><p class="t m">Se resta de los ingresos para no contarlo dos veces.</p><label class="t">Nota (opcional)<input name="nota" maxlength="300"></label></div>
 <button class="p">Guardar venta</button></form></dialog>
+
+<dialog id="en-ped" aria-labelledby="ent"><form class="d" id="fen"><div class="cab"><h2 id="ent">Entregar pedido</h2><button type="button" data-cierra>Cerrar</button></div><p id="en-n"></p><p class="m">Se registra como venta en Dinero y se descuentan las unidades.</p>
+<div class="campos"><label class="t">Cómo pagó<select name="pago"><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Efectivo</option><option>Tarjeta</option><option>Otro</option></select></label><label class="t">Adelanto que ya anotaste en Dinero (opcional)<input name="anotado" inputmode="decimal"></label><p class="t m">Se resta de los ingresos para no contarlo dos veces.</p></div><button class="p gde">Entregado y pagado</button></form></dialog>
 
 <dialog id="mo" aria-labelledby="mot"><form class="d" id="fm"><div class="cab"><h2 id="mot"></h2><button type="button" data-cierra>Cerrar</button></div>
 <div class="campos"><label>Monto<input name="monto" inputmode="decimal" required></label><label>Fecha<input name="fecha" type="date" required></label>
