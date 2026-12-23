@@ -1009,6 +1009,11 @@ document.addEventListener('keydown', (ev) => {
 if (/Chrome\//.test(navigator.userAgent)) document.documentElement.classList.add('fl');
 function fechas() { document.querySelectorAll('input[type=date]').forEach((c) => { const v = c.value; c.dataset.t = v ? local(v).getDate() + ' ' + local(v).toLocaleDateString('es', { month: 'short' }).replace('.', '') + ' ' + v.slice(0, 4) : 'Elegir'; c.classList.toggle('nada', !v); }); }
 for (const t of ['click', 'input', 'submit', 'keyup', 'hashchange', 'load']) addEventListener(t, () => { fechas(); requestAnimationFrame(fechas); });
+/* Las cifras grandes se achican según su largo: caben igual S/ 80 que COP$ 1,075,667,856. */
+const mide = () => document.querySelectorAll('.enorme,.cifras b,.dg summary strong').forEach((e) => {
+  const n = e.textContent.length; e.style.setProperty('--n', Math.max(n, 4)); if (e.matches('strong')) e.parentNode.classList.toggle('largo', n > 11);
+});
+mide(); if (window.MutationObserver) new MutationObserver(mide).observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
 /* Toda ficha se cierra con la X de arriba a la derecha, aunque se haya bajado. */
 document.querySelectorAll('dialog').forEach((d) => d.insertAdjacentHTML('afterbegin', `<button type="button" class="cierra" data-a="cerrar" aria-label="Cerrar">${X}</button>`));
 $('dlg-mas').addEventListener('click', (ev) => { if (ev.target === $('dlg-mas')) $('dlg-mas').close(); });
