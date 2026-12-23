@@ -3,13 +3,13 @@
 @font-face{font-family:Alegreya;src:url(letra/500.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Alegreya;src:url(letra/700.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:Alegreya;src:url(letra/900.woff2) format("woff2");font-weight:900;font-display:swap}
-/* Tintes andinos: laguna de altura de fondo; lana cruda, maíz, coral y verde en las cuerdas */
+/* Tintes andinos: verde bosque de fondo; lana cruda, oro, cobre y salvia en las cuerdas */
 :root{color-scheme:light dark;
   --bg:light-dark(#fbfbfa,#171c1f);--panel:light-dark(#eef0f0,#1f262a);--ink:light-dark(#222b30,#e9ebea);
   --soft:light-dark(#5a666d,#a3aeb3);--line:light-dark(#d5dadb,#37424a);--gris:light-dark(#8a969c,#7a878e);
-  --marca:light-dark(#0f6468,#8cc5c4);--mal:light-dark(#b02a30,#f0898b);
-  --hero:light-dark(#0f474b,#0a3438);--enhero:#f7f3e8;--heros:#b3cfcb;--riel:#3f7476;--sombra:#03202280;--sobre:#2b1d08;--borde:#6f9c9b;
-  --l1:#f1e6cf;--l2:#f0b64c;--l3:#ea9a84;--l4:#b9cf8a;
+  --marca:light-dark(#2b6a48,#a3cdb0);--mal:light-dark(#b02a30,#f0898b);
+  --hero:light-dark(#1d3b2b,#152c20);--enhero:#f5f2e4;--heros:#b4ccb7;--riel:#4c7159;--sombra:#06180e80;--sobre:#2a1b06;--borde:#7ba088;
+  --l1:#f5f2e4;--l2:#e9b95a;--l3:#e0a07a;--l4:#c3d3a6;
   --letra:Alegreya,"Gill Sans","Gill Sans Nova","Segoe UI",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}

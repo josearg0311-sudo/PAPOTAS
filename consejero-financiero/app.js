@@ -318,7 +318,7 @@ function grafico(caja, A, B, nA, nB, titulo, op) {
 }
 
 /* Lana de cada grupo: luz, medio y sombra del hilo */
-const TINTES = { persona: ['#f3e9d4', '#d3c4a5', '#8d7f63'], banco: ['#f2bd58', '#d0942f', '#83590f'], casa: ['#c4d897', '#9db468', '#617838'], otro: ['#c3b3d6', '#9d8ab5', '#62527a'], cuenta: ['#f0a994', '#d57f69', '#8a4536'] };
+const TINTES = { persona: ['#f3e9d4', '#d3c4a5', '#8d7f63'], banco: ['#e3b655', '#bb8c2f', '#6f4f12'], casa: ['#c3d3a6', '#9bb07c', '#58693f'], otro: ['#d5e9e4', '#a5c8c1', '#587f78'], cuenta: ['#e0a07a', '#b87650', '#6b3d22'] };
 /* --- El telar: cuerdas con peso. Cada una es algo que debes; el largo es el
    monto y los nudos, los pagos hechos. Se mueven solo cuando algo pasa y luego
    descansan, para no gastar batería. --- */
