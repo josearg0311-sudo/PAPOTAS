@@ -81,6 +81,14 @@ async function leeFoto(foto: string): Promise<D | null> {
   return o;
 }
 const ok = <T>(r: { data: T; error: unknown }) => { if (r.error) throw r.error; return r.data; };
+// La base entrega 1000 filas por consulta: se piden por partes, hasta 5000
+// deno-lint-ignore no-explicit-any
+const todo = async (q: (desde: number, hasta: number) => any): Promise<D[]> => {
+  const L: D[] = [];
+  for (let n = 0; n < 5000; n += 1000) { const x = ok(await q(n, n + 999)) as D[]; L.push(...x); if (x.length < 1000) break; }
+  return L;
+};
+const huella = async (t: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
@@ -122,14 +130,17 @@ Deno.serve(async (req) => {
     if (p.a === "lista") {
       const caja = puede(yo, "ventas");
       const [i, j, v, m, e, h] = await Promise.all([
-        db.from("nana_prendas").select("*").order("creado", { ascending: false }).limit(1000),
+        todo((a, b) => db.from("nana_prendas").select("*").order("creado", { ascending: false }).order("id").range(a, b)),
         db.from("nana_ajustes").select("datos").single(),
-        caja ? db.from("nana_ventas").select("*").order("fecha", { ascending: false }).limit(1000) : null,
-        caja ? db.from("nana_movimientos").select("*").order("fecha", { ascending: false }).order("creado", { ascending: false }).limit(1000) : null,
+        caja ? todo((a, b) => db.from("nana_ventas").select("*").order("fecha", { ascending: false }).order("id").range(a, b)) : null,
+        caja ? todo((a, b) => db.from("nana_movimientos").select("*").order("fecha", { ascending: false }).order("creado", { ascending: false }).order("id").range(a, b)) : null,
         jefa ? db.rpc("nana_equipo") : null,
         jefa ? db.from("nana_actividad").select("*").order("id", { ascending: false }).limit(60) : null,
       ]);
-      return di({ yo, lee: !!LLAVE_IA, prendas: ok(i)!.map(sin), ajustes: ok(j)!.datos, ventas: v ? ok(v)!.map(sin) : null, movimientos: m ? ok(m) : null, equipo: e ? ok(e) : null, actividad: h ? ok(h) : null });
+      const d = { yo, lee: !!LLAVE_IA, prendas: i.map(sin), ajustes: ok(j)!.datos, ventas: v ? v.map(sin) : null, movimientos: m, equipo: e ? ok(e) : null, actividad: h ? ok(h) : null };
+      // Si nada cambió desde la última vez, no se vuelve a enviar todo
+      const ve = await huella(JSON.stringify(d));
+      return di(p.v === ve ? { igual: true } : { ...d, v: ve });
     }
     if (p.a === "ajustes") {
       if (!jefa) return no();

@@ -38,7 +38,7 @@ const sale = async () => { await pide({ a: 'sale' }).catch(() => {}); ponToken('
 let viaje = 0, antes = '', oye = () => {}, falla = () => {};
 const trae = async () => {
   if (!token) return; const v = ++viaje;
-  try { const d = await pide({ a: 'lista' }); if (v !== viaje) return; falla(''); const s = JSON.stringify(d); if (s !== antes) { antes = s; oye(d); } }
+  try { const d = await pide({ a: 'lista', v: antes }); if (v !== viaje) return; falla(''); if (!d.igual) { antes = d.v || ''; oye(d); } }
   catch (e) { if (v === viaje && e.code !== 'sesion') falla('Sin conexión con tu catálogo. Se volverá a intentar en un momento.'); }
 };
 const hace = async c => { const d = await pide(c); await trae(); return d; };

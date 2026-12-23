@@ -55,12 +55,12 @@ dialog{border:0;padding:0;background:#fff;color:var(--ink);width:min(900px,calc(
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 @media(max-width:700px){dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:30px 30px 0 0;max-height:94dvh}dialog[open]{animation:s .28s ease-out}@keyframes s{from{transform:translateY(60px);opacity:0}}.d{grid-template-columns:1fr}.g img{height:52vh}.i{padding:18px 18px max(18px,env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
-</style></head><body>
+#fin{display:block;height:1px}</style></head><body>
 <header><div class="w"><img src="logo.png" alt="Nana Import"><button id="instala" hidden>Instalar</button></div><h1 class="vh" style="position:absolute;opacity:0">Catálogo Nana Import</h1></header>
 <div id="hist" role="group" aria-label="Categorías"></div>
 <section id="nuevo" hidden><h2>Lo más lindo de hoy</h2><div class="in" id="carr"></div></section>
 <main class="w"><div class="filtros"><input id="q" type="search" placeholder="Buscar producto o marca" aria-label="Buscar"><select id="marca" aria-label="Marca"></select><select id="categoria" aria-label="Categoría"></select><select id="talla" aria-label="Talla"></select><select id="orden" aria-label="Ordenar"><option value="">Lo más nuevo</option><option value="1">Menor precio</option><option value="-1">Mayor precio</option></select></div>
-<p id="cuantos"></p><div id="vacio" role="status">Cargando el catálogo</div><div id="grid"></div></main>
+<p id="cuantos"></p><div id="vacio" role="status">Cargando el catálogo</div><div id="grid"></div><i id="fin"></i></main>
 <section id="pasos" hidden><div class="w"><h2>Cómo comprar</h2><ol id="lp"></ol></div></section>
 <footer><div class="w"><b>Nana Import</b><span>Compra fácil, recibe seguro</span><span id="con"></span><a id="ig" target="_blank" rel="noopener" hidden></a></div></footer>
 <div id="pie" hidden><button id="quita">Vaciar</button><a class="b p" id="pide" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM8.5 10V7a3.5 3.5 0 0 1 7 0v3"/></svg><span></span></a></div>

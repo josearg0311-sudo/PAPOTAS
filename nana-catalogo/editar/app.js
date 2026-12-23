@@ -114,9 +114,12 @@ const visibles = () => {
   return L.sort({ nuevo: (a, b) => b.creado - a.creado, viejo: (a, b) => a.creado - b.creado, menor: (a, b) => (a.precio ?? 1e9) - (b.precio ?? 1e9), mayor: (a, b) => (b.precio ?? -1) - (a.precio ?? -1) }[o]);
 };
 const historias = es => items.length ? Object.entries(FILTROS).map(([k, [t, f]]) => [k, t, items.filter(f)]).filter(([k, , L]) => L.length || es(k)).map(([k, t, L]) => `<button data-filtro="${k}" aria-pressed="${es(k)}"><i>${L[0] ? `<img src="${Nana.foto(L[0].foto, true)}" crossorigin alt="">` : ''}<b>${L.length}</b></i>${t}</button>`).join('') : '';
+// Se pintan de 60 en 60 mientras se baja, para que el celular no se ponga lento
+let tope = 60; const desdeCero = () => { tope = 60; pintaProductos(); };
+new IntersectionObserver(e => { if (e[0].isIntersecting && tope < visibles().length) { tope += 60; pintaProductos(); } }, { rootMargin: '900px' }).observe($('fin'));
 const pintaProductos = () => {
   const h = historias(k => k === filtro), sc = $('filtros').scrollLeft; if ($('filtros').dataset.h !== h) { $('filtros').dataset.h = h; $('filtros').innerHTML = h; $('filtros').scrollLeft = sc; }
-  const ver = visibles(), ids = new Set(ver.map(i => i.id)), g = $('grid');
+  const todas = visibles(), ver = todas.slice(0, tope), ids = new Set(ver.map(i => i.id)), g = $('grid');
   for (const [id, c] of cards) if (!ids.has(id)) { c.el.remove(); cards.delete(id); }
   ver.forEach((i, n) => {
     const clave = JSON.stringify([i, sel.has(i.id), cfg.moneda, yo]); let c = cards.get(i.id);
@@ -139,8 +142,8 @@ const pintaProductos = () => {
   $('vacio').hidden = ver.length > 0 || !cargado; $('vacio').innerHTML = items.length ? '<h2>Nada por aquí</h2><p>Cambia el filtro o la búsqueda.</p>' : '<h2>Aún no hay productos</h2><p>Toca Subir y elige las fotos que te llegaron.</p>';
   $('todo').disabled = !items.some(i => i.estado === 'disponible'); $('nsel').textContent = sel.size === 1 ? '1 elegido' : `${sel.size} elegidos`;
 };
-$('filtros').onclick = e => { const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; pintaProductos(); } };
-$('resumen').addEventListener('click', e => { const h = e.target.closest('[data-h]')?.dataset.h; if (h === 'subir') abreSubir(); if (h === 'llena') completa(items.filter(FILTROS.falta[1])); const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; ir('productos'); } });
+$('filtros').onclick = e => { const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; desdeCero(); } };
+$('resumen').addEventListener('click', e => { const h = e.target.closest('[data-h]')?.dataset.h; if (h === 'subir') abreSubir(); if (h === 'llena') completa(items.filter(FILTROS.falta[1]).slice(0, 60)); const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; ir('productos'); } });
 $('grid').onclick = async e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const i = items.find(x => x.id === b.closest('article').dataset.id), a = b.dataset.a; if (!i) return;
@@ -151,7 +154,7 @@ $('grid').onclick = async e => {
   if (a === 'manda') manda([i], true);
   if (a === 'vuelve') try { await Nana.hace({ a: 'cambia', id: i.id, datos: { estado: 'disponible', separado: null, cantidad: Math.max(1, i.cantidad) } }); toast('Otra vez disponible'); } catch (x) { mal(x); }
 };
-$('busca').oninput = $('orden').onchange = pintaProductos;
+$('busca').oninput = $('orden').onchange = desdeCero;
 $('nada').onclick = () => { sel.clear(); pinta(); }; $('todas').onclick = () => { visibles().forEach(i => sel.add(i.id)); pinta(); };
 const elegidos = () => items.filter(i => sel.has(i.id)).sort((a, b) => a.creado - b.creado);
 $('copiar').onclick = () => copia(elegidos().map(texto).join('\n\n')); $('mandar').onclick = () => manda(elegidos());
@@ -163,7 +166,7 @@ $('fl').onsubmit = async e => {
   if (d.estado === 'disponible') d.separado = null;
   const pct = s ? Number(s.replace(/[%\s]/g, '').replace(',', '.')) : 0; if (Number.isNaN(pct) || pct < -90 || pct > 300) return toast('Escribe un porcentaje entre -90 y 300');
   if (!pct && !Object.keys(d).length) return toast('Llena al menos un cambio');
-  e.submitter.disabled = true; try { await Nana.hace({ a: 'varios', ids: [...sel], datos: d, ...(pct ? { pct } : {}) }); $('lo').close(); sel.clear(); pinta(); toast('Cambios guardados'); } catch (x) { mal(x); } e.submitter.disabled = false;
+  e.submitter.disabled = true; try { for (const ids = [...sel]; ids.length;) { const p = ids.splice(0, 200); await Nana.pide({ a: 'varios', ids: p, datos: d, ...(pct ? { pct } : {}) }); p.forEach(x => sel.delete(x)); } await Nana.trae(); $('lo').close(); sel.clear(); pinta(); toast('Cambios guardados'); } catch (x) { mal(x); } e.submitter.disabled = false;
 };
 
 // ---------- subir ----------
@@ -375,6 +378,7 @@ $('salir').onclick = Nana.sale; $('enlace').onclick = () => enlaza(Nana.publico,
 // ---------- catálogo en páginas ----------
 let paginas = [], turno = 0;
 const crear = async L => {
+  if (L.length > 100) return toast('Son muchos para un PDF. Elige hasta 100 productos o comparte el enlace del catálogo.');
   const yoT = ++turno, t = Hojas.T[$('tema').value], n = +$('porhoja').value; crear.L = L; Hojas.usa(cfg); $('hojas').replaceChildren(); $('pdf').disabled = true; $('hop').textContent = 'Armando las páginas'; if (!$('ho').open) $('ho').showModal();
   try {
     await Promise.all(Hojas.FUENTES.map(f => document.fonts.load(f))).catch(() => {}); const bl = [], mete = async c => bl.push(await new Promise(r => c.toBlob(r, 'image/jpeg', .92))), im = i => Hojas.imagenDe(Nana.foto(i.foto));
