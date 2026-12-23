@@ -201,38 +201,81 @@
     return { saldo, al, detalle };
   }
 
-  /* Cuotas sin cubrir de una deuda: todas las atrasadas y la siguiente. */
+  /* --- Cuotas ---
+     Una sola lista manda en toda la app: qué cuota toca, cuándo y de cuánto.
+     Las mensuales se nombran por su mes; las demás, por su fecha. */
+  const porVez = (d) => (d.cada && d.cada !== 'mes' ? d.pago : d.cuota) || 0;
+  const masDias = (f, n) => new Date(Date.parse(f + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  /* La cuota número k desde el inicio; con k negativo, las de antes. */
+  function periodo(d, k) {
+    if (d.cada === 'semana' || d.cada === 'dia') { const f = masDias(d.ancla, k * (d.cada === 'dia' ? 1 : 7)); return { mes: f, fecha: f }; }
+    if (d.cada === 'quincena') {
+      // Dos al mes con quince días entre una y otra: 5 y 20, 15 y 30…
+      const m = d.ancla.slice(0, 7), D = +d.ancla.slice(8), fin = d.ancla === vence(m, 31), t = k + (D > 15 ? 1 : 0), q = Math.floor(t / 2);
+      const b = fin ? 31 : D > 15 ? D : D + 15, f = vence(masMes(m, q), t - q * 2 ? b : Math.min(15, b - 15));
+      return { mes: f, fecha: f };
+    }
+    let m = d.alta.slice(0, 7); if (vence(m, d.dia) < d.alta) m = masMes(m, 1);
+    m = masMes(m, k); return { mes: m, fecha: vence(m, d.dia) };
+  }
+  /* Lo que falta de cada cuota. Se mide con la cuota que había cuando se pagó. */
+  function lector(d, pagos) {
+    const s = {}; pagos.forEach((p) => { if (p.deuda === d.id && p.mes) { const x = s[p.mes] = s[p.mes] || { t: 0, c: p.cuota }; x.t += p.monto; } });
+    return (k) => { const x = periodo(d, k), y = s[x.mes]; return { ...x, k, falta: (y && y.c ? y.c : porVez(d)) - (y ? y.t : 0), parcial: !!y }; };
+  }
+  /* Cuánto se paga de un saldo: un resto menor que el 5 % de la cuota se cobra
+     en la misma, para no inventar una cuota de céntimos. */
+  const toma = (monto, saldo) => monto >= saldo || saldo - monto <= Math.max(0.5, monto * 0.05) ? saldo : monto;
+  const estado = (n) => n < 0 ? 'atrasado' : n === 0 ? 'hoy' : n <= 7 ? 'pronto' : 'luego';
+  /* Todas las cuotas que quedan hasta terminar, atrasadas incluidas. */
+  function cronograma(d, pagos, hoy, tope) {
+    const lista = []; let s = d.saldo, al = 0;
+    if (!(s > NADA) || !(porVez(d) > 0) || (d.forma && d.forma !== 'cuotas')) return { lista, acaba: !(s > NADA) };
+    const lee = lector(d, pagos || []), dia1 = Math.pow(1 + d.tasa / 100, 1 / 365), max = tope || (d.cada === 'dia' ? 3000 : 700);
+    for (let k = 0; k < 8000 && lista.length < max; k++) {
+      const x = lee(k); if (x.falta <= 0.5) continue;
+      const n = dias(hoy, x.fecha); if (n > al) { s *= Math.pow(dia1, n - al); al = n; }
+      const falta = toma(x.falta, s); s -= falta;
+      lista.push({ deuda: d.id, mes: x.mes, fecha: x.fecha, k, dias: n, falta, parcial: x.parcial, estado: estado(n) });
+      if (s <= 0.005) return { lista, acaba: true };
+    }
+    return { lista, acaba: false };
+  }
+  /* Lo que toca ahora: todas las atrasadas y la siguiente. */
   function pendientes(d, pagos, hoy) {
-    if (d.saldo > NADA && d.forma === 'fecha' && d.fecha) {
-      const n = dias(hoy, d.fecha);
-      return [{ deuda: d.id, mes: '', fecha: d.fecha, dias: n, falta: d.saldo, parcial: false, estado: n < 0 ? 'atrasado' : n === 0 ? 'hoy' : n <= 7 ? 'pronto' : 'luego' }];
+    if (d.saldo > NADA && d.forma === 'fecha' && d.fecha) { const n = dias(hoy, d.fecha); return [{ deuda: d.id, mes: '', fecha: d.fecha, dias: n, falta: d.saldo, parcial: false, estado: estado(n) }]; }
+    let n = 8, l; do { l = cronograma(d, pagos, hoy, n).lista; n *= 4; } while (l.length === n / 4 && l[l.length - 1].dias < 0 && n < 4e4);
+    const i = l.findIndex((x) => x.dias >= 0); return i < 0 ? l : l.slice(0, i + 1);
+  }
+  /* A qué cuotas va un pago. Primero lo atrasado; después, solo cuotas
+     completas. Lo que sobra se queda en la última y baja la deuda. */
+  function reparte(d, pagos, hoy, monto) {
+    const l = d.forma === 'fecha' ? pendientes(d, pagos, hoy) : cronograma(d, pagos, hoy).lista, r = []; let queda = monto;
+    for (const p of l) {
+      if (queda <= 0.005 || (r.length && p.dias >= 0 && queda < p.falta - 0.5)) break;
+      const x = Math.min(queda, p.falta); r.push({ mes: p.mes, monto: x, falta: p.falta }); queda -= x;
     }
-    if (!(d.saldo > NADA) || !(d.cuota > 0) || (d.forma && d.forma !== 'cuotas')) return [];
-    const este = hoy.slice(0, 7), res = [];
-    let mes = d.alta.slice(0, 7);
-    if (vence(mes, d.dia) < d.alta) mes = masMes(mes, 1);
-    const tocaria = d.saldo * (1 + mensual(d.tasa));
-    for (let i = 0; i < 600; i++, mes = masMes(mes, 1)) {
-      const suyos = pagos.filter((p) => p.deuda === d.id && p.mes === mes);
-      // Cada mes se mide con la cuota que había cuando se pagó.
-      const cuota = suyos.length && suyos[0].cuota ? suyos[0].cuota : d.cuota;
-      const falta = cuota - suma(suyos, 'monto');
-      if (falta > 0.5) {
-        const fecha = vence(mes, d.dia), n = dias(hoy, fecha);
-        res.push({ deuda: d.id, mes, fecha, dias: n, falta: Math.min(falta, tocaria), parcial: suyos.length > 0,
-          estado: n < 0 ? 'atrasado' : n === 0 ? 'hoy' : n <= 7 ? 'pronto' : 'luego' });
-        if (mes >= este) break;
-      }
-    }
-    return res;
+    if (!r.length) return [{ mes: '', monto, falta: 0 }];
+    if (queda > 0) r[r.length - 1].monto += queda;
+    return r;
+  }
+  /* Desde cuándo contar para que haya justo «atr» cuotas atrasadas. */
+  function inicio(d, pagos, hoy, atr) {
+    const x = { ...d };
+    if (!x.cada || x.cada === 'mes') { const este = hoy.slice(0, 7); x.alta = (vence(este, d.dia) >= hoy ? este : masMes(este, 1)) + '-01'; }
+    else for (let i = 0; i < 4000 && x.ancla < hoy; i++) x.ancla = periodo(x, 1).fecha;
+    const lee = lector(x, pagos); let k = 0;
+    for (let n = 0; n < atr && k > -4000;) { k--; if (lee(k).falta > 0.5) n++; }
+    const p = periodo(x, k); return x.cada && x.cada !== 'mes' ? { alta: d.alta || hoy, ancla: p.fecha } : { alta: p.mes + '-01', ancla: '' };
   }
 
-  /* La tasa que explica un préstamo del que solo sabes cuota y cuotas que faltan. */
-  function tasaDe(saldo, cuota, n) {
-    if (!(saldo > 0 && cuota > 0 && n >= 1) || cuota * n <= saldo * 1.0001) return 0;
-    let a = 0, b = 1000;
-    for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (cuotaDe(saldo, m, n) < cuota) a = m; else b = m; }
-    return Math.round(a * 100) / 100;
+  /* La tasa anual con la que n cuotas, en sus fechas, pagan justo el saldo. */
+  function tasaDe(d, pagos, hoy, n) {
+    const c = porVez(d); if (!(d.saldo > 0 && c > 0 && n >= 1) || c * n <= d.saldo * 1.0001) return 0;
+    const lee = lector(d, pagos), f = []; for (let k = 0; f.length < n && k < 8000; k++) { const x = lee(k); if (x.falta > 0.5) f.push([Math.max(0, dias(hoy, x.fecha)), x.falta]); }
+    let a = 0, b = 0.3;
+    for (let i = 0; i < 60; i++) { const g = (a + b) / 2; if (f.reduce((t, [q, x]) => t + x * Math.exp(-g * q), 0) > d.saldo) a = g; else b = g; }
+    return Math.round((Math.exp(a * 365) - 1) * 1e6) / 1e4;
   }
 
   /* Qué consigue un pago extra hoy en una deuda concreta. */
@@ -282,15 +325,16 @@
       // Un trato a fecha fija vence entero ese día; uno «cuando pueda» no vence.
       if (d.forma === 'fecha' && d.fecha) toca(dias(hoy, d.fecha), { id: d.id, tipo: 'deuda', nombre: d.nombre || 'Deuda', prio: PRIO[d.clase] || 2, d, monto: Infinity, fecha: d.fecha });
       if ((d.forma && d.forma !== 'cuotas') || !(d.cuota > 0)) return;
-      const pen = pendientes(d, e.pagos || [], hoy), x = { id: d.id, tipo: 'deuda', nombre: d.nombre || 'Deuda', prio: PRIO[d.clase] || 2, d };
-      pen.forEach((p) => toca(p.dias, { ...x, monto: p.falta, fecha: p.fecha }));
-      if (pen.length) for (let k = 1; k < nMeses; k++) { const f = vence(masMes(pen[pen.length - 1].mes, k), d.dia); toca(dias(hoy, f), { ...x, monto: d.cuota, fecha: f }); }
+      const lee = lector(d, e.pagos || []), x = { id: d.id, tipo: 'deuda', nombre: d.nombre || 'Deuda', prio: PRIO[d.clase] || 2, d };
+      for (let k = 0; k < 12000; k++) { const p = lee(k), i = dias(hoy, p.fecha); if (i >= N + 100) break; if (p.falta > 0.5) toca(i, { ...x, monto: p.falta, fecha: p.fecha }); }
     });
     const vivir = suma(e.gastos, 'monto') / 30.4;
     const mesFijo = suma(e.gastos, 'monto') + suma(ds, 'cuota') + suma((e.cuentas || []).filter((c) => c.repite === 'mes'), 'monto');
     const piso = o.modo === 'caja' ? Math.max(mesFijo, o.piso || 0) : o.piso || 0;
     // Lo que costará dentro de n días: un saldo con interés sigue creciendo.
-    const vale = (x, n) => x.d ? Math.min(x.monto, x.d.saldo * Math.pow(x.d.dia1, n || 0)) : x.monto;
+    const vale = (x, n) => x.d ? toma(x.monto, x.d.saldo * Math.pow(x.d.dia1, n || 0)) : x.monto;
+    // Varias cuotas seguidas de una deuda no pueden sumar más de lo que se debe.
+    const tanda = () => { const r = new Map(); return (x, n) => { if (!x.d) return x.monto; const f = Math.pow(x.d.dia1, n || 0), s = (r.has(x.d) ? r.get(x.d) : x.d.saldo) * f, v = toma(x.monto, s); r.set(x.d, (s - v) / f); return v; }; };
     const elige = () => ds.filter((d) => d.saldo > NADA).sort((a, b) => o.modo === 'cuotas' ? b.cuota / b.saldo - a.cuota / a.saldo || a.saldo - b.saldo : b.tasa - a.tasa || a.saldo - b.saldo)[0];
 
     let caja = e.fondo + (o.suma || 0), cola = [], interes = 0, fin = null, minimo = caja, sinVivir = false;
@@ -308,7 +352,7 @@
         cola.sort((a, b) => a.prio - b.prio || (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0));
         let sig = d + 1; while (sig < d + 31 && !entra[sig]) sig++;
         // Lo urgente que sigue sin pagarse también se aparta, hasta un mes.
-        const antes = (prio) => { let t = prio > 1 ? vivir * (sig - d - 1) : 0; cola.forEach((x) => { if (x.prio < prio && x.visto && !x.listo && dias(x.fecha, fecha(d)) < 31) t += vale(x); }); for (let k = d + 1; k < sig; k++) (obl[k] || []).forEach((x) => { if (x.prio < prio) t += vale(x, k - d); }); return t; };
+        const antes = (prio) => { const cuesta = tanda(); let t = prio > 1 ? vivir * (sig - d - 1) : 0; cola.forEach((x) => { if (x.prio < prio && x.visto && !x.listo && dias(x.fecha, fecha(d)) < 31) t += cuesta(x); }); for (let k = d + 1; k < sig; k++) (obl[k] || []).forEach((x) => { if (x.prio < prio) t += cuesta(x, k - d); }); return t; };
         cola = cola.filter((x) => {
           const m = vale(x); if (m <= NADA) return false;
           const libre = caja - antes(x.prio);
@@ -322,11 +366,14 @@
         });
       }
       if (!cola.length && (!d || entra[d])) {
-        let c = caja, bajo = caja;
-        for (let k = d + 1; k <= d + 92; k++) { c += entra[k] - vivir; (obl[k] || []).forEach((x) => { c -= vale(x, k - d); }); if (c < bajo) bajo = c; }
-        let sobra = Math.floor(bajo - piso), t;
-        while (!o.sinExtra && sobra >= 10 && (t = elige())) {
-          const m = Math.min(sobra, t.saldo); t.saldo -= m; if (t.saldo < NADA) t.saldo = 0; caja -= m; sobra -= Math.ceil(m);
+        const holgura = () => { let c = caja, bajo = caja; const cuesta = tanda(); for (let k = d + 1; k <= d + 92; k++) { c += entra[k] - vivir; (obl[k] || []).forEach((x) => { c -= cuesta(x, k - d); }); if (c < bajo) bajo = c; } return bajo - piso; };
+        let sobra = o.sinExtra ? 0 : Math.floor(holgura()), t;
+        while (sobra >= 10 && (t = elige())) {
+          const s0 = t.saldo, c0 = caja; let m = Math.min(sobra, s0), h = 0;
+          // Al adelantar cambia la última cuota: compruebo que lo apartado siga alcanzando.
+          for (let v = 0; v < 6; v++) { t.saldo = s0 - m < NADA ? 0 : s0 - m; caja = c0 - m; h = holgura(); if (h >= -0.01 || m < 10) break; m = Math.floor(m + h); }
+          if (h < -0.01 || m < 10 && m < s0) { t.saldo = s0; caja = c0; break; }
+          sobra = Math.min(sobra - Math.ceil(m), Math.floor(h));
           anota(d, { tipo: 'extra', id: t.id, clase: 'deuda', nombre: t.nombre || 'Deuda', monto: m, liquida: !t.saldo });
         }
       }
@@ -438,6 +485,6 @@
       gastos: lista(g.Gasto).map((x) => ({ ...x, tipo: gusto.test(x.nombre) ? 'gusto' : 'necesario' })) };
   }
 
-  const M = { estrategia, conseguir, asesorar, libro, pendientes, vence, masMes, dias, tasaDe, abono, TASA_CARA, RINDE, viaje, simulacro, palancas, leerNumero, resumen, ruta, pagar, noBaja, cuotaDe, crecer, salud, compra, mesesHasta, desdeCuentas, mensual };
+  const M = { estrategia, conseguir, asesorar, libro, porVez, periodo, cronograma, reparte, inicio, pendientes, vence, masMes, dias, tasaDe, abono, TASA_CARA, RINDE, viaje, simulacro, palancas, leerNumero, resumen, ruta, pagar, noBaja, cuotaDe, crecer, salud, compra, mesesHasta, desdeCuentas, mensual };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else raiz.Motor = M;
 })(typeof self !== 'undefined' ? self : this);

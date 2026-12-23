@@ -25,6 +25,10 @@ El saldo no se guarda: sale de `base` (lo que dijiste deber, en la fecha
 `desde`) menos los pagos, con interés por días. Corregir «Debes hoy» pone una
 base nueva y cierra los pagos anteriores, que quedan solo como historial.
 
+Las cuotas salen todas de `M.cronograma`: qué toca, cuándo y de cuánto. Hoy,
+Debo, el calendario, los avisos y el plan leen esa misma lista. `cuota` es lo
+que sale al mes; `pago`, lo que se da cada vez (mes, quincena, semana o día).
+
 ## Datos
 
 Publicado en https://josearg0311-sudo.github.io/PAPOTAS/consejero/

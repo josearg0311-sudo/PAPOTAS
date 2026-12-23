@@ -86,7 +86,7 @@ a.strictEqual(M.pendientes({ ...dd, alta: '2026-01-20' }, [], '2026-01-20')[0].m
 a.strictEqual(M.pendientes({ ...dd, saldo: 0 }, [], '2026-03-10').length, 0);
 // Subir la cuota no convierte en atrasados los meses ya pagados.
 a.strictEqual(M.pendientes({ ...dd, cuota: 200 }, [en], '2026-02-01')[0].mes, '2026-02');
-cerca(M.tasaDe(1200, M.cuotaDe(1200, 40, 12), 12), 40, 0.02); a.strictEqual(M.tasaDe(1200, 100, 12), 0);
+a.strictEqual(M.tasaDe({ ...dd, saldo: 1200, cuota: 100 }, [], '2026-01-01', 12), 0);
 const ab = M.abono([{ id: 'x', saldo: 1000, tasa: 0, cuota: 100 }], 'x', 300); a.strictEqual(ab.meses, 3); cerca(ab.ahorra, 0);
 a(M.abono(dos.map((d, i) => ({ ...d, id: i })), 0, 500).ahorra > 0); a(M.abono(dos.map((d, i) => ({ ...d, id: i })), 1, 1000).liquida);
 
@@ -144,4 +144,38 @@ for (let k = 0; k < 400; k++) {
 }
 a(conExtra > 300);
 const t0 = Date.now(); M.asesorar(real, H, { piso: 100 }); M.asesorar(est({ deudas: [deu(), deu({ id: 'z' })], cuentas: [cta({ repite: 'mes' })] }), H, {}); a(Date.now() - t0 < 1500, 'lento');
+
+// --- Cuotas: lo que se ve, lo que se paga y lo que baja tienen que cuadrar.
+const C = '2027-01-05', cu = (o) => ({ id: 'q', nombre: 'Q', saldo: 1200, base: 1200, desde: C, alta: C, tasa: 0, cuota: 100, dia: 10, cada: 'mes', ...o }), tot = (l) => l.reduce((x, y) => x + y.falta, 0);
+let cr = M.cronograma(cu(), [], C); a.strictEqual(cr.lista.length, 12); a.strictEqual(tot(cr.lista), 1200); a.strictEqual(cr.lista[11].fecha, '2027-12-10');
+a.deepStrictEqual(M.cronograma(cu({ saldo: 250 }), [], C).lista.map((x) => x.falta), [100, 100, 50]);
+a.strictEqual(M.cronograma(cu({ saldo: 1000, cuota: 333.33 }), [], C).lista.length, 3);   // sin cuota de un céntimo
+const sem1 = cu({ cada: 'semana', pago: 50, cuota: 216.67, ancla: '2027-01-08', saldo: 200 });
+a.deepStrictEqual(M.cronograma(sem1, [], C).lista.map((x) => [x.fecha, x.falta]), [['2027-01-08', 50], ['2027-01-15', 50], ['2027-01-22', 50], ['2027-01-29', 50]]);
+const fq = (ancla) => [-1, 0, 1, 2, 3].map((k) => M.periodo({ cada: 'quincena', ancla }, k).fecha);
+a.deepStrictEqual(fq('2027-01-15'), ['2026-12-30', '2027-01-15', '2027-01-30', '2027-02-15', '2027-02-28']); a.deepStrictEqual(fq('2027-01-20'), ['2027-01-05', '2027-01-20', '2027-02-05', '2027-02-20', '2027-03-05']); a.deepStrictEqual(fq('2027-01-31'), ['2027-01-15', '2027-01-31', '2027-02-15', '2027-02-28', '2027-03-15']);
+// Dos cuotas juntas son dos cuotas; lo que no llega a otra completa baja la deuda.
+a.deepStrictEqual(M.reparte(cu(), [], C, 200).map((x) => [x.mes, x.monto]), [['2027-01', 100], ['2027-02', 100]]);
+a.deepStrictEqual(M.reparte(cu(), [], C, 230).map((x) => [x.mes, x.monto]), [['2027-01', 100], ['2027-02', 130]]);
+a.deepStrictEqual(M.reparte(cu({ alta: '2026-11-01' }), [], C, 150).map((x) => [x.mes, x.monto]), [['2026-11', 100], ['2026-12', 50]]);
+// Las atrasadas nunca suman más de lo que se debe.
+a.strictEqual(tot(M.pendientes(cu({ alta: '2026-01-01', saldo: 250 }), [], C)), 250);
+for (const n of [0, 1, 3]) { a.strictEqual(M.pendientes({ ...cu(), ...M.inicio(cu(), [], C, n) }, [], C).filter((x) => x.dias < 0).length, n); a.strictEqual(M.pendientes({ ...sem1, ...M.inicio(sem1, [], C, n) }, [], C).filter((x) => x.dias < 0).length, n); }
+// Un prestamista: 1000 que se devuelven en 24 pagos diarios de 50.
+const gota = cu({ cada: 'dia', pago: 50, cuota: 1520.83, ancla: '2027-01-06', saldo: 1000 }); gota.tasa = M.tasaDe(gota, [], C, 24); a(gota.tasa > 1000);
+cr = M.cronograma(gota, [], C); a.strictEqual(cr.lista.length, 24); cerca(tot(cr.lista), 1200, 3);
+// Al azar: pagar cada cuota en su fecha quita justo una y termina en cero.
+for (let k = 0; k < 300; k++) {
+  const cada = ['mes', 'quincena', 'semana', 'dia'][az(4)], saldo = 200 + az(5000), n = 2 + az(30), extra = az(3) ? 1 + az(40) / 100 : 1, c = Math.round(saldo * extra / n * 100) / 100 + .01;
+  const d = cu({ base: saldo, saldo, cada, pago: c, cuota: c, dia: az(32), ancla: '2027-01-' + String(6 + az(20)).padStart(2, '0') }); d.tasa = M.tasaDe(d, [], C, n);
+  const pagos = []; let hoy = C, quedan = M.cronograma(d, pagos, hoy).lista; a.strictEqual(quedan.length, n, `cuotas ${k} ${cada} ${n} ${quedan.length}`); const plan = tot(quedan); let di = 0;
+  for (let i = n; i > 0; i--) {
+    const p = quedan[0]; di = M.dias(C, p.fecha); hoy = p.fecha; const l0 = M.libro(d, pagos); d.saldo = l0.saldo * Math.pow(1 + d.tasa / 100, M.dias(l0.al, hoy) / 365);
+    M.reparte(d, pagos, hoy, M.pendientes(d, pagos, hoy)[0].falta).forEach((x) => pagos.push({ id: 'g' + pagos.length, deuda: 'q', fecha: hoy, monto: x.monto, mes: x.mes, cuota: c }));
+    d.saldo = Math.round(M.libro(d, pagos).saldo * 100) / 100; quedan = M.cronograma(d, pagos, hoy).lista; a.strictEqual(quedan.length, i - 1, `caso ${k} ${cada}: quedan ${quedan.length}, no ${i - 1}`);
+  }
+  a.strictEqual(d.saldo, 0); cerca(pagos.reduce((x, y) => x + y.monto, 0), plan, 0.5);
+  // El plan sin adelantos termina el mismo día que la última cuota.
+  if (k < 60) { const e = cu({ base: saldo, saldo, cada, pago: c, cuota: c, dia: d.dia, ancla: d.ancla, tasa: d.tasa }); a.strictEqual(M.estrategia(est({ fondo: 1e5, deudas: [e] }), C, { modo: 'interes', sinExtra: true }).fin, di, 'plan ' + k); }
+}
 console.log('Todas las pruebas pasan');
