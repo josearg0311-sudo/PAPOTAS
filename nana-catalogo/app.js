@@ -176,11 +176,11 @@ function pinta() {
       c.el.className = `c ${i.estado === 'vendido' ? 'vendido' : ''} ${sel.has(i.id) ? 'sel' : ''}`; c.el.dataset.id = i.id;
       const h = mirando ? '<h3>Mirando la foto</h3><p class="m">La IA está anotando los datos</p>' :
         `<h3>${nom}</h3>${i.marca && i.prenda ? `<p>${esc(i.prenda)}</p>` : ''}<p class="m">${esc([i.color, i.talla && 'Talla ' + i.talla].filter(Boolean).join(', '))}</p>` +
-        (i.precio != null ? `<p class="v">${esc(valor(i.precio))}</p>` : '') + (x.length ? `<p class="falta">Falta ${x.join(' y ')}</p>` : '') +
+        (x.length ? `<p class="falta">Falta ${x.join(' y ')}</p>` : '') +
         (i.captura ? '<p class="m">Es una captura: con la foto original se verá mejor</p>' : '');
       const b = mirando ? '' : i.ia === 'falta' && sample ? '<button data-a="ia">Completar con IA</button>' : x.length ? '<div class="rap">' + x.slice().reverse().map(k => `<label>${k === 'talla' ? 'Talla' : 'Precio'}<input data-q="${k}" id="q-${k}-${esc(i.id)}" ${k === 'precio' ? 'inputmode="decimal"' : ''}></label>`).join('') + '</div>' : '<button data-a="copia">Copiar texto</button>';
       if (!c.info) {
-        c.el.innerHTML = `<div class="f"><button data-a="abre"><img loading="lazy" alt=""></button><span class="e"></span><label><input type="checkbox" data-a="sel"></label></div><div class="info"></div><div class="ac"></div>`;
+        c.el.innerHTML = `<div class="f"><button data-a="abre"><img loading="lazy" alt=""></button><span class="e"></span><span class="v"></span><label><input type="checkbox" data-a="sel"></label></div><div class="info"></div><div class="ac"></div>`;
         c.info = c.el.querySelector('.info'); 
       }
       c.info.innerHTML = h; const ac = c.el.querySelector('.ac');
@@ -188,6 +188,7 @@ function pinta() {
       if (c.b !== b && !c.escribe) { c.b = b; ac.innerHTML = b; }
       c.el.querySelector('.f button').setAttribute('aria-label', 'Abrir ' + titulo(i));
       const ck = c.el.querySelector('.f input'); ck.checked = sel.has(i.id); ck.setAttribute('aria-label', 'Elegir ' + titulo(i));
+      const v = c.el.querySelector('.v'); v.hidden = i.precio == null; v.textContent = valor(i.precio);
       const e = c.el.querySelector('.e'); e.hidden = i.estado === 'disponible'; e.textContent = i.estado === 'vendido' ? 'Vendido' : 'Separado';
     }
     if (g.children[n] !== c.el) g.insertBefore(c.el, g.children[n] || null);
@@ -273,80 +274,97 @@ const archivo = s => s.normalize('NFD').replace(/[^\w ]/g, '').trim().replace(/\
 document.querySelectorAll('[data-cierra]').forEach(b => b.onclick = () => b.closest('dialog').close());
 
 // ---------- páginas del catálogo ----------
-const W = 1080, H = 1350, T = { navidad: { f: '#123f3a', e: ['#f29ac6', '#a92348', '#4d9a35', '#d91f47'], b: '#4d9a35' }, nana: { f: '#141012', e: ['#ff8fab', '#d91f47', '#ffc2d0', '#d91f47'], b: '#d91f47' } };
-const corazon = (x, cx, cy, r, color, giro) => {
-  x.save(); x.translate(cx, cy); x.rotate(giro - .3); x.scale(r / 50, r / 50); x.fillStyle = color; x.beginPath(); x.moveTo(0, 42);
-  x.bezierCurveTo(-70, -5, -45, -55, 0, -22); x.bezierCurveTo(45, -55, 70, -5, 0, 42); x.fill(); x.restore();
+const W = 1080, H = 1350;
+const T = {
+  nana: { f: '#f6f1f1', n: '#141012', s: '#5c5054', c: '#141012', tapa: { f: '#cf1b42', n: '#ffffff', s: '#ffe3e9', c: '#ffffff' } },
+  rosa: { f: '#fbdfe6', n: '#241318', s: '#76424f', c: '#d91f47' },
+  navidad: { f: '#0f4035', n: '#ffffff', s: '#d5e8e1', c: '#ffffff' }
 };
+const PLAY = '400 #px Playball, cursive', BOD = '600 #px "Bodoni Moda", Didot, serif', FIG = '400 #px Figtree, sans-serif', FIGB = '700 #px Figtree, sans-serif';
 const vestir = () => { document.body.dataset.tema = cfg.tema; $('tema').value = cfg.tema; };
-const caja = (x, a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
 const estrella = (x, cx, cy, r, color, giro) => {
   x.save(); x.translate(cx, cy); x.rotate(giro); x.fillStyle = color; x.beginPath();
-  for (let k = 0; k < 16; k++) { const q = k % 2 ? r * .36 : r * [1, .8, .95, .75][k / 2 % 4], a = k * Math.PI / 8; x.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
+  for (let k = 0; k < 16; k++) { const q = k % 2 ? r * .36 : r * [1, .8, .95, .75][k / 2 % 4], g = k * Math.PI / 8; x.lineTo(Math.cos(g) * q, Math.sin(g) * q); }
   x.fill(); x.restore();
 };
+// Escribe y achica la letra hasta que entre
+const linea = (x, s, a, y, max, tam, fuente) => { do x.font = fuente.replace('#', tam); while (x.measureText(s).width > max && --tam > 16); x.fillText(s, a, y); };
+const parrafo = (x, s, max) => { const o = ['']; for (const p of s.split(/\s+/)) { const n = (o.at(-1) + ' ' + p).trim(); if (x.measureText(n).width > max && o.at(-1)) o.push(p); else o[o.length - 1] = n; } return o; };
 const base = t => {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  x.fillStyle = t.f; x.fillRect(0, 0, W, H);
-  if (t !== T.navidad) { x.fillStyle = '#d91f47'; x.fillRect(0, 0, W, 34); x.fillRect(0, H - 34, W, 34); }
-  else for (const y of [0, H - 34]) { x.save(); x.beginPath(); x.rect(0, y, W, 34); x.clip(); x.fillStyle = '#fff'; x.fillRect(0, y, W, 34); x.fillStyle = '#d91f47'; for (let k = -60; k < W; k += 120) { x.beginPath(); x.moveTo(k, y + 34); x.lineTo(k + 30, y); x.lineTo(k + 90, y); x.lineTo(k + 60, y + 34); x.fill(); } x.restore(); }
-  const a = 90, b = 100, w = W - 180, h = H - 200; x.fillStyle = '#fffaf6'; x.fillRect(a, b, w, h); x.fillStyle = t.f;
-  const hoyo = (p, q) => { x.beginPath(); x.arc(p, q, 15, 0, 7); x.fill(); };
-  for (let k = 0; k <= 20; k++) { hoyo(a + w * k / 20, b); hoyo(a + w * k / 20, b + h); }
-  for (let k = 1; k < 25; k++) { hoyo(a, b + h * k / 25); hoyo(a + w, b + h * k / 25); }
-  const adorno = t === T.navidad ? estrella : corazon;
-  adorno(x, 215, 112, t === T.navidad ? 88 : 62, t.e[0], .2); adorno(x, W - 78, 560, t === T.navidad ? 92 : 58, t.e[1], .5);
-  adorno(x, W - 130, H - 118, t === T.navidad ? 84 : 66, t.e[2], .1); adorno(x, 92, H - 190, t === T.navidad ? 88 : 56, t.e[3], .7);
-  return [c, x];
+  x.fillStyle = t.f; x.fillRect(0, 0, W, H); return [c, x];
 };
-// Escribe y achica la letra (o parte en líneas) hasta que entre
-const linea = (x, s, a, y, max, tam, fuente) => { do x.font = fuente.replace('#', tam); while (x.measureText(s).width > max && --tam > 20); x.fillText(s, a, y); };
-const parrafo = (x, s, max) => { const o = ['']; for (const p of s.split(/\s+/)) { const n = (o.at(-1) + ' ' + p).trim(); if (x.measureText(n).width > max && o.at(-1)) o.push(p); else o[o.length - 1] = n; } return o; };
-const LON = '400 #px "Londrina Solid", Impact, sans-serif', QS = '700 #px Quicksand, sans-serif';
-const pie = x => { if (cfg.contacto) { x.fillStyle = '#141012'; x.textAlign = 'center'; linea(x, cfg.contacto, W / 2, H - 132, 560, 28, QS); x.textAlign = 'left'; } };
-const portada = (t, logo) => {
-  const [c, x] = base(t); x.drawImage(logo, 220, 270, 640, 640);
-  x.textAlign = 'center'; x.fillStyle = '#d91f47'; linea(x, 'Catálogo', W / 2, 1060, 700, 130, LON); x.textAlign = 'left'; pie(x); return c;
+// Foto recortada para llenar su espacio; r = radio de cada esquina
+const foto = (x, img, a, b, w, h, r) => {
+  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight), sw = w / k, sh = h / k;
+  x.save(); x.beginPath(); x.roundRect(a, b, w, h, r); x.clip(); x.fillStyle = '#fff'; x.fillRect(a, b, w, h);
+  x.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) * .3, sw, sh, a, b, w, h); x.restore();
+};
+// La etiqueta del logo, con el precio adentro
+const etiqueta = (x, s, der, cy, tam) => {
+  x.font = FIGB.replace('#', tam); const h = tam * 1.9, p = h * .42, w = x.measureText(s).width + p + tam * 1.55, a = der - w;
+  x.save(); x.translate(der, cy); x.rotate(-.05); x.translate(-der, -cy);
+  x.fillStyle = '#d91f47'; x.strokeStyle = '#fff'; x.lineWidth = tam * .12; x.lineJoin = 'round'; x.beginPath();
+  x.moveTo(a, cy); x.lineTo(a + p, cy - h / 2); x.lineTo(der, cy - h / 2); x.lineTo(der, cy + h / 2); x.lineTo(a + p, cy + h / 2); x.closePath(); x.fill(); x.stroke();
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(a + p * 1.05, cy, tam * .16, 0, 7); x.fill();
+  x.fillText(s, a + p + tam * .75, cy + tam * .36); x.restore();
+};
+const pie = (x, t) => {
+  if (t === T.navidad) {
+    for (let k = -40; k < W; k += 60) { x.fillStyle = '#fff'; x.fillRect(k, H - 18, 60, 18); x.fillStyle = '#d91f47'; x.beginPath(); x.moveTo(k, H); x.lineTo(k + 15, H - 18); x.lineTo(k + 45, H - 18); x.lineTo(k + 30, H); x.fill(); }
+  }
+  x.fillStyle = t.c; linea(x, 'Nana Import', 70, H - 40, 300, 36, PLAY);
+  if (cfg.contacto) { x.fillStyle = t.s; x.textAlign = 'right'; linea(x, cfg.contacto, W - 70, H - 42, 560, 25, FIG); x.textAlign = 'left'; }
+};
+const portada = (t, logo, fotos) => {
+  t = t.tapa || t;
+  const [c, x] = base(t);
+  foto(x, fotos[0], 410, 0, 600, 930, [0, 0, 300, 300]);
+  foto(x, fotos[1], 70, 440, 290, 490, [145, 145, 0, 0]);
+  x.save(); x.shadowColor = '#7a183033'; x.shadowBlur = 30; x.shadowOffsetY = 10; x.drawImage(logo, 60, 70, 310, 310); x.restore();
+  if (t === T.navidad) { estrella(x, 1000, 830, 74, '#d91f47', .3); estrella(x, 385, 930, 58, '#f29ac6', .1); estrella(x, 960, 1130, 46, '#7fb069', .5); }
+  x.fillStyle = t.c; linea(x, 'Catálogo', 62, 1130, 900, 210, PLAY);
+  x.fillStyle = t.s; linea(x, 'Compra fácil, recibe seguro', 74, 1200, 800, 34, FIG); pie(x, t); return c;
 };
 const pasos = t => {
-  const [c, x] = base(t); x.fillStyle = '#d91f47'; linea(x, 'Cómo comprar', 170, 310, 720, 100, LON);
-  const L = cfg.pasos.split('\n').map(s => s.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean); let tam = 42, r;
-  do { x.font = QS.replace('#', tam); r = L.map((s, k) => parrafo(x, `${k + 1}. ${s}`, 730)); } while (r.flat().length * tam * 1.35 + r.length * 24 > 740 && --tam > 20);
-  let y = 400; x.fillStyle = '#141012'; for (const g of r) { for (const s of g) { x.fillText(s, 170, y); y += tam * 1.35; } y += 24; } pie(x); return c;
+  const [c, x] = base(t); x.fillStyle = t.c; linea(x, 'Cómo comprar', 66, 220, 940, 130, PLAY);
+  const L = cfg.pasos.split('\n').map(s => s.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean); let tam = 44, r;
+  do { x.font = FIG.replace('#', tam); r = L.map(s => parrafo(x, s, 820)); } while (r.flat().length * tam * 1.35 + r.length * 46 > 900 && --tam > 18);
+  let y = 350;
+  r.forEach((g, k) => { x.fillStyle = t.c; linea(x, String(k + 1), 72, y + 6, 80, Math.round(tam * 1.7), BOD); x.fillStyle = t.n; x.font = FIG.replace('#', tam); for (const s of g) { x.fillText(s, 170, y); y += tam * 1.35; } y += 46; });
+  pie(x, t); return c;
 };
-// Cada diseño: dónde va cada foto y su texto
+// Cada diseño: foto (a, b, w, h), inicio del texto (ty) y tamaños de letra
 const ACOMODO = {
-  1: () => ({ a: 220, b: 200, l: 640, tx: 220, ty: 925, max: 640, g: 92, m: 34 }),
-  2: k => ({ a: 155, b: 215 + k * 480, l: 400, tx: 590, ty: 300 + k * 480, max: 320, g: 80, m: 32 }),
-  3: k => ({ a: 155, b: 195 + k * 330, l: 290, tx: 480, ty: 265 + k * 330, max: 425, g: 80, m: 31 }),
-  4: k => ({ a: 165 + k % 2 * 395, b: 200 + (k >> 1) * 500, l: 270, tx: 165 + k % 2 * 395, ty: 530 + (k >> 1) * 500, max: 345, g: 60, m: 25 }),
-  6: k => ({ a: 145 + k % 3 * 270, b: 220 + (k / 3 | 0) * 480, l: 245, tx: 145 + k % 3 * 270, ty: 520 + (k / 3 | 0) * 480, max: 245, g: 52, m: 23 })
+  1: () => ({ a: 0, b: 0, w: W, h: 930, r: 0, tx: 70, ty: 1032, max: 940, g: 84, m: 36, e: 58, d: 70 }),
+  2: k => ({ a: 70 + k * 485, b: 70 + k * 70, w: 455, h: 780, r: 28, ty: 930 + k * 70, g: 62, m: 31, e: 42 }),
+  3: k => k ? { a: 630, b: 70 + (k - 1) * 600, w: 380, h: 390, r: 24, ty: 522 + (k - 1) * 600, g: 48, m: 26, e: 32 } : { a: 70, b: 70, w: 520, h: 900, r: 28, ty: 1046, g: 68, m: 32, e: 46 },
+  4: k => ({ a: 70 + k % 2 * 485, b: 60 + (k >> 1) * 605, w: 455, h: 400, r: 24, ty: 514 + (k >> 1) * 605, g: 48, m: 26, e: 34 }),
+  6: k => ({ a: 60 + k % 3 * 330, b: 60 + (k / 3 | 0) * 605, w: 300, h: 400, r: 22, ty: 512 + (k / 3 | 0) * 605, g: 42, m: 24, e: 27 })
 };
-const hoja = async (t, grupo, n) => {
-  const [c, x] = base(t);
+const hoja = async (t, grupo) => {
+  const [c, x] = base(t), n = grupo.length === 5 ? 6 : grupo.length;
   for (const [k, i] of grupo.entries()) {
-    const p = ACOMODO[n](k), img = await imagenDe(urlFoto(i));
-    const m = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - m) / 2, sy = (img.naturalHeight - m) * .3;
-    x.save(); caja(x, p.a, p.b, p.l, p.l, 32); x.clip(); x.drawImage(img, sx, sy, m, m, p.a, p.b, p.l, p.l); x.restore();
-    x.strokeStyle = t.b; x.lineWidth = n > 3 ? 6 : 8; caja(x, p.a, p.b, p.l, p.l, 32); x.stroke();
-    let y = p.ty; x.fillStyle = '#d91f47'; linea(x, titulo(i), p.tx, y, p.max, p.g, LON);
-    x.fillStyle = t === T.nana ? '#141012' : '#23423f'; x.font = QS.replace('#', p.m);
-    const L = []; if (i.marca && i.prenda) { const q = parrafo(x, i.prenda, p.max); L.push(...(q.length > 2 ? [q[0], q.slice(1).join(' ')] : q)); }
-    if (i.color) L.push('Color: ' + i.color); if (i.talla) L.push('Tamaño: ' + i.talla);
-    for (const s of L) { y += p.m * 1.28; linea(x, s, p.tx, y, p.max, p.m, QS); }
-    if (i.precio != null) { y += p.m * 1.6; x.fillStyle = '#141012'; linea(x, 'Valor: ' + cfg.moneda + i.precio.toFixed(2), p.tx, y, p.max, Math.round(p.m * 1.3), QS); }
+    const p = ACOMODO[n](k), tx = p.tx ?? p.a + 4, max = p.max ?? p.w - 8;
+    foto(x, await imagenDe(urlFoto(i)), p.a, p.b, p.w, p.h, p.r);
+    if (i.precio != null) etiqueta(x, cfg.moneda + i.precio.toFixed(2), p.a + p.w - (p.d ?? -8), p.b + p.h - p.e * 1.7, p.e);
+    let y = p.ty; x.fillStyle = t.n; linea(x, titulo(i), tx, y, max, p.g, BOD);
+    x.fillStyle = t.s; x.font = FIG.replace('#', p.m); y += p.m * .15;
+    const L = []; if (i.marca && i.prenda) { const q = parrafo(x, i.prenda, max); L.push(...(q.length > 2 ? [q[0], q.slice(1).join(' ')] : q)); }
+    if (i.color) L.push('Color: ' + i.color); if (i.talla) L.push('Talla: ' + i.talla);
+    for (const s of L) { y += p.m * 1.32; linea(x, s, tx, y, max, p.m, FIG); }
   }
-  pie(x); return c;
+  pie(x, t); return c;
 };
 let paginas = [], turno = 0;
 const crear = async () => {
   const yo = ++turno, L = elegidos(), t = T[$('tema').value]; $('hojas').replaceChildren(); $('pdf').disabled = true;
   $('hop').textContent = 'Armando las páginas'; if (!$('ho').open) $('ho').showModal();
   try {
-    await Promise.all([document.fonts.load('400 60px "Londrina Solid"'), document.fonts.load('700 30px Quicksand')]).catch(() => {});
+    await Promise.all([...[PLAY, BOD, FIG, FIGB].map(f => document.fonts.load(f.replace('#', 40)))]).catch(() => {});
     const n = +$('porhoja').value, bl = [], mete = async c => bl.push(await new Promise(r => c.toBlob(r, 'image/jpeg', .92)));
-    if (L.length > 1) { await mete(portada(t, await imagenDe('logo.png'))); if (cfg.pasos.trim()) await mete(pasos(t)); }
-    for (let k = 0; k < L.length; k += n) { $('hop').textContent = `Armando ${Math.min(k + n, L.length)} de ${L.length} productos`; await mete(await hoja(t, L.slice(k, k + n), n)); if (yo !== turno) return; }
+    if (L.length > 1) { await mete(portada(t, await imagenDe('logo.png'), await Promise.all(L.slice(0, 2).map(i => imagenDe(urlFoto(i)))))); if (cfg.pasos.trim()) await mete(pasos(t)); }
+    for (let k = 0; k < L.length; k += n) { $('hop').textContent = `Armando ${Math.min(k + n, L.length)} de ${L.length} productos`; await mete(await hoja(t, L.slice(k, k + n))); if (yo !== turno) return; }
     if (yo !== turno) return;
     paginas.forEach(p => URL.revokeObjectURL(p.url)); paginas = bl.map(b => ({ b, url: URL.createObjectURL(b) }));
     paginas.forEach((p, n) => {
