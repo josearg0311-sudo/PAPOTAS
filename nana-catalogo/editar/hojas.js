@@ -92,7 +92,7 @@ const hoja = async (t, grupo) => {
     let y = p.ty; x.fillStyle = t.n; linea(x, titulo(i), tx, y, max, p.g, BOD);
     x.fillStyle = t.s; x.font = FIG.replace('#', p.m); y += p.m * .15;
     const L = []; if (i.marca && i.prenda) { const q = parrafo(x, i.prenda, max); L.push(...(q.length > 2 ? [q[0], q.slice(1).join(' ')] : q)); }
-    if (i.color) L.push('Color: ' + i.color); if (i.talla) L.push('Talla: ' + i.talla);
+    for (const [a, b] of Tipos.lista(i).slice(0, n === 1 ? 5 : 3)) L.push(a + ': ' + b);
     for (const s of L) { y += p.m * 1.32; linea(x, s, tx, y, max, p.m, FIG); }
   }
   pie(x, t); return c;

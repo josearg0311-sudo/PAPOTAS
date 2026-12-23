@@ -12,7 +12,7 @@
 <button data-ir="inicio"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Inicio</button>
 <button data-ir="productos"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>Productos</button>
 <button id="bsubir" class="p" aria-label="Subir fotos"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Subir fotos</span></button>
-<button data-ir="ventas"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Ventas</button>
+<button data-ir="ventas"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Dinero</button>
 <button data-ir="mas"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 14c3 .6 4 3 4 6"/></svg><span id="nmas">Equipo</span></button>
 </nav>
 <main>
@@ -27,25 +27,35 @@
 </main>
 <div id="pie" hidden><strong id="nsel"></strong><button id="todas">Elegir todas</button><button id="nada">Quitar</button><button id="copiar">Copiar textos</button><button id="mandar">Enviar fotos</button><button id="cambiar">Cambiar varias</button><button id="hacer" class="p">Crear catálogo</button></div>
 
-<dialog id="su" aria-labelledby="sut"><div class="d"><div class="cab"><h2 id="sut">Subir fotos</h2><button data-cierra>Cerrar</button></div>
-<label>Mensaje que te llegó (opcional)<textarea id="nota" rows="3" placeholder="Adidas, talla S, S/.89"></textarea></label><p class="m">Si lo pegas, se llenan solos la marca, la talla y el precio.</p>
-<label class="ck"><input type="checkbox" id="junto">Todas las fotos son del mismo producto</label>
+<dialog id="su" aria-labelledby="sut"><div class="d"><div class="cab"><h2 id="sut">Subir productos</h2><button data-cierra>Cerrar</button></div>
 <div id="llegaron" hidden></div>
-<label class="b p gde" for="fotos"><span id="txtsube">Elegir fotos</span><input class="vh" type="file" id="fotos" accept="image/*" multiple></label></div></dialog>
+<div class="par2"><label class="b p gde" for="fotos"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg><span id="txtsube">Elegir fotos</span><input class="vh" type="file" id="fotos" accept="image/*" multiple></label>
+<label class="b gde" for="camara"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto<input class="vh" type="file" id="camara" accept="image/*" capture="environment"></label></div>
+<p class="m">Elige todas las que quieras. Después pones nombre y precio en una sola lista.</p>
+<label class="ck"><input type="checkbox" id="junto">Todas las fotos son del mismo producto</label>
+<details><summary>Llenar datos desde un mensaje de WhatsApp</summary><label>Pega aquí el mensaje antes de elegir las fotos<textarea id="nota" rows="4" placeholder="Adidas, talla S, S/.89"></textarea></label></details></div></dialog>
 
 <dialog id="ed" aria-labelledby="edt"><form class="d" id="fe"><div class="cab"><h2 id="edt">Producto</h2><button type="button" data-cierra>Cerrar</button></div>
 <div class="dos"><div><img id="edf" alt="Foto del producto"><div id="minis"></div></div><div class="campos">
-<label>Marca<input name="marca" list="l-marca" maxlength="80"></label><label>Prenda o producto<input name="prenda" maxlength="120"></label>
-<label>Categoría<input name="categoria" list="l-categoria" maxlength="40" placeholder="Polos, zapatillas"></label><label>Color<input name="color" maxlength="80"></label>
-<label>Talla o tamaño<input name="talla" maxlength="60"></label><label>Unidades<input name="cantidad" type="number" min="0" max="9999" step="1" required></label>
-<label>Precio de venta<input name="precio" inputmode="decimal"></label><label>Precio anterior (opcional)<input name="antes" inputmode="decimal"></label>
+<div class="t" id="e-lee" hidden><button type="button" id="e-leer">Llenar con la foto</button><p id="e-lmsg" role="status" class="m"></p></div>
+<div class="t"><b class="et">¿Qué es?</b><div class="op" id="e-tipos" role="group" aria-label="Tipo de producto"></div></div>
+<label>Marca<input name="marca" list="l-marca" maxlength="80"></label><label>Precio de venta<input name="precio" inputmode="decimal" placeholder="89"></label>
+<label class="t">Nombre del producto<input name="prenda" maxlength="120" placeholder="Polo oversize, freidora de aire, audífonos"></label>
+<div class="t campos" id="specs"></div><button type="button" class="t" id="e-mas">Agregar otra especificación</button>
+<label class="t">Descripción (opcional)<textarea name="descripcion" rows="2" maxlength="1000"></textarea></label>
+<details class="t" id="e-det"><summary>Unidades, costo, rebaja y estado</summary><div class="campos">
+<label>Unidades<input name="cantidad" type="number" min="0" max="9999" step="1" required></label><label>Precio anterior<input name="antes" inputmode="decimal"></label>
 <label data-costo>Lo que costó (no lo ven las clientas)<input name="costo" inputmode="decimal"></label><p data-costo id="margen" class="m"></p>
-<label class="t">Estado<select name="estado"><option value="disponible">Disponible</option><option value="separado">Separado</option><option value="vendido">Vendido</option></select></label>
+<label>Categoría propia<input name="categoria" list="l-categoria" maxlength="40" placeholder="Verano"></label><label>Estado<select name="estado"><option value="disponible">Disponible</option><option value="separado">Separado</option><option value="vendido">Vendido</option></select></label>
 <fieldset class="t campos" id="fsep"><legend>Quién lo separó</legend><label>Nombre<input name="s_clienta" maxlength="80"></label><label>WhatsApp<input name="s_telefono" inputmode="tel" maxlength="20"></label><label>Adelanto<input name="s_adelanto" inputmode="decimal"></label><label>Separado hasta<input name="s_hasta" type="date"></label></fieldset>
-<label class="t">Descripción<textarea name="descripcion" rows="3" maxlength="1000"></textarea></label>
-<label class="ck t"><input type="checkbox" name="destacado">Destacar en la portada</label><label class="ck t"><input type="checkbox" name="oculto">Ocultar a las clientas</label>
+<label class="ck t"><input type="checkbox" name="destacado">Destacar en la portada</label><label class="ck t"><input type="checkbox" name="oculto">Ocultar a las clientas</label></div></details>
+<div class="fila t" id="e-acc"><button type="button" id="e-vende">Registrar venta</button><button type="button" id="e-manda">Compartir</button><button type="button" id="e-copia">Copiar texto</button><button type="button" id="e-dup">Duplicar</button><button type="button" id="e-borra">Eliminar</button></div>
 </div></div>
-<div class="fila"><button class="p">Guardar</button><button type="button" id="e-vende">Registrar venta</button><button type="button" id="e-manda">Compartir</button><button type="button" id="e-copia">Copiar texto</button><button type="button" id="e-dup">Duplicar</button><button type="button" id="e-borra">Eliminar</button></div></form></dialog>
+<div class="guarda"><button class="p gde" id="e-ok">Guardar</button></div></form></dialog>
+
+<dialog id="ra" aria-labelledby="rat"><form class="d" id="fr"><div class="cab"><h2 id="rat"></h2><button type="button" data-cierra>Cerrar</button></div>
+<b class="et">Si todos son lo mismo, elige qué son</b><div class="op desliza" id="ra-tipos"></div><ul class="li" id="ra-l"></ul>
+<div class="guarda"><button class="p gde" id="ra-ok">Guardar todos</button></div></form></dialog>
 
 <dialog id="ve" aria-labelledby="vet"><form class="d" id="fv"><div class="cab"><h2 id="vet">Registrar venta</h2><button type="button" data-cierra>Cerrar</button></div><p id="ve-n"></p>
 <div class="campos"><label>Precio por unidad<input name="precio" inputmode="decimal" required></label><label>Unidades<input name="unidades" type="number" min="1" step="1" required></label>
@@ -53,14 +63,19 @@
 <label class="t">Cómo pagó<select name="pago"><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Efectivo</option><option>Tarjeta</option><option>Otro</option></select></label><label class="t">Nota (opcional)<input name="nota" maxlength="300"></label></div>
 <button class="p">Guardar venta</button></form></dialog>
 
+<dialog id="mo" aria-labelledby="mot"><form class="d" id="fm"><div class="cab"><h2 id="mot"></h2><button type="button" data-cierra>Cerrar</button></div>
+<div class="campos"><label>Monto<input name="monto" inputmode="decimal" required></label><label>Fecha<input name="fecha" type="date" required></label>
+<div class="t"><b class="et">¿En qué?</b><div class="op" id="m-cat"></div></div><label class="t">Detalle (opcional)<input name="concepto" maxlength="120"></label><label class="t">Medio de pago<select name="pago"><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Efectivo</option><option>Tarjeta</option><option>Otro</option></select></label></div>
+<button class="p gde">Guardar</button></form></dialog>
+
 <dialog id="lo" aria-labelledby="lot"><form class="d" id="fl"><div class="cab"><h2 id="lot">Cambiar varias</h2><button type="button" data-cierra>Cerrar</button></div><p class="m">Solo cambia lo que llenes.</p>
-<div class="campos"><label class="t">Subir o bajar precios (%)<input name="pct" inputmode="numeric" placeholder="-20 para rebajar 20%"></label><label>Categoría<input name="categoria" list="l-categoria" maxlength="40"></label><label>Marca<input name="marca" list="l-marca" maxlength="80"></label>
+<div class="campos"><label class="t">Tipo de producto<select name="tipo"><option value="">Sin cambio</option></select></label><label class="t">Subir o bajar precios (%)<input name="pct" inputmode="numeric" placeholder="-20 para rebajar 20%"></label><label>Categoría propia<input name="categoria" list="l-categoria" maxlength="40"></label><label>Marca<input name="marca" list="l-marca" maxlength="80"></label>
 <label>Estado<select name="estado"><option value="">Sin cambio</option><option value="disponible">Disponible</option><option value="separado">Separado</option></select></label><label>Clientas<select name="oculto"><option value="">Sin cambio</option><option value="0">Mostrar</option><option value="1">Ocultar</option></select></label></div>
 <button class="p">Aplicar</button></form></dialog>
 
 <dialog id="iv" aria-labelledby="ivt"><form class="d" id="fi"><div class="cab"><h2 id="ivt">Invitar a tu equipo</h2><button type="button" data-cierra>Cerrar</button></div>
 <label>Nombre<input name="nombre" maxlength="60" required></label><p>Podrá subir y editar productos. Elige qué más puede hacer:</p>
-<label class="ck"><input type="checkbox" name="ventas" checked>Ver y registrar ventas</label><label class="ck"><input type="checkbox" name="costos">Ver y editar los costos</label><label class="ck"><input type="checkbox" name="borrar">Eliminar productos</label>
+<label class="ck"><input type="checkbox" name="ventas" checked>Ver ventas, ingresos y gastos</label><label class="ck"><input type="checkbox" name="costos">Ver y editar los costos</label><label class="ck"><input type="checkbox" name="borrar">Eliminar productos</label>
 <button class="p">Crear invitación</button></form></dialog>
 
 <dialog id="li" aria-labelledby="lit"><div class="d"><div class="cab"><h2 id="lit"></h2><button data-cierra>Cerrar</button></div><p id="li-p"></p><pre id="li-u"></pre><button class="p" id="li-b">Enviar enlace</button></div></dialog>
@@ -76,5 +91,5 @@
 <label id="en-lu">Usuario<input id="en-usuario" autocomplete="username" autocapitalize="none" required maxlength="60"></label>
 <label>Clave<input id="en-clave" type="password" required maxlength="72"></label>
 <p id="en-e" class="falta" role="alert"></p><button class="p" id="en-b">Entrar</button></form></div>
-<script src="nube.js"></script><script src="hojas.js"></script><script src="app.js"></script>
+<script src="../tipos.js"></script><script src="nube.js"></script><script src="hojas.js"></script><script src="app.js"></script>
 </body></html>

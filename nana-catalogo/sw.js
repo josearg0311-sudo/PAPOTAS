@@ -1,6 +1,6 @@
 // Hace instalables el catálogo y la administración. Siempre intenta la red primero: lo guardado solo se usa sin conexión.
-const V = 'nana-3', FOTOS = 'nana-fotos', BUZON = 'nana-buzon';
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => Promise.allSettled(['./', 'catalogo.js', 'logo.png'].map(u => c.add(u))))); });
+const V = 'nana-4', FOTOS = 'nana-fotos', BUZON = 'nana-buzon';
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => Promise.allSettled(['./', 'tipos.js', 'catalogo.js', 'logo.png'].map(u => c.add(u))))); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('nana-') && ![V, FOTOS, BUZON].includes(k)) await caches.delete(k);
   await clients.claim();

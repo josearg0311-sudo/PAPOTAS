@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Nana Import: catálogo</title>
-<meta name="description" content="Ropa y accesorios importados. Mira lo disponible hoy y pide por WhatsApp.">
+<meta name="description" content="Ropa, zapatillas, tecnología, artefactos y accesorios importados. Mira lo disponible hoy y pide por WhatsApp.">
 <meta property="og:title" content="Catálogo Nana Import"><meta property="og:description" content="Mira lo disponible hoy y pide por WhatsApp.">
 <meta property="og:image" content="https://nanaimport.pages.dev/logo.png">
 <meta name="theme-color" content="#fdeef1">
@@ -33,7 +33,7 @@ header p{padding-top:6px}
 #carr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline:var(--m);scroll-padding-inline:var(--m)}
 #carr button{flex:0 0 min(74vw,330px);aspect-ratio:4/5;padding:0;border-radius:26px;overflow:hidden;position:relative;scroll-snap-align:start;background:#fdeef1 50% 20%/cover}#carr img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 @media(min-width:900px){#nuevo .in,#nuevo h2{max-width:1240px;margin-inline:auto}#nuevo h2{margin-bottom:14px}}
-.filtros{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-block:30px 6px}#q{grid-column:1/-1}.filtros select:only-of-type{grid-column:1/-1}
+.filtros{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-block:30px 6px}#q{grid-column:1/-1}
 @media(min-width:760px){.filtros{display:flex}.filtros>*{flex:1}#q{flex:3}}
 #cuantos{padding-block:12px 16px;color:var(--mute)}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 18px;padding-bottom:70px}
@@ -51,7 +51,7 @@ footer .w{padding-block:26px 120px;text-align:center;display:grid;gap:4px}footer
 #pie{position:fixed;inset:auto 0 max(14px,env(safe-area-inset-bottom));z-index:3;display:flex;justify-content:center;gap:8px;padding-inline:14px}#pie>*{box-shadow:0 8px 26px #2a121940;min-height:56px}#pide{flex:0 1 430px;font-size:16px;gap:10px}#quita{background:#fff}
 dialog{border:0;padding:0;background:#fff;color:var(--ink);width:min(900px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:30px}dialog::backdrop{background:#2a121980}
 .d{display:grid;grid-template-columns:1.1fr 1fr}.g{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.g img{flex:0 0 100%;width:100%;height:min(80vh,680px);object-fit:cover;object-position:50% 20%;scroll-snap-align:start;background:#fdeef1 50% 20%/cover}
-.i{padding:24px;display:grid;gap:8px;align-content:center}.i h2{font-size:42px}.i .v{font-size:26px}#dd{white-space:pre-line}.i>button{width:100%;margin-top:4px}#dx{position:absolute;right:12px;top:12px;width:46px;height:46px;padding:0;background:#fff;margin:0}
+.i{padding:24px;display:grid;gap:8px;align-content:center}.i h2{font-size:42px}.i .v{font-size:26px}#dd{white-space:pre-line}dl{margin:4px 0;display:grid;grid-template-columns:auto 1fr;font-size:15px}dt,dd{margin:0;padding:8px 0;border-bottom:1px solid #f9d6de}dt{color:var(--mute);padding-right:18px}dd{font-weight:600;overflow-wrap:anywhere}.i>button{width:100%;margin-top:4px}#dx{position:absolute;right:12px;top:12px;width:46px;height:46px;padding:0;background:#fff;margin:0}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 @media(max-width:700px){dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:30px 30px 0 0;max-height:94dvh}dialog[open]{animation:s .28s ease-out}@keyframes s{from{transform:translateY(60px);opacity:0}}.d{grid-template-columns:1fr}.g img{height:52vh}.i{padding:18px 18px max(18px,env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
@@ -59,11 +59,11 @@ dialog{border:0;padding:0;background:#fff;color:var(--ink);width:min(900px,calc(
 <header><div class="w"><img src="logo.png" alt="Nana Import"><button id="instala" hidden>Instalar</button></div><h1 class="vh" style="position:absolute;opacity:0">Catálogo Nana Import</h1></header>
 <div id="hist" role="group" aria-label="Categorías"></div>
 <section id="nuevo" hidden><h2>Lo más lindo de hoy</h2><div class="in" id="carr"></div></section>
-<main class="w"><div class="filtros"><input id="q" type="search" placeholder="Buscar marca, prenda o color" aria-label="Buscar"><select id="marca" aria-label="Marca"></select><select id="talla" aria-label="Talla"></select><select id="orden" aria-label="Ordenar"><option value="">Lo más nuevo</option><option value="1">Menor precio</option><option value="-1">Mayor precio</option></select></div>
+<main class="w"><div class="filtros"><input id="q" type="search" placeholder="Buscar producto o marca" aria-label="Buscar"><select id="marca" aria-label="Marca"></select><select id="categoria" aria-label="Categoría"></select><select id="talla" aria-label="Talla"></select><select id="orden" aria-label="Ordenar"><option value="">Lo más nuevo</option><option value="1">Menor precio</option><option value="-1">Mayor precio</option></select></div>
 <p id="cuantos"></p><div id="vacio" role="status">Cargando el catálogo</div><div id="grid"></div></main>
 <section id="pasos" hidden><div class="w"><h2>Cómo comprar</h2><ol id="lp"></ol></div></section>
 <footer><div class="w"><b>Nana Import</b><span>Compra fácil, recibe seguro</span><span id="con"></span><a id="ig" target="_blank" rel="noopener" hidden></a></div></footer>
 <div id="pie" hidden><button id="quita">Vaciar</button><a class="b p" id="pide" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM8.5 10V7a3.5 3.5 0 0 1 7 0v3"/></svg><span></span></a></div>
-<dialog id="de" aria-labelledby="dn"><div class="d"><div class="g" id="dg" tabindex="0" aria-label="Fotos"></div><div class="i"><h2 id="dn"></h2><p id="dp"></p><p class="m" id="dc"></p><p><span class="v" id="dv"></span><s id="da"></s></p><p id="dd"></p><p class="m" id="df"></p><button class="p" id="db"></button><button id="ds">Compartir</button></div></div><button id="dx" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></dialog>
+<dialog id="de" aria-labelledby="dn"><div class="d"><div class="g" id="dg" tabindex="0" aria-label="Fotos"></div><div class="i"><h2 id="dn"></h2><p id="dp"></p><p class="m" id="dc"></p><p><span class="v" id="dv"></span><s id="da"></s></p><dl id="dl"></dl><p id="dd"></p><p class="m" id="df"></p><button class="p" id="db"></button><button id="ds">Compartir</button></div></div><button id="dx" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></dialog>
 <dialog id="io" aria-labelledby="iot"><div class="i"><h2 id="iot">Instalar en iPhone</h2><p>En Safari toca el botón Compartir y elige “Agregar a inicio”.</p><button class="p" onclick="io.close()">Entendido</button></div></dialog>
-<script src="catalogo.js"></script></body></html>
+<script src="tipos.js"></script><script src="catalogo.js"></script></body></html>
