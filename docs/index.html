@@ -17,7 +17,7 @@
 <style>html, body { margin: 0; } :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; height: 100%; } [hidden] { display: none !important; } img { max-width: 100%; }</style>
 <title>CAJA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Noto+Serif:wdth,wght@62.5..100,600..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Noto+Serif:wdth,wght@62.5..100,600..900&family=Alfa+Slab+One&display=swap">
 <style>
 /* CAJA · 2026: sober dark UI, WhatsApp-like chat, compact balance header, one sheet system */
 :root {
@@ -1829,6 +1829,20 @@ body { background: var(--bg) !important; }
 .rc-amt { font-size: 22px !important; } .acard .ac-bal { font-size: 21px !important; } .cl-bal { font-size: 18px !important; }
 .h-kpi b, .st-kpis b, .st-card b { font-size: 25px !important; } .q-big { font-size: 26px; } .summary .sum-main .daily .d b { font-size: 21px !important; }
 @media (max-width: 380px) { .summary .sum-main .big { font-size: 48px !important; } }
+
+/* ===== v59: saldo grande en 3D (Alfa Slab One) ===== */
+.summary .sum-main .big, .summary .sum-main .big .cur, .summary .sum-main .big .dec { font-family: "Alfa Slab One", var(--font-num) !important; font-weight: 400 !important; font-stretch: normal !important; letter-spacing: .01em !important; }
+.summary .sum-main .big {
+  background: repeating-linear-gradient(180deg, #fff 0 55%, #fff 55% 58%, #cfe0ff 58% 62%, #fff 62% 66%, #b9d0ff 66% 70%, #fff 70% 74%, #a9c4ff 74% 78%, #fff 78% 100%) !important;
+  -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; -webkit-text-fill-color: transparent !important;
+  -webkit-text-stroke: 1.4px #0b2a6b; paint-order: stroke fill;
+  filter: drop-shadow(1px 1px 0 var(--k2, #1d4fd8)) drop-shadow(1px 1px 0 var(--k2, #1d4fd8)) drop-shadow(1px 1px 0 color-mix(in srgb, var(--k2, #1d4fd8) 80%, #000)) drop-shadow(1px 1px 0 color-mix(in srgb, var(--k2, #1d4fd8) 65%, #000)) drop-shadow(2px 3px 4px rgb(0 0 0 / .55));
+  font-size: 52px !important; line-height: 1.15 !important; padding: 0 4px 4px 0 !important; }
+.summary .sum-main .big .cur { font-size: 20px !important; margin-right: 7px; color: transparent !important; -webkit-text-fill-color: transparent !important; }
+.summary .sum-main .big .dec { font-size: 26px !important; color: transparent !important; -webkit-text-fill-color: transparent !important; opacity: 1 !important; }
+.summary.collapsed .sum-main .big { font-size: 26px !important; -webkit-text-stroke-width: .9px; filter: drop-shadow(1px 1px 0 var(--k2, #1d4fd8)) drop-shadow(1px 1px 0 color-mix(in srgb, var(--k2, #1d4fd8) 70%, #000)); }
+.summary.collapsed .sum-main .big .cur { font-size: 12px !important; } .summary.collapsed .sum-main .big .dec { font-size: 14px !important; }
+@media (max-width: 380px) { .summary .sum-main .big { font-size: 44px !important; } }
 </style>
 </head>
 <body>
