@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo Nana Import</title>
+<meta name="claude:search" content="Catálogo de productos de Nana Import. Se suben fotos, la IA anota marca, prenda, color, talla y precio, y al terminar se generan solos los textos para WhatsApp y páginas de catálogo en imagen o PDF con marco de estampilla y corazones. Fondo blanco con rojo carmesí y negro, y una apariencia de Navidad opcional. También: inventario de ropa, lookbook, lista de productos.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Quicksand:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#160d10);--ink:light-dark(#141012,#fbeff2);--soft:light-dark(#fdeaef,#2b161d);--line:light-dark(#e9d3d9,#4d2b36);--red:#d91f47;--redink:light-dark(#c3163b,#ff8ba4);--mute:light-dark(#65545a,#c9b0b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Quicksand,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+h1,h2,h3{font-family:"Londrina Solid",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:30px}h3{font-size:25px;color:var(--redink)}
+p{margin:0}
+.tira{height:12px;background:#141012}
+[data-tema=navidad] header{background:#123f3a}
+[data-tema=navidad] .tira{height:16px;background:repeating-linear-gradient(120deg,#d91f47 0 26px,#fff 26px 52px)}
+header{background:var(--red);color:#fff}
+header .w{display:grid;grid-template-columns:auto 1fr;gap:20px clamp(18px,4vw,48px);align-items:center;padding-block:24px}
+header img{width:clamp(104px,24vw,220px);display:block}
+.sube{display:grid;gap:12px;grid-column:2}
+@media(max-width:640px){.sube{grid-column:1/-1}}
+@media(min-width:641px){header img{grid-row:1/3}}
+button,.b{font:700 16px/1.2 Quicksand,system-ui,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.p{background:var(--red);border-color:var(--red);color:#fff}
+.sube .b{background:#141012;border-color:#141012;color:#fff;font-size:19px;min-height:58px}
+.sube.on .b{background:#fff;color:#141012}
+:focus-visible,.b:focus-within{outline:3px solid #ffb3c4;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+input,textarea,select{font:500 16px/1.4 Quicksand,system-ui,sans-serif;width:100%;min-height:44px;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.vh{position:absolute;width:1px;height:1px;min-height:0;opacity:0;overflow:hidden;padding:0}
+.barra{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;padding-block:20px 12px}
+@media(max-width:640px){.barra{grid-template-columns:1fr 1fr}.barra input,#todo{grid-column:1/-1}#todo{order:-1}}
+#aviso{background:var(--soft);padding:12px 16px;border-radius:12px;margin-top:16px}
+#aviso button{margin-left:8px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:26px 18px}
+@media(max-width:560px){#grid{grid-template-columns:1fr 1fr;gap:22px 12px}h3{font-size:22px}}
+.c{display:flex;flex-direction:column;gap:3px}
+.f{position:relative;margin-bottom:6px}
+.f>button{padding:0;border:0;display:block;width:100%;border-radius:16px;overflow:hidden;background:var(--soft)}
+.f img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.c.sel .f>button{outline:5px solid var(--red)}
+.f label{position:absolute;top:0;right:0;width:52px;height:52px;display:grid;place-items:center;cursor:pointer}
+.f input{appearance:none;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:3px solid #fff;background:#0007;cursor:pointer}
+.f input:checked{background:var(--red)}
+.f input:checked::after{content:"";display:block;width:7px;height:13px;margin:2px auto;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.e{position:absolute;left:10px;bottom:10px;background:#141012;color:#fff;padding:3px 10px;border-radius:8px;font-weight:700;font-size:14px}
+.c.vendido img{filter:grayscale(1);opacity:.6}
+.v{font-weight:700;font-size:20px}
+.falta{color:var(--redink);font-weight:700;font-size:14px}
+.m{color:var(--mute);font-size:15px}
+.rap{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rap label{font-size:14px}.rap input{padding:8px}
+.c .ac{margin-top:auto;padding-top:8px;display:grid;gap:8px}
+#vacio{background:var(--soft);border-radius:20px;padding:clamp(24px,6vw,56px);display:grid;gap:10px;max-width:none}
+#pie{position:fixed;inset:auto 0 0;background:#141012;color:#fff;padding:12px 0 max(12px,env(safe-area-inset-bottom));z-index:5}
+#pie .w{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#pie strong{flex:1 0 100%}#pie button{border-color:#fff;color:#fff;flex:1}
+@media(min-width:760px){#pie strong{flex:1}#pie button{flex:none}}
+dialog{border:0;border-radius:20px;padding:0;width:min(860px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+.d{padding:20px;display:grid;gap:16px}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dos{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px}
+.dos>img{width:100%;border-radius:16px}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.campos .t{grid-column:1/-1}
+@media(max-width:640px){.dos{grid-template-columns:1fr}.dos>img{max-height:46vh;object-fit:contain}}
+.fila{display:flex;gap:8px;flex-wrap:wrap}
+pre{margin:0;background:var(--soft);padding:14px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+#hojas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px}
+#hojas img{width:100%;display:block;border-radius:8px;margin-bottom:8px}#hojas button{width:100%}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#141012;color:#fff;border:2px solid #fff;padding:10px 18px;border-radius:12px;z-index:9;font-weight:700;max-width:90vw}
+</style></head><body>
+<div class="tira"></div>
+<header><div class="w">
+<img src="logo.png" alt="Nana Import. Compra fácil, recibe seguro">
+<div><h1>Sube fotos y arma tu catálogo</h1><p id="cuenta"></p></div>
+<div class="sube" id="zona">
+<label for="nota">¿Qué decía el mensaje? (opcional, vale para todas las fotos que subas juntas)
+<textarea id="nota" rows="2" placeholder="Adidas, talla S, S/.89"></textarea></label>
+<label class="b" for="fotos"><span id="txtsube">Subir fotos</span><input class="vh" type="file" id="fotos" accept="image/*" multiple></label>
+</div></div></header>
+<div class="tira"></div>
+<main class="w">
+<div id="aviso" role="status" hidden></div>
+<div class="barra">
+<input id="busca" type="search" placeholder="Buscar marca, color, talla" aria-label="Buscar">
+<select id="filtro" aria-label="Mostrar"><option value="disponible">Disponibles</option><option value="separado">Separados</option><option value="vendido">Vendidos</option><option value="falta">Por completar</option><option value="todo">Todos</option></select>
+<button id="ajustes">Ajustes</button><button id="todo" class="p" hidden>Crear catálogo con todo</button></div>
+<div id="vacio"><h2 id="vt">Cargando tu catálogo</h2><p id="vp"></p></div>
+<div id="grid"></div>
+</main>
+<div id="pie" hidden><div class="w"><strong id="nsel"></strong><button id="todas">Elegir todas</button><button id="nada">Quitar</button><button id="copiar">Copiar textos</button><button id="hacer" class="p">Crear catálogo</button></div></div>
+
+<dialog id="ed" aria-labelledby="edt"><form class="d" id="fe">
+<div class="cab"><h2 id="edt">Producto</h2><button type="button" data-cierra>Cerrar</button></div>
+<div class="dos"><img id="edf" alt="Foto del producto"><div class="campos">
+<label>Marca<input id="e-marca"></label><label>Prenda o producto<input id="e-prenda"></label>
+<label>Color<input id="e-color"></label><label>Talla o tamaño<input id="e-talla"></label>
+<label>Precio de venta<input id="e-precio" inputmode="decimal"></label><label>Lo que te costó (solo tú lo ves)<input id="e-costo" inputmode="decimal"></label>
+<label class="t">Estado<select id="e-estado"><option value="disponible">Disponible</option><option value="separado">Separado</option><option value="vendido">Vendido</option></select></label>
+<label class="t">Descripción<textarea id="e-descripcion" rows="3"></textarea></label>
+<div class="t fila"><button class="p">Guardar</button><button type="button" id="e-entera" hidden>Usar la foto completa</button><button type="button" id="e-ia">Completar con IA</button><button type="button" id="e-borra">Eliminar</button></div>
+</div></div>
+<div><p><strong>Texto para WhatsApp</strong></p><pre id="e-texto"></pre></div>
+<div class="fila"><button type="button" id="e-copia">Copiar texto</button><button type="button" id="e-foto">Guardar foto</button><a class="b" id="e-wa" target="_blank" rel="noopener">Abrir en WhatsApp</a></div>
+</form></dialog>
+
+<dialog id="ho" aria-labelledby="hot"><div class="d">
+<div class="cab"><h2 id="hot">Tu catálogo</h2><button data-cierra>Cerrar</button></div>
+<div class="fila"><label>Diseño<select id="tema"><option value="nana">Nana Import (todo el año)</option><option value="navidad">Navidad</option></select></label><label>Productos por hoja<select id="porhoja"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option></select></label></div>
+<p id="hop"></p><button class="p" id="pdf">Guardar todo en PDF</button><div id="hojas"></div></div></dialog>
+
+<dialog id="aj" aria-labelledby="ajt"><form class="d" id="fa">
+<div class="cab"><h2 id="ajt">Ajustes</h2><button type="button" data-cierra>Cerrar</button></div>
+<label>Apariencia<select id="a-tema"><option value="nana">Nana Import (todo el año)</option><option value="navidad">Navidad</option></select></label>
+<label>Línea final de cada texto (opcional)<input id="a-extra"></label>
+<label>Línea extra, solo con la apariencia Navidad<input id="a-extraNavidad"></label>
+<label>Símbolo de precio<input id="a-moneda"></label>
+<label>Contacto en el catálogo<input id="a-contacto" placeholder="Tu WhatsApp o Instagram"></label>
+<label>Cómo comprar (un paso por línea; si lo llenas, sale como página del catálogo)<textarea id="a-pasos" rows="5"></textarea></label>
+<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="a-desc" style="width:24px;min-height:24px;flex:none">Incluir la descripción en los textos</label>
+<button class="p">Guardar ajustes</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body></html>
