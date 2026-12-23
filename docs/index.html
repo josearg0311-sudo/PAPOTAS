@@ -1839,14 +1839,11 @@ body { background: var(--bg) !important; }
 .summary.collapsed .sum-main .big { font-size: 30px !important; } .summary.collapsed .sum-main .big .cur { font-size: 14px !important; } .summary.collapsed .sum-main .big .dec { font-size: 17px !important; }
 @media (max-width: 380px) { .summary .sum-main .big { font-size: 50px !important; } }
 
-/* ===== v61: insignias de bancos ===== */
-.cl-av.has-bk, .acard .ac-ic.has-bk { background: var(--bk-bg) !important; color: var(--bk-fg) !important; border: 2px solid rgb(255 255 255 / .14) !important; font-family: "DM Sans", system-ui, sans-serif !important; font-weight: 800 !important; letter-spacing: -.03em; box-shadow: 0 6px 14px -8px var(--bk-bg) !important; }
-.cl-av.has-bk[data-len="3"], .acard .ac-ic.has-bk[data-len="3"] { font-size: 15px !important; }
-.cl-av.has-bk[data-len="4"], .acard .ac-ic.has-bk[data-len="4"] { font-size: 13px !important; }
-.cl-av.has-bk[data-len="5"], .acard .ac-ic.has-bk[data-len="5"] { font-size: 11.5px !important; }
-.acard .ac-ic.has-bk[data-len="3"] { font-size: 11px !important; } .acard .ac-ic.has-bk[data-len="4"] { font-size: 9.5px !important; } .acard .ac-ic.has-bk[data-len="5"] { font-size: 8.5px !important; }
-.cl-av.has-bk[data-len="1"], .acard .ac-ic.has-bk[data-len="1"] { font-size: 20px !important; }
-.acard .ac-ic.has-bk[data-len="1"] { font-size: 15px !important; }
+/* ===== v62: íconos por tipo de cuenta ===== */
+.cl-av.has-ico svg { width: 24px; height: 24px; }
+.acard .ac-ic.has-ico svg { width: 18px; height: 18px; }
+.cl-av.has-ico, .acard .ac-ic.has-ico { display: grid !important; place-items: center; color: color-mix(in srgb, var(--cc) 70%, #fff) !important; }
+:root[data-theme="light"] .cl-av.has-ico, :root[data-theme="light"] .acard .ac-ic.has-ico { color: color-mix(in srgb, var(--cc) 80%, #000) !important; }
 </style>
 </head>
 <body>
@@ -5248,14 +5245,19 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // each account wears its bank's colour (Yape purple, BCP blue…); others take the palette in order
   const BRANDS = [[/yape/i, "#9a3fd6"], [/plin/i, "#16b8b0"], [/\bbcp\b|cr[eé]dito/i, "#2a6be8"], [/interbank|\bibk\b/i, "#14b866"], [/bbva|continental/i, "#2f86d6"], [/scotia/i, "#ec3c44"], [/banbif/i, "#00a3e0"], [/pichincha/i, "#f2b705"], [/efectivo|cash|billetera|bolsillo/i, "#3fcf8e"], [/d[oó]lar|usd/i, "#2bb673"], [/ahorro|alcanc/i, "#f5c242"], [/tarjeta|visa|master|amex|diners/i, "#ff8f6b"], [/negocio|tienda|bodega/i, "#f59e42"]];
   const acctColor = (c, i) => { const n = (c && c.nombre) || ""; for (const [rx, col] of BRANDS) if (rx.test(n)) return col; return color(i); };
-  // v61: insignia del banco según el nombre de la cuenta
-  const BANK_MARKS = [[/yape/i, "yape", "#742284", "#fff"], [/plin/i, "plin", "#00c2b8", "#fff"], [/\bbcp\b|cr[eé]dito/i, "BCP", "#002a8d", "#ff7800"], [/interbank|\bibk\b/i, "IBK", "#05be50", "#fff"],
-    [/bbva|continental/i, "BBVA", "#072146", "#fff"], [/scotia/i, "S", "#ec111a", "#fff"], [/banbif/i, "BIF", "#00a3e0", "#fff"], [/pichincha/i, "P", "#ffdd00", "#0f265c"],
-    [/naci[oó]n/i, "BN", "#c8102e", "#fff"], [/mibanco/i, "MI", "#00a650", "#ffd200"], [/caja\s+(arequipa|huancayo|piura|cusco|trujillo|sullana|ica|tacna|maynas)/i, "CJ", "#e30613", "#fff"],
-    [/tunki/i, "tunki", "#6c2bd9", "#fff"], [/\bagora\b/i, "ag", "#1a1a1a", "#00e1a0"], [/ligo/i, "ligo", "#1f3cff", "#fff"], [/efectivo|cash|billetera|bolsillo/i, "💵", "#1f7a4d", "#fff"],
-    [/visa/i, "VISA", "#1a1f71", "#fff"], [/master/i, "MC", "#111", "#f79e1b"], [/amex|american/i, "AX", "#2e77bb", "#fff"], [/diners/i, "DC", "#004a97", "#fff"]];
-  const bankMark = (nombre) => { for (const [rx, t, bg, fg] of BANK_MARKS) if (rx.test(nombre || "")) return { t, bg, fg }; return null; };
-  const paintMark = (el, nombre) => { const b = bankMark(nombre); if (!b) return false; el.textContent = b.t; el.classList.add("has-bk"); el.dataset.len = String([...b.t].length); el.style.setProperty("--bk-bg", b.bg); el.style.setProperty("--bk-fg", b.fg); return true; };
+  // v62: ícono según el tipo de cuenta (con el color de su banco en el aro)
+  const ICO = {
+    banco: '<path d="M3 10h18L12 4 3 10Z"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+    cel: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+    cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/>',
+    card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19M6 15h4"/>',
+    ahorro: '<path d="M5 11a7 6 0 0 1 12-3.5h2.5v3l1.5 1v3l-2 .5-1.5 3H15v-2h-4v2H8.5l-1-3A6 6 0 0 1 5 11Z"/><path d="M10 6.5a3 3 0 0 1 4 0M15.5 11v.01"/>',
+    usd: '<circle cx="12" cy="12" r="9"/><path d="M15 8.8c-.6-.8-1.7-1.3-3-1.3-1.8 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.5M12 5.5v13"/>',
+    otra: '<path d="M4 7h16v12H4z"/><path d="M4 7l2-3h12l2 3M9 11h6"/>'
+  };
+  const accKind = (n) => /yape|plin|tunki|ligo|\bagora\b|billetera digital|bim\b/i.test(n) ? "cel" : /efectivo|cash|billetera|bolsillo|sencillo/i.test(n) ? "cash" : /tarjeta|visa|master|amex|diners|cr[eé]dito\b(?!.*bcp)/i.test(n) && !/\bbcp\b/i.test(n) ? "card" : /d[oó]lar|usd/i.test(n) ? "usd" : /ahorro|alcanc|chanchito|fondo/i.test(n) ? "ahorro" : /bcp|interbank|\bibk\b|bbva|continental|scotia|banbif|pichincha|naci[oó]n|mibanco|banco|caja\s|financiera|cuenta sueldo|sueldo/i.test(n) ? "banco" : null;
+  const accIcon = (n) => { const k = accKind(n || ""); return k ? `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>` : null; };
+  const paintMark = (el, nombre) => { const ic = accIcon(nombre); if (!ic) return false; el.innerHTML = ic; el.classList.add("has-ico"); return true; };
   const accColor = (id) => { const i = cuentas.findIndex((c) => c.id === id); return i < 0 ? "var(--faint)" : acctColor(cuentas[i], i); };
   const accTag = (id) => `<span class="acct-tag" style="--cc:${accColor(id)}">${esc(accName(id))}</span>`;
   let seenTs = Date.now(), freshTs = 0;
@@ -5483,7 +5485,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const tot = cuentas.reduce((s, c) => s + toPEN(bal[c.id] || 0, c.moneda), 0);
     $("chatList").innerHTML = `<div class="cl-head"><div><h2>Chats</h2><small>Una conversación por cuenta · ${cuentas.length} cuentas</small></div><div class="cl-tot"><small>Total</small><b>${esc(fmt(tot, "PEN"))}</b></div></div>` +
       `<div class="cl-list">` + rows.map(({ a, i, m }) =>
-        `<button type="button" class="cl-row" data-chat="${esc(a.id)}" style="--cc:${acctColor(a, i)}">${(() => { const b = bankMark(a.nombre); return b ? `<span class="cl-av has-bk" data-len="${[...b.t].length}" style="--bk-bg:${b.bg};--bk-fg:${b.fg}">${esc(b.t)}</span>` : `<span class="cl-av">${esc(ini(a.nombre))}</span>`; })()}` +
+        `<button type="button" class="cl-row" data-chat="${esc(a.id)}" style="--cc:${acctColor(a, i)}">${(() => { const ic = accIcon(a.nombre); return ic ? `<span class="cl-av has-ico">${ic}</span>` : `<span class="cl-av">${esc(ini(a.nombre))}</span>`; })()}` +
         `<span class="cl-mid"><span class="cl-top"><b class="cl-n">${esc(a.nombre)}</b><span class="cl-t">${m ? esc(chatWhen(m.ts)) : ""}</span></span>` +
         `<span class="cl-bot"><span class="cl-p">${prev(a, m)}</span><span class="cl-bal${(bal[a.id] || 0) < 0 ? " neg" : ""}">${esc(fmt(bal[a.id] || 0, a.moneda))}</span></span></span></button>`).join("") +
       `<button type="button" class="cl-row cl-add" data-action="nuevacuenta"><span class="cl-av">+</span><span class="cl-mid"><b class="cl-n">Nueva cuenta</b><span class="cl-p">Cada cuenta tiene su propio chat</span></span></button></div>`;
