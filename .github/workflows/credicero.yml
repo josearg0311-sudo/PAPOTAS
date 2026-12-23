@@ -1,0 +1,50 @@
+# Publica CrediCero en /PAPOTAS/consejero/ sin tocar el resto del sitio.
+#
+# «Publicar PAPOTAS» rehace la rama gh-pages entera desde cualquier rama, y se
+# lleva por delante esta carpeta. Por eso esto corre también cuando aquel
+# termina: la vuelve a poner. GitHub solo atiende ese aviso (workflow_run) si
+# este archivo está en la rama principal.
+name: Publicar CrediCero
+
+on:
+  push:
+    branches: ['claude/vigilant-feynman-1psaju']
+  workflow_run:
+    workflows: ['Publicar PAPOTAS']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: credicero
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/vigilant-feynman-1psaju
+          path: fuente
+      - name: Poner la carpeta en gh-pages
+        run: |
+          # Si otra publicación se cruza, se empieza de nuevo sobre lo último.
+          for n in 1 2 3 4 5; do
+            rm -rf sitio
+            git clone -q --depth 1 -b gh-pages "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sitio
+            rm -rf sitio/consejero && mkdir sitio/consejero
+            cp fuente/consejero-financiero/{index.html,estilo.css,app.js,motor.js,nube.js,sw.js,manifest.webmanifest} sitio/consejero/
+            cp fuente/consejero-financiero/icon-*.png sitio/consejero/
+            cp -r fuente/consejero-financiero/letra sitio/consejero/
+            cd sitio
+            git config user.name  "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A consejero
+            if git diff --cached --quiet; then echo "Ya estaba al día."; exit 0; fi
+            git commit -q -m "CrediCero publicado"
+            if git push -q origin gh-pages; then echo "Publicado."; exit 0; fi
+            cd ..; sleep 3
+          done
+          exit 1
