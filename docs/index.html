@@ -1543,6 +1543,82 @@ b, strong { font-weight: 650; }
 }
 .sheet { background: var(--surface) !important; }
 .md-top .amt { font-weight: 600; font-size: 27px; }
+
+/* ===== v54: CAJA interactiva — números con más cuerpo, botones con respuesta, chat y plaquetas animadas ===== */
+:root { --spring: cubic-bezier(.34, 1.56, .64, 1); }
+#bookName { font-weight: 800; letter-spacing: .06em; font-size: 17px; }
+#bookName .bk-sub { font-weight: 600; letter-spacing: 0; font-size: 13px; color: var(--muted); }
+/* números con cuerpo */
+.summary .sum-main .big { font-weight: 750 !important; letter-spacing: -.025em !important; }
+.summary .sum-main .big .dec { font-weight: 650; opacity: .85; }
+.summary .sum-main .big .cur { font-weight: 650; }
+.rc-amt { font-weight: 750 !important; }
+.acard .ac-bal, .cl-bal, .h-kpi b, .st-kpis b, .st-card b, .summary .sum-main .daily .d b, .rc-foot .sal b, .md-top .amt { font-weight: 700 !important; }
+/* respuesta al tocar: todo lo tocable se hunde y rebota */
+button, .cl-row, .acard, .opt, .tab { transition: transform .35s var(--spring), background-color .2s, box-shadow .25s, border-color .2s; -webkit-tap-highlight-color: transparent; }
+button:active, .cl-row:active, .opt:active, .tab:active { transform: scale(.95); transition-duration: .08s; }
+.opt, .tb-plus, #form .send, .acard, .cl-row, .h-card button { position: relative; overflow: hidden; }
+.rip { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .22; transform: scale(0); animation: rip .6s ease-out forwards; }
+@keyframes rip { to { transform: scale(1); opacity: 0; } }
+.opt.primary:hover, #form .send:hover { filter: brightness(1.08); }
+/* botón enviar: se enciende cuando hay texto */
+#form .send { transition: transform .4s var(--spring), background-color .2s, opacity .2s; }
+#form:not(.has-text) .send { transform: scale(.86); opacity: .75; }
+#form.has-text .send { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent) !important; animation: sendGlow 1.8s ease-out infinite; }
+#form.has-text .send svg { animation: sendNudge .5s var(--spring); }
+@keyframes sendGlow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 10px transparent; } }
+@keyframes sendNudge { from { transform: translateX(-6px) rotate(-20deg); } }
+@media (max-width: 959px) { .tb-plus { transition: transform .45s var(--spring) !important; } .tb-plus:active { transform: scale(.9) rotate(90deg) !important; } }
+.tab.on svg, .tab[aria-current="page"] svg { animation: tabPop .45s var(--spring); }
+@keyframes tabPop { 40% { transform: translateY(-3px) scale(1.15); } }
+html:not(.caja-ready) .tab svg { animation: none !important; }
+/* chat: los mensajes nuevos entran con resorte */
+.row.enter { animation: none; }
+.row.enter .msg { animation: msgIn .45s var(--spring) both; }
+.row.enter .msg.me { transform-origin: 100% 100%; }
+.row.enter .msg.bot { transform-origin: 0 100%; animation-delay: .08s; }
+@keyframes msgIn { from { opacity: 0; transform: translateY(14px) scale(.9); } }
+.row.enter .rc::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .10) 50%, transparent 65%); transform: translateX(-110%); animation: shine 1s .35s ease-out forwards; }
+.msg.bot:has(.rc) { position: relative; }
+.row.enter .rc-amt { display: inline-block; animation: amtPop .6s .25s var(--spring) both; }
+@keyframes amtPop { from { opacity: 0; transform: translateY(6px) scale(.8); } }
+.rc { transition: transform .3s var(--spring); }
+.msg.bot:has(.rc):active { transform: scale(.98); }
+@keyframes shine { to { transform: translateX(110%); } }
+/* plaquetas de cuentas: con su color, brillo y elevación al elegir */
+.acard { background: linear-gradient(150deg, color-mix(in srgb, var(--cc) 22%, var(--surface)), var(--surface) 75%) !important; border: 1px solid color-mix(in srgb, var(--cc) 30%, var(--line)) !important; }
+.acard[aria-pressed="true"] { background: linear-gradient(150deg, color-mix(in srgb, var(--cc) 45%, var(--surface)), color-mix(in srgb, var(--cc) 14%, var(--surface))) !important; border-color: var(--cc) !important; transform: translateY(-3px); box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--cc) 80%, transparent) !important; }
+.acard[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .16) 50%, transparent 65%); transform: translateX(-110%); animation: shine 2.8s 1s ease-in-out infinite; }
+.acard:active { transform: scale(.94) !important; }
+.cl-row:active { background: var(--raise) !important; }
+.cl-av { transition: transform .4s var(--spring); }
+.cl-row:hover .cl-av { transform: scale(1.06) rotate(-4deg); }
+/* tarjeta de saldo: se inclina con el dedo o el mouse y late cuando cambia el saldo */
+.summary .sum-main { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--spring), box-shadow .3s; }
+.summary .sum-main.tilting { transition: transform .08s linear; }
+.summary .sum-main::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; z-index: 0; background: radial-gradient(60% 60% at var(--gx, 70%) var(--gy, 0%), rgb(255 255 255 / .14), transparent 60%); transition: background .2s; }
+.summary .sum-main.bump .big { animation: bigBump .7s var(--spring); }
+.summary .sum-main.bump.up { box-shadow: 0 0 0 2px rgb(37 211 102 / .55), 0 16px 34px -18px rgb(37 211 102 / .8) !important; }
+.summary .sum-main.bump.down { box-shadow: 0 0 0 2px rgb(255 107 107 / .45), 0 16px 34px -18px rgb(255 107 107 / .6) !important; }
+@keyframes bigBump { 30% { transform: scale(1.06); } }
+.summary .sum-main .daily .d { transition: transform .35s var(--spring); }
+.summary .sum-main .daily .d:active { transform: scale(.95); }
+/* barras de categorías: crecen al aparecer */
+html.caja-ready .h-cat i, .h-cat .bar i { transform-origin: left; }
+.home .h-cat i { animation: grow .9s var(--spring) both; }
+html.caja-ready .home .h-cat i { animation: none; }
+@keyframes grow { from { transform: scaleX(0); } }
+/* v54b: números con contorno */
+.summary .sum-main .big { -webkit-text-stroke: 4px #00261f; paint-order: stroke fill; text-shadow: 0 3px 0 #00261f, 0 8px 18px rgb(0 0 0 / .35) !important; }
+.summary .sum-main .big .cur, .summary .sum-main .big .dec { -webkit-text-stroke: 3px #00261f; paint-order: stroke fill; }
+.summary.collapsed .sum-main .big { -webkit-text-stroke: 3px #00261f; text-shadow: 0 2px 0 #00261f !important; }
+.rc-amt, .acard .ac-bal, .cl-bal, .h-kpi b, .summary .sum-main .daily .d b { -webkit-text-stroke: 2.5px color-mix(in srgb, currentColor 22%, #000); paint-order: stroke fill; }
+:root[data-theme="light"] .rc-amt, :root[data-theme="light"] .acard .ac-bal, :root[data-theme="light"] .cl-bal, :root[data-theme="light"] .h-kpi b { -webkit-text-stroke: 2.5px color-mix(in srgb, currentColor 18%, #fff); }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) .rc-amt, :root:not([data-theme]) .acard .ac-bal, :root:not([data-theme]) .cl-bal, :root:not([data-theme]) .h-kpi b { -webkit-text-stroke: 2.5px color-mix(in srgb, currentColor 18%, #fff); } }
+@media (prefers-reduced-motion: reduce) {
+  .row.enter .msg, .row.enter .rc::after, .row.enter .rc-amt, .acard[aria-pressed="true"]::after, .summary .sum-main.bump .big, #form.has-text .send, #form.has-text .send svg, .tab svg, .home .h-cat i, .rip { animation: none !important; }
+  .summary .sum-main { transform: none !important; }
+}
 </style>
 </head>
 <body>
@@ -1552,7 +1628,7 @@ b, strong { font-weight: 650; }
 <div class="app" id="app">
   <header class="bar">
     <img class="bar-logo" src="icon-192.png?v=50" alt="" width="34" height="34">
-    <button class="book" id="bookPill" type="button" aria-label="Cambiar de recuento"><span class="book-t"><b id="bookName">Personal</b><span class="sync" id="sync">Conectando…</span></span></button>
+    <button class="book" id="bookPill" type="button" aria-label="Cambiar de recuento"><span class="book-t"><b id="bookName">CAJA</b><span class="sync" id="sync">Conectando…</span></span></button>
     <div class="bar-acts">
       <button class="icon-btn" id="searchBtn" type="button" data-action="buscar" aria-label="Buscar"></button>
       <button class="icon-btn" id="eye" type="button" aria-label="Ocultar saldos" aria-pressed="false"></button>
@@ -4836,6 +4912,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (shown === null || shownCur !== cur || matchMedia("(prefers-reduced-motion: reduce)").matches) { shown = target; shownCur = cur; cancelAnimationFrame(countRaf); return paintBig(target, cur); }
     if (Math.abs(target - shown) < 0.005) return paintBig(target, cur);
     const from = shown, t0 = performance.now(), dur = 650;
+    { const sc = document.querySelector(".summary .sum-main"); if (sc) { sc.classList.remove("bump", "up", "down"); void sc.offsetWidth; sc.classList.add("bump", target > from ? "up" : "down"); setTimeout(() => sc.classList.remove("bump", "up", "down"), 900); } }
     cancelAnimationFrame(countRaf);
     const step = (t) => {
       const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
@@ -4847,7 +4924,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function renderSummary() {
     const T = totals(sel);
     const empty = !cuentas.length;
-    $("bookName").textContent = (libro(activo) || {}).nombre || "Recuento";
+    // v54: the bar shows the app's name; the recount's name only when there are several
+    { const bn = $("bookName"); bn.textContent = "CAJA"; if (libros.length > 1) { const sm2 = document.createElement("small"); sm2.className = "bk-sub"; sm2.textContent = " · " + ((libro(activo) || {}).nombre || "Recuento"); bn.append(sm2); } }
     $("heroLabel").textContent = empty ? "Aún no tienes cuentas" : accName(sel);
     const sm = $("summary");
     sm.style.setProperty("--acct", empty ? "var(--accent)" : accColor(sel));
@@ -5762,6 +5840,36 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   document.addEventListener("pointerdown", () => { lastAct = Date.now(); }, { capture: true, passive: true });
   const formState = () => $("form").classList.toggle("has-text", !!$("entrada").value.trim());
   $("entrada").addEventListener("input", formState);
+  // ---------- v54: interactions (ripple, tilt, live send button) ----------
+  (() => {
+    const RM = matchMedia("(prefers-reduced-motion: reduce)");
+    document.addEventListener("pointerdown", (e) => {
+      if (RM.matches) return;
+      const el = e.target.closest && e.target.closest(".opt, .tb-plus, #form .send, .acard, .cl-row, .h-card button");
+      if (!el) return;
+      const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, sp = document.createElement("span");
+      sp.className = "rip"; sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+      el.append(sp); setTimeout(() => sp.remove(), 650);
+    }, { passive: true });
+    const tiltOn = (e) => {
+      if (RM.matches) return; const c = e.target.closest && e.target.closest(".summary .sum-main"); if (!c) return;
+      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      if (x < 0 || x > 1 || y < 0 || y > 1) return;
+      c.classList.add("tilting"); c.style.setProperty("--ry", ((x - .5) * 8).toFixed(2) + "deg"); c.style.setProperty("--rx", ((.5 - y) * 6).toFixed(2) + "deg");
+      c.style.setProperty("--gx", (x * 100).toFixed(0) + "%"); c.style.setProperty("--gy", (y * 100).toFixed(0) + "%");
+    };
+    const tiltOff = () => { const c = document.querySelector(".summary .sum-main.tilting"); if (!c) return; c.classList.remove("tilting"); ["--rx", "--ry", "--gx", "--gy"].forEach((k) => c.style.removeProperty(k)); };
+    document.addEventListener("pointermove", tiltOn, { passive: true });
+    document.addEventListener("pointerup", tiltOff, { passive: true }); document.addEventListener("pointercancel", tiltOff, { passive: true });
+    document.addEventListener("pointerleave", tiltOff, { passive: true });
+    document.addEventListener("mouseout", (e) => { if (!e.relatedTarget || !(e.relatedTarget.closest && e.relatedTarget.closest(".summary .sum-main"))) tiltOff(); }, { passive: true });
+    const inp = $("entrada"), form = $("form");
+    const live = () => form.classList.toggle("has-text", !!inp.value.trim());
+    inp.addEventListener("input", live); live();
+    new MutationObserver(live).observe(inp, { attributes: true });
+    form.addEventListener("submit", () => setTimeout(live, 0));
+  })();
+
   // long press (or right click) on a message: its options, like WhatsApp
   let holdT = null, holdEl = null, held = false;
   const msgMenu = (row) => {
