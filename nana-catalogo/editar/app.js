@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id), todos = (q, e = document) => [...e.querySelectorAll(q)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const BASE = { extra: '', extraNavidad: 'Incluye bolsita navideña ❄️🎄', moneda: 'S/.', contacto: '', whatsapp: '', instagram: '', pasos: '', desc: false, tema: 'nana', porHoja: 3 };
-let cfg = { ...BASE }, yo = null, items = [], ventas = null, movs = null, sabeLeer = false, equipo = null, actividad = null, cargado = false, abierto = null, filtro = 'activo';
+let cfg = { ...BASE }, yo = null, items = [], ventas = null, movs = null, sabeLeer = false, equipo = null, actividad = null, papelera = null, cargado = false, abierto = null, filtro = 'activo';
 const sel = new Set(), cards = new Map();
 const jefa = () => yo?.rol === 'principal', puede = k => jefa() || yo?.permisos?.[k] === true;
 
@@ -10,7 +10,7 @@ const jefa = () => yo?.rol === 'principal', puede = k => jefa() || yo?.permisos?
 let tt;
 const toast = m => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 3500); };
 const aviso = m => { $('aviso').hidden = !m; $('aviso').textContent = m || ''; };
-const ERR = { red: 'No hay conexión. Intenta otra vez.', permiso: 'No tienes permiso para hacer esto.', stock: 'No quedan tantas unidades de este producto.', lleno: 'Tu equipo ya llegó a 10 personas.', 'no existe': 'Eso ya no existe.', actual: 'La clave actual no coincide.', espera: 'Demasiados intentos. Espera 15 minutos.', corta: 'La clave necesita 8 letras o números como mínimo.' };
+const ERR = { red: 'No hay conexión. Intenta otra vez.', permiso: 'No tienes permiso para hacer esto.', stock: 'No quedan tantas unidades de este producto.', lleno: 'Tu equipo ya llegó a 10 personas.', 'no existe': 'Eso ya no existe.', actual: 'La clave actual no coincide.', adelanto: 'El adelanto no puede ser mayor que la venta.', espera: 'Demasiados intentos. Espera 15 minutos.', corta: 'La clave necesita 8 letras o números como mínimo.' };
 const mal = e => toast(ERR[e?.code] || 'No se pudo guardar. Intenta otra vez.');
 const num = v => { const m = String(v ?? '').replace(',', '.').match(/\d+(\.\d+)?/); return m ? Number(m[0]) : null; };
 const valor = p => p == null ? '' : cfg.moneda + (Number.isInteger(+p) ? +p : (+p).toFixed(2));
@@ -55,7 +55,8 @@ const enlaza = async (url, title) => {
   if (tactil && navigator.share) { try { return await navigator.share({ title, url }); } catch (e) { if (e.name === 'AbortError') return; } }
   copia(url, 'Enlace copiado');
 };
-const confirma = (t, p, si, fn) => {
+const confirma = (t, p, si, fn, no) => {
+  $('co-no').hidden = !no; if (no) { $('co-no').textContent = no[0]; $('co-no').onclick = () => { $('co').close(); no[1](); }; }
   $('cot').textContent = t; $('co-p').textContent = p; $('co-si').textContent = si; $('co').showModal();
   $('co-si').onclick = async () => { $('co-si').disabled = true; try { await fn(); $('co').close(); } catch (e) { mal(e); } $('co-si').disabled = false; };
 };
@@ -73,21 +74,38 @@ let donde = 'inicio', pes = 'perfil';
 const ir = s => {
   donde = s; for (const x of ['inicio', 'productos', 'ventas', 'mas']) $('s-' + x).hidden = x !== s;
   todos('[data-ir]').forEach(b => b.dataset.ir === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  scrollTo(0, 0); pinta();
+  scrollTo(0, 0); pinta(); Atras.sync();
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) { if (b.dataset.f) filtro = b.dataset.f; if (b.dataset.p) pes = b.dataset.p; ir(b.dataset.ir); } if (e.target.closest('[data-cierra]')) e.target.closest('dialog').close(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) { if (b.dataset.f) filtro = b.dataset.f; if (b.dataset.p) pes = b.dataset.p; ir(b.dataset.ir); } if (e.target.closest('[data-cierra]')) Atras.cierra(e.target.closest('dialog')); });
+Atras.capa(() => donde !== 'inicio', () => ir('inicio'));
 todos('dialog').forEach(d => d.addEventListener('mousedown', e => { if (e.target === d && !d.querySelector('form')) d.close(); }));
+
+// Si hay algo escrito sin guardar, se pregunta antes de cerrar
+const comoEsta = d => d.id === 'ed' ? JSON.stringify(leeForm()) : JSON.stringify([...new FormData(d.querySelector('form'))].filter(x => typeof x[1] === 'string')) + (d.id === 'mo' ? movC : d.id === 'pf' ? pfNueva?.u || pfFoto : '');
+for (const k of ['ed', 've', 'mo', 'pf', 'fl']) {
+  const d = $(k); d.addEventListener('abierto', () => d.base = comoEsta(d));
+  d.addEventListener('cancel', e => {
+    if (e.target !== d || comoEsta(d) === d.base) return; e.preventDefault();
+    confirma('¿Guardar los cambios?', 'Todavía no guardas lo que escribiste.', 'Guardar', async () => { $('co').close(); const f = d.querySelector('form'); f.requestSubmit(f.querySelector('button.p:not([type=button])')); }, ['Salir sin guardar', () => {
+      const i = k === 'ed' && items.find(x => x.id === abierto); if (i) for (const f of fotosEd) if (![i.foto, ...(i.fotos || [])].includes(f)) Nana.pide({ a: 'borrafoto', id: f }).catch(() => {});
+      d.close();
+    }]);
+  });
+}
 
 // ---------- inicio ----------
 const ganancia = L => L.reduce((a, v) => a + (v.costo == null ? 0 : (v.precio - v.costo) * v.unidades), 0), suma = L => L.reduce((a, v) => a + v.precio * v.unidades, 0);
 const deMes = (n = 0) => { const h = new Date(), a = new Date(h.getFullYear(), h.getMonth() - n, 1), b = new Date(h.getFullYear(), h.getMonth() - n + 1, 1); return (ventas || []).filter(v => new Date(v.fecha) >= a && new Date(v.fecha) < b); };
 const deMesMov = (n = 0) => { const h = new Date(), k = dia(new Date(h.getFullYear(), h.getMonth() - n, 1)).slice(0, 7); return (movs || []).filter(m => m.fecha.startsWith(k)); };
-const caja = n => { const v = deMes(n), m = deMesMov(n), t = q => m.filter(x => x.tipo === q).reduce((a, x) => a + x.monto, 0); return { v, m, entra: suma(v) + t('ingreso'), sale: t('gasto') }; };
+// Lo que entra de una venta, sin el adelanto que ya se había anotado como ingreso
+const neto = v => v.precio * v.unidades - (+v.anotado || 0);
+const caja = n => { const v = deMes(n), m = deMesMov(n), t = q => m.filter(x => x.tipo === q).reduce((a, x) => a + x.monto, 0); return { v, m, entra: v.reduce((a, x) => a + neto(x), 0) + t('ingreso'), sale: t('gasto') }; };
 const pintaInicio = () => {
   if (!cargado) return;
   $('hola').textContent = 'Hola, ' + yo.nombre; const A = items.filter(activo), F = A.filter(i => falta(i).length), S = items.filter(i => i.estado === 'separado'), hoy = dia(Date.now()), N = [];
   if (ventas) { const c = caja(0); N.push([grande(c.entra - c.sale), 'queda este mes'], [grande(c.entra), 'ingresos'], [grande(c.sale), 'gastos']); }
   const P = []; for (const s of equipo?.solicitudes || []) P.push([`${s.nombre} creó su perfil`, 'Quiere entrar a tu equipo.', '<button data-ir="mas" data-p="equipo">Revisar</button>']);
+  if (yo.rescate === false) P.push(['Guarda tu código de recuperación', 'Es la forma de volver a entrar si olvidas tu clave.', '<button data-rescate>Crear</button>']);
   if (!items.length) P.push(['Sube tus primeras fotos', 'Puedes elegir varias a la vez.', '']);
   if (jefa() && !cfg.whatsapp) P.push(['Falta tu WhatsApp', 'Sin él las clientas no pueden enviarte pedidos.', '<button data-ir="mas" data-p="tienda">Agregar</button>']);
   for (const i of S.filter(i => i.separado?.hasta).sort((a, b) => a.separado.hasta.localeCompare(b.separado.hasta)).slice(0, 5)) P.push([completo(i), `${esc(i.separado.clienta || 'Separado')}${i.separado.hasta < hoy ? ', venció el ' : ', hasta el '}${fecha(i.separado.hasta)}`, `<button data-abre="${i.id}">Ver</button>`]);
@@ -163,10 +181,10 @@ $('csvp').onclick = () => { const c = puede('costos'); csv('productos-nana-impor
 $('cambiar').onclick = () => { $('fl').reset(); $('lot').textContent = `Cambiar ${sel.size} ${sel.size === 1 ? 'producto' : 'productos'}`; $('lo').showModal(); };
 $('borrar').onclick = () => {
   const L = elegidos(), n = L.length, uno = n === 1, v = L.filter(i => i.estado === 'disponible' || i.estado === 'separado').length; if (!n) return;
-  confirma(uno ? 'Eliminar 1 producto' : `Eliminar ${n} productos`, `Se ${uno ? 'borrará' : 'borrarán'} con sus fotos y no se ${uno ? 'puede' : 'pueden'} recuperar. Las ventas ya registradas se conservan.${v ? ` Ojo: ${v} ${v === 1 ? 'todavía está disponible o separado' : 'todavía están disponibles o separados'}.` : ''}`, 'Eliminar', async () => {
+  confirma(uno ? 'Eliminar 1 producto' : `Eliminar ${n} productos`, `${uno ? 'Pasa' : 'Pasan'} a la papelera, en Perfil. Ahí ${uno ? 'lo' : 'los'} puedes recuperar por 30 días.${v ? ` Ojo: ${v} ${v === 1 ? 'todavía está disponible o separado' : 'todavía están disponibles o separados'}.` : ''}`, 'Eliminar', async () => {
     let k = 0, mala; await aLaVez(L, async i => {
       try { await Nana.pide({ a: 'borra', id: i.id }); } catch (e) { mala = e; return; }
-      sel.delete(i.id); $('co-si').textContent = `Eliminando ${++k} de ${n}`; for (const f of [i.foto, ...(i.fotos || [])]) await Nana.pide({ a: 'borrafoto', id: f }).catch(() => {});
+      sel.delete(i.id); $('co-si').textContent = `Eliminando ${++k} de ${n}`;
     });
     await Nana.trae(); pinta(); if (mala) aviso(`Se eliminaron ${k} de ${n}. Los demás siguen elegidos para que lo intentes otra vez.`); else toast(`${k} ${k === 1 ? 'producto eliminado' : 'productos eliminados'}`);
   });
@@ -308,7 +326,7 @@ function abre(i) {
   $('e-lee').hidden = !sabeLeer; $('e-leer').disabled = false; $('e-lmsg').textContent = ''; tipoEd = i.tipo || ''; pintaSpecs(i); abierto = i.id; const s = i.separado || {}; for (const k of [...TXT, ...DIN]) E[k].value = i[k] ?? ''; E.estado.value = i.estado; E.cantidad.value = i.cantidad; E.destacado.checked = i.destacado; E.oculto.checked = i.oculto;
   E.s_clienta.value = s.clienta ?? ''; E.s_telefono.value = s.telefono ?? ''; E.s_adelanto.value = s.adelanto ?? ''; E.s_hasta.value = s.hasta ?? '';
   todos('[data-costo]').forEach(x => x.hidden = !puede('costos')); $('e-borra').hidden = !puede('borrar'); $('e-vende').hidden = !puede('ventas') || !activo(i) || i.estado === 'agotado'; $('e-agota').hidden = !activo(i); $('e-agota').textContent = i.estado === 'agotado' ? 'Ya hay stock' : 'Marcar agotado';
-  fotosEd = [i.foto, ...(i.fotos || [])]; elegida = 0; minis(); previa(); if (!$('ed').open) $('ed').showModal(); $('ed').scrollTop = 0;
+  fotosEd = [i.foto, ...(i.fotos || [])]; elegida = 0; minis(); previa(); if (!$('ed').open) $('ed').showModal(); $('ed').scrollTop = 0; $('ed').base = comoEsta($('ed'));
 }
 $('fe').oninput = previa; $('ed').onclose = () => { abierto = null; };
 // Solo se envía lo que cambió, para no pisar lo que otra persona del equipo edite a la vez
@@ -325,14 +343,14 @@ $('e-vende').onclick = async () => { try { const i = await guardaEd(); $('ed').c
 $('e-manda').onclick = () => manda([{ ...items.find(x => x.id === abierto), ...leeForm() }], true); $('e-copia').onclick = () => copia(texto(leeForm()));
 $('e-agota').onclick = () => { E.estado.value = E.estado.value === 'agotado' ? 'disponible' : 'agotado'; previa(); $('fe').requestSubmit(); };
 $('e-dup').onclick = async () => { try { const d = await Nana.hace({ a: 'crea', id: crypto.randomUUID(), datos: { ...leeForm(), talla: '', cantidad: 1, estado: 'disponible', separado: null, destacado: false, creado: Date.now() } }); const n = items.find(x => x.id === d.id); if (n) { abre(n); toast('Copia creada. Cambia lo que sea distinto.'); } } catch (x) { mal(x); } };
-$('e-borra').onclick = () => { const i = items.find(x => x.id === abierto); if (i) confirma('Eliminar producto', `${completo(i)} se borrará con sus fotos. Las ventas ya registradas se conservan.`, 'Eliminar', async () => { await Nana.hace({ a: 'borra', id: i.id }); sel.delete(i.id); $('ed').close(); for (const f of [i.foto, ...(i.fotos || [])]) Nana.pide({ a: 'borrafoto', id: f }).catch(() => {}); toast('Eliminado'); }); };
+$('e-borra').onclick = () => { const i = items.find(x => x.id === abierto); if (i) confirma('Eliminar producto', `${completo(i)} pasa a la papelera, en Perfil. Ahí lo puedes recuperar por 30 días.`, 'Eliminar', async () => { await Nana.hace({ a: 'borra', id: i.id }); sel.delete(i.id); $('ed').close(); toast('Está en la papelera'); }); };
 
 // ---------- ventas ----------
 let vende = null, mes = 0; const V = $('fv').elements;
-const vender = i => { vende = i.id; $('fv').reset(); $('ve-n').textContent = completo(i) + (i.cantidad > 1 ? `. Quedan ${i.cantidad}.` : ''); V.precio.value = i.precio ?? ''; V.unidades.value = 1; V.unidades.max = i.cantidad; V.clienta.value = i.separado?.clienta || ''; V.telefono.value = i.separado?.telefono || ''; V.nota.value = i.separado?.adelanto ? `Dejó adelanto de ${valor(i.separado.adelanto)}` : ''; $('ve').showModal(); };
+const vender = i => { vende = i.id; $('fv').reset(); $('ve-n').textContent = completo(i) + (i.cantidad > 1 ? `. Quedan ${i.cantidad}.` : ''); V.precio.value = i.precio ?? ''; V.unidades.value = 1; V.unidades.max = i.cantidad; V.clienta.value = i.separado?.clienta || ''; V.telefono.value = i.separado?.telefono || ''; const ad = i.separado?.adelanto; V.anotado.value = ad && movs?.some(m => m.tipo === 'ingreso' && m.categoria === 'Adelanto' && +m.monto === +ad && Date.parse(m.creado) >= i.creado) ? ad : ''; V.nota.value = i.separado?.adelanto ? `Dejó adelanto de ${valor(i.separado.adelanto)}` : ''; $('ve').showModal(); };
 $('fv').onsubmit = async e => {
   e.preventDefault(); const p = num(V.precio.value); if (p == null) return toast('Escribe el precio'); e.submitter.disabled = true;
-  try { await Nana.hace({ a: 'vende', id: vende, datos: { precio: p, unidades: +V.unidades.value, clienta: V.clienta.value, telefono: V.telefono.value, pago: V.pago.value, nota: V.nota.value } }); $('ve').close(); toast('Venta registrada'); } catch (x) { mal(x); } e.submitter.disabled = false;
+  try { await Nana.hace({ a: 'vende', id: vende, datos: { precio: p, unidades: +V.unidades.value, clienta: V.clienta.value, telefono: V.telefono.value, pago: V.pago.value, nota: V.nota.value, anotado: num(V.anotado.value) || 0 } }); $('ve').close(); toast('Venta registrada'); } catch (x) { mal(x); } e.submitter.disabled = false;
 };
 const CATM = { gasto: ['Mercadería', 'Envíos', 'Aduana e impuestos', 'Movilidad', 'Publicidad', 'Empaques', 'Otros'], ingreso: ['Adelanto', 'Envío cobrado', 'Capital', 'Otros'] }; let movT = 'gasto', movC = '';
 const M = $('fm').elements, pintaCat = () => $('m-cat').innerHTML = CATM[movT].map(c => `<button type="button" data-c="${c}" aria-pressed="${c === movC}">${c}</button>`).join('');
@@ -347,9 +365,9 @@ const pintaVentas = () => {
 <div class="caja"><div class="nums"><div><b>${esc(grande(k.entra - k.sale))}</b><span>queda del mes: ingresos menos gastos</span></div><div><b>${esc(grande(k.entra))}</b><span>ingresos</span></div><div><b>${esc(grande(k.sale))}</b><span>gastos</span></div><div><b>${esc(grande(suma(k.v)))}</b><span>de ventas, ${k.v.reduce((a, v) => a + v.unidades, 0)} unidades</span></div>${c ? `<div><b>${esc(grande(ganancia(k.v)))}</b><span>ganancia de lo vendido${k.v.some(v => v.costo == null) ? ', solo con costo anotado' : ''}</span></div>` : ''}</div>
 <div class="fila"><button class="p" data-mov="gasto">Anotar gasto</button><button data-mov="ingreso">Anotar ingreso</button></div></div>${Object.keys(G).length ? `<details><summary>En qué se gastó</summary><table>${Object.entries(G).sort((a, b) => b[1] - a[1]).map(([n, t]) => `<tr><td>${esc(n)}</td><td>${esc(valor(Math.round(t * 100) / 100))}</td></tr>`).join('')}</table></details>` : ''}` +
     (L.length ? `<ul class="li">${L.map(({ v, m }) => m ? `<li><span class="ic"><svg viewBox="0 0 24 24"><path d="${m.tipo === 'gasto' ? 'M12 5v14M6 13l6 6 6-6' : 'M12 19V5M6 11l6-6 6 6'}"/></svg></span><div><b>${esc(m.categoria || 'Otros')}</b>${m.concepto ? `<p>${esc(m.concepto)}</p>` : ''}<p class="m">${fecha(m.fecha)}, ${esc(m.pago)}, anotó ${esc(m.quien)}</p></div><div class="der"><span class="mon ${m.tipo === 'gasto' ? 'menos' : 'mas'}">${m.tipo === 'gasto' ? '-' : '+'}${esc(valor(m.monto))}</span><button data-bm="${m.id}">Borrar</button></div></li>`
-      : `<li>${v.foto ? `<img src="${Nana.foto(v.foto, true)}" crossorigin loading="lazy" alt="">` : ''}<div><b>${esc(v.nombre || 'Producto')}</b><p>Venta${v.unidades > 1 ? ` de ${v.unidades} unidades` : ''}${v.clienta ? ' a ' + esc(v.clienta) : ''}</p><p class="m">${cuando(v.fecha)}, ${esc(v.pago)}, anotó ${esc(v.quien)}${v.nota ? '. ' + esc(v.nota) : ''}</p></div><div class="der"><span class="mon mas">+${esc(valor(v.precio * v.unidades))}</span><div class="fila">${v.telefono ? `<a class="b" target="_blank" rel="noopener" href="${esc(wa(v.telefono, `Hola${v.clienta ? ' ' + v.clienta : ''}, gracias por tu compra en Nana Import.\n${v.nombre}: ${valor(v.precio * v.unidades)}`))}">WhatsApp</a>` : ''}<button data-anula="${v.id}">Anular</button></div></div></li>`).join('')}</ul>` : '<p>Sin movimientos este mes.</p>');
+      : `<li>${v.foto ? `<img src="${Nana.foto(v.foto, true)}" crossorigin loading="lazy" alt="">` : ''}<div><b>${esc(v.nombre || 'Producto')}</b><p>Venta${v.unidades > 1 ? ` de ${v.unidades} unidades` : ''}${v.clienta ? ' a ' + esc(v.clienta) : ''}${+v.anotado ? `. Total ${esc(valor(v.precio * v.unidades))}, menos ${esc(valor(v.anotado))} de adelanto ya anotado` : ''}</p><p class="m">${cuando(v.fecha)}, ${esc(v.pago)}, anotó ${esc(v.quien)}${v.nota ? '. ' + esc(v.nota) : ''}</p></div><div class="der"><span class="mon mas">+${esc(valor(neto(v)))}</span><div class="fila">${v.telefono ? `<a class="b" target="_blank" rel="noopener" href="${esc(wa(v.telefono, `Hola${v.clienta ? ' ' + v.clienta : ''}, gracias por tu compra en Nana Import.\n${v.nombre}: ${valor(v.precio * v.unidades)}`))}">WhatsApp</a>` : ''}<button data-anula="${v.id}">Anular</button></div></div></li>`).join('')}</ul>` : '<p>Sin movimientos este mes.</p>');
   $('mes').onchange = e => { mes = +e.target.value; pintaVentas(); };
-  $('csvv').onclick = () => csv('dinero-nana-import.csv', ['Fecha', 'Tipo', 'Detalle', 'Categoría', 'Ingreso', 'Gasto', 'Unidades', ...(c ? ['Costo por unidad'] : []), 'Pago', 'Clienta', 'WhatsApp', 'Nota', 'Anotó'], L.map(({ v, m, d }) => m ? [d, m.tipo === 'gasto' ? 'Gasto' : 'Ingreso', m.concepto, m.categoria, m.tipo === 'ingreso' ? m.monto : '', m.tipo === 'gasto' ? m.monto : '', '', ...(c ? [''] : []), m.pago, '', '', '', m.quien] : [d, 'Venta', v.nombre, '', (v.precio * v.unidades).toFixed(2), '', v.unidades, ...(c ? [v.costo] : []), v.pago, v.clienta, v.telefono, v.nota, v.quien]));
+  $('csvv').onclick = () => csv('dinero-nana-import.csv', ['Fecha', 'Tipo', 'Detalle', 'Categoría', 'Ingreso', 'Gasto', 'Unidades', ...(c ? ['Costo por unidad'] : []), 'Pago', 'Clienta', 'WhatsApp', 'Nota', 'Anotó'], L.map(({ v, m, d }) => m ? [d, m.tipo === 'gasto' ? 'Gasto' : 'Ingreso', m.concepto, m.categoria, m.tipo === 'ingreso' ? m.monto : '', m.tipo === 'gasto' ? m.monto : '', '', ...(c ? [''] : []), m.pago, '', '', '', m.quien] : [d, 'Venta', v.nombre, +v.anotado ? `Total ${(v.precio * v.unidades).toFixed(2)}, adelanto ya anotado ${(+v.anotado).toFixed(2)}` : '', neto(v).toFixed(2), '', v.unidades, ...(c ? [v.costo] : []), v.pago, v.clienta, v.telefono, v.nota, v.quien]));
   todos('[data-anula]', S).forEach(b => b.onclick = () => confirma('Anular venta', 'Se borra del registro y el producto vuelve a estar disponible.', 'Anular venta', async () => { await Nana.hace({ a: 'anula', id: b.dataset.anula }); toast('Venta anulada'); }));
   todos('[data-bm]', S).forEach(b => b.onclick = () => confirma('Borrar movimiento', 'Se quitará de las cuentas del mes.', 'Borrar', async () => { await Nana.hace({ a: 'borramov', id: b.dataset.bm }); toast('Borrado'); }));
 };
@@ -363,6 +381,7 @@ const pintaEquipo = () => {
   $('pest').hidden = !jefa(); for (const b of $('pest').children) { b.setAttribute('aria-pressed', b.dataset.p === pes); if (b.dataset.p === 'equipo') b.textContent = n ? `Equipo (${n})` : 'Equipo'; }
   $('m-perfil').hidden = pes !== 'perfil'; $('equipo').hidden = pes !== 'equipo'; $('ajustes').hidden = pes !== 'tienda';
   const P = Object.keys(PERM).filter(puede).map(k => PERM[k].toLowerCase()); $('puedo').textContent = jefa() ? '' : P.length ? `Puedes subir y editar productos, y usar: ${P.join(', ')}.` : 'Puedes subir y editar productos.';
+  $('papelera').hidden = !papelera; $('papelera').lastElementChild.textContent = papelera?.length ? `Papelera (${papelera.length})` : 'Papelera'; if ($('pa').open) pintaPa();
   if (!equipo) return;
   const ab = new Set(todos('#equipo details[open]').map(d => d.dataset.id));
   $('equipo').innerHTML = `${n ? `<h2>Quieren entrar</h2><ul class="li" style="margin-bottom:26px">${equipo.solicitudes.map(s => `<li><i class="yo">${cara(s)}</i><div><b>${esc(s.nombre)}</b><p class="m">@${esc(s.usuario)}, ${cuando(s.creado)}</p></div><div class="fila"><button class="p" data-e="si" data-id="${s.id}">Aprobar</button><button data-e="no" data-id="${s.id}">Rechazar</button></div></li>`).join('')}</ul>` : ''}<div class="cab"><h2>Quiénes ayudan</h2><button class="p" id="invita">Invitar</button></div><p class="m">También pueden crear su perfil en la pantalla de entrada y tú lo apruebas aquí.</p><ul class="li">${equipo.personas.map(p => `<li><i class="yo">${cara(p)}</i><div><b>${esc(p.nombre || p.usuario)}</b><p class="m">${p.rol === 'principal' ? 'Principal, controla todo' : p.activo ? 'Ayudante' : 'En pausa, no puede entrar'}${p.ultima ? `. Última vez: ${cuando(p.ultima)}` : ''}</p></div>${p.rol === 'ayudante' ? `<details data-id="${p.id}" style="flex-basis:100%" ${ab.has(p.id) ? 'open' : ''}><summary>Permisos y acceso</summary><div class="fila" style="gap:4px 18px;margin-bottom:8px">${Object.entries(PERM).map(([k, t]) => `<label class="ck"><input type="checkbox" data-perm="${k}" data-id="${p.id}" ${p.permisos[k] ? 'checked' : ''}>${t}</label>`).join('')}</div><div class="fila"><button data-e="clave" data-id="${p.id}">Nueva clave</button><button data-e="${p.activo ? 'pausa' : 'activa'}" data-id="${p.id}">${p.activo ? 'Pausar' : 'Reactivar'}</button><button data-e="quita" data-id="${p.id}">Quitar</button></div></details>` : ''}</li>`).join('')}${equipo.invitaciones.map(v => `<li><i class="yo">${cara(v)}</i><div><b>${esc(v.nombre)}</b><p class="m">Invitación pendiente, vence ${cuando(v.vence)}</p></div><button data-e="anula" data-id="${v.id}">Anular</button></li>`).join('')}</ul>`;
@@ -381,6 +400,18 @@ $('fp').onsubmit = async e => {
   catch (x) { if (id) Nana.pide({ a: 'borrafoto', id }).catch(() => {}); mal(x); }
   b.disabled = false;
 };
+// papelera
+const pintaPa = () => {
+  const L = papelera || []; $('pa-v').hidden = !L.length;
+  $('pa-l').innerHTML = L.map(i => { const q = Math.max(0, 30 - Math.floor((Date.now() - new Date(i.borrado)) / 864e5)); return `<li><img src="${Nana.foto(i.foto, true)}" crossorigin loading="lazy" alt=""><div><b>${esc(completo(i))}</b><p class="m">${i.borrado_por ? `Lo eliminó ${esc(i.borrado_por)}. ` : ''}${q === 1 ? 'Queda 1 día' : `Quedan ${q} días`}</p></div><button data-r="${i.id}">Recuperar</button></li>`; }).join('') || '<li>No hay nada en la papelera.</li>';
+};
+$('papelera').onclick = () => { pintaPa(); $('pa').showModal(); };
+$('pa-l').onclick = async e => { const b = e.target.closest('[data-r]'); if (!b) return; b.disabled = true; try { await Nana.hace({ a: 'recupera', id: b.dataset.r }); toast('Recuperado, ya está en Productos'); } catch (x) { mal(x); b.disabled = false; } };
+$('pa-v').onclick = () => confirma('Vaciar papelera', `Se ${papelera.length === 1 ? 'borra 1 producto' : `borran ${papelera.length} productos`} para siempre, con sus fotos. Las ventas registradas se conservan.`, 'Borrar para siempre', async () => { while ((await Nana.pide({ a: 'vacia' })).n === 50); await Nana.trae(); toast('Papelera vacía'); });
+// código para recuperar la clave
+document.addEventListener('click', e => { if (!e.target.closest('[data-rescate]')) return; $('frs').reset(); $('rs-1').hidden = $('rs-b').hidden = false; $('rs-2').hidden = true; $('rs-c').textContent = ''; $('rs').showModal(); });
+$('frs').onsubmit = async e => { e.preventDefault(); const b = $('rs-b'); if (b.hidden) return; b.disabled = true; try { const d = await Nana.hace({ a: 'rescate', clave: $('frs').elements.clave.value }); $('frs').reset(); $('rs-c').textContent = d.codigo; $('rs-1').hidden = b.hidden = true; $('rs-2').hidden = false; } catch (x) { mal(x); } b.disabled = false; };
+$('rs-g').onclick = async () => { const t = `Código de recuperación de Nana Import\nUsuario: ${yo.usuario}\nCódigo: ${$('rs-c').textContent}`; if (tactil && navigator.share) { try { return await navigator.share({ text: t }); } catch (x) { if (x.name === 'AbortError') return; } } copia(t, 'Copiado'); };
 $('clave').onclick = () => { $('fc').reset(); $('mc').showModal(); };
 $('fc').onsubmit = async e => { e.preventDefault(); const b = e.submitter, f = $('fc').elements; b.disabled = true; try { await Nana.pide({ a: 'miclave', actual: f.actual.value, nueva: f.nueva.value }); $('mc').close(); toast('Clave cambiada'); } catch (x) { mal(x); } b.disabled = false; };
 const muestraEnlace = (t, p, u) => { $('lit').textContent = t; $('li-p').textContent = p; $('li-u').textContent = u; $('li-b').onclick = () => enlaza(u, t); $('li').showModal(); };
@@ -449,7 +480,7 @@ const primera = () => {
 };
 ir('inicio');
 Nana.empieza(d => {
-  yo = d.yo; items = d.prendas; ventas = d.ventas; movs = d.movimientos; sabeLeer = d.lee === true; equipo = d.equipo; actividad = d.actividad; cfg = { ...BASE, ...d.ajustes }; if (!Hojas.T[cfg.tema]) cfg.tema = 'nana'; Hojas.usa(cfg);
+  yo = d.yo; items = d.prendas; ventas = d.ventas; movs = d.movimientos; sabeLeer = d.lee === true; equipo = d.equipo; actividad = d.actividad; papelera = d.papelera || null; cfg = { ...BASE, ...d.ajustes }; if (!Hojas.T[cfg.tema]) cfg.tema = 'nana'; Hojas.usa(cfg);
   const ids = new Set(items.map(i => i.id)); for (const k of sel) if (!ids.has(k)) sel.delete(k);
   for (const k of ['marca', 'categoria']) $('l-' + k).replaceChildren(...[...new Set(items.map(i => i[k]).filter(Boolean))].sort().map(v => new Option(v, v)));
   const p = !cargado; cargado = true; pintaEquipo(); pinta(); if (p) primera();

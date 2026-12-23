@@ -35,3 +35,26 @@ const Instalar = (() => {
   }
   return { falta: () => !hecho };
 })();
+
+// El botón Atrás cierra lo que está abierto en vez de salir de la app.
+// Por cada ventana o vista abierta hay una entrada en el historial; «sync» las mantiene parejas.
+const Atras = (() => {
+  const pila = [], capas = []; let puestas = 0, yendo = 0;
+  const sync = () => {
+    if (yendo) return; const q = pila.length + capas.filter(c => c.activa()).length;
+    while (puestas < q) { history.pushState({ nana: 1 }, ''); puestas++; }
+    if (puestas > q) { const n = q - puestas; puestas = q; yendo = setTimeout(() => { yendo = 0; sync(); }, 1500); history.go(n); }
+  };
+  // Pregunta primero: quien tenga cambios sin guardar puede frenar el cierre
+  const cierra = d => { if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); };
+  addEventListener('popstate', () => {
+    if (yendo) { clearTimeout(yendo); yendo = 0; return sync(); }
+    if (!puestas) return; puestas--; const d = pila.at(-1); if (d) cierra(d); else capas.find(c => c.activa())?.cierra(); setTimeout(sync);
+  });
+  const abre = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () {
+    abre.call(this); pila.push(this); sync(); this.dispatchEvent(new Event('abierto'));
+    this.addEventListener('close', () => { pila.splice(pila.lastIndexOf(this), 1); setTimeout(sync); }, { once: true });
+  };
+  return { sync, cierra, capa: (activa, cierra) => capas.push({ activa, cierra }) };
+})();

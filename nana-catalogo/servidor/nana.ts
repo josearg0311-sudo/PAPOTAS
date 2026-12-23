@@ -94,6 +94,14 @@ const suelta = async (id: string) => {
   await db.storage.from("nana").remove([`${id}.jpg`, `${id}-m.jpg`]);
   return true;
 };
+// Una vez por hora: copia del día y papelera vencida. No hace esperar a nadie.
+let cuido = 0;
+const cuida = () => {
+  if (Date.now() - cuido < 36e5) return; cuido = Date.now();
+  const t = (async () => { for (const f of ok(await db.rpc("nana_mantiene")) as string[]) await suelta(f); })().catch((e) => { cuido = 0; console.error("cuida", e); });
+  // deno-lint-ignore no-explicit-any
+  (globalThis as any).EdgeRuntime?.waitUntil(t);
+};
 const huella = async (t: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 Deno.serve(async (req) => {
@@ -114,7 +122,7 @@ Deno.serve(async (req) => {
     }
 
     const p: D = await req.json();
-    if (p.a === "entra" || p.a === "registra" || p.a === "solicita") {
+    if (p.a === "entra" || p.a === "registra" || p.a === "solicita" || p.a === "rescata") {
       const usuario = String(p.usuario ?? "").trim(), clave = String(p.clave ?? "");
       if (!usuario || usuario.length > 60 || !clave || new TextEncoder().encode(clave).length > 72) return mal("datos");
       if (p.a !== "entra" && clave.length < 8) return mal("corta");
@@ -126,10 +134,11 @@ Deno.serve(async (req) => {
       }
       const data = ok(p.a === "entra"
         ? await db.rpc("nana_entra", { p_usuario: usuario, p_clave: clave })
+        : p.a === "rescata" ? await db.rpc("nana_rescata", { p_usuario: usuario, p_codigo: String(p.codigo ?? "").slice(0, 60), p_clave: clave })
         : await db.rpc("nana_registra", { p_codigo: String(p.codigo ?? ""), p_usuario: usuario, p_clave: clave }));
       if (data === "espera") return mal("espera", 429);
       if (data === "ocupado" || data === "pendiente") return mal(data, 409);
-      return data ? di({ token: data }) : mal(p.a === "entra" ? "clave" : "codigo", 403);
+      return data ? di({ token: data }) : mal(p.a === "entra" ? "clave" : p.a === "rescata" ? "rescate" : "codigo", 403);
     }
     const yo = await quien();
     if (!yo) return mal("sesion", 401);
@@ -140,16 +149,18 @@ Deno.serve(async (req) => {
 
     if (p.a === "sale") { await db.rpc("nana_sale", { p_token: token }); return di({}); }
     if (p.a === "lista") {
+      cuida();
       const caja = puede(yo, "ventas");
-      const [i, j, v, m, e, h] = await Promise.all([
-        todo((a, b) => db.from("nana_prendas").select("*").order("creado", { ascending: false }).order("id").range(a, b)),
+      const [i, j, v, m, e, h, pa] = await Promise.all([
+        todo((a, b) => db.from("nana_prendas").select("*").is("borrado", null).order("creado", { ascending: false }).order("id").range(a, b)),
         db.from("nana_ajustes").select("datos").single(),
         caja ? todo((a, b) => db.from("nana_ventas").select("*").order("fecha", { ascending: false }).order("id").range(a, b)) : null,
         caja ? todo((a, b) => db.from("nana_movimientos").select("*").order("fecha", { ascending: false }).order("creado", { ascending: false }).order("id").range(a, b)) : null,
         jefa ? db.rpc("nana_equipo") : null,
         jefa ? db.from("nana_actividad").select("*").order("id", { ascending: false }).limit(60) : null,
+        puede(yo, "borrar") ? db.from("nana_prendas").select("id, foto, marca, prenda, color, talla, precio, borrado, borrado_por").not("borrado", "is", null).order("borrado", { ascending: false }).limit(1000) : null,
       ]);
-      const d = { yo, lee: !!LLAVE_IA, prendas: i.map(sin), ajustes: ok(j)!.datos, ventas: v ? v.map(sin) : null, movimientos: m, equipo: e ? ok(e) : null, actividad: h ? ok(h) : null };
+      const d = { yo, lee: !!LLAVE_IA, prendas: i.map(sin), ajustes: ok(j)!.datos, ventas: v ? v.map(sin) : null, movimientos: m, equipo: e ? ok(e) : null, actividad: h ? ok(h) : null, papelera: pa ? ok(pa) : null };
       // Si nada cambió desde la última vez, no se vuelve a enviar todo
       const ve = await huella(JSON.stringify(d));
       return di(p.v === ve ? { igual: true } : { ...d, v: ve });
@@ -175,6 +186,20 @@ Deno.serve(async (req) => {
       if (new TextEncoder().encode(nueva).length > 72) return mal("datos");
       const r = ok(await db.rpc("nana_mi_clave", { p_id: yo.id, p_actual: String(p.actual ?? "").slice(0, 72), p_nueva: nueva, p_token: token }));
       return r === "ok" ? di({}) : mal(r, r === "espera" ? 429 : 403);
+    }
+    if (p.a === "rescate") {
+      const r = ok(await db.rpc("nana_rescate", { p_id: yo.id, p_clave: String(p.clave ?? "").slice(0, 72) }));
+      return r === "actual" || r === "espera" ? mal(r, r === "espera" ? 429 : 403) : di({ codigo: r });
+    }
+    if (p.a === "vacia") {
+      if (!puede(yo, "borrar")) return no();
+      if (p.id != null && !UUID.test(String(p.id))) return mal("id");
+      // Solo sale lo que ya está en la papelera, de 50 en 50
+      const q = db.from("nana_prendas").select("id").not("borrado", "is", null), ids = p.id != null ? [p.id] : ok(await q.order("borrado").limit(50))!.map((x) => x.id);
+      const D = ids.length ? ok(await db.from("nana_prendas").delete().in("id", ids).not("borrado", "is", null).select("foto, fotos"))! : [];
+      await Promise.all([...new Set(D.flatMap((x) => [x.foto, ...(x.fotos ?? [])]))].filter(Boolean).map((f) => suelta(f)));
+      if (D.length) await anota(`borró para siempre ${D.length} ${D.length === 1 ? "producto" : "productos"} de la papelera`);
+      return di({ n: D.length });
     }
     if (p.a === "aprueba") {
       if (!jefa) return no();
@@ -243,7 +268,7 @@ Deno.serve(async (req) => {
     if (p.a === "crea" || p.a === "cambia") {
       const o = limpia(p.datos ?? {}, yo);
       if (p.a === "crea" ? !o.foto : !Object.keys(o).length) return mal("datos");
-      const data = ok(await (p.a === "crea" ? db.from("nana_prendas").insert({ ...o, id: p.id }) : db.from("nana_prendas").update(o).eq("id", p.id)).select().maybeSingle());
+      const data = ok(await (p.a === "crea" ? db.from("nana_prendas").insert({ ...o, id: p.id }) : db.from("nana_prendas").update(o).eq("id", p.id).is("borrado", null)).select().maybeSingle());
       if (!data) return mal("no existe", 404);
       await anota(`${p.a === "crea" ? "subió" : "editó"} ${nombre(data)}`);
       return di(sin(data));
@@ -251,8 +276,9 @@ Deno.serve(async (req) => {
     if (p.a === "vende") {
       if (!puede(yo, "ventas")) return no();
       const d = p.datos ?? {}, precio = dinero(d.precio);
-      if (precio == null || !Number.isInteger(d.unidades)) return mal("datos");
-      const r = ok(await db.rpc("nana_vende", { p_id: p.id, p_unidades: d.unidades, p_precio: precio, p_clienta: texto(d.clienta, 80), p_telefono: texto(d.telefono, 20), p_pago: texto(d.pago, 30), p_nota: texto(d.nota, 300), p_quien: yo.nombre }));
+      const anotado = d.anotado == null ? 0 : dinero(d.anotado);
+      if (precio == null || anotado == null || !Number.isInteger(d.unidades)) return mal("datos");
+      const r = ok(await db.rpc("nana_vende", { p_id: p.id, p_unidades: d.unidades, p_precio: precio, p_clienta: texto(d.clienta, 80), p_telefono: texto(d.telefono, 20), p_pago: texto(d.pago, 30), p_nota: texto(d.nota, 300), p_quien: yo.nombre, p_anotado: anotado }));
       if (r !== "ok") return mal(r, 409);
       await anota("registró una venta");
       return di({});
@@ -266,8 +292,15 @@ Deno.serve(async (req) => {
     }
     if (p.a === "borra") {
       if (!puede(yo, "borrar")) return no();
-      const x = ok(await db.from("nana_prendas").delete().eq("id", p.id).select().maybeSingle());
+      const x = ok(await db.from("nana_prendas").update({ borrado: new Date().toISOString(), borrado_por: yo.nombre }).eq("id", p.id).is("borrado", null).select().maybeSingle());
       if (x) await anota(`eliminó ${nombre(x)}`);
+      return di({});
+    }
+    if (p.a === "recupera") {
+      if (!puede(yo, "borrar")) return no();
+      const x = ok(await db.from("nana_prendas").update({ borrado: null, borrado_por: "" }).eq("id", p.id).not("borrado", "is", null).select().maybeSingle());
+      if (!x) return mal("no existe", 404);
+      await anota(`recuperó ${nombre(x)}`);
       return di({});
     }
     if (p.a === "borrafoto") {

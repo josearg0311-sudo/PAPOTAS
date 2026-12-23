@@ -21,7 +21,7 @@ const pone = (a, b) => {
   const L = (aj.pasos || '').split('\n').map(x => x.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean);
   $('pasos').hidden = !L.length; $('lp').replaceChildren(...L.map(x => el('li', '', x)));
   opciones('marca', 'Todas las marcas'); opciones('categoria', 'Todas las categorías'); opciones('talla', 'Todas las tallas'); categorias(); portada(); pinta();
-  if (enlace) { const i = items.find(x => x.id === enlace); if (i) { enlace = null; abre(i); } }
+  if (enlace) { const i = items.find(x => x.id === enlace); if (i) { enlace = null; history.replaceState(null, '', location.pathname); abre(i); } }
   else if (viendo) { const i = items.find(x => x.id === viendo); i ? abre(i) : $('de').close(); }
 };
 const parte = n => lee('nana_prendas?select=id,foto,fotos,marca,prenda,tipo,specs,categoria,color,talla,precio,antes,destacado,descripcion,estado,creado&order=creado.desc,id&limit=1000&offset=' + n);
@@ -57,7 +57,7 @@ const alterna = i => { pedido.has(i.id) ? pedido.delete(i.id) : pedido.add(i.id)
 // Se pintan de 60 en 60 mientras se baja
 let tope = 60, hay = 0; const desdeCero = () => { tope = 60; pinta(); };
 const pinta = () => {
-  if (!items) return;
+  if (!items) return; if (!$('fi').open) Atras.sync();
   const q = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), m = $('marca').value, t = $('talla').value, o = +$('orden').value;
   const nf = ['marca', 'talla', 'categoria'].filter(k => $(k).value).length; $('nf').hidden = !nf; $('nf').textContent = nf; $('nuevo').hidden = !hayPortada || !!(q.length || cat || nf || o);
   for (const x of [...$('grid').children]) if (x.className === 'esq') x.remove();
@@ -98,9 +98,11 @@ const abre = i => {
   };
   if (!$('de').open) $('de').showModal();
 };
-$('de').onclose = () => { viendo = null; if (location.hash) history.replaceState(null, '', location.pathname); }; $('dx').onclick = () => $('de').close(); $('de').onclick = e => { if (e.target === $('de')) $('de').close(); };
-addEventListener('hashchange', () => { const i = items?.find(x => '#p-' + x.id === location.hash); if (i) abre(i); });
-$('q').oninput = $('marca').onchange = $('categoria').onchange = $('talla').onchange = $('orden').onchange = desdeCero; new IntersectionObserver(e => { if (e[0].isIntersecting && tope < hay) { tope += 60; pinta(); } }, { rootMargin: '900px' }).observe($('fin')); $('bf').onclick = () => $('fi').showModal(); $('fi').onclick = e => { if (e.target === $('fi')) $('fi').close(); }; $('fq').onclick = () => { for (const k of ['marca', 'talla', 'categoria', 'orden']) $(k).value = ''; desdeCero(); $('fi').close(); }; $('quita').onclick = () => { pedido.clear(); recuerda(); pinta(); };
+$('de').onclose = () => { viendo = null; }; $('dx').onclick = () => $('de').close(); $('de').onclick = e => { if (e.target === $('de')) $('de').close(); };
+addEventListener('hashchange', () => { const i = items?.find(x => '#p-' + x.id === location.hash); if (i) { history.replaceState(null, '', location.pathname); abre(i); } });
+$('q').oninput = $('marca').onchange = $('categoria').onchange = $('talla').onchange = $('orden').onchange = desdeCero; new IntersectionObserver(e => { if (e[0].isIntersecting && tope < hay) { tope += 60; pinta(); } }, { rootMargin: '900px' }).observe($('fin')); $('bf').onclick = () => $('fi').showModal(); $('fi').onclick = e => { if (e.target === $('fi')) $('fi').close(); }; $('fq').onclick = () => { limpia(); $('fi').close(); }; $('quita').onclick = () => { pedido.clear(); recuerda(); pinta(); };
+const FILTROS = ['q', 'marca', 'talla', 'categoria', 'orden'], limpia = () => { for (const k of FILTROS) $(k).value = ''; desdeCero(); };
+Atras.capa(() => !!cat || FILTROS.some(k => $(k).value), () => { if (cat) $('hist').firstElementChild.click(); limpia(); scrollTo(0, 0); });
 try { const g = JSON.parse(localStorage.getItem(GUARDA)); if (g?.a) { antes = g.s; pone(g.a, g.b); } } catch {}
-trae(); setInterval(() => { if (!document.hidden) trae(); }, 45000); addEventListener('visibilitychange', () => { if (!document.hidden) trae(); });
+trae(); setInterval(() => { if (!document.hidden) trae(); }, 20000); addEventListener('visibilitychange', () => { if (!document.hidden) trae(); });
 }

@@ -26,7 +26,7 @@
 <section id="s-ventas" hidden></section>
 <section id="s-mas" hidden><div class="cab perf"><button class="yo" id="yof" aria-label="Cambiar mi foto"></button><div><h1 id="tmas"></h1><p id="ymas"></p></div></div>
 <div class="pest" id="pest" role="group" aria-label="Secciones del perfil"><button data-p="perfil">Mi perfil</button><button data-p="equipo">Equipo</button><button data-p="tienda">Tienda</button></div>
-<div id="m-perfil" class="menu"><button id="editap"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>Editar nombre y foto</button><button id="clave"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Cambiar mi clave</button><button data-instala hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Instalar la app</button><button id="salir"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Cerrar sesión</button><p id="puedo" class="m"></p></div>
+<div id="m-perfil" class="menu"><button id="editap"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>Editar nombre y foto</button><button id="clave"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Cambiar mi clave</button><button data-rescate><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3"/></svg>Código para recuperar mi clave</button><button id="papelera"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><span>Papelera</span></button><button data-instala hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Instalar la app</button><button id="salir"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Cerrar sesión</button><p id="puedo" class="m"></p></div>
 <div id="equipo"></div><div id="ajustes"></div></section>
 </main>
 <div id="pie" hidden><strong id="nsel"></strong><button id="todas">Elegir todas</button><button id="nada">Quitar</button><button id="copiar">Copiar textos</button><button id="mandar">Enviar fotos</button><button id="cambiar">Cambiar varias</button><button id="borrar">Eliminar</button><button id="hacer" class="p">Crear catálogo</button></div>
@@ -64,7 +64,7 @@
 <dialog id="ve" aria-labelledby="vet"><form class="d" id="fv"><div class="cab"><h2 id="vet">Registrar venta</h2><button type="button" data-cierra>Cerrar</button></div><p id="ve-n"></p>
 <div class="campos"><label>Precio por unidad<input name="precio" inputmode="decimal" required></label><label>Unidades<input name="unidades" type="number" min="1" step="1" required></label>
 <label>Clienta (opcional)<input name="clienta" maxlength="80"></label><label>WhatsApp (opcional)<input name="telefono" inputmode="tel" maxlength="20"></label>
-<label class="t">Cómo pagó<select name="pago"><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Efectivo</option><option>Tarjeta</option><option>Otro</option></select></label><label class="t">Nota (opcional)<input name="nota" maxlength="300"></label></div>
+<label class="t">Cómo pagó<select name="pago"><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Efectivo</option><option>Tarjeta</option><option>Otro</option></select></label><label class="t">Adelanto que ya anotaste en Dinero (opcional)<input name="anotado" inputmode="decimal"></label><p class="t m">Se resta de los ingresos para no contarlo dos veces.</p><label class="t">Nota (opcional)<input name="nota" maxlength="300"></label></div>
 <button class="p">Guardar venta</button></form></dialog>
 
 <dialog id="mo" aria-labelledby="mot"><form class="d" id="fm"><div class="cab"><h2 id="mot"></h2><button type="button" data-cierra>Cerrar</button></div>
@@ -87,13 +87,20 @@
 <label>Clave actual<input name="actual" type="password" autocomplete="current-password" required maxlength="72"></label><label>Clave nueva, de 8 letras o números como mínimo<input name="nueva" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
 <p class="m">Se cerrará tu sesión en los demás equipos.</p><button class="p gde">Guardar</button></form></dialog>
 
+<dialog id="rs" aria-labelledby="rst"><form class="d" id="frs"><div class="cab"><h2 id="rst">Código de recuperación</h2><button type="button" data-cierra>Cerrar</button></div>
+<p>Con este código puedes poner una clave nueva si olvidas la tuya. Sirve una vez. Si creas otro, el anterior deja de servir.</p>
+<div id="rs-1"><label>Escribe tu clave para crearlo<input name="clave" type="password" autocomplete="current-password" required maxlength="72"></label></div><button class="p gde" id="rs-b">Crear código</button>
+<div id="rs-2" hidden><pre id="rs-c"></pre><p class="m">Guárdalo ahora, no se vuelve a mostrar. No lo compartas con nadie.</p><button type="button" class="p" id="rs-g">Guardar o copiar</button></div></form></dialog>
+
+<dialog id="pa" aria-labelledby="pat"><div class="d"><div class="cab"><h2 id="pat">Papelera</h2><button data-cierra>Cerrar</button></div><p class="m">Lo eliminado se queda aquí 30 días. Después se borra solo, con sus fotos.</p><ul class="li" id="pa-l"></ul><button id="pa-v">Vaciar papelera</button></div></dialog>
+
 <dialog id="iv" aria-labelledby="ivt"><form class="d" id="fi"><div class="cab"><h2 id="ivt">Invitar a tu equipo</h2><button type="button" data-cierra>Cerrar</button></div>
 <label id="iv-n">Nombre<input name="nombre" maxlength="60" required></label><p>Podrá subir y editar productos. Elige qué más puede hacer:</p>
 <label class="ck"><input type="checkbox" name="ventas" checked>Ver ventas, ingresos y gastos</label><label class="ck"><input type="checkbox" name="costos">Ver y editar los costos</label><label class="ck"><input type="checkbox" name="borrar">Eliminar productos</label>
 <button class="p gde" id="iv-b"></button></form></dialog>
 
 <dialog id="li" aria-labelledby="lit"><div class="d"><div class="cab"><h2 id="lit"></h2><button data-cierra>Cerrar</button></div><p id="li-p"></p><pre id="li-u"></pre><button class="p" id="li-b">Enviar enlace</button></div></dialog>
-<dialog id="co" aria-labelledby="cot"><div class="d"><h2 id="cot"></h2><p id="co-p"></p><div class="fila"><button class="p" id="co-si"></button><button data-cierra>Cancelar</button></div></div></dialog>
+<dialog id="co" aria-labelledby="cot"><div class="d"><h2 id="cot"></h2><p id="co-p"></p><div class="fila"><button class="p" id="co-si"></button><button id="co-no" hidden></button><button data-cierra>Cancelar</button></div></div></dialog>
 
 <dialog id="ho" aria-labelledby="hot"><div class="d"><div class="cab"><h2 id="hot">Tu catálogo</h2><button data-cierra>Cerrar</button></div>
 <div class="fila"><label>Diseño<select id="tema"><option value="nana">Nana Import</option><option value="rojo">Rojo</option><option value="navidad">Navidad</option></select></label><label>Productos por hoja<select id="porhoja"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select></label></div>
@@ -104,8 +111,9 @@
 <div id="entrar" hidden><form id="fen"><img src="../logo.webp" alt="Nana Import"><h1 id="en-t">Entra</h1><p id="en-p"></p>
 <label id="en-ln" hidden>Tu nombre<input id="en-nombre" autocomplete="name" maxlength="60"></label>
 <label id="en-lu">Usuario<input id="en-usuario" autocomplete="username" autocapitalize="none" required maxlength="60"></label>
-<label>Clave<input id="en-clave" type="password" required maxlength="72"></label>
+<label id="en-lk" hidden>Código de recuperación<input id="en-codigo" autocomplete="off" autocapitalize="characters" maxlength="40" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
+<label><span id="en-kt">Clave</span><input id="en-clave" type="password" required maxlength="72"></label>
 <label class="ck"><input type="checkbox" id="en-v">Mostrar la clave</label>
-<p id="en-e" class="falta" role="alert"></p><button class="p gde" id="en-b">Entrar</button><button type="button" id="en-c"></button><button type="button" class="suelto" data-instala hidden>Instalar la app en este equipo</button></form></div>
+<p id="en-e" class="falta" role="alert"></p><button class="p gde" id="en-b">Entrar</button><button type="button" id="en-c"></button><button type="button" class="suelto" id="en-o">Olvidé mi clave</button><button type="button" class="suelto" data-instala hidden>Instalar la app en este equipo</button></form></div>
 <script defer src="../instalar.js"></script><script defer src="../tipos.js"></script><script defer src="nube.js"></script><script defer src="hojas.js"></script><script defer src="app.js"></script>
 </body></html>
