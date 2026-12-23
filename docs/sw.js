@@ -11,7 +11,7 @@ self.addEventListener("install", (e) => {
   }));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== OCR).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => /^caja-/.test(k) && k !== CACHE && k !== OCR).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // voucher reader (Tesseract, ~10 MB): cached the first time it is used, so it then works offline
 const OCR = "caja-ocr-v2";   // v2: drops any copy saved by older versions (a bad one could break the reader for good)
