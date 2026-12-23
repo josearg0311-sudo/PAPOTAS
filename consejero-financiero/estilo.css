@@ -3,13 +3,13 @@
 @font-face{font-family:Alegreya;src:url(letra/500.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Alegreya;src:url(letra/700.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:Alegreya;src:url(letra/900.woff2) format("woff2");font-weight:900;font-display:swap}
-/* Tintes andinos: cochinilla de fondo; lana cruda, ocre, añil claro y verde en las cuerdas */
+/* Tintes andinos: laguna de altura de fondo; lana cruda, maíz, coral y verde en las cuerdas */
 :root{color-scheme:light dark;
   --bg:light-dark(#fbfbfa,#171c1f);--panel:light-dark(#eef0f0,#1f262a);--ink:light-dark(#222b30,#e9ebea);
   --soft:light-dark(#5a666d,#a3aeb3);--line:light-dark(#d5dadb,#37424a);--gris:light-dark(#8a969c,#7a878e);
-  --marca:light-dark(#275e6b,#92bfc6);--mal:light-dark(#b02a30,#f0898b);
-  --hero:light-dark(#6a1429,#4d0f1e);--enhero:#fbf3e6;--heros:#e0c3bd;--riel:#96505f;
-  --l1:#efe3cb;--l2:#e2ad4a;--l3:#8db9bd;--l4:#b3c07c;
+  --marca:light-dark(#0f6468,#8cc5c4);--mal:light-dark(#b02a30,#f0898b);
+  --hero:light-dark(#0f474b,#0a3438);--enhero:#f7f3e8;--heros:#b3cfcb;--riel:#3f7476;--sombra:#03202280;--sobre:#2b1d08;--borde:#6f9c9b;
+  --l1:#f1e6cf;--l2:#f0b64c;--l3:#ea9a84;--l4:#b9cf8a;
   --letra:Alegreya,"Gill Sans","Gill Sans Nova","Segoe UI",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -36,13 +36,13 @@ header .w{display:flex;align-items:center;gap:14px;padding-block:calc(12px + env
 .logo svg{width:32px;height:32px;flex:none}
 /* El cordón principal cruza la pantalla; de él cuelgan las cuerdas */
 header{position:relative;z-index:12}
-header::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:14px;pointer-events:none;box-shadow:0 5px 9px #2a060f55;
-  background:linear-gradient(#fff3,transparent 35%,#2a060f66),repeating-linear-gradient(118deg,#d9c39a 0 9px,#a98a5c 9px 13px,#efe0bf 13px 20px,#8a6c43 20px 23px)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:14px;pointer-events:none;box-shadow:0 5px 9px var(--sombra);
+  background:linear-gradient(#fff3,transparent 35%,var(--sombra)),repeating-linear-gradient(118deg,#d9c39a 0 9px,#a98a5c 9px 13px,#efe0bf 13px 20px,#8a6c43 20px 23px)}
 .volver{font-size:18px}
 nav{position:fixed;inset:auto 0 0;z-index:20;background:var(--hero);color:var(--enhero);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -1px 0 var(--riel)}
 nav a{color:var(--heros);text-decoration:none;font-size:18px;font-weight:500;text-align:center;padding:18px 0;min-height:62px}
 nav a[aria-current]{color:var(--enhero);font-weight:900;box-shadow:inset 0 5px 0 var(--l2)}
-nav button{justify-self:center;width:66px;height:66px;margin-top:-22px;border:0;border-radius:50%;background:var(--l2);color:#33101a;box-shadow:0 0 0 5px var(--hero)}
+nav button{justify-self:center;width:66px;height:66px;margin-top:-22px;border:0;border-radius:50%;background:var(--l2);color:var(--sobre);box-shadow:0 0 0 5px var(--hero)}
 nav button i{display:block;width:26px;height:26px;margin:auto;background:linear-gradient(currentColor 0 0) center/100% 5px no-repeat,linear-gradient(currentColor 0 0) center/5px 100% no-repeat}
 nav button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:820px){
@@ -109,7 +109,7 @@ section>.w>h2+p{margin-top:8px;max-width:65ch;color:var(--soft)}
 .hist td+td,.hist th+th{text-align:right}
 @media(max-width:480px){.hist{font-size:14px}}
 
-.azul .bt{border-color:#c98f96;color:var(--enhero)}.azul .bt.p{background:var(--l2);border-color:var(--l2);color:#33101a}
+.azul .bt{border-color:var(--borde);color:var(--enhero)}.azul .bt.p{background:var(--l2);border-color:var(--l2);color:var(--sobre)}
 .solo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Calendario */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
@@ -187,7 +187,7 @@ dialog textarea{width:100%;min-height:210px}
 .dg details{border-bottom:1px solid var(--line)}
 .dg summary{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:0 16px;align-items:center;padding:16px 0;font-weight:400;list-style:none}
 .dg summary::-webkit-details-marker{display:none}
-.dg summary::before{content:"";width:14px;height:54px;border-radius:7px;background:repeating-linear-gradient(28deg,var(--k) 0 5px,color-mix(in srgb,var(--k) 58%,#2a1016) 5px 7px)}
+.dg summary::before{content:"";width:14px;height:54px;border-radius:7px;background:repeating-linear-gradient(28deg,var(--k) 0 5px,color-mix(in srgb,var(--k) 58%,#1c2224) 5px 7px)}
 .dg summary b{display:block;font-size:21px;overflow-wrap:anywhere;line-height:1.2}.dg summary small{font-size:16px;color:var(--soft)}
 .dg summary strong{font-size:clamp(26px,4vw,38px);font-weight:900;letter-spacing:-.02em;white-space:nowrap}
 .dg details>div{padding:0 0 20px 30px;max-width:none}.dg details>div .op{margin-top:12px}
@@ -244,7 +244,7 @@ dialog textarea{width:100%;min-height:210px}
 .op input{position:absolute;opacity:0;inset:0}
 .op span{display:block;padding:8px 16px;border:1px solid var(--gris);border-radius:8px;font-weight:500;min-height:44px}
 .op input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.azul .op input:checked+span{background:var(--l1);border-color:var(--l1);color:#33101a}
+.azul .op input:checked+span{background:var(--l1);border-color:var(--l1);color:var(--sobre)}
 .op input:focus-visible+span{outline:3px solid var(--marca);outline-offset:2px}
 .check{display:flex;gap:10px;align-items:center;min-height:44px}
 .check input{width:22px;height:22px;accent-color:var(--marca);flex:none}

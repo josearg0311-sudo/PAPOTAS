@@ -317,13 +317,15 @@ function grafico(caja, A, B, nA, nB, titulo, op) {
   caja.pinta(); obs.observe(caja);
 }
 
+/* Lana de cada grupo: luz, medio y sombra del hilo */
+const TINTES = { persona: ['#f3e9d4', '#d3c4a5', '#8d7f63'], banco: ['#f2bd58', '#d0942f', '#83590f'], casa: ['#c4d897', '#9db468', '#617838'], otro: ['#c3b3d6', '#9d8ab5', '#62527a'], cuenta: ['#f0a994', '#d57f69', '#8a4536'] };
 /* --- El telar: cuerdas con peso. Cada una es algo que debes; el largo es el
    monto y los nudos, los pagos hechos. Se mueven solo cuando algo pasa y luego
    descansan, para no gastar batería. --- */
 const Telar = (() => {
-  const TINTE = { persona: ['#efe3cb', '#cdbb9a', '#8f7d62'], banco: ['#e2ad4a', '#c08a2c', '#7f5716'], casa: ['#8db9bd', '#66959b', '#3b6167'], otro: ['#b7a294', '#957d6e', '#5f4c41'], cuenta: ['#b3c07c', '#8f9d58', '#5c6732'] };
+  const TINTE = TINTES;
   const quieto = matchMedia('(prefers-reduced-motion:reduce)');
-  let C, X, W = 0, H = 0, R = [], sel = '', raf = 0, t0 = 0, alElegir = () => {}, dedo = null;
+  let C, X, W = 0, H = 0, R = [], sel = '', sombra = '', raf = 0, t0 = 0, alElegir = () => {}, dedo = null;
   const forma = (r) => {
     const L = r.len, P = [], n = Math.max(6, Math.round(L / (r.g * .36)));
     for (let i = 0; i <= n; i++) { const s = i / n, q = Math.pow(s, 1.5); P.push([r.x + L * (r.a * q + r.b * Math.sin(s * Math.PI * 1.35) * .45), r.y + L * s * (1 - r.a * r.a * s * .35)]); }
@@ -333,7 +335,7 @@ const Telar = (() => {
     const P = forma(r), g = r.g, L0 = r.len, [cl, me, os] = TINTE[r.k], n = P.length - 1;
     const linea = (dx, dy, w, c) => { X.beginPath(); P.forEach(([x, y], i) => i ? X.lineTo(x + dx, y + dy) : X.moveTo(x + dx, y + dy)); X.lineWidth = w; X.strokeStyle = c; X.stroke(); };
     X.globalAlpha = sel && sel !== r.id ? .5 : 1; X.lineCap = 'round'; X.lineJoin = 'round';
-    linea(g * .55, g * .3, g, '#2a060f55'); linea(0, 0, g * .96, os);
+    linea(g * .55, g * .3, g, sombra); linea(0, 0, g * .96, os);
     const ang = (i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(n, i + 1)]; return Math.atan2(b[1] - a[1], b[0] - a[0]); };
     // Cada vuelta del hilo: un óvalo inclinado con su luz.
     for (let i = 0; i <= n; i++) {
@@ -350,7 +352,7 @@ const Telar = (() => {
     for (let q = 0; q < N; q++) {
       const s = .1 + .78 * (N === 1 ? .5 : q / Math.max(N - 1, Math.min(5, L0 * .8 / (g * 1.75)))), i = Math.min(n, Math.round(s * n)), z = q === N - 1 ? 1 + r.ata : 1;
       X.save(); X.translate(P[i][0], P[i][1]); X.rotate(ang(i) + Math.PI / 2 - .14); X.scale(z, z);
-      X.beginPath(); X.ellipse(g * .1, g * .16, g * .98, g * .78, 0, 0, 7); X.fillStyle = '#2a060f66'; X.fill();
+      X.beginPath(); X.ellipse(g * .1, g * .16, g * .98, g * .78, 0, 0, 7); X.fillStyle = sombra; X.fill();
       [-.48, -.16, .16, .48].forEach((o, j) => { X.beginPath(); X.ellipse(0, o * g, g * (j % 3 ? .94 : .78), g * .23, 0, 0, 7); X.fillStyle = j % 2 ? me : cl; X.fill(); X.lineWidth = 1; X.strokeStyle = os; X.stroke(); });
       X.restore();
     }
@@ -372,7 +374,7 @@ const Telar = (() => {
   const anda = () => { if (quieto.matches) { R = R.filter((r) => !r.cae); R.forEach((r) => { r.a = r.v = r.b = r.ata = 0; r.len = r.meta; }); return pinta(); } if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(paso); } };
   let L = [];
   function pon(lista, elegido) {
-    C = C || $('lienzo'); X = X || C.getContext('2d'); sel = elegido; L = lista;
+    sombra = getComputedStyle(document.documentElement).getPropertyValue('--sombra').trim(); C = C || $('lienzo'); X = X || C.getContext('2d'); sel = elegido; L = lista;
     W = C.clientWidth; H = C.clientHeight; if (!W) return;
     const z = Math.min(2, devicePixelRatio || 1); C.width = W * z; C.height = H * z; X.setTransform(z, 0, 0, z, 0, 0);
     const cabe = L.slice(0, Math.max(4, Math.min(14, Math.floor(W / 38)))), col = W / Math.max(cabe.length, 1), max = Math.max(1, ...cabe.map((x) => x.monto)), rot = col >= 78 && H >= 300 ? 78 : 6, g = Math.max(11, Math.min(30, col * .3));
@@ -398,7 +400,7 @@ const Telar = (() => {
 })();
 
 /* --- Todo lo que debes, junto y por fecha: deudas y cuentas por pagar --- */
-const G5 = { persona: ['Personas y tratos', '#d8c7a4'], banco: ['Bancos y tiendas', '#d59c35'], casa: ['De la casa', '#6fa0a6'], otro: ['Otras deudas', '#a08a7c'], cuenta: ['Cuentas por pagar', '#97a65c'] };
+const G5 = { persona: ['Personas y tratos'], banco: ['Bancos y tiendas'], casa: ['De la casa'], otro: ['Otras deudas'], cuenta: ['Cuentas por pagar'] };
 function todo() {
   const h = hoyT();
   return E.deudas.filter((d) => d.saldo > 0).map((d) => { const p = M.pendientes(d, E.pagos, h), a = p.filter((x) => x.estado === 'atrasado').length; return { id: d.id, d, k: tipoDe(d)[2], nombre: nomD(d), monto: d.saldo, toca: p.length ? p[0].falta : 0, fecha: p.length ? p[0].fecha : '', atr: a, n: Math.min(7, E.pagos.filter((x) => x.deuda === d.id).length) }; })
@@ -456,7 +458,7 @@ function vDebo() {
   $('d-filtro').innerHTML = hay.length < 2 ? '' : [['', 'Todo'], ...hay.map((k) => [k, G5[k][0]])].map(([k, n]) => `<label><input type="radio" name="grupo-d" value="${k}"${k === grupoD ? ' checked' : ''}><span>${n}</span></label>`).join('');
   const S = [['Atrasado', (x) => x.atr], ['En 7 días', (x) => x.fecha && !x.atr && M.dias(h, x.fecha) <= 7], ['En 30 días', (x) => x.fecha && !x.atr && M.dias(h, x.fecha) > 7 && M.dias(h, x.fecha) <= 30], ['Más adelante', (x) => x.fecha && !x.atr && M.dias(h, x.fecha) > 30], ['Sin fecha', (x) => !x.fecha]];
   const abiertas = new Set([...document.querySelectorAll('#d-lista details[open]')].map((e) => e.dataset.id)), V = T.filter((x) => !grupoD || x.k === grupoD);
-  const fila = (x) => `<details data-id="${x.id}"${abiertas.has(x.id) ? ' open' : ''} style="--k:${G5[x.k][1]}"><summary><span><b>${esc(x.nombre)}</b><small>${esc(x.fecha ? (x.d && x.toca < x.monto - .5 ? `Cuota de ${din(x.toca)}, ` : '') + (x.atr > 1 ? `${x.atr} cuotas atrasadas` : plazo(x.fecha)) : x.d && x.d.forma === 'cuotas' && !x.d.cuota ? 'Falta la cuota' : x.c ? 'Falta la fecha' : 'Cuando puedas')}</small></span><strong class="num">${esc(din(x.monto))}</strong></summary><div>${x.d ? ficha(x.d) : `<p class="soft">Cuenta por pagar${x.c.repite === 'mes' ? ', cada mes' : ''}. Si no pagas: ${CLASES.find((c) => c[0] === x.c.clase)[1].toLowerCase()}.</p>${dobleCuenta(x.c)}`}<div class="op">${botonPagar(x, 'p')}<button class="bt" data-a="${x.d ? 'editar' : 'editacuenta'}" data-d="${x.id}">Editar</button>${negocia(x.id, x.toca, x.toca, x.fecha || h, '', !x.fecha)}<button class="bt" data-a="quitar" data-l="${x.d ? 'deudas' : 'cuentas'}" data-i="${E[x.d ? 'deudas' : 'cuentas'].indexOf(x.d || x.c)}">Quitar</button></div></div></details>`;
+  const fila = (x) => `<details data-id="${x.id}"${abiertas.has(x.id) ? ' open' : ''} style="--k:${TINTES[x.k][1]}"><summary><span><b>${esc(x.nombre)}</b><small>${esc(x.fecha ? (x.d && x.toca < x.monto - .5 ? `Cuota de ${din(x.toca)}, ` : '') + (x.atr > 1 ? `${x.atr} cuotas atrasadas` : plazo(x.fecha)) : x.d && x.d.forma === 'cuotas' && !x.d.cuota ? 'Falta la cuota' : x.c ? 'Falta la fecha' : 'Cuando puedas')}</small></span><strong class="num">${esc(din(x.monto))}</strong></summary><div>${x.d ? ficha(x.d) : `<p class="soft">Cuenta por pagar${x.c.repite === 'mes' ? ', cada mes' : ''}. Si no pagas: ${CLASES.find((c) => c[0] === x.c.clase)[1].toLowerCase()}.</p>${dobleCuenta(x.c)}`}<div class="op">${botonPagar(x, 'p')}<button class="bt" data-a="${x.d ? 'editar' : 'editacuenta'}" data-d="${x.id}">Editar</button>${negocia(x.id, x.toca, x.toca, x.fecha || h, '', !x.fecha)}<button class="bt" data-a="quitar" data-l="${x.d ? 'deudas' : 'cuentas'}" data-i="${E[x.d ? 'deudas' : 'cuentas'].indexOf(x.d || x.c)}">Quitar</button></div></div></details>`;
   const fin = E.deudas.filter((d) => !d.saldo);
   $('d-lista').innerHTML = S.map(([t2, f], i) => { const L = V.filter(f); return L.length ? `<div class="dg${i ? '' : ' t'}"><h3>${t2}</h3>${L.map(fila).join('')}</div>` : ''; }).join('') +
     (fin.length && !grupoD ? `<div class="dg"><h3>Terminadas</h3>${fin.map((d) => `<div class="dd"><b>${esc(nomD(d))}</b><button class="bt" data-a="quitar" data-l="deudas" data-i="${E.deudas.indexOf(d)}">Quitar de la lista</button></div>`).join('')}</div>` : '');
