@@ -17,7 +17,7 @@
 <style>html, body { margin: 0; } :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; height: 100%; } [hidden] { display: none !important; } img { max-width: 100%; }</style>
 <title>CAJA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <style>
 /* CAJA · 2026: sober dark UI, WhatsApp-like chat, compact balance header, one sheet system */
 :root {
@@ -53,7 +53,7 @@
   --shadow: 0 1px 1px rgb(0 0 0 / .25);
   --c1: #f5c242; --c2: #6cb6ff; --c3: #3fcf8e; --c4: #ff8f6b; --c5: #b39dff; --c6: #e7cf9c;
   --r: 14px;
-  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font); --font-body: var(--font); --font-mono: var(--font);
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
@@ -1608,13 +1608,45 @@ html.caja-ready .h-cat i, .h-cat .bar i { transform-origin: left; }
 .home .h-cat i { animation: grow .9s var(--spring) both; }
 html.caja-ready .home .h-cat i { animation: none; }
 @keyframes grow { from { transform: scaleX(0); } }
-/* v54b: números con contorno */
-.summary .sum-main .big { -webkit-text-stroke: 4px #00261f; paint-order: stroke fill; text-shadow: 0 3px 0 #00261f, 0 8px 18px rgb(0 0 0 / .35) !important; }
-.summary .sum-main .big .cur, .summary .sum-main .big .dec { -webkit-text-stroke: 3px #00261f; paint-order: stroke fill; }
-.summary.collapsed .sum-main .big { -webkit-text-stroke: 3px #00261f; text-shadow: 0 2px 0 #00261f !important; }
-.rc-amt, .acard .ac-bal, .cl-bal, .h-kpi b, .summary .sum-main .daily .d b { -webkit-text-stroke: 2.5px color-mix(in srgb, currentColor 22%, #000); paint-order: stroke fill; }
-:root[data-theme="light"] .rc-amt, :root[data-theme="light"] .acard .ac-bal, :root[data-theme="light"] .cl-bal, :root[data-theme="light"] .h-kpi b { -webkit-text-stroke: 2.5px color-mix(in srgb, currentColor 18%, #fff); }
-@media (prefers-color-scheme: light) { :root:not([data-theme]) .rc-amt, :root:not([data-theme]) .acard .ac-bal, :root:not([data-theme]) .cl-bal, :root:not([data-theme]) .h-kpi b { -webkit-text-stroke: 2.5px color-mix(in srgb, currentColor 18%, #fff); } }
+
+/* v54: diagnóstico del chat */
+.dg { display: grid; gap: 10px; white-space: normal; min-width: min(300px, 80vw); }
+.dg-h { display: grid; gap: 1px; } .dg-h b { font-size: 15.5px; } .dg-h small { color: var(--muted); font-size: 12px; text-transform: capitalize; }
+.dg-k { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dg-k span { display: grid; gap: 2px; font-size: 11.5px; color: var(--muted); background: var(--raise); border: 1px solid var(--line); border-radius: 12px; padding: 7px 9px; }
+.dg-k b { font-size: 14.5px; color: var(--ink); } .dg-k b.out, .dg-eq b.out { color: var(--red); } .dg-k b.in, .dg-eq b.in { color: var(--green); }
+.dg-cats { display: grid; gap: 7px; }
+.dg-cat { display: grid; grid-template-columns: 1fr auto 36px; gap: 2px 8px; align-items: center; font-size: 13px; }
+.dg-cat i { grid-column: 1 / 3; height: 6px; border-radius: 6px; background: var(--accent); animation: grow .8s var(--spring) both; transform-origin: left; }
+.dg-cat small { grid-row: 1 / 3; grid-column: 3; text-align: right; color: var(--muted); font-weight: 700; }
+.dg-l { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.dg-l li { padding: 8px 10px 8px 30px; border-radius: 12px; background: var(--raise); position: relative; font-size: 13.5px; line-height: 1.4; }
+.dg-l li::before { position: absolute; left: 9px; top: 8px; }
+.dg-l li.lv2 { background: color-mix(in srgb, var(--red) 12%, var(--raise)); border: 1px solid color-mix(in srgb, var(--red) 35%, transparent); } .dg-l li.lv2::before { content: "⚠️"; font-size: 12px; }
+.dg-l li.lv1 { background: color-mix(in srgb, #ffbc38 10%, var(--raise)); border: 1px solid color-mix(in srgb, #ffbc38 30%, transparent); } .dg-l li.lv1::before { content: "👀"; font-size: 12px; }
+.dg-l li.lv0::before { content: "✅"; font-size: 12px; }
+.dg-l .opts { margin-top: 6px; }
+.dg-eq { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 13.5px; background: var(--raise); border-radius: 12px; padding: 10px 12px; }
+.dg-eq .tot { border-top: 1px solid var(--line-2); padding-top: 5px; font-weight: 700; }
+.dg p { margin: 0; font-size: 13.5px; }
+/* v54c: números grandes con borde */
+body { font-size: 14px; }
+.msg { font-size: 14px; font-weight: 400; }
+.summary .sum-main .big { display: inline-flex !important; align-items: baseline; gap: 2px; width: fit-content !important; max-width: 100%; justify-self: start; flex: none !important; font-size: 40px !important; font-weight: 700 !important; letter-spacing: -.02em !important; padding: 4px 14px 2px; margin-top: 6px; border: 2px solid rgb(255 255 255 / .55); border-radius: 16px; background: rgb(0 0 0 / .18); text-shadow: none !important; -webkit-text-stroke: 0; }
+.summary .sum-main .big .cur { font-size: 18px; font-weight: 600; margin-right: 4px; }
+.summary .sum-main .big .dec { font-size: 22px; font-weight: 600; opacity: .85; }
+.summary.collapsed .sum-main .big { font-size: 22px !important; padding: 1px 10px; border-width: 1.5px; border-radius: 11px; margin-top: 0; }
+.summary.collapsed .sum-main .big .cur { font-size: 12px; } .summary.collapsed .sum-main .big .dec { font-size: 13px; }
+@media (max-width: 380px) { .summary .sum-main .big { font-size: 33px !important; } }
+.rc-amt { font-size: 17px !important; font-weight: 700 !important; padding: 2px 9px; border-radius: 10px; border: 1.5px solid color-mix(in srgb, currentColor 50%, transparent); background: color-mix(in srgb, currentColor 8%, transparent); }
+.rc-amt.out { color: #ff8a8a !important; } .rc-amt.in { color: var(--green) !important; }
+:root[data-theme="light"] .rc-amt.out { color: #c62f3a !important; }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) .rc-amt.out { color: #c62f3a !important; } }
+.acard .ac-bal { font-size: 16px !important; font-weight: 700 !important; }
+.cl-bal { font-size: 14.5px; font-weight: 700 !important; padding: 1px 8px; border-radius: 9px; border: 1.5px solid var(--line-2); }
+.h-kpi b, .st-kpis b, .st-card b { font-size: 19px !important; font-weight: 700 !important; }
+.summary .sum-main .daily .d b { font-size: 16px !important; font-weight: 700 !important; }
+.rc-foot .sal b { font-size: 13.5px; }
 @media (prefers-reduced-motion: reduce) {
   .row.enter .msg, .row.enter .rc::after, .row.enter .rc-amt, .acard[aria-pressed="true"]::after, .summary .sum-main.bump .big, #form.has-text .send, #form.has-text .send svg, .tab svg, .home .h-cat i, .rip { animation: none !important; }
   .summary .sum-main { transform: none !important; }
@@ -1966,6 +1998,7 @@ html.caja-ready .home .h-cat i { animation: none; }
     if (/^(eliminalo|eliminala|elimina(?:r)?(?: eso| esto)?|borralo|borrala|borra(?:r)?(?: eso| esto)?|quitalo|anulalo|anular|(?:elimina|eliminar|borra|borrar|quita|quitar) (?:el )?ultimo(?: movimiento| gasto| ingreso)?|borra el ultimo|borrar ultimo)$/.test(low)) return { cmd: "delast" };
     { const dm = t.match(/^(?:yo\s+)?le\s+debo\s+(?:a\s+)?(.+)$/i) || t.match(/^debo\s+(?:a\s+)?(.+)$/i); const cm = t.match(/^(.+?)\s+me\s+debe[n]?\s*(.*)$/i);
       if (dm || cm) { const a = amountIn(t); if (a) { const raw = dm ? dm[1] : cm[1] + " " + cm[2]; const quien = cap(stripCur(raw.replace(a.raw, " ")).replace(/\b(soles|lucas|dolares|dólares|por|de|el|la)\b/gi, " ").replace(/\s+/g, " ").trim()) || "alguien"; return { cmd: "deuda", tipo: dm ? "debo" : "medeben", monto: a.v, cur: curIn(t), quien }; } } }
+    { const dk = problemKind(low, t); if (dk) return { cmd: "diag", kind: dk }; }
     if (/^(resumen|reporte|balance|como voy)\??/.test(low)) return { cmd: "resumen" };
     if (/^(mis )?cuentas\??$/.test(low)) return { cmd: "cuentas" };
     if (/^(mis )?(limites|topes)\??$/.test(low)) return { cmd: "limites" };
@@ -2322,6 +2355,100 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return true;
   }
 
+  // ---------- v54: the chat understands problems, not only amounts ----------
+  // "gasto mucho", "no me alcanza", "mi saldo está mal", "registré dos veces", "quiero ahorrar", "tengo deudas"…
+  function problemKind(low, t) {
+    const q = /\?|^(por que|como|que|cuanto|donde|en que)\b/.test(low);
+    const movLike = /\b(pague|pagué|gaste|compre|me pagaron|recibi|cobre|deposite|transferi|yapee|plinee)\b/.test(low) && !q;
+    const amt = amountIn(t);
+    if (amt && movLike) return null;
+    if (/(duplic|dos veces|repetid|doble registro|se registro doble|lo registre 2)/.test(low)) return "duplicado";
+    if (/(no cuadra|descuadr|saldo (esta |sale )?(mal|raro|incorrecto|equivocado)|no coincide|no es mi saldo|me sale (otro|mal) (saldo|monto)|por que (baj|tengo menos|se redujo|disminuy)|que paso con mi (plata|dinero|saldo)|falta plata|me falta dinero|desaparecio)/.test(low)) return "saldo";
+    if (/(registre mal|puse mal|me equivoque (en|con|al)|esta mal registrad|error en (un|el|mi) (gasto|ingreso|movimiento)|corregir (un|el) (gasto|ingreso|movimiento))/.test(low)) return "error";
+    if (/(deuda|endeud|debo mucho|tarjeta de credito|no puedo pagar|me cobran intereses|prestamo)/.test(low) && !amt) return "deuda";
+    if (/(como (puedo )?ahorr|quiero ahorrar|ayudame a ahorrar|ahorrar mas|no puedo ahorrar|no logro ahorrar)/.test(low)) return "ahorro";
+    if (/(gasto (mucho|demasiado|un monton)|estoy gastando (mucho|demasiado)|gaste (mucho|demasiado)|se me va (la plata|el dinero|todo)|en que (gasto|se me va|se va)|donde se va|a donde se va|no me alcanza( la plata| el dinero| el sueldo)?$|no llego a fin de mes|no llego al fin|estoy (corto|ajustado|misio|quebrado|sin plata|pelado)|me quede sin (plata|dinero)|no tengo plata|no me queda (plata|nada)|no me dura)/.test(low)) return "gasto";
+    if (/(problema|preocupa|estoy mal de plata|no se que hacer|ayudame con mi plata|que estoy haciendo mal|en que (estoy )?fallando|como (estoy|ando) de plata|analiza|revisa mis (gastos|cuentas|finanzas)|diagnostico|consejo|que me recomiendas|recomiendame)/.test(low)) return "general";
+    return null;
+  }
+  function diagnose(kind) {
+    if (!cuentas.length) return "Primero crea una cuenta, por ejemplo <b>nueva cuenta Yape 200</b>, y registra tus gastos. Con eso ya puedo revisar dónde se va tu plata.";
+    const id = sel !== "all" && acc(sel) ? sel : cuentas[0].id, cur = accCur(id), A = esc(accName(id)), F = (v) => esc(fmt(v, cur));
+    const now = Date.now(), ms = monthStart(), d = new Date(), day = d.getDate();
+    const pms = monthStart(new Date(d.getFullYear(), d.getMonth() - 1, 15).getTime()), pEnd = pms + (now - ms);
+    const mine = movs.filter((m) => m.cuenta === id && m.tipo !== "tr");
+    const sum = (arr) => arr.reduce((a, m) => a + m.monto, 0);
+    const outM = mine.filter((m) => m.tipo === "out" && m.ts >= ms), inM = mine.filter((m) => m.tipo === "in" && m.ts >= ms);
+    const outP = mine.filter((m) => m.tipo === "out" && m.ts >= pms && m.ts < pEnd);
+    const gasto = sum(outM), ingreso = sum(inM), gastoP = sum(outP), saldo = balances()[id] || 0;
+    const byCat = (arr) => { const o = {}; for (const m of arr) o[m.cat || "Otros"] = (o[m.cat || "Otros"] || 0) + m.monto; return o; };
+    const cM = byCat(outM), cP = byCat(outP), cats = Object.entries(cM).sort((a, b) => b[1] - a[1]);
+    const avg = gasto / Math.max(1, day), left = daysLeft() - 1, proj = gasto + avg * left;
+    const items = [];   // [level, html] level: 2 = alerta, 1 = ojo, 0 = bien
+    // duplicates: same amount and description in the same account within 24 h
+    const dups = []; const srt = mine.slice().sort((a, b) => a.ts - b.ts);
+    for (let i = 1; i < srt.length; i++) { const a = srt[i - 1], b = srt[i]; if (a.tipo === b.tipo && Math.abs(a.monto - b.monto) < 0.005 && norm(a.desc || "") === norm(b.desc || "") && b.ts - a.ts < 864e5 && !(a.op && b.op && a.op !== b.op)) dups.push(b); }
+    const movBtn = (m) => `<button class="opt" type="button" data-editmov="${esc(m.id)}">${esc(catEmoji(m.cat))} ${esc(m.desc || (m.tipo === "in" ? "Ingreso" : "Gasto"))} · ${F(m.monto)} · ${esc(new Date(m.ts).toLocaleDateString("es-PE", { day: "numeric", month: "short" }))}</button>`;
+    if (saldo < 0) items.push([2, `<b>${A}</b> está en negativo (${F(saldo)}). O falta registrar un ingreso, o el saldo inicial no es el real.`]);
+    if (dups.length) items.push([2, `Encontré <b>${dups.length}</b> ${dups.length === 1 ? "movimiento que parece repetido" : "movimientos que parecen repetidos"} (mismo monto y descripción el mismo día). Tócalo para revisarlo o eliminarlo:<div class="opts">${dups.slice(-4).map(movBtn).join("")}</div>`]);
+    if (gasto > 0 && ingreso > 0 && gasto > ingreso) items.push([2, `Este mes gastaste <b>${F(gasto)}</b> y entró <b>${F(ingreso)}</b>: estás gastando <b>${F(gasto - ingreso)}</b> más de lo que entra.`]);
+    if (avg > 0 && saldo > 0 && avg * left > saldo) { const dd = Math.floor(saldo / avg); const fin = new Date(now + dd * 864e5); items.push([2, `A tu ritmo (${F(avg)} al día), el saldo de ${A} te dura hasta el <b>${esc(fin.toLocaleDateString("es-PE", { day: "numeric", month: "long" }))}</b>, antes de fin de mes. Para llegar, gasta como máximo <b>${F(saldo / Math.max(1, left + 1))}</b> al día.`]); }
+    else if (avg > 0) items.push([0, `Gastas en promedio <b>${F(avg)}</b> al día. Si sigues así cerrarás el mes con unos <b>${F(proj)}</b> de gasto${saldo - avg * left >= 0 ? ` y te quedarían <b>${F(saldo - avg * left)}</b>` : ""}.`]);
+    if (gastoP > 0 && gasto > gastoP * 1.15) items.push([1, `Vas gastando <b>${gasto >= gastoP * 3 ? "más del triple" : gasto >= gastoP * 2 ? "más del doble" : Math.round((gasto / gastoP - 1) * 100) + "% más"}</b> que el mes pasado a esta misma fecha (${F(gasto)} vs ${F(gastoP)}).`]);
+    else if (gastoP > 0 && gasto < gastoP * .9) items.push([0, `Bien: vas gastando <b>${Math.round((1 - gasto / gastoP) * 100)}% menos</b> que el mes pasado a esta fecha.`]);
+    const ups = cats.map(([c, v]) => [c, v, cP[c] || 0]).filter(([, v, p]) => p > 0 && v > p * 1.3 && v - p > 20).slice(0, 2);
+    for (const [c, v, pv] of ups) items.push([1, `${esc(catEmoji(c))} <b>${esc(c)}</b> subió: ${F(v)} este mes contra ${F(pv)} el mes pasado a esta fecha.`]);
+    for (const [c, lim] of Object.entries(limites || {})) { const v = cM[c] || 0; if (lim > 0 && v > lim) items.push([2, `${esc(catEmoji(c))} Pasaste tu tope de <b>${esc(c)}</b>: ${F(v)} de ${F(lim)}.`]); }
+    if (presupuesto > 0 && budgetPct() > 1) items.push([2, `Ya pasaste tu presupuesto del mes (${esc(fmt(gastoMes(), "PEN"))} de ${esc(fmt(presupuesto, "PEN"))}).`]);
+    // unusually big expenses in the last 30 days
+    const outs = mine.filter((m) => m.tipo === "out").map((m) => m.monto).sort((a, b) => a - b), med = outs.length ? outs[outs.length >> 1] : 0;
+    const big = mine.filter((m) => m.tipo === "out" && m.ts >= now - 30 * 864e5 && med > 0 && m.monto >= med * 4 && m.monto >= 80).sort((a, b) => b.monto - a.monto).slice(0, 3);
+    const topHtml = cats.length ? `<div class="dg-cats">${cats.slice(0, 4).map(([c, v]) => `<div class="dg-cat"><span>${esc(catEmoji(c))} ${esc(c)}</span><b>${F(v)}</b><i style="width:${Math.max(4, Math.round(v / gasto * 100))}%"></i><small>${Math.round(v / gasto * 100)}%</small></div>`).join("")}</div>` : "";
+    const head = (t2) => `<div class="dg"><div class="dg-h">🩺 <b>${t2}</b><small>${A} · ${esc(d.toLocaleDateString("es-PE", { month: "long" }))}</small></div>`;
+    const list = (arr) => arr.length ? `<ul class="dg-l">${arr.sort((a, b) => b[0] - a[0]).map(([lv, h]) => `<li class="lv${lv}">${h}</li>`).join("")}</ul>` : "";
+    const btns = (...b) => `<div class="opts row">${b.join("")}</div>`;
+    const bPres = `<button class="opt primary" type="button" data-action="presupuesto">Ponerme un presupuesto</button>`, bStats = `<button class="opt" type="button" data-action="estadisticas">Ver estadísticas</button>`;
+    if (kind === "duplicado") return head("Revisé si hay registros repetidos") + (dups.length ? list(items.filter(([, h]) => /repetido/.test(h))) : `<p>No encontré movimientos repetidos en ${A}. Si ves uno, tócalo en el chat y elige <b>Eliminar</b>.</p>`) + "</div>";
+    if (kind === "saldo" || kind === "error") {
+      const ini = (acc(id) || {}).inicial || 0, inT = sum(mine.filter((m) => m.tipo === "in")), outT = sum(mine.filter((m) => m.tipo === "out"));
+      const trIn = movs.filter((m) => m.tipo === "tr" && m.hacia === id).reduce((a, m) => a + (m.montoDest != null ? m.montoDest : m.monto), 0), trOut = movs.filter((m) => m.tipo === "tr" && m.desde === id).reduce((a, m) => a + m.monto, 0);
+      const last = mine.slice().sort((a, b) => b.ts - a.ts).slice(0, 5);
+      return head(kind === "saldo" ? "Revisemos tu saldo" : "Busquemos el error") +
+        `<div class="dg-eq"><span>Saldo inicial</span><b>${F(ini)}</b><span>+ Ingresos</span><b class="in">${F(inT)}</b><span>− Gastos</span><b class="out">${F(outT)}</b>${trIn || trOut ? `<span>± Transferencias</span><b>${F(trIn - trOut)}</b>` : ""}<span class="tot">= Saldo en CAJA</span><b class="tot">${F(saldo)}</b></div>` +
+        list(items.filter(([lv, h]) => lv === 2 && /(repetido|negativo)/.test(h))) +
+        `<p>Si tu banco o app dice otra cifra, revisa: 1) que el <b>saldo inicial</b> sea el real, 2) que no falte ningún ingreso, 3) que nada esté repetido. Tus últimos movimientos (tócalos para corregir):</p><div class="opts">${last.map(movBtn).join("")}</div>` +
+        btns(`<button class="opt" type="button" data-action="gcuentas">Corregir saldo inicial</button>`) + "</div>";
+    }
+    if (kind === "ahorro") {
+      const flex = cats.filter(([c]) => /Comida|Salidas|Compras|Gaming|Suscripciones|Transporte|Viajes|Otros/.test(c)).slice(0, 3);
+      const save = flex.reduce((a, [, v]) => a + v * .2, 0) / Math.max(1, day) * 30;
+      return head("Plan para ahorrar") + topHtml +
+        `<ul class="dg-l">${ingreso > 0 ? `<li class="lv0">Regla simple: aparta el <b>10%</b> de lo que entra apenas llegue (${F(ingreso * .1)} este mes) en otra cuenta, y no la toques.</li>` : ""}` +
+        (flex.length ? `<li class="lv1">Si recortas un 20% en ${flex.map(([c]) => `<b>${esc(c)}</b>`).join(", ")}, ahorrarías cerca de <b>${F(save)}</b> al mes.</li>` : "") +
+        `<li class="lv0">Ponte un presupuesto del mes: CAJA te avisa cuánto te queda por día.</li></ul>` + btns(bPres, bStats) + "</div>";
+    }
+    if (kind === "deuda") return head("Sobre tus deudas") +
+      `<ul class="dg-l"><li class="lv1">Registra cada cuota como gasto con la palabra <b>cuota</b> o <b>tarjeta</b> (ej. <b>cuota tarjeta 350</b>): quedan en la categoría <b>Deudas</b> y verás cuánto se te va en eso.</li>` +
+      `<li class="lv1">Si son pagos de cada mes, guárdalos como <b>pago fijo</b> y CAJA te los recuerda.</li><li class="lv0">Paga primero la deuda con más interés (normalmente la tarjeta) y nunca solo el mínimo.</li>` +
+      (cM["Deudas"] ? `<li class="lv2">Este mes ya pagaste <b>${F(cM["Deudas"])}</b> en deudas${gasto ? ` (${Math.round(cM["Deudas"] / gasto * 100)}% de lo que gastaste)` : ""}.</li>` : "") + `</ul>` +
+      btns(`<button class="opt primary" type="button" data-action="nuevofijo">Agregar pago fijo</button>`) + "</div>";
+    // gasto / general
+    if (big.length) items.push([1, `Gastos grandes del último mes: ${big.map((m) => `<b>${esc(m.desc || m.cat)}</b> ${F(m.monto)}`).join(", ")}.`]);
+    if (!gasto) items.push([0, `Este mes todavía no registras gastos en ${A}. Registra todo (hasta lo pequeño) y te digo dónde se va tu plata.`]);
+    const bad = items.filter(([lv]) => lv === 2).length;
+    return head(bad ? `Encontré ${bad} ${bad === 1 ? "problema" : "problemas"}` : kind === "gasto" ? "Dónde se va tu plata" : "Tu situación") +
+      (gasto ? `<div class="dg-k"><span>Gastado<b class="out">${F(gasto)}</b></span><span>Entró<b class="in">${F(ingreso)}</b></span><span>Saldo<b>${F(saldo)}</b></span></div>` : "") +
+      topHtml + list(items) + btns(presupuesto > 0 ? bStats : bPres, presupuesto > 0 ? "" : bStats) + "</div>";
+  }
+  // after registering: warn right away if it looks repeated or unusually big
+  function afterMovCheck(nid, cuenta, tipo, monto, desc, ts) {
+    const near = movs.find((m) => m.id !== nid && m.cuenta === cuenta && m.tipo === tipo && Math.abs(m.monto - monto) < 0.005 && norm(m.desc || "") === norm(desc || "") && Math.abs(m.ts - ts) < 15 * 60000);
+    if (near) return say(`⚠️ Ojo: hace un rato ya registraste <b>${esc(desc || (tipo === "in" ? "un ingreso" : "un gasto"))}</b> por ${esc(fmt(monto, accCur(cuenta)))} en ${esc(accName(cuenta))}. ¿Se repitió?<div class="opts row"><button class="opt" type="button" data-editmov="${esc(nid)}">Revisar el nuevo</button></div><span class="tk-sub">Si fue a propósito, ignora este aviso. Si se repitió, escribe <b>elimínalo</b>.</span>`);
+    if (tipo !== "out") return;
+    const outs = movs.filter((m) => m.cuenta === cuenta && m.tipo === "out" && m.id !== nid).map((m) => m.monto).sort((a, b) => a - b);
+    if (outs.length >= 8) { const med = outs[outs.length >> 1]; if (monto >= med * 6 && monto >= 150) say(`Este gasto es bastante más grande de lo normal para ${esc(accName(cuenta))} (sueles gastar unos ${esc(fmt(med, accCur(cuenta)))}). Si el monto está mal, escribe <b>elimínalo</b> y regístralo otra vez.`); }
+  }
+
   // ---------- handle input ----------
   async function handle(text, forcedAcc, pre) {
     const r = pre ? { ...pre } : interpret(text);
@@ -2434,6 +2561,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           const ts0 = r.when ? Math.min(r.when, Date.now()) : Date.now(); markFresh(ts0);
           const bp0 = budgetPct();
           const nid = await store.add({ ts: ts0, tipo: r.tipo, monto, orig, desc: r.desc, cat: r.cat || catOf(r.desc, r.tipo), texto: text.trim(), cuenta: id });
+          if (nid) setTimeout(() => afterMovCheck(nid, id, r.tipo, monto, r.desc, ts0), 400);
           if (nid && away) { echo(text); say(`✓ Lo registré en <b>${esc(accName(id))}</b> porque la nombraste: ${esc(r.desc || (r.tipo === "in" ? "Ingreso" : "Gasto"))} ${esc(fmt(r.tipo === "in" ? monto : -monto, ac))}.<div class="opts row"><button class="opt" type="button" data-chat="${esc(id)}">Ver chat de ${esc(accName(id))}</button></div>`); }
           if (nid) toast(`${r.tipo === "in" ? "Ingreso" : "Gasto"} registrado: ${fmt(monto, ac)}` + (r.tipo === "out" ? budgetNote(bp0) : ""), async () => { await store.remove(nid); await releaseFijo({ ...r, texto: text.trim(), ts: ts0, cuenta: id, desc: r.desc }).catch(() => {}); });
           coin(r.tipo === "in" ? "drop" : "pop");
@@ -2469,6 +2597,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         case "saldo": say(sel === "all" ? cuentasHtml() : `En <b>${esc(accName(sel))}</b> tienes <b>${esc(fmt(totals(sel).saldo, accCur(sel)))}</b>`); break;
         case "resumen": say(resumenHtml()); break;
         case "ayuda": say(AYUDA); break;
+        case "diag": say(diagnose(r.kind)); break;
         case "pro": runAction(r.what); break;
         case "hola": say(r.gracias ? "¡De nada! Aquí estoy cuando registres algo." : `¡Hola${userName ? ", " + esc(userName) : ""}! Cuéntame qué gastaste o qué te entró, o toca un botón de abajo.`); setMood("big", 1500); break;
         case "tr-ask": {
