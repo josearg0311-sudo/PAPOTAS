@@ -1330,6 +1330,8 @@ button.h-kpi { border: 0; text-align: left; font: inherit; color: inherit; curso
 .app[data-vista="chat"][data-multi="1"] .chat-back svg { width: 17px; height: 17px; }
 .eyebrow { align-items: center; }
 @media (min-width: 960px) { .app[data-vista="chat"][data-multi="1"] .chat-back { display: none; } }
+.sb-form { display: grid; gap: 10px; margin: 12px 0 4px; }
+.sb-form .ed-in { width: 100%; }
 .msg.welcome b.w-acc { display: inline; font-size: inherit; margin: 0; color: var(--accent); }
 .app[data-clist="1"] .chat, .app[data-clist="1"] .chips, .app[data-clist="1"] #form, .app[data-clist="1"] .to-bottom, .app[data-clist="1"] .summary { display: none !important; }
 .clist { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 12px calc(env(safe-area-inset-bottom, 0px) + 110px); background: var(--wall); }
@@ -2949,12 +2951,15 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // chat notes keep exactly the same format, and older versions simply ignore these docs.
   // The local copy in IndexedDB "caja-fotos" is never changed: the cloud is a second copy.
   let fotoBins = {}, fotoIdx = null, fcFails = 0, fcScanned = false;
-  const fcOn = () => { let c = null; try { c = getJb(); } catch (e) {} return !!(c && c.bin && c.key && fotoIdx); };
+  const fcOn = () => { if (!fotoIdx) return false; if (getSb()) return true; let c = null; try { c = getJb(); } catch (e) {} return !!(c && c.bin && c.key); };
+  // in Supabase mode only copies already in Supabase count (an old JSONBin copy is uploaded again)
+  const fcHas = (k) => !!fotoBins[k] && (!getSb() || /^sb:/.test(fotoBins[k]));
+  const sbFotoPath = (key) => `${getSb().uid}/${String(key).replace(/[^\w.-]/g, "_")}.json`;
   const blobToData = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
   const dataToBlob = (u) => fetch(u).then((r) => r.blob());
   const JB_MAX = 98000;                                                     // free plan: 100 KB per bin
   async function fcPayload(key, r) {
-    const big = (() => { try { return localStorage.getItem("caja-jb-grande") === "1"; } catch (e) { return false; } })();
+    const big = !!getSb() || (() => { try { return localStorage.getItem("caja-jb-grande") === "1"; } catch (e) { return false; } })();
     const bmp = await loadBitmap(r.full);
     try {
       const t = await blobToData((await shrink(bmp, 320, 0.6)).blob);
@@ -2974,13 +2979,15 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     try {
       for (const key of [...fcQ]) {
         if (!fcOn()) break;
-        if (fotoBins[key]) { fcQ.delete(key); continue; }
+        if (fcHas(key)) { fcQ.delete(key); continue; }
         const r = await fotoGet(key).catch(() => null);
         if (!r || typeof r.full === "string") { fcQ.delete(key); continue; }
         try {
-          const cfg = getJb(), body = await fcPayload(key, r);
-          const res = await jb("POST", "/b", cfg, body, { "X-Bin-Private": "true", "X-Bin-Name": "CAJA foto" });
-          const bin = res && res.metadata && res.metadata.id; if (!bin) throw new Error("sin id");
+          const body = await fcPayload(key, r);
+          let bin;
+          if (getSb()) { const path = sbFotoPath(key); await sb("POST", `/storage/v1/object/caja-fotos/${path}`, JSON.stringify(body), { "x-upsert": "true" }); bin = "sb:" + path; }
+          else { const res = await jb("POST", "/b", getJb(), body, { "X-Bin-Private": "true", "X-Bin-Name": "CAJA foto" }); bin = res && res.metadata && res.metadata.id; }
+          if (!bin) throw new Error("sin id");
           fotoBins[key] = bin;
           await fotoIdx.set("x" + key, { kind: "fotobin", k: key, bin, ts: Date.now() });
           fcQ.delete(key); fcFails = 0; fcState.err = "";
@@ -2992,15 +2999,16 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // every photo your movements and chat use, from every book
   const fotoKeysInUse = () => { const ks = new Set(); for (const d of Object.values({ ...data, [activo]: { movs, notas } })) { for (const m of d.movs || []) if (m.foto) ks.add(m.foto); for (const n of d.notas || []) for (const k of n.fotos || []) ks.add(k); } return [...ks].filter((k) => typeof k === "string" && !/^data:/.test(k)); };
   // photos this device has that aren't in the cloud yet (also the ones from before this version)
-  async function fcScan() { if (!fcOn()) return; for (const k of fotoKeysInUse()) if (!fotoBins[k] && await fotoGetRaw(k).catch(() => null)) fcQueue(k); }
+  async function fcScan() { if (!fcOn()) return; for (const k of fotoKeysInUse()) if (!fcHas(k) && await fotoGetRaw(k).catch(() => null)) fcQueue(k); }
   const fcState = { err: "" };
   function paintFc() { const el = $("fcStat"); if (el) fcStatText().then((t) => { el.textContent = t; }).catch(() => {}); }
   async function fcStatText() {
     if (!fcOn()) return "";
     const all = fotoKeysInUse(); let up = 0, wait = 0;
-    for (const k of all) { if (fotoBins[k]) up++; else if (await fotoGetRaw(k).catch(() => null)) wait++; }
-    if (wait) return `Fotos: ${up} en tu JSONBin, ${wait} por subir${navigator.onLine === false ? " (sin internet)" : fcState.err ? " (reintentando)" : "…"}`;
-    return all.length ? `Fotos: las ${up} están en tu JSONBin ✓` : "";
+    const where = getSb() ? "en Supabase" : "en tu JSONBin";
+    for (const k of all) { if (fcHas(k)) up++; else if (await fotoGetRaw(k).catch(() => null)) wait++; }
+    if (wait) return `Fotos: ${up} ${where}, ${wait} por subir${navigator.onLine === false ? " (sin internet)" : fcState.err ? " (reintentando)" : "…"}`;
+    return all.length ? `Fotos: las ${up} están ${where} ✓` : "";
   }
   // a photo this device doesn't have: bring it from JSONBin and keep it here (so next time it opens offline)
   const fcGetting = new Map(), fcNo = new Map();
@@ -3011,7 +3019,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       if (navigator.onLine === false) return false;
       const last = fcNo.get(key); if (last && Date.now() - last < 40000) return false;
       try {
-        const rec = await jb("GET", `/b/${fotoBins[key]}/latest`, getJb(), undefined, { "X-Bin-Meta": "false" });
+        const bin = fotoBins[key];
+        const rec = /^sb:/.test(bin) ? (getSb() ? await sb("GET", `/storage/v1/object/authenticated/caja-fotos/${bin.slice(3)}`) : null) : await jb("GET", `/b/${bin}/latest`, getJb(), undefined, { "X-Bin-Meta": "false" });
         if (!rec || typeof rec.f !== "string" || !/^data:image\//.test(rec.f)) { fcNo.set(key, Date.now()); return false; }
         if (await fotoGetRaw(key).catch(() => null)) return true;      // never overwrite a local photo
         const full = await dataToBlob(rec.f), thumb = /^data:image\//.test(rec.t || "") ? await dataToBlob(rec.t) : full;
@@ -3027,7 +3036,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const bin = fotoBins[key]; if (!bin || !fcOn()) return;
     delete fotoBins[key];
     fotoIdx.del("x" + key).catch(() => {});
-    jb("DELETE", `/b/${bin}`, getJb()).catch(() => {});
+    if (/^sb:/.test(bin)) { if (getSb()) sb("DELETE", "/storage/v1/object/caja-fotos", { prefixes: [bin.slice(3)] }).catch(() => {}); }
+    else if (getJb()) jb("DELETE", `/b/${bin}`, getJb()).catch(() => {});
   }
   // photos that hadn't arrived yet: try again every minute while CAJA is open
   setInterval(async () => {
@@ -4514,7 +4524,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // ---------- an empty CAJA (new device, new web address): bring the data back in one tap ----------
   const noData = () => !cuentas.length && !libros.some((l) => (l.id === activo ? movs : withLibro(l.id, () => movs)).length);
   const recoverBox = () => `<div class="recover"><b>¿Ya usabas CAJA en otro lado?</b><span>Tus datos no se pasan solos a una dirección nueva. Recupéralos aquí:</span>
-    <div class="rc-b"><button class="opt primary" type="button" data-recover="1">Restaurar mi respaldo</button><button class="opt" type="button" data-action="sincronizar">Conectar mi JSONBin</button></div>
+    <div class="rc-b"><button class="opt primary" type="button" data-recover="1">Restaurar mi respaldo</button><button class="opt" type="button" data-action="sincronizar">Sincronizar</button></div>
     <small>En la laptop también puedes arrastrar el archivo del respaldo a esta ventana.</small></div>`;
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-recover]"); if (!b) return; e.preventDefault(); e.stopPropagation(); closeSheet(); backupSheet(); setTimeout(() => { try { $("bkFile").click(); } catch (er) {} }, 60); }, true);
   // ---------- pro: search ----------
@@ -4958,6 +4968,66 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       async removeNota(id) { notas = notas.filter((n) => n.id !== id); persist(); render(); },
     };
   }
+  // ---------- Supabase: your own account (email + password). Each user only reads and writes their own row ----------
+  // The publishable key below is public by design: the database only lets a signed-in user touch their own data.
+  const SB_URL = "https://cuwrdlynglhyoidmawcb.supabase.co", SB_KEY = "sb_publishable_oi7snQPD1YRKYwihnx2DHw_9RfXulA2", SB_T = "caja_datos", SB_APP = "CAJA", SB_LS = "caja-supa";
+  const getSb = () => { try { const s = JSON.parse(localStorage.getItem(SB_LS) || "null"); return s && s.uid && s.refresh ? s : null; } catch (e) { return null; } };
+  const setSb = (s) => { try { s ? localStorage.setItem(SB_LS, JSON.stringify(s)) : localStorage.removeItem(SB_LS); } catch (e) {} };
+  const sbErr = (status, j, t) => { const e = new Error(String((j && (j.error_description || j.msg || j.message || j.error)) || t || "Supabase " + status)); e.status = status; e.code = (j && (j.error_code || j.code)) || ""; return e; };
+  async function sbAuth(path, body) {
+    let r; try { r = await fetch(SB_URL + "/auth/v1/" + path, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) }); } catch (e) { throw sbErr(0, null, "sin conexión"); }
+    const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+    if (!r.ok) throw sbErr(r.status, j, t);
+    return j;
+  }
+  const sbKeep = (j, old) => { const s = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000, uid: (j.user && j.user.id) || (old && old.uid), email: (j.user && j.user.email) || (old && old.email) || "" }; setSb(s); return s; };
+  let sbRef = null;
+  async function sbToken() {
+    const s = getSb(); if (!s) throw sbErr(401, { message: "sesión cerrada" });
+    if (s.access && Date.now() < s.exp - 90000) return s.access;
+    if (!sbRef) sbRef = sbAuth("token?grant_type=refresh_token", { refresh_token: s.refresh })
+      .then((j) => sbKeep(j, s), (e) => { const o = getSb(); if (o && o.refresh !== s.refresh && Date.now() < o.exp - 90000) return o; throw e.status ? Object.assign(e, { status: e.status === 400 ? 401 : e.status }) : e; })
+      .finally(() => { sbRef = null; });
+    return (await sbRef).access;
+  }
+  async function sb(method, path, body, extra = {}) {
+    const go = (tok) => fetch(SB_URL + path, { method, headers: { apikey: SB_KEY, Authorization: "Bearer " + tok, ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...extra }, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) });
+    const send = async () => { try { return await go(await sbToken()); } catch (e) { if (e.status) throw e; throw sbErr(0, null, "sin conexión"); } };
+    let r = await send();
+    if (r.status === 401) { const o = getSb(); if (o) { o.exp = 0; setSb(o); } r = await send(); }
+    const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+    if (!r.ok) throw sbErr(r.status, j, t);
+    return j;
+  }
+  // the whole record lives in one row: {app, w, docs} + version (the database only accepts version + 1)
+  async function sbLatest() {
+    const rows = await sb("GET", `/rest/v1/${SB_T}?select=datos,version&user_id=eq.${getSb().uid}`);
+    const row = Array.isArray(rows) && rows[0];
+    if (!row) return { docs: {}, v: 0, w: "", none: true };
+    return { docs: (row.datos && row.datos.docs) || {}, v: +row.version || 0, w: (row.datos && row.datos.w) || "" };
+  }
+  async function sbPut(prev, rec) {                 // true: saved · false: another device saved first (read again, retry)
+    const uidS = getSb().uid;
+    try {
+      if (prev.none) { await sb("POST", `/rest/v1/${SB_T}`, { user_id: uidS, datos: rec, version: 1 }, { Prefer: "return=minimal" }); return true; }
+      const rows = await sb("PATCH", `/rest/v1/${SB_T}?user_id=eq.${uidS}&version=eq.${prev.v}&select=version`, { datos: rec, version: prev.v + 1 }, { Prefer: "return=representation" });
+      return Array.isArray(rows) && rows.length > 0;
+    } catch (e) { if (e.status === 409 || e.code === "23505" || e.code === "40001") return false; throw e; }
+  }
+  function sbWhy(e) {
+    const m = String((e && e.message) || ""), st = e && e.status, c = (e && e.code) || "";
+    if (!st) return "No hay conexión con Supabase. Revisa tu internet. Si tu proyecto de Supabase quedó en pausa, reactívalo en supabase.com.";
+    if (c === "invalid_credentials" || /invalid login/i.test(m)) return "Correo o contraseña incorrectos.";
+    if (c === "email_not_confirmed" || /not confirmed/i.test(m)) return "Primero confirma tu correo: abre el mensaje de Supabase y toca el enlace. Luego vuelve y toca Entrar.";
+    if (c === "user_already_exists" || /already (been )?registered|already exists/i.test(m)) return "Ese correo ya tiene cuenta: escribe tu contraseña y toca Entrar.";
+    if (c === "weak_password" || /password/i.test(m) && /6|short|weak|least/i.test(m)) return "La contraseña debe tener al menos 6 caracteres.";
+    if (st === 429 || /rate|too many/i.test(m)) return "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.";
+    if (st === 401 || /refresh|jwt|session/i.test(m)) return "Tu sesión venció. Abre Sincronizar y vuelve a entrar con tu correo.";
+    if (st === 540 || st === 503 || /paused|inactive/i.test(m)) return "Tu proyecto de Supabase está en pausa. Reactívalo en supabase.com y vuelve a intentar.";
+    return "Supabase respondió: " + (m || "error " + st);
+  }
+  const sbShort = (e) => (!e.status ? "Sin conexión" : e.status === 401 ? "Vuelve a entrar" : "Error de Supabase");
+  const rid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
   // ---------- sync outside claude.ai: JSONBin.io (the key stays only on this device) ----------
   const JB = "https://api.jsonbin.io/v3";
   const getJb = () => { try { return JSON.parse(localStorage.getItem("caja-jsonbin") || "null"); } catch (e) { return null; } };
@@ -5065,13 +5135,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     });
     const view = () => { const d = { ...docs }; for (const o of pending) { if (o.del) delete d[o.id]; else d[o.id] = o.v; } return d; };
     const emit = () => { const d = view(); const snap = { docs: Object.entries(d).map(([id, v]) => ({ id, data: () => v })), metadata: { hasPendingWrites: pending.length > 0 } }; subs.forEach((f) => f(snap)); };
-    const latest = async () => { const rec = await jb("GET", `/b/${cfg.bin}/latest`, cfg, undefined, { "X-Bin-Meta": "false" }); return { docs: (rec && rec.docs) || {}, v: (rec && rec.v) || 0, w: (rec && rec.w) || "" }; };
+    const why = (e) => (cfg.sb ? sbWhy(e) : jbWhy(e));
+    const latest = cfg.sb ? sbLatest : async () => { const rec = await jb("GET", `/b/${cfg.bin}/latest`, cfg, undefined, { "X-Bin-Meta": "false" }); return { docs: (rec && rec.docs) || {}, v: (rec && rec.v) || 0, w: (rec && rec.w) || "" }; };
     async function pull() {
       try {
         const s = await latest();
         if (s.w !== wtag || s.v !== version) { docs = s.docs; version = s.v; wtag = s.w; cache(); emit(); } else if (!subs.length || !Object.keys(docs).length) emit();
         setSync("on", "Sincronizado"); syncInfo.last = Date.now();
-      } catch (e) { const w = jbWhy(e); setSync("err", /solicitudes/.test(w) ? "JSONBin: sin solicitudes" : e.status === 401 || e.status === 403 ? "Llave sin permiso" : "Sin conexión"); syncInfo.err = w; emit(); }
+      } catch (e) { const w = why(e); setSync("err", cfg.sb ? sbShort(e) : /solicitudes/.test(w) ? "JSONBin: sin solicitudes" : e.status === 401 || e.status === 403 ? "Llave sin permiso" : "Sin conexión"); syncInfo.err = w; emit(); }
     }
     async function flush() {
       if (flushing) return; flushing = true;
@@ -5081,15 +5152,20 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           const s = await latest();                       // read first, so changes from other devices are kept
           const next = { ...s.docs };
           for (const o of ops) { if (o.del) delete next[o.id]; else next[o.id] = /^(ajustes|libros)/.test(o.id) && o.base ? merge3(o.base, o.v, next[o.id]) : o.v; }
-          const w = Math.random().toString(36).slice(2) + Date.now().toString(36);
-          await jb("PUT", `/b/${cfg.bin}`, cfg, { app: "CAJA", v: s.v + 1, w, docs: next });
-          // check our write is the one that stayed; if another device wrote over it, apply our changes again on top
-          await new Promise((ok) => setTimeout(ok, 350 + Math.random() * 400));
-          const chk = await latest();
-          if (chk.w !== w) { docs = chk.docs; version = chk.v; wtag = chk.w; continue; }
+          const w = rid();
+          if (cfg.sb) {
+            // the database refuses a save based on an old copy: then read again and apply our changes on top
+            if (!(await sbPut(s, { app: SB_APP, w, docs: next }))) { const c = await latest(); docs = c.docs; version = c.v; wtag = c.w; continue; }
+          } else {
+            await jb("PUT", `/b/${cfg.bin}`, cfg, { app: "CAJA", v: s.v + 1, w, docs: next });
+            // check our write is the one that stayed; if another device wrote over it, apply our changes again on top
+            await new Promise((ok) => setTimeout(ok, 350 + Math.random() * 400));
+            const chk = await latest();
+            if (chk.w !== w) { docs = chk.docs; version = chk.v; wtag = chk.w; continue; }
+          }
           docs = next; version = s.v + 1; wtag = w; pending.splice(0, ops.length); cache(); emit(); setSync("on", "Sincronizado"); syncInfo.last = Date.now();
         }
-      } catch (e) { const w = jbWhy(e); syncInfo.err = w; setSync("err", /solicitudes/.test(w) ? "JSONBin: sin solicitudes · guardado en este equipo" : "Sin conexión · reintentando"); setTimeout(flush, /solicitudes/.test(w) ? 600000 : 30000); }
+      } catch (e) { const w = why(e); syncInfo.err = w; setSync("err", cfg.sb ? (e.status === 401 ? "Vuelve a entrar · guardado en este equipo" : "Sin conexión · reintentando") : /solicitudes/.test(w) ? "JSONBin: sin solicitudes · guardado en este equipo" : "Sin conexión · reintentando"); setTimeout(flush, /solicitudes/.test(w) ? 600000 : cfg.sb && e.status === 401 ? 120000 : 30000); }
       finally { flushing = false; }
     }
     // several changes in a row (a voucher + its photo, an edit) go up together: fewer requests to JSONBin
@@ -5131,12 +5207,104 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     }
     throw last;
   }
+  // Supabase screen: sign in once per device with the same email and password; the data follows the account
+  function sbSheet(b, jcfg) {
+    const ses = getSb();
+    if (ses) {
+      b.innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Tus cuentas se guardan en <b>tu Supabase</b> con la cuenta <b>${esc(ses.email || "")}</b>. Solo tú puedes verlas.</p>${$("sync").classList.contains("err") && syncInfo.err ? `<p class="sheet-note" style="color:var(--red)"><b>No se está sincronizando.</b> ${esc(syncInfo.err)} Lo que registres queda guardado en este equipo y se sube cuando vuelva la conexión.</p>` : ""}
+        <p class="sheet-note fc-stat" id="fcStat"></p>
+        <p class="sheet-note" style="font-size:14px;color:var(--ink)"><b>En tu otro equipo:</b> abre CAJA → Menú → Sincronizar y entra con el mismo correo y contraseña. Verás lo mismo en los dos.</p>
+        <div class="opts row"><button class="opt primary" type="button" id="sbNow">Sincronizar ahora</button><button class="opt" type="button" id="sbOut">Cerrar sesión</button></div>
+        <p class="sheet-note" id="codeMsg"></p>`;
+      paintFc();
+      $("sbNow").onclick = async () => { $("sbNow").textContent = "Sincronizando…"; try { if (syncInfo.now) await syncInfo.now(); } catch (e) {} $("sbNow").textContent = "Sincronizar ahora"; $("codeMsg").textContent = $("sync").classList.contains("err") ? syncInfo.err || "" : "Listo ✓"; };
+      // closing the session keeps everything you see on this device (also changes not uploaded yet)
+      $("sbOut").onclick = () => {
+        if (!confirm("¿Cerrar sesión en este equipo? Tus datos quedan guardados aquí y en Supabase.")) return;
+        if (!keepHere("caja-v5-antes-desconectar")) return;
+        sbAuth("logout", {}).catch(() => {});
+        setSb(null); try { localStorage.removeItem("caja-sync-cache"); } catch (e) {} location.reload();
+      };
+      return;
+    }
+    b.innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Guarda tus cuentas en <b>tu Supabase</b> y tenlas iguales en el celular y la laptop. Entra con tu correo y una contraseña; en cada equipo se hace una sola vez.</p>
+      ${jcfg ? `<p class="sheet-note" style="font-size:14px;color:var(--ink)">Ahora usas JSONBin. Al entrar, <b>todo lo de este equipo pasa a Supabase</b> (se junta con lo que ya tengas ahí; no se borra nada).</p>` : ""}
+      <div class="sb-form"><input class="ed-in" id="sbMail" type="email" inputmode="email" autocomplete="username" placeholder="tu@correo.com" aria-label="Correo">
+      <input class="ed-in" id="sbPass" type="password" autocomplete="current-password" placeholder="Contraseña (mínimo 6)" aria-label="Contraseña">
+      <div class="opts row"><button class="opt primary" type="button" id="sbIn">Entrar</button><button class="opt" type="button" id="sbUp">Crear cuenta</button></div></div>
+      <p class="sheet-note" id="codeMsg" aria-live="polite"></p>
+      <p class="sheet-note">Si ya tienes cuenta en ese Supabase (por ejemplo, la de tu consejero financiero), usa el mismo correo y contraseña. Tu contraseña no se guarda en este equipo.</p>
+      <p class="sheet-note"><button type="button" class="linkish" id="jbView">${jcfg ? "Ver mi conexión JSONBin" : "Usar JSONBin (antiguo)"}</button></p>`;
+    $("jbView").onclick = () => { window.__jbView = true; syncSheet(); };
+    const go = async (mode) => {
+      const email = $("sbMail").value.trim(), pass = $("sbPass").value, msg = $("codeMsg"), btn = $(mode === "up" ? "sbUp" : "sbIn"), lbl = btn.textContent;
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Escribe tu correo completo."; return; }
+      if (pass.length < 6) { msg.textContent = "La contraseña debe tener al menos 6 caracteres."; return; }
+      btn.disabled = true; btn.textContent = mode === "up" ? "Creando…" : "Entrando…";
+      try {
+        const j = mode === "up" ? await sbAuth("signup", { email, password: pass }) : await sbAuth("token?grant_type=password", { email, password: pass });
+        if (!j || !j.access_token) { msg.innerHTML = `Te mandé un correo a <b>${esc(email)}</b> para confirmar la cuenta. Ábrelo, toca el enlace y luego vuelve aquí y toca <b>Entrar</b>.`; return; }
+        btn.textContent = "Subiendo tus datos…";
+        await sbJoin(j, (t) => { msg.textContent = t; });
+        location.reload();
+      } catch (e) { msg.textContent = sbWhy(e); }
+      finally { if (document.body.contains(btn)) { btn.disabled = false; if (/…$/.test(btn.textContent)) btn.textContent = lbl; } }
+    };
+    $("sbIn").onclick = () => go("in"); $("sbUp").onclick = () => go("up");
+    $("sbPass").addEventListener("keydown", (e) => { if (e.key === "Enter") go("in"); });
+  }
+  // a full copy of what this device shows, in the local format (used before leaving a synced mode)
+  function keepHere(backupKey) {
+    try {
+      syncActive();
+      const out = {};
+      for (const [id, d] of Object.entries(data)) { out[id] = { ...ajDoc(d), movs: d.movs.map((m) => ({ id: m.id, ...movDoc(m) })) }; if (d.notas && d.notas.length) out[id].notas = d.notas.map((n) => ({ id: n.id, ...notaDoc(n) })); }
+      const old = localStorage.getItem("caja-v5"); if (old) localStorage.setItem(backupKey, old);
+      localStorage.setItem("caja-v5", JSON.stringify({ libros, data: out, tc }));
+      return true;
+    } catch (e) { toast("No pude guardar una copia en este equipo. No cambié nada."); return false; }
+  }
+  // first sign-in on a device: what this device has joins what the account already has (nothing is dropped)
+  async function sbJoin(j, say) {
+    // photos that are only in JSONBin: bring them to this device first, so they go up to Supabase afterwards
+    if (getJb() && fotoIdx) {
+      say("Trayendo tus fotos de JSONBin…");
+      for (const k of fotoKeysInUse()) if (fotoBins[k] && !/^sb:/.test(fotoBins[k]) && !(await fotoGetRaw(k).catch(() => null))) await Promise.race([fcFetch(k), new Promise((ok) => setTimeout(ok, 8000))]);
+    }
+    if (!keepHere("caja-v5-antes-supabase")) throw new Error("No pude guardar una copia local antes de conectar.");
+    const mine = localDocs(), hasMine = Object.values(mine).some((v) => v && (v.kind === "mov" || v.kind === "nota" || (Array.isArray(v.movs) && v.movs.length)) ) || Object.keys(mine).some((id) => /^m\d/.test(id));
+    const prevSes = getSb();
+    sbKeep(j);
+    try {
+      say("Subiendo tus datos…");
+      for (let i = 0; i < 5; i++) {
+        const s = await sbLatest();
+        if (!s.none && !hasMine) return;                     // nothing here yet: just use what the account has
+        const next = { ...s.docs };
+        for (const [id, v] of Object.entries(mine)) {
+          if (!(id in next)) next[id] = v;
+          else if (/^(ajustes|libros)/.test(id) && v && typeof v === "object") {
+            const o = { ...next[id] };
+            for (const [k, x] of Object.entries(v)) { if (o[k] === undefined) o[k] = x; else if (Array.isArray(x) && Array.isArray(o[k])) o[k] = [...o[k], ...x.filter((y) => !(y && y.id && o[k].some((z) => z && z.id === y.id)))]; }
+            next[id] = o;
+          }
+        }
+        if (await sbPut(s, { app: SB_APP, w: rid(), docs: next })) {
+          const old = localStorage.getItem("caja-jsonbin"); if (old) { localStorage.setItem("caja-jsonbin-antes", old); setJb(null); }
+          try { localStorage.removeItem("caja-sync-cache"); } catch (e) {}
+          return;
+        }
+      }
+      throw new Error("Otro equipo estaba guardando al mismo tiempo. Vuelve a tocar Entrar.");
+    } catch (e) { setSb(prevSes); throw e; }
+  }
   function syncSheet() {
     clearTimeout(sheetT); $("plus").classList.remove("on");
     const cfg = getJb();
     $("sheetTitle").textContent = "Sincronizar con JSONBin";
     const b = $("sheetBody");
-    if (window.claude) {
+    if (!window.claude && (getSb() || !window.__jbView)) { $("sheetTitle").textContent = "Sincronizar equipos"; sbSheet(b, cfg); }
+    else if (window.claude) {
       b.innerHTML = `<p class="sheet-note" style="font-size:14px;color:var(--ink);margin-top:0">Esta versión de CAJA está en claude.ai y ya se sincroniza sola con tu cuenta de Claude: abre este mismo link en tu celular y tu laptop.</p>
         <p class="sheet-note" style="font-size:14px;color:var(--ink)">claude.ai no deja que sus páginas se conecten a otros sitios, así que <b>JSONBin funciona en la versión independiente de CAJA</b>, la que abres en JS Bin o en tu navegador.</p>
         <div class="opts"><button class="opt primary" type="button" id="getJsbin">Descargar CAJA con JSONBin</button></div>
@@ -5235,7 +5403,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     try { if (window.claude && window.claude.use) [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) {}
     if (user) { try { const me = await user.me(); userName = String((me && me.name) || "").trim().split(/\s+/)[0] || ""; greeting(); } catch (e) {} }
     let uid = db && user ? await user.id().catch(() => null) : null;
-    if (!db && syncReady() && getJb()) { db = remoteDb(getJb()); uid = "sync"; }
+    const sbs = syncReady() ? getSb() : null;
+    if (!db && sbs) { db = remoteDb({ bin: "sb:" + sbs.uid, sb: true }); uid = "sync"; }
+    else if (!db && syncReady() && getJb()) { db = remoteDb(getJb()); uid = "sync"; }
     if (!db || !uid) { store = localStore(); if (!window.claude) setSync("local", "Solo este equipo"); render(); return; }
     const col = db.collection("data/users/" + uid);
     if (uid === "sync") fotoIdx = { set: (id, v) => col.doc(id).set(v), del: (id) => col.doc(id).delete() };
@@ -5341,7 +5511,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const code = decodeURIComponent(m[1]);
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     const go = () => { if (!store) return setTimeout(go, 300);
-      if (getJb()) return toast("Este equipo ya está sincronizado.");
+      if (getJb() || getSb()) return toast("Este equipo ya está sincronizado.");
       syncSheet(); const ci = $("codeIn"); if (!ci) return; ci.value = code;
       $("codeMsg").textContent = "Escribe el PIN de 6 números que muestra tu otro equipo y toca Conectar.";
       setTimeout(() => { try { $("pinIn").focus(); } catch (e) {} }, 300); };
