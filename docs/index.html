@@ -17,7 +17,7 @@
 <style>html, body { margin: 0; } :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; height: 100%; } [hidden] { display: none !important; } img { max-width: 100%; }</style>
 <title>CAJA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
 /* CAJA · 2026: sober dark UI, WhatsApp-like chat, compact balance header, one sheet system */
 :root {
@@ -53,7 +53,7 @@
   --shadow: 0 1px 1px rgb(0 0 0 / .25);
   --c1: #f5c242; --c2: #6cb6ff; --c3: #3fcf8e; --c4: #ff8f6b; --c5: #b39dff; --c6: #e7cf9c;
   --r: 14px;
-  --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font); --font-body: var(--font); --font-mono: var(--font);
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
@@ -1492,7 +1492,10 @@ html.caja-ready .home .h-card, html.caja-ready .cl-row, html.caja-ready .acard, 
   --green: #008f4c; --red: #d12f3a; --blue: #027eb5; --me: #d9fdd3; --me-line: #d9fdd3; --me-ink: #111b21; --meta-me: rgb(17 27 33 / .55);
   --day-bg: #ffffff; --opt-bg: #f0f2f5; --tick: #027eb5; --bubble: #ffffff; --sapph: #008069;
   --glass: #ffffff; --glass-2: #ffffff; --glass-b: #dfe3e6; --shadow-c: 0 1px 2px rgb(11 20 26 / .12); } }
-body { font-size: 14.5px; letter-spacing: -.003em; font-feature-settings: "tnum" 1, "cv01" 1; }
+body { font-size: 14.5px; letter-spacing: -.003em; }
+/* v53b: dígitos naturales (sin huecos) en toda la app */
+* { font-variant-numeric: normal !important; font-feature-settings: normal !important; }
+.summary .sum-main .big .dec { font-size: .55em; font-weight: 500; opacity: .78; margin-left: 1px; -webkit-text-fill-color: currentColor; }
 b, strong { font-weight: 650; }
 .app { background: var(--bg) !important; }
 .bar { background: var(--surface) !important; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 1px solid var(--line) !important; }
@@ -4824,7 +4827,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function paintBig(v, cur) {
     const big = $("saldo"); big.textContent = "";
     const c = document.createElement("span"); c.className = "cur"; c.textContent = (v < 0 ? "−" : "") + SYM[cur];
-    big.append(c, document.createTextNode(num(Math.abs(v))));
+    const t = num(Math.abs(v)), k = t.lastIndexOf(".");
+    if (k > 0) { const d = document.createElement("span"); d.className = "dec"; d.textContent = t.slice(k); big.append(c, document.createTextNode(t.slice(0, k)), d); }
+    else big.append(c, document.createTextNode(t));
     big.classList.toggle("neg", v < 0);
   }
   function countTo(target, cur) {
