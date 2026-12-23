@@ -112,6 +112,7 @@ const pintaInicio = () => {
   if (jefa() && !cfg.whatsapp) P.push(['Falta tu WhatsApp', 'Sin él las clientas no pueden enviarte pedidos.', '<button data-ir="mas" data-p="tienda">Agregar</button>']);
   for (const i of S.filter(i => i.separado?.hasta).sort((a, b) => a.separado.hasta.localeCompare(b.separado.hasta)).slice(0, 5)) P.push([completo(i), `${esc(i.separado.clienta || 'Separado')}${i.separado.hasta < hoy ? ', venció el ' : ', hasta el '}${fecha(i.separado.hasta)}`, `<button data-abre="${i.id}">Ver</button>`]);
   const viejos = A.filter(i => i.estado === 'disponible' && Date.now() - i.creado > 45 * 864e5).length; if (viejos) P.push([`${viejos} con más de 45 días sin venderse`, 'Quizás les ayude una rebaja.', '<button data-ir="productos" data-f="viejo">Ver</button>']);
+  if (ventas && tactil && ['falta', 'instala'].includes(Avisos.estado())) P.push(['Activa los avisos de pedidos', 'Tu celular te avisa cuando llega uno, aunque la app esté cerrada.', '<button data-avisar>Activar</button>']);
   if (tactil && Instalar.falta()) P.push(['Instala la app en tu celular', 'Queda con el logo de Nana y se abre con un toque.', '<button data-instala>Instalar</button>']);
   $('resumen').innerHTML = `<div class="sube"><button class="p" data-h="subir"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir productos</button>${F.length ? `<button data-h="llena">Completar especificaciones de ${F.length}</button>` : ''}</div><div class="hist">${historias(() => false)}</div>${N.length ? `<div class="caja"><div class="nums">${N.map(([a, b]) => `<div><b>${esc(a)}</b><span>${b}</span></div>`).join('')}</div><div class="fila"><button data-mov="gasto">Anotar gasto</button><button data-mov="ingreso">Anotar ingreso</button></div></div>` : ''}<div class="par"><div><h2>Pendientes</h2>${P.length ? `<ul class="li">${P.map(([a, b, c]) => `<li><div><b>${esc(a)}</b><p class="m">${b}</p></div>${c}</li>`).join('')}</ul>` : '<p class="m">Todo al día.</p>'}${actividad?.length ? `<details><summary>Lo último que hizo tu equipo</summary><ul class="li">${actividad.slice(0, 20).map(a => `<li><div>${esc(a.quien)} ${esc(a.que)}<p class="m">${cuando(a.cuando)}</p></div></li>`).join('')}</ul></details>` : ''}</div><div>${ventas ? '<h2>Ventas de los últimos 14 días</h2><div id="graf"></div>' : ''}</div></div>`;
   if (ventas) grafico();
@@ -492,6 +493,35 @@ $('pdf').onclick = async () => {
   b.disabled = false;
 };
 
+// ---------- avisos al celular ----------
+const Avisos = (() => {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), hay = 'PushManager' in window && 'Notification' in window && 'serviceWorker' in navigator;
+  let sub = null, visto = false; const manda = (s, mas) => { const k = s.toJSON(); return Nana.pide({ a: 'aviso', destino: k.endpoint, p256dh: k.keys.p256dh, auth: k.keys.auth, ...mas }); };
+  const listo = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no({ code: 'listo' }), 10000))]);
+  const estado = () => !hay ? (ios && Instalar.falta() ? 'instala' : 'no') : Notification.permission === 'denied' ? 'bloqueado' : sub && Notification.permission === 'granted' ? 'si' : 'falta';
+  const pintaA = () => { $('avisar').hidden = !puede('ventas') || estado() === 'no'; $('avisar').lastElementChild.textContent = 'Avisos de pedidos' + (estado() === 'si' ? ': activados' : ''); };
+  const pide = async () => {
+    // El permiso se pide en el mismo toque; si no, el iPhone no lo muestra
+    if (await Notification.requestPermission() !== 'granted') return toast('No diste permiso. Puedes activarlos cuando quieras desde Perfil.');
+    const r = await listo(), { llave } = await Nana.pide({ a: 'llave' }), clave = Uint8Array.from(atob(llave.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: clave }), d = await manda(s, { prueba: true }); sub = s; pinta(); pintaA();
+    toast(d.llego >= 200 && d.llego < 300 ? 'Listo. Te acaba de llegar un aviso de prueba.' : 'Avisos activados, pero la prueba no salió. Intenta otra vez en un rato.');
+  };
+  const quita = async () => { const s = sub; if (!s) return; sub = null; await Nana.pide({ a: 'aviso', destino: s.endpoint, quita: true }).catch(() => {}); await s.unsubscribe().catch(() => {}); };
+  const toca = async () => {
+    const e = estado();
+    if (e === 'instala') return confirma('Primero instala la app', 'En iPhone los avisos solo funcionan con la app instalada en la pantalla de inicio. Ábrela desde ahí y vuelve a tocar este botón.', 'Ver cómo instalar', async () => { $('co').close(); setTimeout(() => document.querySelector('[data-instala]')?.click()); });
+    if (e === 'bloqueado') return confirma('Los avisos están bloqueados', 'Entra a los ajustes de tu celular, busca Nana Admin o tu navegador y permite las notificaciones.', 'Entendido', async () => {});
+    if (e === 'si') return confirma('Desactivar avisos', 'Este celular ya no avisará cuando llegue un pedido.', 'Desactivar', async () => { await quita(); pinta(); pintaA(); toast('Avisos desactivados en este celular'); });
+    $('avisar').disabled = true; try { await pide(); } catch { toast('No se pudieron activar los avisos. Intenta otra vez.'); } $('avisar').disabled = false;
+  };
+  document.addEventListener('click', e => { if (e.target.closest('#avisar, [data-avisar]')) toca(); });
+  navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.ver === 'pedidos' && cargado && !document.querySelector('dialog[open]')) { ves = 'pedidos'; pver = 'abierto'; ir('ventas'); } if (e.data?.ver) Nana.trae(); });
+  // Al abrir se vuelve a registrar este celular, por si cambió su dirección o la sesión
+  const revisa = async () => { if (visto || !puede('ventas')) return; visto = true; pintaA(); if (!hay) return; try { sub = await (await listo()).pushManager.getSubscription(); if (sub && Notification.permission === 'granted') await manda(sub); } catch {} pintaA(); pinta(); };
+  return { estado, revisa, pinta: pintaA, quita };
+})();
+
 // ---------- instalar y arrancar ----------
 $('exporta').onclick = () => $('xp').showModal(); $('xp').addEventListener('click', e => { if (e.target.closest('.menu button')) $('xp').close(); }, true);
 function pinta() {
@@ -506,6 +536,6 @@ Nana.empieza(d => {
   yo = d.yo; items = d.prendas; ventas = d.ventas; movs = d.movimientos; sabeLeer = d.lee === true; equipo = d.equipo; actividad = d.actividad; papelera = d.papelera || null; llegaron(d.pedidos || null); cfg = { ...BASE, ...d.ajustes }; if (!Hojas.T[cfg.tema]) cfg.tema = 'nana'; Hojas.usa(cfg);
   const ids = new Set(items.map(i => i.id)); for (const k of sel) if (!ids.has(k)) sel.delete(k);
   for (const k of ['marca', 'categoria']) $('l-' + k).replaceChildren(...[...new Set(items.map(i => i[k]).filter(Boolean))].sort().map(v => new Option(v, v)));
-  const p = !cargado; cargado = true; pintaEquipo(); pinta(); if (p) primera();
+  const p = !cargado; cargado = true; pintaEquipo(); pinta(); if (p) primera(); Avisos.pinta(); Avisos.revisa();
 }, aviso);
 }

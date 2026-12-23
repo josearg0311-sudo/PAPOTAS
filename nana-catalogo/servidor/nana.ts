@@ -104,6 +104,47 @@ const cuida = () => {
 };
 const huella = async (t: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
+// ---------- avisos al celular (Web Push: RFC 8291 y 8292) ----------
+const b64 = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const de64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const une = (...L: Uint8Array[]) => { const r = new Uint8Array(L.reduce((a, x) => a + x.length, 0)); let n = 0; for (const x of L) { r.set(x, n); n += x.length; } return r; };
+const bytes = (s: string) => new TextEncoder().encode(s);
+// Solo servicios de avisos conocidos: así nadie usa el servidor para llamar a otra parte
+const DESTINO = /^https:\/\/(fcm\.googleapis\.com|[\w.-]+\.push\.apple\.com|[\w.-]+\.push\.services\.mozilla\.com|[\w.-]+\.notify\.windows\.com)\//;
+const deriva = async (clave: Uint8Array, salt: Uint8Array, info: Uint8Array, n: number) => new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, await crypto.subtle.importKey("raw", clave, "HKDF", false, ["deriveBits"]), n * 8));
+async function cifra(texto: string, p256dh: string, auth: string) {
+  const EC = { name: "ECDH", namedCurve: "P-256" }, suya = de64(p256dh), salt = crypto.getRandomValues(new Uint8Array(16));
+  const mia = await crypto.subtle.generateKey(EC, true, ["deriveBits"]) as CryptoKeyPair, pub = new Uint8Array(await crypto.subtle.exportKey("raw", mia.publicKey));
+  const comun = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: await crypto.subtle.importKey("raw", suya, EC, false, []) }, mia.privateKey, 256));
+  const ikm = await deriva(comun, de64(auth), une(bytes("WebPush: info\0"), suya, pub), 32);
+  const k = await crypto.subtle.importKey("raw", await deriva(ikm, salt, bytes("Content-Encoding: aes128gcm\0"), 16), "AES-GCM", false, ["encrypt"]);
+  const c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: await deriva(ikm, salt, bytes("Content-Encoding: nonce\0"), 12) }, k, une(bytes(texto), new Uint8Array([2]))));
+  return une(salt, new Uint8Array([0, 0, 16, 0, pub.length]), pub, c);
+}
+const llave = async (): Promise<D> => {
+  const ya = ok(await db.rpc("nana_llave", {})); if (ya) return ya as D;
+  const k = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]) as CryptoKeyPair;
+  return ok(await db.rpc("nana_llave", { p: { publica: b64(await crypto.subtle.exportKey("raw", k.publicKey)), privada: await crypto.subtle.exportKey("jwk", k.privateKey) } })) as D;
+};
+async function firma(destino: string, l: D) {
+  const j = [{ typ: "JWT", alg: "ES256" }, { aud: new URL(destino).origin, exp: Math.floor(Date.now() / 1000) + 43200, sub: "https://nanaimport.pages.dev" }].map((x) => b64(bytes(JSON.stringify(x)))).join(".");
+  const k = await crypto.subtle.importKey("jwk", l.privada, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  return `vapid t=${j}.${b64(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k, bytes(j)))}, k=${l.publica}`;
+}
+// Devuelve el código del servicio de avisos; si el celular ya no existe, se olvida
+async function avisa(a: D, m: D, l: D) {
+  const r = await fetch(a.destino, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(10000), headers: { TTL: "86400", Urgency: "high", "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", Authorization: await firma(a.destino, l) }, body: await cifra(JSON.stringify(m), a.p256dh, a.auth) });
+  await r.body?.cancel(); if (r.status === 404 || r.status === 410) await db.rpc("nana_aviso_muere", { p_destino: a.destino });
+  if (!r.ok) console.error("aviso", r.status, new URL(a.destino).host);
+  return r.status;
+}
+const avisaPedido = async (id: string) => {
+  const A = ok(await db.rpc("nana_avisados")) as D[]; if (!A.length) return;
+  const [x, j, l] = await Promise.all([db.from("nana_pedidos").select("codigo, nombre, distrito, total").eq("id", id).single(), db.from("nana_ajustes").select("datos").single(), llave()]), p = ok(x) as D;
+  const m = { t: `Pedido nuevo de ${p.nombre}`, c: [`${(ok(j) as D).datos?.moneda || "S/."}${+p.total}`, p.distrito].filter(Boolean).join(", "), id: p.codigo };
+  await Promise.allSettled(A.map((a) => avisa(a, m, l)));
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return mal("metodo", 405);
@@ -146,7 +187,9 @@ Deno.serve(async (req) => {
       if (!UUID.test(String(p.id)) || !nombre || !L.length || !L.every((x: D) => UUID.test(String(x?.id)) && Number.isInteger(x.n) && x.n > 0 && x.n < 1000)) return mal("datos");
       const origen = await huella("nana" + (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0] ?? ""));
       const r = ok(await db.rpc("nana_pide", { p_id: p.id, p_nombre: nombre, p_telefono: texto(p.telefono, 20), p_distrito: texto(p.distrito, 80), p_nota: texto(p.nota, 300), p_items: L.map((x: D) => ({ id: x.id, n: x.n })), p_origen: origen }));
-      return r === "ok" ? di({}) : mal(r, r === "espera" ? 429 : 409);
+      // deno-lint-ignore no-explicit-any
+      if (r === "nuevo") (globalThis as any).EdgeRuntime?.waitUntil(avisaPedido(p.id).catch((e) => console.error("aviso", e)));
+      return r === "ok" || r === "nuevo" ? di({}) : mal(r, r === "espera" ? 429 : 409);
     }
     const yo = await quien();
     if (!yo) return mal("sesion", 401);
@@ -199,6 +242,16 @@ Deno.serve(async (req) => {
     if (p.a === "rescate") {
       const r = ok(await db.rpc("nana_rescate", { p_id: yo.id, p_clave: String(p.clave ?? "").slice(0, 72) }));
       return r === "actual" || r === "espera" ? mal(r, r === "espera" ? 429 : 403) : di({ codigo: r });
+    }
+    if (p.a === "llave") return di({ llave: (await llave()).publica });
+    if (p.a === "aviso") {
+      const a = { destino: String(p.destino ?? ""), p256dh: String(p.p256dh ?? ""), auth: String(p.auth ?? "") };
+      if (p.quita) { ok(await db.rpc("nana_aviso", { p_token: token, p_destino: a.destino, p_p256dh: null, p_auth: null })); return di({}); }
+      if (!puede(yo, "ventas")) return no();
+      if (!DESTINO.test(a.destino) || a.destino.length > 1000 || !/^[\w-]{87}$/.test(a.p256dh) || !/^[\w-]{22}$/.test(a.auth)) return mal("datos");
+      ok(await db.rpc("nana_aviso", { p_token: token, p_destino: a.destino, p_p256dh: a.p256dh, p_auth: a.auth }));
+      // Con «prueba» manda uno en el momento, para saber si de verdad llega
+      return di(p.prueba ? { llego: await avisa(a, { t: "Avisos activados", c: "Así te avisaremos cuando llegue un pedido.", id: "prueba" }, await llave()).catch(() => 0) } : {});
     }
     if (p.a === "vacia") {
       if (!puede(yo, "borrar")) return no();
