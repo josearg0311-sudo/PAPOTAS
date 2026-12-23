@@ -17,7 +17,7 @@
 <style>html, body { margin: 0; } :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; height: 100%; } [hidden] { display: none !important; } img { max-width: 100%; }</style>
 <title>CAJA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Sora:wght@500;600;700;800&display=swap">
 <style>
 /* CAJA · 2026: sober dark UI, WhatsApp-like chat, compact balance header, one sheet system */
 :root {
@@ -53,7 +53,7 @@
   --shadow: 0 1px 1px rgb(0 0 0 / .25);
   --c1: #f5c242; --c2: #6cb6ff; --c3: #3fcf8e; --c4: #ff8f6b; --c5: #b39dff; --c6: #e7cf9c;
   --r: 14px;
-  --font: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font); --font-body: var(--font); --font-mono: var(--font);
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
@@ -1629,6 +1629,12 @@ html.caja-ready .home .h-cat i { animation: none; }
 .dg-eq { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 13.5px; background: var(--raise); border-radius: 12px; padding: 10px 12px; }
 .dg-eq .tot { border-top: 1px solid var(--line-2); padding-top: 5px; font-weight: 700; }
 .dg p { margin: 0; font-size: 13.5px; }
+
+.q-big { font-weight: 700; font-size: 20px; padding: 1px 9px; border-radius: 10px; border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent); display: inline-block; margin: 2px 0; }
+.q-big.out { color: #ff8a8a; } .q-big.in { color: var(--green); }
+.q-list { display: grid; gap: 4px; margin-top: 6px; min-width: min(280px, 75vw); }
+.q-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 9px; border-radius: 10px; background: var(--raise); font-size: 13.5px; }
+.q-row span { display: grid; } .q-row small { color: var(--muted); font-size: 11.5px; } .q-row b.out { color: #ff8a8a; } .q-row b.in { color: var(--green); }
 /* v54c: números grandes con borde */
 body { font-size: 14px; }
 .msg { font-size: 14px; font-weight: 400; }
@@ -1647,6 +1653,59 @@ body { font-size: 14px; }
 .h-kpi b, .st-kpis b, .st-card b { font-size: 19px !important; font-weight: 700 !important; }
 .summary .sum-main .daily .d b { font-size: 16px !important; font-weight: 700 !important; }
 .rc-foot .sal b { font-size: 13.5px; }
+/* v55: números todavía más grandes */
+.summary .sum-main .big { font-size: 48px !important; padding: 4px 16px 2px; }
+.summary .sum-main .big .cur { font-size: 21px; } .summary .sum-main .big .dec { font-size: 26px; }
+.summary.collapsed .sum-main .big { font-size: 25px !important; }
+.summary.collapsed .sum-main .big .cur { font-size: 13px; } .summary.collapsed .sum-main .big .dec { font-size: 15px; }
+@media (max-width: 380px) { .summary .sum-main .big { font-size: 40px !important; } }
+.rc-amt { font-size: 20px !important; }
+.acard .ac-bal { font-size: 18.5px !important; }
+.cl-bal { font-size: 16.5px !important; }
+.h-kpi b, .st-kpis b, .st-card b { font-size: 22px !important; }
+.summary .sum-main .daily .d b { font-size: 18.5px !important; }
+.rc-foot .sal b { font-size: 15px; }
+.q-big { font-size: 23px; }
+.dg-k b { font-size: 16.5px; }
+
+/* ===== v56: letra de texto DM Sans, números en Sora, más contraste ===== */
+:root { --font-num: "Sora", "DM Sans", system-ui, sans-serif; }
+:root, :root[data-theme="dark"] {
+  --bg: #0a1014; --wall: #0a1014; --surface: #15212a; --raise: #1e2d37; --raise-2: #2a3c48; --line: #2b3b46; --line-2: #3d5260;
+  --ink: #f4f7f9; --muted: #c6d2d9; --faint: #9db0bb; --bubble: #1a2831; --me: #00735c; --me-ink: #ffffff; --meta-me: rgb(255 255 255 / .75);
+  --accent: #21c99b; --accent-2: #12a880; --accent-ink: #04140f; --green: #3ee08f; --red: #ff7474; --day-bg: #1e2d37;
+}
+:root[data-theme="light"] {
+  --bg: #eef1f4; --wall: #e9e4da; --surface: #ffffff; --raise: #f1f4f6; --raise-2: #e2e8ec; --line: #d2dae0; --line-2: #b9c4cc;
+  --ink: #0a1218; --muted: #34434d; --faint: #55656f; --bubble: #ffffff; --me: #cff5c6; --me-ink: #0a1218; --meta-me: rgb(10 18 24 / .6);
+  --accent: #00806a; --accent-2: #006b58; --accent-ink: #ffffff; --green: #00854a; --red: #cf2a36; --day-bg: #ffffff;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme]) {
+  --bg: #eef1f4; --wall: #e9e4da; --surface: #ffffff; --raise: #f1f4f6; --raise-2: #e2e8ec; --line: #d2dae0; --line-2: #b9c4cc;
+  --ink: #0a1218; --muted: #34434d; --faint: #55656f; --bubble: #ffffff; --me: #cff5c6; --me-ink: #0a1218; --meta-me: rgb(10 18 24 / .6);
+  --accent: #00806a; --accent-2: #006b58; --accent-ink: #ffffff; --green: #00854a; --red: #cf2a36; --day-bg: #ffffff; } }
+body { font-size: 15px; letter-spacing: 0; }
+.msg { font-size: 15px; line-height: 1.45; font-weight: 450; }
+.msg.bot { border: 1px solid var(--line) !important; }
+.rc-t b, .cl-n, .h-head h3, .acard .ac-n { font-weight: 700; }
+.rc-t small, .cl-p, .h-cat span { color: var(--muted) !important; }
+.day, .dsep { font-weight: 600; color: var(--ink) !important; background: var(--day-bg) !important; border: 1px solid var(--line); }
+/* números: Sora, con cuerpo */
+.summary .sum-main .big, .rc-amt, .acard .ac-bal, .cl-bal, .h-kpi b, .st-kpis b, .st-card b, .q-big, .dg-k b, .summary .sum-main .daily .d b, .rc-foot .sal b, .md-top .amt, .h-cat b, .q-row b, .dg-cat b, .cl-tot b, .mv-sum b, .h-hero-amt {
+  font-family: var(--font-num) !important; letter-spacing: -.02em; }
+.summary .sum-main .big { font-weight: 700 !important; border-color: rgb(255 255 255 / .7) !important; background: rgb(0 0 0 / .22) !important; }
+.summary .sum-main .big .cur { font-family: var(--font-num); font-weight: 600; }
+.summary .sum-main .big .dec { font-family: var(--font-num); font-weight: 600; opacity: .9; }
+.rc-amt { font-weight: 700 !important; border-width: 2px !important; }
+.rc-amt.out { color: var(--red) !important; } .rc-amt.in { color: var(--green) !important; }
+.q-big.out, .q-row b.out { color: var(--red); }
+.acard .ac-bal, .cl-bal { font-weight: 700 !important; }
+.cl-bal { border-width: 2px !important; border-color: var(--line-2) !important; }
+.h-cat b { font-weight: 600; }
+/* tarjeta de saldo con más contraste */
+.summary .sum-main { background: linear-gradient(155deg, #00866b 0%, #005e4c 55%, #003f33 100%) !important; }
+.summary .sum-main .daily .d { background: rgb(0 0 0 / .26) !important; }
+.summary .sum-main .daily .d small, .summary .sum-main .daily .d span { color: rgb(255 255 255 / .88) !important; }
 @media (prefers-reduced-motion: reduce) {
   .row.enter .msg, .row.enter .rc::after, .row.enter .rc-amt, .acard[aria-pressed="true"]::after, .summary .sum-main.bump .big, #form.has-text .send, #form.has-text .send svg, .tab svg, .home .h-cat i, .rip { animation: none !important; }
   .summary .sum-main { transform: none !important; }
@@ -1822,7 +1881,7 @@ body { font-size: 14px; }
     ["Viajes", "✈️", "hotel hostal hospedaje airbnb vuelo vuelos avion aereo latam sky jetsmart booking tour excursion"],
     ["Transporte", "🚕", "taxi taxis uber cabify didi indriver bus combi pasaje pasajes gasolina grifo metropolitano peaje cochera estacionamiento corredor"],
     ["Comida", "🍔", "menu almuerzo cena desayuno pizza pollo polleria chifa comida restaurante cafe rappi pedidosya ceviche hamburguesa lonche salchipapa delivery sanguche anticuchos kfc bembos"],
-    ["Mercado", "🛒", "super supermercado mercado plaza vea tottus wong metro bodega tienda tiendita abarrotes viveres makro mass oxxo tambo"],
+    ["Mercado", "🛒", "pan panaderia panetón paneton super supermercado mercado plaza vea tottus wong metro bodega tienda tiendita abarrotes viveres makro mass oxxo tambo"],
     ["Casa", "🏠", "alquiler renta depa departamento cuarto mantenimiento jato"],
     ["Suscripciones", "📺", "netflix spotify disney hbo max prime youtube icloud chatgpt claude xbox playstation psn gamepass gpt openai claude canva office"],
     ["Salud", "💊", "farmacia inkafarma mifarma doctor doctora clinica medicina medicinas medico medica cita consulta analisis dentista hospital seguro gimnasio gym smartfit proteina"],
@@ -1901,7 +1960,7 @@ body { font-size: 14px; }
   const CUR_WORDS = /(?<![\p{L}])(en\s+)?(d[oó]lares|d[oó]lar|usd|soles|sol|pen|lucas|luca)(?![\p{L}])/giu;
   const stripCur = (s) => s.replace(/us\$|s\/\.?|\$/gi, " ").replace(CUR_WORDS, " ");
   const IN_WORDS = /\b(deposit\w*|cobr[éeoa]\w*|recib\w*|ingres\w*|me pagaron|me pagó|me pago|entr[óo]|sueldo|salario|quincena|ganancia|gané|gane|me dieron|me transfirieron|me yapearon|me plinearon|me devolvieron|abono|cachuelo)/i;
-  const TR_WORDS = /\b(pas[ée]|pasar|transfer\w*|mov[ií]|mover|traspas\w*|cambi[ée])\b/i;
+  const TR_WORDS = /\b(pas[ée]|pasar|transfer\w*|transfier\w*|mov[ií]|mover|traspas\w*|cambi[ée])\b/i;
   const INI_WORDS = /\b(saldo inicial|inicial|empiezo con|comienzo con|tengo)\b/i;
   const FILLER = /(?<![\p{L}\d])(se\s+pag[óo]|pagu[ée]|pag[óo]|pago|gast[ée]|gast[óo]|gasto|compr[ée]|compr[óo]|compra|yape[ée]|plin[ée]|deposit\w*|me\s+pagaron|me\s+pag[óo]|cobr[ée]\w*|recib\w*|ingres\w*|entr[óo]|me\s+dieron|me\s+transfirieron|me\s+yapearon|me\s+plinearon|me\s+devolvieron|abono|un|una|el|la|los|las|de|del|desde|en|por|para|con|a|al|monto|k|mil|hoy|ayer|me|se|cuenta)(?![\p{L}\d])/giu;
 
@@ -1998,6 +2057,8 @@ body { font-size: 14px; }
     if (/^(eliminalo|eliminala|elimina(?:r)?(?: eso| esto)?|borralo|borrala|borra(?:r)?(?: eso| esto)?|quitalo|anulalo|anular|(?:elimina|eliminar|borra|borrar|quita|quitar) (?:el )?ultimo(?: movimiento| gasto| ingreso)?|borra el ultimo|borrar ultimo)$/.test(low)) return { cmd: "delast" };
     { const dm = t.match(/^(?:yo\s+)?le\s+debo\s+(?:a\s+)?(.+)$/i) || t.match(/^debo\s+(?:a\s+)?(.+)$/i); const cm = t.match(/^(.+?)\s+me\s+debe[n]?\s*(.*)$/i);
       if (dm || cm) { const a = amountIn(t); if (a) { const raw = dm ? dm[1] : cm[1] + " " + cm[2]; const quien = cap(stripCur(raw.replace(a.raw, " ")).replace(/\b(soles|lucas|dolares|dólares|por|de|el|la)\b/gi, " ").replace(/\s+/g, " ").trim()) || "alguien"; return { cmd: "deuda", tipo: dm ? "debo" : "medeben", monto: a.v, cur: curIn(t), quien }; } } }
+    { const fx = fixIntent(low, t); if (fx) return fx; }
+    { const qk = queryIntent(low, t); if (qk) return qk; }
     { const dk = problemKind(low, t); if (dk) return { cmd: "diag", kind: dk }; }
     if (/^(resumen|reporte|balance|como voy)\??/.test(low)) return { cmd: "resumen" };
     if (/^(mis )?cuentas\??$/.test(low)) return { cmd: "cuentas" };
@@ -2058,17 +2119,29 @@ body { font-size: 14px; }
       let pm = t.match(/^(?:yo\s+)?(?:le\s+)?(?:pagu[eé]|devolv[ií]|di)\s+a\s+(.+)$/i);
       if (pm && who(pm[1])) return { cmd: "mov", tipo: "out", monto: a.v, cur, desc: "Pago a " + who(pm[1]), cat: null, ids };
       pm = t.match(/^(.+?)\s+me\s+(?:pag[oó]|devolvi[oó]|yape[oó]|plin[eó])(?=\s|$)(.*)$/i);
-      if (pm && who(pm[1]) && !/^(ya|hoy|ayer)$/i.test(who(pm[1]))) return { cmd: "mov", tipo: "in", monto: a.v, cur, desc: "Pago de " + who(pm[1]), cat: "Ingreso", ids }; }
-    if (/^(transfer\w*|pas[ée]|pasar|pasa|mov[ií]|mover|mueve|traspas\w*)\b/i.test(low) && ids.length < 2 && cuentas.length >= 2 && /\s(a|al|hacia|de|desde)\s/i.test(" " + t + " ")) { const toIt = !!ids[0] && new RegExp("(?:^|\\s)(?:a|al|hacia)\\s+(?:la\\s+cuenta\\s+)?" + norm(accName(ids[0])).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(low); return { cmd: "tr-ask", monto: a.v, cur, desde: toIt ? null : ids[0] || null, hacia: toIt ? ids[0] : null }; }
+      if (pm && who(pm[1]) && !/^(ya|hoy|ayer)$/i.test(who(pm[1]))) return { cmd: "mov", tipo: "in", monto: a.v, cur, desc: (/yape/i.test(t) ? "Yape de " : /plin/i.test(t) ? "Plin de " : "Pago de ") + who(pm[1]).replace(/^(mi|mis)\s+/i, ""), cat: "Ingreso", ids }; }
+    if (/^(transfer\w*|transfier\w*|pas[ée]|pasar|pasa|mov[ií]|mover|mueve|traspas\w*)\b/i.test(low) && ids.length < 2 && cuentas.length >= 2 && /\s(a|al|hacia|de|desde)\s/i.test(" " + t + " ")) { const toIt = !!ids[0] && new RegExp("(?:^|\\s)(?:a|al|hacia)\\s+(?:la\\s+cuenta\\s+)?" + norm(accName(ids[0])).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(low); return { cmd: "tr-ask", monto: a.v, cur, desde: toIt ? null : ids[0] || null, hacia: toIt ? ids[0] : null }; }
     if (TR_WORDS.test(low) && ids.length >= 2) return { cmd: "tr", monto: a.v, cur, desde: ids[0], hacia: ids[1] };
     if (TR_WORDS.test(low) && ids.length === 1 && words(t).split(words(accName(ids[0]))).length > 2) return { cmd: "tr", monto: a.v, cur, desde: ids[0], hacia: ids[0] };
     if (INI_WORDS.test(low) && !IN_WORDS.test(low)) return { cmd: "inicial", monto: a.v, ids };
-    const tipo = IN_WORDS.test(low) || /^\+/.test(t) ? "in" : "out";
+    const charged = /\bme\s+(cobraron|cobran|cobro|cobró|descontaron|descuentan|quitaron|debitaron|cargaron)\b/i.test(t);
+    const tipo = !charged && (IN_WORDS.test(low) || /^\+/.test(t)) ? "in" : "out";
     const REP = /\s*(?:cada mes|todos los meses|mensual(?:mente)?|al mes)\b/i;
     const repeat = REP.test(low);
     let dsrc = t.replace(REP, " ");
     if (!ids.length) { const fz = fuzzyAcc(t); if (fz) { ids.push(fz.id); dsrc = norm(t) === t ? t.replace(fz.phrase, " ") : t.replace(new RegExp(fz.phrase.source.replace(/ñ/g, "[ñn]"), "i"), " "); if (dsrc === t) dsrc = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(fz.phrase, " "); } }
-    return { cmd: "mov", tipo, monto: a.v, cur, desc: cleanDesc(dsrc, a.raw) || cleanDesc(t, a.raw), ids, repeat };
+    let desc = cleanDesc(dsrc.replace(/\bme\s+(cobraron|cobran|cobr[oó]|descontaron|descuentan|quitaron|debitaron|cargaron)\b/i, " "), a.raw) || cleanDesc(t, a.raw);
+    // v55: everyday phrasing → a clean description
+    const MEAL = { almorce: "Almuerzo", almorzamos: "Almuerzo", cene: "Cena", cenamos: "Cena", desayune: "Desayuno", desayunamos: "Desayuno", lonchee: "Lonche", tome: "Bebida" };
+    { const w0 = norm(desc).split(" ")[0]; if (MEAL[w0]) desc = cap([MEAL[w0], ...desc.split(" ").slice(1)].join(" ").trim()); }
+    desc = desc.replace(/^(Le|Les)\s+/i, "").replace(/^(Mand[eé]|Envi[eé]|Transfer[ií])\s+/i, "").replace(/^(a|al)\s+/i, "");
+    if (/\b(yape[eé]|yapie|le\s+yape)/i.test(t) && tipo === "out") desc = desc ? "Yape a " + desc.replace(/^(a|al)\s+/i, "") : "Yape";
+    else if (/\b(plin[eé]|le\s+pline)/i.test(t) && tipo === "out") desc = desc ? "Plin a " + desc.replace(/^(a|al)\s+/i, "") : "Plin";
+    else if (/me\s+yapearon/i.test(t) && (!desc || /^ingreso$/i.test(desc))) desc = "Yape recibido";
+    else if (/me\s+plinearon/i.test(t) && (!desc || /^ingreso$/i.test(desc))) desc = "Plin recibido";
+    else if (/me\s+depositaron/i.test(t) && (!desc || /^depositaron$/i.test(desc))) desc = "Depósito";
+    desc = cap(desc.replace(/^(Depositaron|Cobraron)\s*(de\s+)?/i, "").trim()) || desc;
+    return { cmd: "mov", tipo, monto: a.v, cur, desc, ids, repeat };
   }
 
   // ---------- several lines at once (a list, or messages copied/exported from WhatsApp) ----------
@@ -2299,7 +2372,9 @@ body { font-size: 14px; }
 • <b>me yapearon 50</b> · <b>me pagaron la quincena 1800</b>
 • <b>spotify 5.99 dólares</b> → lo convierto a la moneda de la cuenta
 • <b>pasé 200 de BCP a efectivo</b>
-• <b>meta PS5 2500</b> · <b>ahorré 200 para PS5</b>
+• <b>¿cuánto gasté en comida esta semana?</b> · <b>saldo de BCP</b> · <b>mi último gasto</b>
+• <b>no, eran 25</b> · <b>el taxi era 12</b> · <b>cambia el último a 30</b> → lo corrijo
+• <b>gasto demasiado</b> · <b>mi saldo no cuadra</b> · <b>¿cómo ahorro?</b> → reviso tus números y te digo qué pasa
 • <b>tope salidas 300</b> → te aviso si te pasas
 • <b>¿me alcanza para 250?</b>
 • <b>nuevo recuento Viaje a Cusco</b> · <b>recuentos</b> · <b>cambiar a Viaje</b>
@@ -2355,6 +2430,88 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return true;
   }
 
+  // ---------- v55: questions about your money ("cuánto gasté en comida esta semana", "saldo de BCP", "mi último gasto") ----------
+  function periodIn(low) {
+    const d = new Date(), D0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    if (/\bhoy\b/.test(low)) return { from: D0, to: Infinity, label: "hoy" };
+    if (/\bantier\b|\banteayer\b/.test(low)) return { from: D0 - 2 * 864e5, to: D0 - 864e5, label: "anteayer" };
+    if (/\bayer\b/.test(low)) return { from: D0 - 864e5, to: D0, label: "ayer" };
+    if (/semana pasada/.test(low)) { const w = D0 - ((d.getDay() + 6) % 7) * 864e5; return { from: w - 7 * 864e5, to: w, label: "la semana pasada" }; }
+    if (/semana|ultimos 7 dias/.test(low)) { const w = D0 - ((d.getDay() + 6) % 7) * 864e5; return { from: w, to: Infinity, label: "esta semana" }; }
+    if (/mes pasado/.test(low)) { const a = monthStart(new Date(d.getFullYear(), d.getMonth() - 1, 15).getTime()); return { from: a, to: monthStart(), label: "el mes pasado" }; }
+    if (/\b(este ano|el ano|en el ano|este año)\b/.test(low)) return { from: new Date(d.getFullYear(), 0, 1).getTime(), to: Infinity, label: "este año" };
+    return { from: monthStart(), to: Infinity, label: "este mes", def: true };
+  }
+  function queryIntent(low, t) {
+    const isQ = /\?|^(cuanto|cuantos|cuanta|cual|cuales|en que|que|donde|muestrame|mostrame|ensename|dime|ver|mis|mi|lista|listame|dame|saldo)\b/.test(low);
+    if (!isQ) return null;
+    const ids = accountsIn(t);
+    const STOP = /^(el|la|los|las|en|de|del|este|esta|mes|semana|hoy|ayer|pasado|pasada|total|mis|mi|todo|todas|todos|cuentas|ano|año|que|lo|llevo|he|van|va|gastado|gaste|gasto|gastos|ingresos|cuanto|cuanta|y|con|ultimos|7|dias|antier|anteayer)$/;
+    const topic = () => { const m = low.match(/\b(?:en|de)\s+([a-z0-9ñ ]{3,30}?)(?:\s+(?:este|esta|hoy|ayer|el mes|la semana|en el)\b|\??$)/); if (!m) return null; const w = m[1].trim().split(" ").filter((x) => !STOP.test(x)); if (!w.length) return null; const word = w.join(" "); if (accountsIn(word).length) return null; return word; };
+    if (/(cuanto tengo en total|saldo total|todas mis cuentas|cuanto tengo en todas|mis saldos|cuanta plata tengo en total)/.test(low)) return { cmd: "cuentas" };
+    if (/^(saldo|cuanto (tengo|me queda|hay|queda)|cuanta plata (tengo|hay|me queda))\b/.test(low) && ids.length) return { cmd: "q", q: "saldo", id: ids[0] };
+    if (/(ultimo|ultima) (gasto|ingreso|movimiento|compra|registro)|que fue lo ultimo|lo ultimo que (registre|gaste)/.test(low)) return { cmd: "q", q: "ultimo", tipo: /ingreso/.test(low) ? "in" : /gasto|compra|gaste/.test(low) ? "out" : null, id: ids[0] };
+    if (/en que (gaste|gasto|se me (fue|va)|he gastado|se va)|en que categoria|mis categorias|donde (gaste|se fue|se va)|que es lo que mas gasto|en que gasto mas/.test(low)) return { cmd: "q", q: "cats", per: periodIn(low), id: ids[0] };
+    if (/(cuanto|cuanta plata|cuanto dinero) (me )?(entro|ingreso|ingrese|gane|recibi|me pagaron|cobre|ha entrado|me ha entrado|he ganado|he recibido)|mis ingresos|muestrame (mis )?ingresos|lista de ingresos|que (me )?entro/.test(low)) return { cmd: "q", q: "in", per: periodIn(low), id: ids[0], list: /(mis|muestrame|lista|que (me )?entro)/.test(low) };
+    if (/(cuanto|cuanta plata|cuanto dinero) (he |llevo |van |va |se me fue |me gaste )?(gaste|gastado|gasto|gastamos|se fue|pague|pagado)|(mis|muestrame|lista de|ver) (mis )?gastos|gastos de (hoy|ayer|la semana|este mes|esta semana|el mes)|que (gaste|compre|pague) (hoy|ayer|esta semana|este mes)/.test(low)) return { cmd: "q", q: "out", per: periodIn(low), id: ids[0], topic: topic(), list: /(mis|muestrame|lista|ver|que (gaste|compre|pague))/.test(low) && !/cuanto/.test(low) };
+    return null;
+  }
+  function answerQuery(r) {
+    if (!cuentas.length) return "Aún no tienes cuentas. Crea una con <b>nueva cuenta Yape 200</b>.";
+    const id = r.id || (sel !== "all" && acc(sel) ? sel : cuentas[0].id), cur = accCur(id), A = esc(accName(id)), F = (v) => esc(fmt(v, cur));
+    const line = (m) => `<div class="q-row"><span>${esc(catEmoji(m.cat))} ${esc(m.desc || m.cat || (m.tipo === "in" ? "Ingreso" : "Gasto"))}<small>${esc(new Date(m.ts).toLocaleDateString("es-PE", { weekday: "short", day: "numeric", month: "short" }))}</small></span><b class="${m.tipo}">${m.tipo === "out" ? "−" : "+"}${F(m.monto)}</b></div>`;
+    if (r.q === "saldo") { const b = balances()[id] || 0; return `En <b>${A}</b> tienes <span class="q-big">${F(b)}</span>`; }
+    const mine = movs.filter((m) => m.cuenta === id && m.tipo !== "tr");
+    if (r.q === "ultimo") { const m = mine.filter((x) => !r.tipo || x.tipo === r.tipo).sort((a, b) => b.ts - a.ts)[0]; return m ? `Lo último en <b>${A}</b>:<div class="q-list">${line(m)}</div><div class="opts row"><button class="opt" type="button" data-editmov="${esc(m.id)}">Editar o eliminar</button></div>` : `Todavía no hay movimientos en ${A}.`; }
+    const P = r.per, inP = mine.filter((m) => m.ts >= P.from && m.ts < P.to);
+    if (r.q === "cats") {
+      const o = {}; let tot = 0; for (const m of inP) if (m.tipo === "out") { o[m.cat || "Otros"] = (o[m.cat || "Otros"] || 0) + m.monto; tot += m.monto; }
+      const c = Object.entries(o).sort((a, b) => b[1] - a[1]);
+      if (!c.length) return `No hay gastos en <b>${A}</b> ${esc(P.label)}.`;
+      return `En <b>${A}</b> ${esc(P.label)} gastaste <span class="q-big">${F(tot)}</span>, y más en <b>${esc(c[0][0])}</b>:<div class="dg-cats">${c.slice(0, 6).map(([k, v]) => `<div class="dg-cat"><span>${esc(catEmoji(k))} ${esc(k)}</span><b>${F(v)}</b><i style="width:${Math.max(4, Math.round(v / tot * 100))}%"></i><small>${Math.round(v / tot * 100)}%</small></div>`).join("")}</div>`;
+    }
+    const tipo = r.q === "in" ? "in" : "out";
+    let sel2 = inP.filter((m) => m.tipo === tipo), what = tipo === "in" ? "te entró" : "gastaste";
+    if (r.topic) {
+      const cat = catFromWord(r.topic), w = norm(r.topic);
+      const hit = sel2.filter((m) => (cat && m.cat === cat) || norm(m.desc || "").includes(w) || norm(m.texto || "").includes(w));
+      what += ` en <b>${esc(cat && !norm(cat).includes(w) && !w.includes(norm(cat)) ? r.topic : cat || r.topic)}</b>`; sel2 = hit;
+    }
+    const tot = sel2.reduce((a, m) => a + m.monto, 0);
+    const list = sel2.slice().sort((a, b) => b.ts - a.ts);
+    return `${cap(esc(P.label))} ${what} en <b>${A}</b>: <span class="q-big ${tipo}">${F(tot)}</span>` + (list.length ? `<span class="tk-sub">${list.length} ${list.length === 1 ? "movimiento" : "movimientos"}</span>` : "") +
+      (list.length && (r.list || list.length <= 6) ? `<div class="q-list">${list.slice(0, 8).map(line).join("")}</div>${list.length > 8 ? `<span class="tk-sub">y ${list.length - 8} más</span>` : ""}` : "");
+  }
+  // ---------- v55: corrections in plain words ("eran 25 no 20", "cambia el último a 30", "el taxi era 12") ----------
+  function fixIntent(low, t) {
+    const num = "(\\d+(?:[.,]\\d+)?)";
+    let m = low.match(new RegExp("^no (?:eran|era|fue)\\s+(?:s\\/\\.?\\s*)?" + num + "[ ,]+(?:eran|era|fue|sino)\\s+(?:s\\/\\.?\\s*)?" + num));
+    if (m) return { cmd: "fix", monto: parseFloat(m[2].replace(",", ".")), old: parseFloat(m[1].replace(",", ".")) };
+    m = low.match(new RegExp("^(?:me equivoque|me confundi|error|perdon|no)[ ,.]+(?:eran|era|es|son|fue|fueron|en realidad (?:eran|era|fue))\\s+(?:s\\/\\.?\\s*)?" + num + "(?:\\s+(?:soles|lucas))?(?:[ ,]+no\\s+" + num + ")?"));
+    if (!m) m = low.match(new RegExp("^(?:eran|era|son|fueron|fue)\\s+(?:s\\/\\.?\\s*)?" + num + "(?:\\s+(?:soles|lucas))?(?:[ ,]+no\\s+(?:s\\/\\.?\\s*)?" + num + ")?\\s*$"));
+    if (!m) m = low.match(new RegExp("^no (?:eran|era|fue)\\s+" + num + "[ ,]+(?:eran|era|fue|sino)\\s+" + num)), m = m ? [m[0], m[2], m[1]] : null;
+    if (m) return { cmd: "fix", monto: parseFloat(m[1].replace(",", ".")), old: m[2] ? parseFloat(m[2].replace(",", ".")) : null };
+    m = low.match(new RegExp("^(?:cambia|cambiar|corrige|corregir|modifica|modificar|edita|editar|pon|ponle)\\s+(?:el\\s+|la\\s+)?(?:ultimo|ultima)(?:\\s+(?:gasto|ingreso|movimiento|compra|registro))?\\s+(?:a|por|en)\\s+(?:s\\/\\.?\\s*)?" + num));
+    if (m) return { cmd: "fix", monto: parseFloat(m[1].replace(",", ".")) };
+    m = low.match(new RegExp("^(?:el|la|lo del|lo de la|lo de)\\s+([a-z0-9ñ ]{2,30}?)\\s+(?:era|eran|fue|costo|salio|valia|me costo)\\s+(?:s\\/\\.?\\s*)?" + num + "(?:\\s+(?:soles|lucas))?(?:[ ,]+no\\s+" + num + ")?\\s*$"));
+    if (m && !/^(ultimo|ultima)$/.test(m[1])) return { cmd: "fix", monto: parseFloat(m[2].replace(",", ".")), word: m[1].trim(), old: m[3] ? parseFloat(m[3].replace(",", ".")) : null };
+    return null;
+  }
+  async function applyFix(r) {
+    if (!(r.monto > 0)) return say("El monto tiene que ser mayor que 0.");
+    const id = sel !== "all" && acc(sel) ? sel : null;
+    let pool = movs.filter((m) => m.tipo !== "tr" && (!id || m.cuenta === id)).sort((a, b) => b.ts - a.ts);
+    if (r.word) { const cat = catFromWord(r.word), w = norm(r.word); const byName = pool.filter((m) => norm(m.desc || "").includes(w) || norm(m.texto || "").includes(w)); pool = byName.length ? byName : pool.filter((m) => cat && m.cat === cat); }
+    if (r.old != null) { const exact = pool.filter((m) => Math.abs(m.monto - r.old) < 0.005); if (exact.length) pool = exact; }
+    const m = pool[0];
+    if (!m) return say(r.word ? `No encontré <b>${esc(r.word)}</b> en ${id ? esc(accName(id)) : "tus cuentas"}. Toca el movimiento en el chat y elige <b>Editar</b>.` : "No encontré un movimiento para corregir.");
+    if (Math.abs(m.monto - r.monto) < 0.005) return say(`<b>${esc(m.desc || m.cat)}</b> ya está en ${esc(fmt(m.monto, accCur(m.cuenta)))}.`);
+    const next = { ...m, monto: Math.round(r.monto * 100) / 100 }; delete next.id; if (m.orig) next.orig = null;
+    // the new version is saved first, then the old one goes
+    const nid = await store.add(next); await store.remove(m.id); buzz(12);
+    say(`Corregido ✏️ <b>${esc(m.desc || m.cat)}</b>: <s>${esc(fmt(m.monto, accCur(m.cuenta)))}</s> → <b>${esc(fmt(next.monto, accCur(m.cuenta)))}</b>. ${esc(accName(m.cuenta))} queda en <b>${esc(fmt(balances()[m.cuenta] || 0, accCur(m.cuenta)))}</b>.` + (nid ? `<div class="opts row"><button class="opt" type="button" data-editmov="${esc(nid)}">No era ese, revisar</button></div>` : ""));
+  }
+
   // ---------- v54: the chat understands problems, not only amounts ----------
   // "gasto mucho", "no me alcanza", "mi saldo está mal", "registré dos veces", "quiero ahorrar", "tengo deudas"…
   function problemKind(low, t) {
@@ -2363,10 +2520,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const amt = amountIn(t);
     if (amt && movLike) return null;
     if (/(duplic|dos veces|repetid|doble registro|se registro doble|lo registre 2)/.test(low)) return "duplicado";
-    if (/(no cuadra|descuadr|saldo (esta |sale )?(mal|raro|incorrecto|equivocado)|no coincide|no es mi saldo|me sale (otro|mal) (saldo|monto)|por que (baj|tengo menos|se redujo|disminuy)|que paso con mi (plata|dinero|saldo)|falta plata|me falta dinero|desaparecio)/.test(low)) return "saldo";
+    if (/(no cuadra|descuadr|saldo (esta |sale )?(mal|raro|incorrecto|equivocado)|no coincide|no es mi saldo|me sale (otro|mal) (saldo|monto)|por que (baj|tengo (tan )?poc|tengo menos|se redujo|disminuy|no tengo)|que paso con mi (plata|dinero|saldo)|falta plata|me falta dinero|desaparecio)/.test(low)) return "saldo";
     if (/(registre mal|puse mal|me equivoque (en|con|al)|esta mal registrad|error en (un|el|mi) (gasto|ingreso|movimiento)|corregir (un|el) (gasto|ingreso|movimiento))/.test(low)) return "error";
     if (/(deuda|endeud|debo mucho|tarjeta de credito|no puedo pagar|me cobran intereses|prestamo)/.test(low) && !amt) return "deuda";
-    if (/(como (puedo )?ahorr|quiero ahorrar|ayudame a ahorrar|ahorrar mas|no puedo ahorrar|no logro ahorrar)/.test(low)) return "ahorro";
+    if (/(como (puedo |hago (para|pa) )?ahorr|que hago (para|pa) ahorr|quiero ahorrar|ayudame a ahorrar|ahorrar mas|no puedo ahorrar|no logro ahorrar|tips? (para|de) ahorr|consejos? (para|de) ahorr)/.test(low)) return "ahorro";
     if (/(gasto (mucho|demasiado|un monton)|estoy gastando (mucho|demasiado)|gaste (mucho|demasiado)|se me va (la plata|el dinero|todo)|en que (gasto|se me va|se va)|donde se va|a donde se va|no me alcanza( la plata| el dinero| el sueldo)?$|no llego a fin de mes|no llego al fin|estoy (corto|ajustado|misio|quebrado|sin plata|pelado)|me quede sin (plata|dinero)|no tengo plata|no me queda (plata|nada)|no me dura)/.test(low)) return "gasto";
     if (/(problema|preocupa|estoy mal de plata|no se que hacer|ayudame con mi plata|que estoy haciendo mal|en que (estoy )?fallando|como (estoy|ando) de plata|analiza|revisa mis (gastos|cuentas|finanzas)|diagnostico|consejo|que me recomiendas|recomiendame)/.test(low)) return "general";
     return null;
@@ -2598,6 +2755,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         case "resumen": say(resumenHtml()); break;
         case "ayuda": say(AYUDA); break;
         case "diag": say(diagnose(r.kind)); break;
+        case "q": say(answerQuery(r)); break;
+        case "fix": await applyFix(r); break;
         case "pro": runAction(r.what); break;
         case "hola": say(r.gracias ? "¡De nada! Aquí estoy cuando registres algo." : `¡Hola${userName ? ", " + esc(userName) : ""}! Cuéntame qué gastaste o qué te entró, o toca un botón de abajo.`); setMood("big", 1500); break;
         case "tr-ask": {
