@@ -81,7 +81,7 @@ try { const g = localStorage.getItem(CLAVE); if (g) E = limpiar(JSON.parse(g)); 
 if (!E) E = limpiar(EJEMPLO());
 /* Al tocar el ejemplo pasa a ser tuyo: se van los pagos y el historial inventados. */
 function mio() { if (E.ejemplo) { E.ejemplo = false; E.historial = []; E.pagos = []; const h = hoyT(); E.deudas.forEach((d) => { d.base = d.saldo; d.desde = d.alta = h; }); } }
-function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); puedeGuardar = true; } catch (e) { puedeGuardar = false; } $('singuardar').hidden = puedeGuardar; }
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); puedeGuardar = true; } catch (e) { puedeGuardar = false; } $('singuardar').hidden = puedeGuardar; Nube.cambio(); }
 
 /* --- Textos --- */
 const din = (n) => (n < 0 && Math.round(n) ? '−' : '') + E.moneda + '\u00a0' + Math.abs(Math.round(n)).toLocaleString('en-US');
@@ -791,7 +791,7 @@ function notaDeuda() {
 /* --- Navegación y pintado --- */
 const VISTAS = { hoy: vHoy, debo: vDebo, tengo: vNumeros, plan: vPlan, pagos: vPagos, ruta: vRuta, metas: vMetas, futuro: vFuturo, consultas: vConsultas };
 const actual = () => { const h = location.hash.slice(1); return VISTAS[h] ? h : 'hoy'; };
-function pintar() { $('ejemplo').hidden = !E.ejemplo; VISTAS[actual()](); }
+function pintar() { $('ejemplo').hidden = !E.ejemplo; vCta(); VISTAS[actual()](); }
 function ver(sube) {
   const v = actual();
   document.querySelectorAll('[data-v]').forEach((d) => { d.hidden = d.dataset.v !== v; });
@@ -802,6 +802,36 @@ function ver(sube) {
 function avisa(t, deshace) {
   const c = $('toast'); c.querySelector('p').textContent = t; c.querySelector('button').hidden = !deshace; c.hidden = false;
   clearTimeout(reloj); reloj = setTimeout(() => { c.hidden = true; }, 7000);
+}
+/* --- La cuenta: la nube vive en nube.js; aquí, lo que se ve --- */
+let resuelve = null;
+const AVISOS = { invalid_credentials: 'El correo o la clave no coinciden.', user_already_exists: 'Ese correo ya tiene cuenta. Elige «Ya tengo cuenta».', email_exists: 'Ese correo ya tiene cuenta. Elige «Ya tengo cuenta».',
+  weak_password: 'Esa clave es muy fácil de adivinar. Prueba con otra más larga.', same_password: 'Esa ya es tu clave.', email_not_confirmed: 'Falta confirmar tu correo: abre el enlace que te llegó.', email_address_invalid: 'Ese correo no parece válido.', validation_failed: 'Revisa el correo y la clave.',
+  email_address_not_authorized: 'La app todavía no puede enviar correos. Pídele ayuda a quien la administra.', over_email_send_rate_limit: 'La app todavía no puede enviar más correos por ahora. Prueba en una hora.', over_request_rate_limit: 'Demasiados intentos. Espera unos minutos.', signup_disabled: 'Ahora no se pueden crear cuentas nuevas.',
+  sin_red: 'No hay conexión con la nube. Revisa tu internet y prueba otra vez.', sin_guardar: 'Este navegador no deja guardar la sesión.', fuera: 'Tu sesión terminó. Vuelve a entrar.' };
+async function prueba(b, nota, f) { b.disabled = true; try { await f(); } catch (e) { $(nota).textContent = AVISOS[e.codigo] || 'No se pudo. Prueba otra vez en un momento.'; } finally { b.disabled = false; } }
+const vacio = (e) => !!e.ejemplo || !(e.fondo || e.deudas.length || e.cuentas.length || e.posibles.length || e.pagos.length || e.metas.length || e.movs.length || e.ingresos.concat(e.gastos).some((x) => x.monto));
+function estadoCta() {
+  const c = Nube.cuenta, s = Nube.estado; if (!c) return '';
+  return s === 'fuera' ? 'Tu sesión terminó. Vuelve a entrar para seguir sincronizando.' : s === 'subiendo' ? 'Sincronizando…' : s === 'sinred' ? 'Sin conexión. Tus cambios están en este equipo y se subirán solos.' : s === 'falla' ? 'La nube no responde. Tus cambios están en este equipo y lo intento de nuevo en un momento.' : s === 'espera' ? 'Falta elegir con qué datos te quedas.' : Nube.pendiente() ? 'Subiendo tus últimos cambios…' : 'Todo está guardado en tu cuenta.';
+}
+function vCta() {
+  const c = Nube.cuenta, dentro = c && !c.caduca, mal = c && ['fuera', 'sinred', 'falla', 'espera'].includes(Nube.estado);
+  $('b-cta').hidden = $('t-cta').hidden = !Nube.hay;
+  $('b-cta').setAttribute('aria-label', c ? 'Tu cuenta. ' + estadoCta() : 'Entrar o crear cuenta'); $('cta-punto').className = !c ? '' : mal ? 'mal' : 'bien';
+  $('t-ctat').textContent = c ? `${c.correo}. ${estadoCta()}` : 'Con una cuenta, lo que anotas en el celular aparece en tus otros equipos y no se pierde si cambias de teléfono.';
+  $('t-ctab').textContent = !c ? 'Entrar o crear cuenta' : dentro ? 'Ver mi cuenta' : 'Volver a entrar';
+  $('t-copia').textContent = c ? 'Tus datos están en este equipo y en tu cuenta. Si quieres una copia aparte, copia el texto y guárdalo en una nota.' : 'Todo se guarda solo en este navegador y no se envía a ningún sitio. Si borras los datos del navegador, se pierde: copia el texto y guárdalo en una nota.';
+  if ($('dlg-cta').open) { $('ct-fuera').hidden = !!dentro; $('ct-dentro').hidden = !dentro; if (dentro) { $('ct-quien').textContent = c.correo; if (!$('ct-salir').dataset.si && !$('ct-borra').dataset.si) $('ct-est').textContent = estadoCta(); } }
+}
+function modoCta() {
+  const n = cual('ctmodo') === 'crear'; $('ct-tit').textContent = n ? 'Crea tu cuenta' : 'Entra a tu cuenta'; $('ct-ok').textContent = n ? 'Crear mi cuenta' : 'Entrar'; $('ct-olv').hidden = n;
+  $('ct-clave').autocomplete = n ? 'new-password' : 'current-password'; $('ct-nota').textContent = n ? 'La clave, de 8 letras o más. Anótala en un lugar seguro.' : '';
+  $('ct-para').textContent = n ? 'Tus datos se guardarán en la nube de esta app. Los demás usuarios no los ven; quien administra la app sí podría verlos.' : 'Verás aquí lo mismo que en tus otros equipos.';
+}
+function abreCta() {
+  for (const [i, t] of [['ct-salir', 'Cerrar sesión'], ['ct-borra', 'Borrar mi cuenta']]) { delete $(i).dataset.si; $(i).textContent = t; }
+  $('f-cta').reset(); $('f-clave').reset(); $('ct-clave').type = 'password'; $('ct-nota2').textContent = ''; if (Nube.cuenta) $('ct-correo').value = Nube.cuenta.correo || ''; modoCta(); $('dlg-cta').showModal(); vCta();
 }
 function cambiar(nuevo, texto) { previo = JSON.stringify(E); E = limpiar(nuevo); extra = 0; guardar(); listas(); ver(); if (texto) avisa(texto, true); }
 function cargar(txt) {
@@ -842,6 +872,12 @@ document.addEventListener('click', async (ev) => {
   if (a === 'dia') { calDia = calDia === b.dataset.f ? '' : b.dataset.f; vPagos(); }
   if (a === 'avisos') avisos();
   if (a === 'cerrar') b.closest('dialog').close();
+  if (a === 'cuenta') abreCta();
+  if (a === 'sinc') { await Nube.sincroniza(); vCta(); }
+  if (a === 'elige') { const f = resuelve; resuelve = null; $('dlg-elige').close(); f && f(b.dataset.q); }
+  if (a === 'olvide') { const c = $('ct-correo').value.trim(); if (!c) { $('ct-nota').textContent = 'Escribe tu correo arriba y vuelve a tocar.'; $('ct-correo').focus(); } else await prueba(b, 'ct-nota', async () => { await Nube.olvide(c); $('ct-nota').textContent = 'Si ese correo tiene cuenta, te llegará un enlace para poner una clave nueva.'; }); }
+  if (a === 'salir') { await Nube.sincroniza(); if (Nube.pendiente() && !b.dataset.si) { b.dataset.si = 1; b.textContent = 'Salir y perder lo no subido'; $('ct-est').textContent = 'Hay cambios que aún no llegan a tu cuenta. Si sales ahora, se pierden.'; } else await prueba(b, 'ct-est', async () => { await Nube.salir(); $('dlg-cta').close(); location.hash = 'hoy'; avisa('Sesión cerrada. Tus datos siguen en tu cuenta.'); }); }
+  if (a === 'borracta') { if (!b.dataset.si) { b.dataset.si = 1; b.textContent = 'Sí, borrar todo para siempre'; $('ct-est').textContent = 'Se borran tu cuenta y todos tus datos, aquí y en la nube. No se puede deshacer.'; $('ct-est').scrollIntoView({ block: 'nearest' }); } else await prueba(b, 'ct-est', async () => { await Nube.borrarCuenta(); $('dlg-cta').close(); location.hash = 'hoy'; avisa('Tu cuenta y tus datos se borraron.'); }); }
   if (a === 'borrar') cambiar(VACIO(), 'Todo vacío.');
   if (a === 'foto') { const r = M.resumen(E), f = hoy(), mes = f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0');
     const x = { mes, neto: Math.round(M.viaje(E, 0).serie[0].neto), nota: M.salud(E).total };
@@ -854,7 +890,7 @@ document.addEventListener('click', async (ev) => {
 });
 document.addEventListener('input', (ev) => {
   const t = ev.target, { l, i, k } = t.dataset, v = t.value;
-  if (t.closest('dialog')) { if (t.id === 'pg-deuda') sugiere(); else if (t.closest('#dlg-mov')) notaMov(); else if (t.closest('#dlg-pago')) notaPago(); else if (t.closest('#dlg-deuda')) { if (t.id === 'nd-tipo') porTipo(); notaDeuda(); } return; }
+  if (t.closest('dialog')) { if (t.name === 'ctmodo') modoCta(); else if (t.id === 'ct-ver') $('ct-clave').type = t.checked ? 'text' : 'password'; else if (t.id === 'pg-deuda') sugiere(); else if (t.closest('#dlg-mov')) notaMov(); else if (t.closest('#dlg-pago')) notaPago(); else if (t.closest('#dlg-deuda')) { if (t.id === 'nd-tipo') porTipo(); notaDeuda(); } return; }
   if (t.id === 's-mas') { mas = M.leerNumero(v); return vPlan(); }
   if (t.name === 'grupo-d') { grupoD = v; vDebo(); document.querySelector('[name=grupo-d]:checked').focus(); return; }
   if (t.name === 'modo-s') { elegida = v; vPlan(); document.querySelector('[name=modo-s]:checked').focus(); return; }
@@ -885,6 +921,22 @@ $('f-pago').addEventListener('submit', (ev) => {
   if (!m || !f || f > hoyT()) { $('pg-nota').textContent = !m ? 'Pon cuánto pagaste.' : 'La fecha no puede ser futura.'; return; }
   const id = $('pg-deuda').value, tipo = tipoPago(); $('dlg-pago').close(); anotar(id, m, f, tipo, $('pg-resta').checked);
 });
+$('f-cta').addEventListener('submit', (ev) => {
+  ev.preventDefault(); const n = cual('ctmodo') === 'crear', c = $('ct-correo').value.trim(), k = $('ct-clave').value;
+  if (n && k.length < 8) { $('ct-nota').textContent = 'La clave necesita 8 letras o más.'; return; }
+  $('ct-nota').textContent = 'Un momento…';
+  prueba($('ct-ok'), 'ct-nota', async () => {
+    const ok = n ? await Nube.crear(c, k) : (await Nube.entrar(c, k), true); $('ct-clave').value = '';
+    if (!ok) { document.querySelector('[name=ctmodo][value=entrar]').checked = true; modoCta(); $('ct-nota').textContent = 'Te enviamos un correo. Abre el enlace para activar tu cuenta y luego entra aquí.'; return; }
+    $('dlg-cta').close(); ver(); avisa(Nube.estado === 'listo' ? 'Listo, tu cuenta ya se sincroniza.' : estadoCta());
+  });
+});
+$('f-clave').addEventListener('submit', (ev) => {
+  ev.preventDefault(); prueba(ev.submitter || ev.target.querySelector('button'), 'ct-nota2', async () => { await Nube.cambiaClave($('ct-nueva').value); $('f-clave').reset(); $('ct-nota2').textContent = 'Clave cambiada.'; });
+});
+$('dlg-elige').addEventListener('close', () => { if (resuelve) { const f = resuelve; resuelve = null; f(''); } });
+/* Otra pestaña de este equipo cambió algo: se lee lo último guardado. */
+addEventListener('storage', (ev) => { if (ev.key === CLAVE && ev.newValue) try { E = limpiar(JSON.parse(ev.newValue)); previo = null; $('toast').hidden = true; listas(); ver(); } catch (e) { /* se queda lo de aquí */ } });
 $('f-mov').addEventListener('submit', (ev) => {
   ev.preventDefault(); const m = M.leerNumero($('mv-monto').value); if (!m) { $('mv-nota').textContent = 'Pon cuánto fue.'; return; }
   const g = movT === 'gasto', x = { id: uid(), fecha: hoyT(), monto: m, tipo: movT, nombre: $('mv-nombre').value.trim() }; $('dlg-mov').close();
@@ -917,6 +969,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !d
 addEventListener('hashchange', () => ver(true));
 new ResizeObserver(() => { if (actual() === 'ruta') mapa(); }).observe(document.querySelector('[data-v=ruta] .hero .w'));
 
-listas(); guardar(); ver();
+listas(); ver(); Nube.inicia({
+  lee: () => E, limpia: limpiar, vacio: () => vacio(E), estado: vCta,
+  ocupado: () => !!document.querySelector('dialog[open]:not(#dlg-cta)') || document.activeElement.matches('main select, main textarea, main input:not([type=radio],[type=checkbox],[type=range],[type=file])'),
+  pon: (o, solo) => { previo = solo ? null : JSON.stringify(E); if (solo) $('toast').hidden = true; E = o; extra = 0; guardar(); listas(); ver(); },
+  nuevo: () => { previo = null; E = limpiar(EJEMPLO()); extra = 0; guardar(); listas(); ver(); },
+  elige: (m, o) => new Promise((f) => { resuelve = f; const c = (e) => `${e.deudas.length} ${e.deudas.length === 1 ? 'deuda' : 'deudas'} y ${e.cuentas.length} ${e.cuentas.length === 1 ? 'cuenta por pagar' : 'cuentas por pagar'}`; $('el-txt').textContent = `En este equipo tienes ${c(m)}. En tu cuenta hay ${c(o)}. ¿Con qué te quedas?`; $('dlg-elige').showModal(); }) });
+guardar();
+if (Nube.hay) Nube.delCorreo().then((t) => { if (t === 'recovery') { abreCta(); $('ct-nota2').textContent = 'Escribe tu clave nueva y guárdala.'; $('ct-nueva').focus(); } else if (t === 'signup') avisa('Correo confirmado. Tu cuenta ya se sincroniza.'); else if (t === 'vencido') avisa('Ese enlace ya no sirve. Pide otro.'); }).catch(() => avisa('No pude abrir ese enlace. Prueba otra vez.'));
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* sin sw.js: normal */ } }
 }

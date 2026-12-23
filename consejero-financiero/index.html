@@ -17,7 +17,7 @@
 <body>
 <header class="azul"><div class="w">
   <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke-linecap="round"><path d="M3 7q13 5 26 0" stroke="currentColor" stroke-width="2.5"/><path d="M9 9v19" stroke="var(--l1)" stroke-width="2"/><path d="M16 10v13" stroke="var(--l2)" stroke-width="2"/><path d="M23 9v17" stroke="var(--l3)" stroke-width="2"/><g stroke="none"><ellipse cx="9" cy="17" rx="3.4" ry="2.3" fill="var(--l1)"/><ellipse cx="9" cy="22" rx="3.4" ry="2.3" fill="var(--l1)"/><ellipse cx="16" cy="17" rx="3.4" ry="2.3" fill="var(--l2)"/><ellipse cx="23" cy="21" rx="3.4" ry="2.3" fill="var(--l3)"/></g></svg>Consejero</div>
-<div id="ejemplo" hidden><span>Datos de ejemplo</span><button class="bt p" data-a="propio">Empezar con lo mío</button></div><nav aria-label="Secciones">
+<div id="ejemplo" hidden><span>Datos de ejemplo</span><button class="bt p" data-a="propio">Empezar con lo mío</button></div><button id="b-cta" data-a="cuenta" hidden><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="14" cy="9.5" r="4.8"/><path d="M4.5 24c1.2-5.4 5-8 9.5-8s8.3 2.6 9.5 8"/></svg><i id="cta-punto"></i></button><nav aria-label="Secciones">
   <a href="#hoy">Hoy</a><a href="#debo">Debo</a><button data-a="anotar"><i aria-hidden="true"></i><span>Anotar</span></button><a href="#tengo">Tengo</a><a href="#plan">Plan</a>
 </nav></div></header>
 <div id="sub" hidden><div class="w"><a class="volver" href="#plan">‹ Volver al plan</a></div></div>
@@ -101,12 +101,13 @@
   <section class="gris"><div class="w"><h2 id="n-tit"></h2><p>Pon un mes normal. Si algo lo pagas una vez al año, divídelo entre doce.</p>
     <div class="dos" style="margin-top:8px"><div class="sen" id="reparto"></div>
       <div><h3 style="margin-top:22px" id="p-tit"></h3><div class="sen" id="palancas"></div></div></div></div></section>
+  <section id="t-cta" hidden><div class="w"><h2>Tu cuenta</h2><p class="soft" id="t-ctat" style="margin:8px 0 14px"></p><button class="bt p" data-a="cuenta" id="t-ctab"></button></div></section>
   <section><div class="w dos">
     <div><h2>Traer mis datos</h2><p class="soft" style="margin:8px 0 14px">Elige un respaldo de la app Cuentas y calculo tu mes medio con los últimos tres meses. También sirve una copia de este consejero.</p>
       <input class="in" type="file" id="archivo" accept=".json,application/json,text/plain" aria-label="Archivo de respaldo">
       <label class="campo" style="margin-top:12px">O pega aquí el texto de la copia<textarea class="in" id="pegado" rows="3"></textarea></label>
       <button class="bt mas" data-a="cargar">Cargar lo pegado</button></div>
-    <div><h2>Guardar una copia</h2><p class="soft" style="margin:8px 0 14px">Todo se guarda solo en este navegador y no se envía a ningún sitio. Si borras los datos del navegador, se pierde: copia el texto y guárdalo en una nota.</p>
+    <div><h2>Guardar una copia</h2><p class="soft" style="margin:8px 0 14px" id="t-copia"></p>
       <div class="op"><button class="bt p" data-a="copiar">Copiar mis datos</button><button class="bt" data-a="borrar">Vaciar todo</button></div></div>
   </div></section>
 </div>
@@ -204,7 +205,24 @@
 <dialog id="dlg-msj"><h2>Mensaje para negociar</h2><p class="soft" style="margin-bottom:12px" id="mj-tip"></p>
   <textarea class="in" id="mj-txt" aria-label="Mensaje"></textarea>
   <div class="op fin"><button class="bt p" data-a="copiamsj">Copiar mensaje</button><button class="bt" data-a="cerrar">Cerrar</button></div></dialog>
+<dialog id="dlg-cta"><div id="ct-fuera"><h2 id="ct-tit"></h2>
+  <p class="soft" id="ct-para" style="margin-bottom:14px"></p>
+  <form id="f-cta"><div class="op" role="radiogroup" aria-label="Qué quieres hacer" id="ct-modo"><label><input type="radio" name="ctmodo" value="entrar" checked><span>Ya tengo cuenta</span></label><label><input type="radio" name="ctmodo" value="crear"><span>Crear cuenta</span></label></div>
+  <label class="campo" style="margin-top:16px">Correo<input class="in" id="ct-correo" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="200" required></label>
+  <label class="campo">Clave<input class="in" id="ct-clave" type="password" autocomplete="current-password" maxlength="72" required></label>
+  <label class="check"><input type="checkbox" id="ct-ver"> Mostrar la clave</label>
+  <p class="soft" id="ct-nota" aria-live="polite" style="margin-top:12px;min-height:52px"></p>
+  <div class="op fin"><button class="bt p" id="ct-ok"></button><button class="bt" type="button" data-a="cerrar">Ahora no</button></div>
+  <button class="bt mas" type="button" data-a="olvide" id="ct-olv">Olvidé mi clave</button></form></div>
+  <div id="ct-dentro" hidden><h2>Tu cuenta</h2><p id="ct-quien" style="overflow-wrap:anywhere;font-weight:700"></p><p class="soft" id="ct-est" aria-live="polite" style="margin:6px 0 18px"></p>
+  <div class="op"><button class="bt p" data-a="sinc">Sincronizar ahora</button><button class="bt" data-a="salir" id="ct-salir">Cerrar sesión</button></div>
+  <form id="f-clave" style="margin-top:22px"><label class="campo">Cambiar mi clave<input class="in" id="ct-nueva" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Clave nueva, 8 letras o más"></label><p class="soft" id="ct-nota2" aria-live="polite"></p><button class="bt">Guardar clave nueva</button></form>
+  <div class="op fin" style="margin-top:26px"><button class="bt" data-a="borracta" id="ct-borra">Borrar mi cuenta</button><button class="bt" data-a="cerrar">Cerrar</button></div></div></dialog>
+<dialog id="dlg-elige"><h2>Hay datos en los dos lados</h2><p id="el-txt"></p>
+  <div class="pila"><button class="bt p" data-a="elige" data-q="juntar">Juntar todo</button><button class="bt" data-a="elige" data-q="nube">Quedarme con lo de mi cuenta</button><button class="bt" data-a="elige" data-q="equipo">Quedarme con lo de este equipo</button></div>
+  <p class="soft" style="margin-top:14px">Al juntar, si anotaste lo mismo en los dos, saldrá repetido y tendrás que quitar uno.</p></dialog>
 <script src="motor.js"></script>
+<script src="nube.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

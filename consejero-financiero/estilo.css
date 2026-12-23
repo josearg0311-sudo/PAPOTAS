@@ -180,6 +180,9 @@ dialog textarea{width:100%;min-height:210px}
 @media(max-height:500px) and (orientation:landscape){.portada h1{font-size:40px}.portada .baj{font-size:17px;margin-top:8px}.portada .orden>.op{margin-top:14px}.portada .orden .bt{min-height:46px;font-size:17px}header .w{padding-block:4px}#y-ficha .pista{margin-top:8px}}
 .enorme.mal{font-weight:900}
 #ejemplo{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.15;color:var(--heros)}#ejemplo .bt{min-height:44px;padding:6px 14px;font-size:16px;white-space:nowrap}
+#b-cta{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;border:0;background:none;color:inherit;cursor:pointer;border-radius:50%}#b-cta[hidden]{display:none}#b-cta svg{width:28px;height:28px}#b-cta i{position:absolute;right:5px;bottom:7px;width:12px;height:12px;border-radius:50%;border:2px solid var(--hero);display:none}#b-cta i.bien{display:block;background:var(--l4)}#b-cta i.mal{display:block;background:var(--l2)}
+.pila{display:grid;gap:10px;margin-top:18px}.pila .bt{width:100%}
+@media(max-width:480px){.logo:has(~#ejemplo:not([hidden])){font-size:0;gap:0}}@media(max-width:480px){header .w{gap:8px}}
 @media(max-width:819px){#ejemplo span{max-width:9ch}}@media(max-width:370px){#ejemplo span{display:none}}
 @media(min-width:820px){#ejemplo{margin-right:20px}}
 /* Debo */

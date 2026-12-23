@@ -29,6 +29,15 @@ base nueva y cierra los pagos anteriores, que quedan solo como historial.
 
 Publicado en https://josearg0311-sudo.github.io/PAPOTAS/consejero/
 
-Viven en el navegador (`consejero_v1`) y no se envían a ningún sitio.
+Viven en el navegador (`consejero_v1`). Sin cuenta, no se envían a ningún sitio.
+
+Con cuenta, `nube.js` los sincroniza con un proyecto de Supabase propio del
+consejero (`nube.sql`). Una fila por persona; las reglas de la base impiden ver
+o tocar la de otro. La clave que aparece en `nube.js` es pública a propósito.
+Si dos equipos cambian cosas a la vez, se juntan (`node pruebas-nube.js`).
+
+Para que se registre cualquiera, en Supabase hay que apagar «Confirm email» o
+conectar un servicio de correo (SMTP). «Olvidé mi clave» necesita el SMTP y la
+dirección de la app en Authentication → URL Configuration.
 
 La letra es Alegreya Sans, con licencia OFL (`letra/`).
