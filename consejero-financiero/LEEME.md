@@ -29,6 +29,11 @@ Las cuotas salen todas de `M.cronograma`: qué toca, cuándo y de cuánto. Hoy,
 Debo, el calendario, los avisos y el plan leen esa misma lista. `cuota` es lo
 que sale al mes; `pago`, lo que se da cada vez (mes, quincena, semana o día).
 
+## Actualizar
+
+En cada cambio se sube el número en `sw.js` (`CACHE`) y al pie de `index.html`.
+La app busca la versión nueva al abrir y al volver, y recarga si no hay una ficha abierta.
+
 ## Lo que me deben
 
 `cobros` y `recibos` son el espejo de `deudas` y `pagos`: usan el mismo libro y

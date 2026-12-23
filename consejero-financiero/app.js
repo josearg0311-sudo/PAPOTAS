@@ -1114,5 +1114,15 @@ listas(); ver(); Nube.inicia({
   elige: (m, o) => new Promise((f) => { resuelve = f; const c = (e) => `${e.deudas.length} ${e.deudas.length === 1 ? 'deuda' : 'deudas'} y ${e.cuentas.length} ${e.cuentas.length === 1 ? 'cuenta por pagar' : 'cuentas por pagar'}`; $('el-txt').textContent = `En este equipo tienes ${c(m)}. En tu cuenta hay ${c(o)}. ¿Con qué te quedas?`; $('dlg-elige').showModal(); }) });
 guardar();
 if (Nube.hay) Nube.delCorreo().then((t) => { if (t === 'recovery') { abreCta(); $('ct-nota2').textContent = 'Escribe tu clave nueva y guárdala.'; $('ct-nueva').focus(); } else if (t === 'signup') avisa('Correo confirmado. Tu cuenta ya se sincroniza.'); else if (t === 'vencido') avisa('Ese enlace ya no sirve. Pide otro.'); }).catch(() => avisa('No pude abrir ese enlace. Prueba otra vez.'));
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* sin sw.js: normal */ } }
+/* Se actualiza sola: mira si hay versión nueva al abrir y al volver a la app, y
+   recarga cuando no estás escribiendo. Lo anotado ya está guardado. */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try {
+  const SW = navigator.serviceWorker; let nueva = false;
+  const libre = () => !document.querySelector('dialog[open]') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  const recarga = () => { if (nueva && (document.hidden || libre()) && !document.querySelector('dialog[open]')) { nueva = false; location.reload(); } };
+  const habia = !!SW.controller;
+  if (SW.addEventListener) SW.addEventListener('controllerchange', () => { if (habia) { nueva = true; recarga(); } });
+  SW.register('sw.js', { updateViaCache: 'none' }).then((r) => { document.addEventListener('visibilitychange', () => { if (!document.hidden && r.update) r.update().catch(() => {}); recarga(); }); }).catch(() => {});
+  document.addEventListener('close', () => setTimeout(recarga, 1500), true); document.addEventListener('focusout', () => setTimeout(recarga, 1500));
+} catch (e) { /* sin sw.js: normal */ } }
 }
