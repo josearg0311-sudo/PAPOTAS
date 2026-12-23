@@ -1,3 +1,8 @@
+import re as _re, sys as _sys, collections as _co, pathlib as _pa
+# Un id repetido puede apagar un formulario entero (pasó con el de entrar): mejor no publicar
+for _f in ('index.html', 'editar/index.html'):
+    _r = [k for k, n in _co.Counter(_re.findall(r'\bid="([^"]*)"', (_pa.Path(__file__).resolve().parent.parent / _f).read_text())).items() if n > 1]
+    if _r: _sys.exit(f'{_f}: ids repetidos {_r}')
 # Escribe en sw.js la huella de cada archivo de la app. Correr antes de cada commit que cambie la app.
 import hashlib, json, pathlib, re
 R = pathlib.Path(__file__).resolve().parent.parent

@@ -82,7 +82,7 @@ todos('dialog').forEach(d => d.addEventListener('mousedown', e => { if (e.target
 
 // Si hay algo escrito sin guardar, se pregunta antes de cerrar
 const comoEsta = d => d.id === 'ed' ? JSON.stringify(leeForm()) : JSON.stringify([...new FormData(d.querySelector('form'))].filter(x => typeof x[1] === 'string')) + (d.id === 'mo' ? movC : d.id === 'pf' ? pfNueva?.u || pfFoto : '');
-for (const k of ['ed', 've', 'en-ped', 'mo', 'pf', 'fl']) {
+for (const k of ['ed', 've', 'pn', 'mo', 'pf', 'fl']) {
   const d = $(k); d.addEventListener('abierto', () => d.base = comoEsta(d));
   d.addEventListener('cancel', e => {
     if (e.target !== d || comoEsta(d) === d.base) return; e.preventDefault();
@@ -375,11 +375,11 @@ $('pedidos').onclick = async e => {
   const v = e.target.closest('[data-pv]'); if (v) { pver = v.dataset.pv; return pintaPedidos(); }
   const b = e.target.closest('[data-pe]'), p = b && pedidos.find(x => x.id === b.dataset.id); if (!p) return; const haz = que => Nana.hace({ a: 'pedido', id: p.id, que });
   if (b.dataset.pe === 'confirma') { b.disabled = true; try { await haz('confirma'); toast('Confirmado y apartado'); } catch (x) { mal(x); b.disabled = false; if (x?.code === 'cambio') Nana.trae(); } }
-  else if (b.dataset.pe === 'entrega') { entrego = p.id; $('fen').reset(); $('en-n').textContent = `${p.nombre}, pedido ${p.codigo}, ${valor(p.total)}`; $('en-ped').showModal(); }
+  else if (b.dataset.pe === 'entrega') { entrego = p.id; $('pn-f').reset(); $('pn-n').textContent = `${p.nombre}, pedido ${p.codigo}, ${valor(p.total)}`; $('pn').showModal(); }
   else if (b.dataset.pe === 'cancela') confirma('Cancelar pedido', p.estado === 'confirmado' ? 'Los productos vuelven a estar disponibles en el catálogo.' : `El pedido de ${p.nombre} pasa a Cancelados.`, 'Cancelar pedido', async () => { await haz('cancela'); toast('Pedido cancelado'); });
   else confirma('Borrar pedido', 'Se borra para siempre, con los datos de la clienta.', 'Borrar', async () => { await haz('borra'); toast('Borrado'); });
 };
-$('fen').onsubmit = async e => { e.preventDefault(); const b = e.submitter, f = $('fen').elements; b.disabled = true; try { await Nana.hace({ a: 'pedido', id: entrego, que: 'entrega', pago: f.pago.value, anotado: num(f.anotado.value) || 0 }); $('en-ped').close(); toast('Entregado y registrado en Dinero'); } catch (x) { mal(x); } b.disabled = false; };
+$('pn-f').onsubmit = async e => { e.preventDefault(); const b = e.submitter, f = $('pn-f').elements; b.disabled = true; try { await Nana.hace({ a: 'pedido', id: entrego, que: 'entrega', pago: f.pago.value, anotado: num(f.anotado.value) || 0 }); $('pn').close(); toast('Entregado y registrado en Dinero'); } catch (x) { mal(x); } b.disabled = false; };
 const pintaVentas = () => {
   if (!cargado) return; const S = $('dinero'); $('vtab').hidden = !ventas; $('pedidos').hidden = !ventas || ves !== 'pedidos'; S.hidden = !!ventas && ves !== 'dinero'; if (ventas) pintaPedidos(); if (!ventas) { S.innerHTML = '<p>La persona principal no te dio acceso a ventas, ingresos y gastos.</p>'; return; }
   const k = caja(mes), c = puede('costos'), O = [...Array(12)].map((_, n) => { const h = new Date(), d = new Date(h.getFullYear(), h.getMonth() - n, 1); return `<option value="${n}" ${n === mes ? 'selected' : ''}>${d.toLocaleDateString('es-PE', { month: 'long', year: 'numeric' })}</option>`; });
