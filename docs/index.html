@@ -1838,6 +1838,15 @@ body { background: var(--bg) !important; }
 .summary .sum-main .big .dec { font-size: 32px !important; color: #c2ced6 !important; -webkit-text-fill-color: #c2ced6; }
 .summary.collapsed .sum-main .big { font-size: 30px !important; } .summary.collapsed .sum-main .big .cur { font-size: 14px !important; } .summary.collapsed .sum-main .big .dec { font-size: 17px !important; }
 @media (max-width: 380px) { .summary .sum-main .big { font-size: 50px !important; } }
+
+/* ===== v61: insignias de bancos ===== */
+.cl-av.has-bk, .acard .ac-ic.has-bk { background: var(--bk-bg) !important; color: var(--bk-fg) !important; border: 2px solid rgb(255 255 255 / .14) !important; font-family: "DM Sans", system-ui, sans-serif !important; font-weight: 800 !important; letter-spacing: -.03em; box-shadow: 0 6px 14px -8px var(--bk-bg) !important; }
+.cl-av.has-bk[data-len="3"], .acard .ac-ic.has-bk[data-len="3"] { font-size: 15px !important; }
+.cl-av.has-bk[data-len="4"], .acard .ac-ic.has-bk[data-len="4"] { font-size: 13px !important; }
+.cl-av.has-bk[data-len="5"], .acard .ac-ic.has-bk[data-len="5"] { font-size: 11.5px !important; }
+.acard .ac-ic.has-bk[data-len="3"] { font-size: 11px !important; } .acard .ac-ic.has-bk[data-len="4"] { font-size: 9.5px !important; } .acard .ac-ic.has-bk[data-len="5"] { font-size: 8.5px !important; }
+.cl-av.has-bk[data-len="1"], .acard .ac-ic.has-bk[data-len="1"] { font-size: 20px !important; }
+.acard .ac-ic.has-bk[data-len="1"] { font-size: 15px !important; }
 </style>
 </head>
 <body>
@@ -5239,6 +5248,14 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // each account wears its bank's colour (Yape purple, BCP blue…); others take the palette in order
   const BRANDS = [[/yape/i, "#9a3fd6"], [/plin/i, "#16b8b0"], [/\bbcp\b|cr[eé]dito/i, "#2a6be8"], [/interbank|\bibk\b/i, "#14b866"], [/bbva|continental/i, "#2f86d6"], [/scotia/i, "#ec3c44"], [/banbif/i, "#00a3e0"], [/pichincha/i, "#f2b705"], [/efectivo|cash|billetera|bolsillo/i, "#3fcf8e"], [/d[oó]lar|usd/i, "#2bb673"], [/ahorro|alcanc/i, "#f5c242"], [/tarjeta|visa|master|amex|diners/i, "#ff8f6b"], [/negocio|tienda|bodega/i, "#f59e42"]];
   const acctColor = (c, i) => { const n = (c && c.nombre) || ""; for (const [rx, col] of BRANDS) if (rx.test(n)) return col; return color(i); };
+  // v61: insignia del banco según el nombre de la cuenta
+  const BANK_MARKS = [[/yape/i, "yape", "#742284", "#fff"], [/plin/i, "plin", "#00c2b8", "#fff"], [/\bbcp\b|cr[eé]dito/i, "BCP", "#002a8d", "#ff7800"], [/interbank|\bibk\b/i, "IBK", "#05be50", "#fff"],
+    [/bbva|continental/i, "BBVA", "#072146", "#fff"], [/scotia/i, "S", "#ec111a", "#fff"], [/banbif/i, "BIF", "#00a3e0", "#fff"], [/pichincha/i, "P", "#ffdd00", "#0f265c"],
+    [/naci[oó]n/i, "BN", "#c8102e", "#fff"], [/mibanco/i, "MI", "#00a650", "#ffd200"], [/caja\s+(arequipa|huancayo|piura|cusco|trujillo|sullana|ica|tacna|maynas)/i, "CJ", "#e30613", "#fff"],
+    [/tunki/i, "tunki", "#6c2bd9", "#fff"], [/\bagora\b/i, "ag", "#1a1a1a", "#00e1a0"], [/ligo/i, "ligo", "#1f3cff", "#fff"], [/efectivo|cash|billetera|bolsillo/i, "💵", "#1f7a4d", "#fff"],
+    [/visa/i, "VISA", "#1a1f71", "#fff"], [/master/i, "MC", "#111", "#f79e1b"], [/amex|american/i, "AX", "#2e77bb", "#fff"], [/diners/i, "DC", "#004a97", "#fff"]];
+  const bankMark = (nombre) => { for (const [rx, t, bg, fg] of BANK_MARKS) if (rx.test(nombre || "")) return { t, bg, fg }; return null; };
+  const paintMark = (el, nombre) => { const b = bankMark(nombre); if (!b) return false; el.textContent = b.t; el.classList.add("has-bk"); el.dataset.len = String([...b.t].length); el.style.setProperty("--bk-bg", b.bg); el.style.setProperty("--bk-fg", b.fg); return true; };
   const accColor = (id) => { const i = cuentas.findIndex((c) => c.id === id); return i < 0 ? "var(--faint)" : acctColor(cuentas[i], i); };
   const accTag = (id) => `<span class="acct-tag" style="--cc:${accColor(id)}">${esc(accName(id))}</span>`;
   let seenTs = Date.now(), freshTs = 0;
@@ -5390,7 +5407,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     cuentas.forEach((a, i) => {
       const el = document.createElement("button");
       el.type = "button"; el.className = "acard"; el.dataset.id = a.id; el.style.setProperty("--cc", acctColor(a, i));
-      const ic = document.createElement("span"); ic.className = "ac-ic"; const wd = a.nombre.trim().split(/\s+/).filter((w) => /^[\p{L}\d]/u.test(w)); ic.textContent = ((wd[0] || "•")[0] + (wd[1] ? wd[1][0] : "")).toUpperCase(); ic.setAttribute("aria-hidden", "true"); el.append(ic);
+      const ic = document.createElement("span"); ic.className = "ac-ic"; const wd = a.nombre.trim().split(/\s+/).filter((w) => /^[\p{L}\d]/u.test(w)); ic.textContent = ((wd[0] || "•")[0] + (wd[1] ? wd[1][0] : "")).toUpperCase(); paintMark(ic, a.nombre); ic.setAttribute("aria-hidden", "true"); el.append(ic);
       el.setAttribute("aria-pressed", String(sel === a.id));
       const n = document.createElement("span"); n.className = "ac-n"; n.textContent = a.nombre;
       const v = document.createElement("span"); v.className = "ac-bal" + ((bal[a.id] || 0) < 0 ? " neg" : ""); v.textContent = fmt(bal[a.id] || 0, a.moneda);
@@ -5466,7 +5483,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const tot = cuentas.reduce((s, c) => s + toPEN(bal[c.id] || 0, c.moneda), 0);
     $("chatList").innerHTML = `<div class="cl-head"><div><h2>Chats</h2><small>Una conversación por cuenta · ${cuentas.length} cuentas</small></div><div class="cl-tot"><small>Total</small><b>${esc(fmt(tot, "PEN"))}</b></div></div>` +
       `<div class="cl-list">` + rows.map(({ a, i, m }) =>
-        `<button type="button" class="cl-row" data-chat="${esc(a.id)}" style="--cc:${acctColor(a, i)}"><span class="cl-av">${esc(ini(a.nombre))}</span>` +
+        `<button type="button" class="cl-row" data-chat="${esc(a.id)}" style="--cc:${acctColor(a, i)}">${(() => { const b = bankMark(a.nombre); return b ? `<span class="cl-av has-bk" data-len="${[...b.t].length}" style="--bk-bg:${b.bg};--bk-fg:${b.fg}">${esc(b.t)}</span>` : `<span class="cl-av">${esc(ini(a.nombre))}</span>`; })()}` +
         `<span class="cl-mid"><span class="cl-top"><b class="cl-n">${esc(a.nombre)}</b><span class="cl-t">${m ? esc(chatWhen(m.ts)) : ""}</span></span>` +
         `<span class="cl-bot"><span class="cl-p">${prev(a, m)}</span><span class="cl-bal${(bal[a.id] || 0) < 0 ? " neg" : ""}">${esc(fmt(bal[a.id] || 0, a.moneda))}</span></span></span></button>`).join("") +
       `<button type="button" class="cl-row cl-add" data-action="nuevacuenta"><span class="cl-av">+</span><span class="cl-mid"><b class="cl-n">Nueva cuenta</b><span class="cl-p">Cada cuenta tiene su propio chat</span></span></button></div>`;
