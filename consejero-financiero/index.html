@@ -4,269 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Consejero financiero</title>
-<meta name="claude:search" content="Control de deudas y pagos en español. Anotas cada deuda, marcas las cuotas que pagas y ves cuánto te falta, dibujado como un quipu: un cordel por deuda y un nudo por pago. Incluye calendario, historial, recordatorios, pagos extra, plan de salida, metas y simuladores. Tintes naturales sobre añil apagado.">
-<meta name="description" content="Lleva tus pagos, sal de tus deudas y mira cuánto te falta.">
-<meta name="theme-color" content="#28343c">
+<meta name="claude:search" content="Consejero de deudas en español. Anotas deudas con bancos, personas o de la casa, tus cuentas por pagar y el dinero que tienes o podrías conseguir. Arma tres estrategias, recomienda una y da los pasos por fecha, con mensajes para negociar. Lleva los pagos como un quipu: un cordel por deuda y un nudo por pago.">
+<meta name="description" content="Anota lo que debes y el dinero que tienes: te armo la estrategia para pagarlo.">
+<meta name="theme-color" content="#6a1429">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Consejero">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>
-/* Alegreya Sans, de Huerta Tipográfica (licencia OFL, en letra/) */
-@font-face{font-family:Alegreya;src:url(letra/400.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Alegreya;src:url(letra/500.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:Alegreya;src:url(letra/700.woff2) format("woff2");font-weight:700;font-display:swap}
-/* Tintes de lana: añil apagado de fondo y cuatro cordeles teñidos */
-:root{color-scheme:light dark;
-  --bg:light-dark(#fbfbfa,#171c1f);--panel:light-dark(#eef0f0,#1f262a);--ink:light-dark(#222b30,#e9ebea);
-  --soft:light-dark(#5a666d,#a3aeb3);--line:light-dark(#d5dadb,#37424a);--gris:light-dark(#8a969c,#7a878e);
-  --marca:light-dark(#3f6275,#9dbccb);--mal:light-dark(#9c3f48,#e0989d);
-  --hero:light-dark(#28343c,#1d262c);--enhero:#f1ece2;--heros:#b9c3c7;--riel:#4c5b64;
-  --l1:#e6d9bf;--l2:#c4727a;--l3:#cda766;--l4:#93ab86;
-  --letra:Alegreya,"Gill Sans","Gill Sans Nova","Segoe UI",system-ui,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 var(--letra);font-variant-numeric:lining-nums;overflow-x:clip;
-  padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-h1,h2,h3,p{margin:0}
-h1{font-size:clamp(36px,5.4vw,56px);line-height:1.02;letter-spacing:-.012em;font-weight:500;text-wrap:balance}
-h2{font-size:clamp(28px,3.4vw,36px);line-height:1.1;letter-spacing:-.008em;font-weight:500;text-wrap:balance}
-h3{font-size:21px;line-height:1.25;font-weight:700}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-[hidden]{display:none!important}
-:focus-visible{outline:3px solid var(--marca);outline-offset:2px}
-.w{max-width:1240px;margin:auto;padding-inline:max(18px,env(safe-area-inset-left))}
-.soft{color:var(--soft)}
-.num{font-variant-numeric:lining-nums tabular-nums}
-
-/* Cabecera y portada: un solo campo añil */
-.azul{background:var(--hero);color:var(--enhero)}
-.azul :focus-visible{outline-color:var(--l1)}
-header .w{display:flex;align-items:center;gap:14px;padding-block:calc(12px + env(safe-area-inset-top)) 12px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em;margin-right:auto}
-.logo svg{width:32px;height:32px;flex:none}
-/* La barra es un cordel; la sección abierta, su nudo */
-nav{position:fixed;inset:auto 0 0;z-index:20;background:var(--bg);border-top:2px solid var(--gris);
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
-nav a{position:relative;color:var(--soft);text-decoration:none;font-size:16px;font-weight:500;text-align:center;padding:17px 0 14px;min-height:56px}
-nav a[aria-current]{color:var(--ink);font-weight:700}
-nav a[aria-current]::before{content:"";position:absolute;left:50%;top:-7px;width:22px;height:12px;margin-left:-11px;border-radius:50%;background:var(--marca);box-shadow:0 0 0 2px var(--bg)}
-@media(min-width:820px){
-  body{padding-bottom:0}
-  nav{position:sticky;inset:0 0 auto;border:0;border-bottom:2px solid var(--line);padding:0 max(18px,calc((100vw - 1240px)/2 + 18px));
-    grid-template-columns:repeat(5,auto);justify-content:start;gap:36px}
-  nav a{font-size:18px;padding:13px 0;min-height:52px}
-  nav a[aria-current]::before{top:auto;bottom:-7px}
-}
-
-/* Ruta */
-.hero{padding-block:clamp(22px,4vw,44px) clamp(26px,4vw,48px)}
-.cab{display:grid;gap:18px 48px}
-.hero .baj{font-size:18px;max-width:54ch;color:var(--heros);margin-top:12px}
-.ctl label{font-weight:700;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.ctl output{font-size:30px;font-weight:500;white-space:nowrap}
-.ctl p{font-size:16px;color:var(--heros);min-height:46px}
-@media(min-width:820px){.cab{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:end}}
-input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;--c:var(--marca);--t:var(--line)}
-.azul input[type=range]{--c:var(--l1);--t:var(--riel)}
-input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--c) var(--p,0%),var(--t) var(--p,0%))}
-input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:var(--t)}
-input[type=range]::-moz-range-progress{height:3px;border-radius:2px;background:var(--c)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:24px;margin-top:-10.5px;border-radius:50%;background:var(--c);border:0;box-shadow:0 0 0 4px var(--bg)}
-input[type=range]::-moz-range-thumb{width:36px;height:24px;border-radius:50%;background:var(--c);border:0;box-shadow:0 0 0 4px var(--bg)}
-.azul input[type=range]::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--hero)}
-.azul input[type=range]::-moz-range-thumb{box-shadow:0 0 0 4px var(--hero)}
-#mapa{position:relative;margin-top:26px}
-#mapa svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#mapa ol{list-style:none;margin:0;padding:0}
-#mapa li{position:absolute;line-height:1.2}
-#mapa b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:18px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
-#mapa span{display:block;font-size:16px;color:var(--heros)}
-#mapa em{display:block;font-style:normal;font-size:16px;font-weight:700;color:var(--l1)}
-#mapa text{font-size:14px;fill:var(--heros)}
-#mapa .h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
-#mapa .h b{-webkit-line-clamp:1}
-#mapa .h span:nth-of-type(1){color:var(--enhero)}
-.leer{font-size:16px;color:var(--heros);max-width:68ch;margin-top:20px}
-.cuelga{transform-box:fill-box;transform-origin:50% 0;animation:mece 2.2s cubic-bezier(.3,.1,.3,1) backwards}
-@keyframes mece{0%{transform:rotate(3.2deg)}30%{transform:rotate(-2deg)}60%{transform:rotate(1deg)}100%{transform:none}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-
-.aviso{background:var(--panel);border-bottom:1px solid var(--line)}
-.aviso .w{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-block:10px}
-.aviso p{margin-right:auto}
-section{padding-block:clamp(30px,5vw,56px)}
-section>.w>h2+p{margin-top:8px;max-width:65ch;color:var(--soft)}
-.gris{background:var(--panel)}
-.dos{display:grid;gap:36px 56px}
-@media(min-width:820px){.dos{grid-template-columns:repeat(2,minmax(0,1fr))}.dos.a{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
-
-.lins{display:flex;flex-wrap:wrap;gap:4px 22px;margin:22px 0 0;list-style:none;padding:0}
-.lins li::before{content:"";display:inline-block;width:26px;height:4px;border-radius:2px;background:var(--k);vertical-align:middle;margin-right:8px}
-
-/* Futuro */
-.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;margin-top:22px}
-.cifras div{border-top:3px solid var(--k);padding-top:8px}
-.cifras b{display:block;font-size:28px;font-weight:500}
-.golpes{display:grid;gap:4px;margin-top:14px}
-.golpes>div{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-block:7px}
-.golpes .in{margin:0}
-.hist{width:100%;border-collapse:collapse;margin-top:14px;font-size:16px}
-.hist th{font-weight:700;color:var(--soft);text-align:left}.hist td,.hist th{padding:9px 0;border-bottom:1px solid var(--line)}
-.hist td+td,.hist th+th{text-align:right}
-@media(max-width:480px){.hist{font-size:14px}}
-
-/* Hoy: un cordel por deuda, un nudo por pago */
-.azul .bt{border-color:var(--riel);color:var(--enhero)}.azul .bt.p{background:var(--l1);border-color:var(--l1);color:#28343c}
-.avn b{display:block;font-size:44px;font-weight:500;line-height:1}
-.avn .bar{background:var(--riel)}.avn .bar i{background:var(--l1)}
-.avn p{color:var(--heros);font-size:17px}
-#cuerdas{margin-top:34px;border-left:8px solid #a99a83;border-radius:5px;display:grid;gap:30px;padding-block:14px}
-.deu>*{margin-left:18px}
-.deu .top{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
-.deu h3{overflow-wrap:anywhere}.deu .top span{font-size:22px;white-space:nowrap}
-.deu .hilo{position:relative;margin-left:0;height:44px;display:flex;align-items:center;color:var(--k)}
-.deu .hilo::before{content:"";position:absolute;inset:20px 0 auto;height:4px;background:repeating-linear-gradient(105deg,var(--k) 0 4px,color-mix(in srgb,var(--k) 62%,#1a2227) 4px 6px)}
-.hilo>*{position:relative;flex:none}
-.hilo i{width:8px;height:16px;margin-right:var(--g);border-radius:50%;background:var(--k);box-shadow:0 0 0 1.5px var(--hero)}
-.hilo i.ex{width:13px;height:24px}
-.hilo i.fa{background:var(--hero);box-shadow:inset 0 0 0 1.5px var(--k)}
-.hilo small{background:var(--hero);padding:0 7px;color:var(--heros);font-size:16px}
-.hilo .sig{width:44px;height:44px;border:0;background:none;padding:0;margin:0 calc(var(--g) - 8px) 0 -8px}
-.hilo .sig::after{content:"";display:block;width:20px;height:30px;margin:auto;border-radius:50%;background:var(--enhero);box-shadow:0 0 0 4px var(--hero),0 0 0 6px var(--k);transition:transform .2s}
-.hilo .sig:hover::after{transform:scale(1.18)}
-.hilo .nuevo{animation:atar .7s cubic-bezier(.2,1.6,.4,1)}
-@keyframes atar{from{transform:scale(3.2);opacity:0}}
-.deu .pie{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.deu .pie p{margin-right:auto;color:var(--heros);font-size:17px}
-.deu .pie .tarde{color:#f0b3b7;font-weight:700}
-.solo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-/* Calendario */
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
-.cal span{font-size:15px;color:var(--soft);padding-bottom:4px}
-.cal button{min-height:52px;border:1px solid transparent;border-radius:8px;background:none;padding:4px 0;line-height:1.2}
-.cal button:hover{border-color:var(--gris)}
-.cal button[aria-pressed=true]{border-color:var(--ink)}
-.cal .hoy{font-weight:700;background:var(--bg)}
-.cal i{display:inline-block;width:14px;height:9px;border-radius:50%;margin:3px 1px 0;background:var(--marca)}
-.cal i.v{background:none;box-shadow:inset 0 0 0 2px var(--marca)}.cal i.t{background:none;box-shadow:inset 0 0 0 2px var(--mal)}
-.pg{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:2px 10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
-.pg b{overflow-wrap:anywhere}.pg small{grid-column:1/3;grid-row:2;color:var(--soft);font-size:16px}.pg .x{grid-column:3;grid-row:1/3}
-/* Fichas */
-dialog{border:0;border-radius:14px;padding:24px;width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:#11181cb3}
-dialog h2{margin-bottom:16px}.fin{margin-top:8px}
-/* Sección del plan */
-#sub{border-bottom:1px solid var(--line)}
-#sub .w{display:flex;gap:6px 24px;flex-wrap:wrap;padding-block:4px}
-#sub a{color:var(--soft);text-decoration:none;padding:10px 0;min-height:44px}#sub a[aria-current]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:6px}
-.f5{grid-template-columns:repeat(2,minmax(0,1fr)) 44px;padding-block:16px}.f5 .nom{grid-column:1/3}.f5 .res{grid-column:1/-1}
-@media(min-width:820px){.f5{grid-template-columns:1.6fr repeat(4,minmax(0,1fr)) 44px}.f5 .nom{grid-column:auto}}
-
-/* Consejos: nudos en un cordel */
-.cons{list-style:none;margin:24px 0 0;padding:0}
-.cons li{position:relative;padding:0 0 30px 40px}
-.cons li::before{content:"";position:absolute;left:11px;top:10px;bottom:-14px;width:2px;background:var(--gris)}
-.cons li:last-child::before{display:none}
-.cons li::after{content:"";position:absolute;left:2px;top:7px;width:20px;height:12px;border-radius:50%;background:var(--gris);box-shadow:0 0 0 3px var(--bg)}
-.cons li:first-child::after{left:-1px;width:26px;height:16px;background:var(--l2)}
-.cons li:first-child h3{font-size:27px;font-weight:500;line-height:1.15}
-.cons p{margin-top:6px;max-width:62ch}
-.sen{display:grid;align-content:start;gap:18px;margin-top:22px}
-.sen div>p:first-child{display:flex;justify-content:space-between;gap:12px;font-weight:700}
-.sen small,.fila small{font-size:16px;color:var(--soft);display:block}
-.bar{height:8px;border-radius:0 4px 4px 0;background:var(--line);margin:6px 0 5px;position:relative}
-.bar i{display:block;height:100%;background:var(--marca);border-radius:0 4px 4px 0}
-.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
-.nota{font-size:76px;line-height:.9;font-weight:500;letter-spacing:-.02em}
-.nota small{font-size:20px;font-weight:400;letter-spacing:0;color:var(--soft)}
-
-/* Formularios */
-.fila{display:grid;gap:8px;align-items:end;padding-block:9px;border-bottom:1px solid var(--line)}
-.f2{grid-template-columns:minmax(0,1fr) 118px 44px}
-.f3{grid-template-columns:minmax(0,1fr) 104px 44px}.f3 .sel{grid-column:1/3;grid-row:2}
-.f4{grid-template-columns:repeat(3,minmax(0,1fr)) 44px;padding-block:16px}.f4 .nom{grid-column:1/4}.f4 .x{grid-row:1;grid-column:4}
-.f4 .res{grid-column:1/-1;font-size:16px}
-@media(min-width:560px){.f3{grid-template-columns:minmax(0,1fr) 132px 118px 44px}.f3 .sel{grid-column:auto;grid-row:auto}}
-@media(max-width:819px){.fm{grid-template-columns:repeat(2,minmax(0,1fr)) 44px}.fm .nom{grid-column:1/3}.fm .x{grid-column:3}.fm .fe{grid-column:1/3}}
-@media(min-width:820px){.f4{grid-template-columns:1.6fr repeat(3,minmax(0,1fr)) 44px}.f4 .nom,.f4 .x{grid-column:auto;grid-row:auto}}
-.fila label,.campo{display:block;font-size:16px;color:var(--soft)}
-.campo{font-size:16px}
-.in{display:block;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--gris);border-radius:8px;background:var(--bg);font-size:18px;color:var(--ink);margin-top:3px}
-.der{text-align:right;font-variant-numeric:lining-nums tabular-nums}
-.x{width:44px;height:44px;border:0;background:none;color:var(--soft);border-radius:8px;padding:0}
-.x:hover{color:var(--mal)}
-.x svg{width:18px;height:18px;display:block;margin:auto}
-.bt{display:inline-block;text-decoration:none;min-height:44px;padding:8px 18px;border-radius:8px;border:1px solid var(--gris);background:none;font-weight:700}
-.bt.p{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.mas{margin-top:14px}
-.tit{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
-.tit b{font-size:20px;white-space:nowrap}
-.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-block:18px}
-.op{display:flex;gap:8px;flex-wrap:wrap}
-.op label{position:relative}
-.op input{position:absolute;opacity:0;inset:0}
-.op span{display:block;padding:8px 16px;border:1px solid var(--gris);border-radius:8px;font-weight:500;min-height:44px}
-.op input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.azul .op input:checked+span{background:var(--l1);border-color:var(--l1);color:#28343c}
-.op input:focus-visible+span{outline:3px solid var(--marca);outline-offset:2px}
-.check{display:flex;gap:10px;align-items:center;min-height:44px}
-.check input{width:22px;height:22px;accent-color:var(--marca);flex:none}
-.vacio{padding:18px 0;color:var(--soft)}
-
-.gran{font-size:clamp(30px,4.2vw,42px);font-weight:500;letter-spacing:-.01em;line-height:1.08;text-wrap:balance}
-.comp{display:grid;gap:18px;margin-top:20px}
-.comp p{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.comp .c0 i{background:var(--gris)}
-.fig{position:relative;margin-top:22px}
-.fig svg{display:block;width:100%;height:260px;overflow:visible;touch-action:pan-y}
-.fig text{font-size:15px;fill:var(--soft)}
-.ley{display:flex;gap:18px;flex-wrap:wrap;font-size:16px;margin-bottom:10px}
-.ley span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;background:var(--k);vertical-align:middle;margin-right:7px}
-.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.4;padding:7px 10px;border-radius:7px;white-space:nowrap}
-.mal{color:var(--mal);font-weight:700}
-ul.raz{padding-left:20px;margin:14px 0 0}ul.raz li{margin-top:6px}
-details{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;font-weight:700;font-size:18px;padding:14px 0;min-height:44px}
-details>*:not(summary){padding-bottom:18px;max-width:68ch}
-footer{padding-block:26px;font-size:16px;color:var(--soft)}
-#toast{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);
-  border-radius:10px;padding:8px 8px 8px 16px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
-#toast p{padding-block:8px}
-#toast button{border:0;background:var(--bg);color:var(--ink);border-radius:7px;min-height:44px;padding:6px 14px;font-weight:700}
-</style>
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <header class="azul"><div class="w">
   <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke-linecap="round"><path d="M3 7q13 5 26 0" stroke="currentColor" stroke-width="2.5"/><path d="M9 9v19" stroke="var(--l1)" stroke-width="2"/><path d="M16 10v13" stroke="var(--l2)" stroke-width="2"/><path d="M23 9v17" stroke="var(--l3)" stroke-width="2"/><g stroke="none"><ellipse cx="9" cy="17" rx="3.4" ry="2.3" fill="var(--l1)"/><ellipse cx="9" cy="22" rx="3.4" ry="2.3" fill="var(--l1)"/><ellipse cx="16" cy="17" rx="3.4" ry="2.3" fill="var(--l2)"/><ellipse cx="23" cy="21" rx="3.4" ry="2.3" fill="var(--l3)"/></g></svg>Consejero</div>
-</div></header>
-<nav aria-label="Secciones">
-  <a href="#hoy">Hoy</a><a href="#pagos">Pagos</a><a href="#deudas">Deudas</a><a href="#numeros">Números</a><a href="#ruta">Plan</a>
-</nav>
-<div id="sub" hidden><div class="w"><a href="#ruta">Ruta</a><a href="#metas">Metas</a><a href="#futuro">Futuro</a><a href="#consultas">Dudas</a></div></div>
-<div class="aviso" id="ejemplo" hidden><div class="w"><p><b>Estás viendo un ejemplo.</b> Prueba lo que quieras y luego empieza con tus deudas.</p><button class="bt" data-a="propio">Empezar con lo mío</button></div></div>
+<div id="ejemplo" hidden><span>Datos de ejemplo</span><button class="bt p" data-a="propio">Empezar con lo mío</button></div><nav aria-label="Secciones">
+  <a href="#hoy">Hoy</a><a href="#debo">Debo</a><button data-a="anotar"><i aria-hidden="true"></i><span>Anotar</span></button><a href="#tengo">Tengo</a><a href="#plan">Plan</a>
+</nav></div></header>
+<div id="sub" hidden><div class="w"><a class="volver" href="#plan">‹ Volver al plan</a></div></div>
 <div class="aviso" id="singuardar" hidden><div class="w"><p><b>Este navegador no deja guardar.</b> Puedes usar el consejero, pero al cerrar se pierde lo escrito.</p></div></div>
 
 <main>
 <div data-v="hoy">
-  <div class="azul hero"><div class="w">
-    <div class="cab">
-      <div><h1 id="y-tit"></h1><p class="baj" id="y-baj"></p><div class="op" id="y-bot" style="margin-top:20px"></div></div>
-      <div class="avn" id="y-av"></div>
-    </div>
-    <div id="cuerdas"></div>
-    <p class="leer" id="y-leer">Cada cordel es una deuda y cada nudo, un pago. Lleno: ya pagaste. Grande: pago extra. Vacío: cuota que falta. Toca el nudo claro para atarlo cuando pagues.</p>
-  </div></div>
-  <section id="y-extra"><div class="w dos">
-    <div><h2>¿Te sobró algo este mes?</h2><p class="soft" style="margin:8px 0 18px">Un pago extra va directo a lo que debes y te quita cuotas del final.</p>
-      <div class="campos" style="margin-bottom:14px"><label class="campo">Puedo meter<input class="in der" id="x-monto" inputmode="decimal" autocomplete="off" placeholder="0"></label></div>
-      <div class="op" role="radiogroup" aria-label="A qué deuda va"><label><input type="radio" name="orden" value="cara"><span>A la más cara</span></label><label><input type="radio" name="orden" value="bola"><span>A la más pequeña</span></label></div>
-      <p class="soft" id="x-por" style="margin-top:12px"></p></div>
-    <div id="x-res" aria-live="polite"></div>
+  <div class="azul portada"><div class="w">
+    <div id="telar"><canvas id="lienzo" aria-hidden="true"></canvas><div id="manos"></div></div>
+    <div class="orden"><p class="sobre" id="y-sobre"></p><h1 id="y-tit"></h1><p class="baj" id="y-baj"></p><div class="op" id="y-bot"></div></div>
+  </div><div class="w" id="y-ficha" aria-live="polite"></div><div class="w" id="s-llego"></div></div>
+  <section id="y-dia"><div class="w dos">
+    <div><h2>Para gastar hoy</h2><p class="enorme" id="y-lim"></p><p id="y-limt" class="soft"></p><div class="op" style="margin-top:18px"><button class="bt p" data-a="mov" data-t="gasto">Anotar un gasto</button><button class="bt" data-a="mov" data-t="ingreso">Me entró dinero</button></div></div>
+    <div><h2>Los próximos 7 días</h2><ol class="pasos" id="y-sem"></ol><a class="bt" href="#plan">Ver todo el plan</a></div>
   </div></section>
+</div>
+
+<div data-v="debo" hidden>
+  <section><div class="w"><p class="sobre">Debo en total</p><p class="enorme" id="d-tot"></p><p id="d-baj" class="soft"></p>
+    <div class="op" id="d-filtro" role="radiogroup" aria-label="Filtrar" style="margin-top:22px"></div>
+    <div id="d-lista"></div>
+    <div class="op" style="margin-top:26px"><button class="bt p" data-a="nueva">Agregar deuda</button><button class="bt p" data-a="nuevacuenta">Agregar cuenta por pagar</button><a class="bt" href="#pagos">Calendario e historial</a></div></div></section>
+</div>
+
+<div data-v="plan" hidden>
+  <div class="azul portada llana"><div class="w"><p class="sobre" id="s-sobre"></p><h1 id="s-tit"></h1><p class="baj" id="s-baj"></p>
+    <div class="campos" id="s-din"><label class="campo">Dinero que tengo hoy<input class="in der" id="s-fondo" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <label class="campo">Guardar siempre<input class="in der" id="s-piso" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <label class="campo">¿Y si consigo esto más?<input class="in der" id="s-mas" inputmode="decimal" autocomplete="off" placeholder="0"></label></div></div></div>
+  <section id="s-planes"><div class="w"><h2>Elige tu estrategia</h2><p id="s-por" style="margin-top:8px"></p>
+    <div class="planes" id="s-ops" role="radiogroup" aria-label="Estrategia"></div>
+    <label class="check" id="s-probl"><input type="checkbox" id="s-prob"> <span id="s-probt"></span></label></div></section>
+  <section class="gris" id="s-pasos"><div class="w dos a">
+    <div><h2>Paso a paso</h2><p class="soft" id="s-pbaj" style="margin-top:8px"></p><ol class="pasos" id="s-lista"></ol></div>
+    <div><div id="s-saca"></div><h3 style="margin-top:34px">Tu dinero, día a día</h3><p class="soft">Después de pagar lo que toca y tus gastos.</p><div class="fig" id="s-fig"></div></div>
+  </div></section>
+  <section><div class="w"><h2>Más herramientas</h2><div class="utiles"><a href="#pagos"><b>Calendario e historial</b>Lo que pagaste y lo que viene, con recordatorios</a><a href="#consultas"><b>¿Me lo puedo comprar?</b>Mira cómo te deja una compra antes de hacerla</a><a href="#metas"><b>Metas</b>Lo que quieres después de las deudas</a><a href="#futuro"><b>Futuro</b>Prueba un imprevisto, un aumento o invertir</a><a href="#ruta"><b>Ruta larga</b>Fondo, deudas, metas e inversión en orden</a></div></div></section>
 </div>
 
 <div data-v="pagos" hidden>
@@ -299,19 +87,20 @@ footer{padding-block:26px;font-size:16px;color:var(--soft)}
   </div></section>
 </div>
 
-<div data-v="numeros" hidden>
-  <section><div class="w"><h2 id="n-tit"></h2><p>Pon un mes normal. Si algo lo pagas una vez al año, divídelo entre doce.</p>
+<div data-v="tengo" hidden>
+  <section><div class="w"><h2>Lo que tengo</h2><div class="dos" style="margin-top:22px">
+    <div><div class="campos" style="margin-top:0"><label class="campo">Dinero que tengo hoy<input class="in der" id="fondo" inputmode="decimal" autocomplete="off"></label>
+      <label class="campo">Moneda<select class="in" id="moneda"></select></label></div>
+      <p class="soft">Efectivo y cuentas que puedas usar esta semana. No incluyas lo que ya apartaste para una meta.</p>
+      <div class="tit" style="margin-top:34px"><h3>Lo que entra cada mes</h3><b class="num" id="t-ing"></b></div><div id="l-ingresos"></div><button class="bt mas" data-a="mas" data-l="ingresos">Agregar ingreso</button>
+      <label class="check" style="margin-top:14px"><input type="checkbox" id="variable"> Mis ingresos cambian de un mes a otro</label></div>
+    <div><div class="tit"><h3>Dinero que podría conseguir</h3><b class="num" id="t-pos"></b></div><p class="soft">Alguien que te debe, algo que puedes vender, un trabajo extra, una gratificación.</p><div id="l-posibles"></div><button class="bt mas" data-a="mas" data-l="posibles">Agregar dinero posible</button>
+      <div class="tit" style="margin-top:34px"><h3>Lo que gastas en vivir</h3><b class="num" id="t-gas"></b></div><div id="l-gastos"></div><button class="bt mas" data-a="mas" data-l="gastos">Agregar gasto</button>
+      <p class="soft" style="margin-top:14px">Solo el día a día: comida, pasajes, salidas. Lo que tiene fecha va en Debo, y así no se cuenta dos veces.</p></div>
+  </div></div></section>
+  <section class="gris"><div class="w"><h2 id="n-tit"></h2><p>Pon un mes normal. Si algo lo pagas una vez al año, divídelo entre doce.</p>
     <div class="dos" style="margin-top:8px"><div class="sen" id="reparto"></div>
       <div><h3 style="margin-top:22px" id="p-tit"></h3><div class="sen" id="palancas"></div></div></div></div></section>
-  <section class="gris"><div class="w dos">
-    <div><div class="tit"><h3>Lo que entra</h3><b class="num" id="t-ing"></b></div><div id="l-ingresos"></div><button class="bt mas" data-a="mas" data-l="ingresos">Agregar ingreso</button>
-      <label class="check" style="margin-top:14px"><input type="checkbox" id="variable"> Mis ingresos cambian de un mes a otro</label>
-      <div class="campos"><label class="campo">Ahorros disponibles hoy<input class="in der" id="fondo" inputmode="decimal" autocomplete="off"></label>
-      <label class="campo">Moneda<select class="in" id="moneda"></select></label></div>
-      <p class="soft">En los ahorros cuenta solo lo que podrías usar esta semana. No incluyas lo que ya apartaste para una meta.</p></div>
-    <div><div class="tit"><h3>Lo que sale</h3><b class="num" id="t-gas"></b></div><div id="l-gastos"></div><button class="bt mas" data-a="mas" data-l="gastos">Agregar gasto</button>
-      <p class="soft" style="margin-top:14px">Las cuotas de tarjetas y préstamos van en Deudas, no aquí: si no, se cuentan dos veces.</p></div>
-  </div></section>
   <section><div class="w dos">
     <div><h2>Traer mis datos</h2><p class="soft" style="margin:8px 0 14px">Elige un respaldo de la app Cuentas y calculo tu mes medio con los últimos tres meses. También sirve una copia de este consejero.</p>
       <input class="in" type="file" id="archivo" accept=".json,application/json,text/plain" aria-label="Archivo de respaldo">
@@ -319,18 +108,6 @@ footer{padding-block:26px;font-size:16px;color:var(--soft)}
       <button class="bt mas" data-a="cargar">Cargar lo pegado</button></div>
     <div><h2>Guardar una copia</h2><p class="soft" style="margin:8px 0 14px">Todo se guarda solo en este navegador y no se envía a ningún sitio. Si borras los datos del navegador, se pierde: copia el texto y guárdalo en una nota.</p>
       <div class="op"><button class="bt p" data-a="copiar">Copiar mis datos</button><button class="bt" data-a="borrar">Vaciar todo</button></div></div>
-  </div></section>
-</div>
-
-<div data-v="deudas" hidden>
-  <section><div class="w"><h2 id="d-tit"></h2><p id="d-baj"></p>
-    <p class="soft" style="margin-top:8px">¿Tu estado de cuenta dice otra cifra? Corrige «Debes hoy» y sigo desde ahí.</p>
-    <div id="l-deudas" style="margin-top:18px"></div><button class="bt mas" data-a="nueva">Agregar deuda</button></div></section>
-  <section class="gris" id="d-plan"><div class="w dos">
-    <div><h2>Tres maneras de pagar</h2>
-      <div class="ctl" style="margin-top:18px"><label for="dextra">Extra cada mes <output id="dextra-o" for="dextra"></output></label><input type="range" id="dextra" min="0"></div>
-      <div class="comp" id="d-comp"></div></div>
-    <div><h3 style="margin-top:6px">Lo que debes, mes a mes</h3><div class="fig" id="d-fig"></div></div>
   </div></section>
 </div>
 
@@ -376,672 +153,58 @@ footer{padding-block:26px;font-size:16px;color:var(--soft)}
 <footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir.</footer>
 <div id="toast" role="status" hidden><p></p><button data-a="deshacer">Deshacer</button></div>
 
+<dialog id="dlg-mas"><h2>¿Qué quieres anotar?</h2><div class="elige">
+  <button data-a="pago"><b>Pagué una deuda</b>Entera o una parte</button><button data-a="mov" data-t="gasto"><b>Gasté dinero</b>Comida, pasajes, lo que sea</button><button data-a="mov" data-t="ingreso"><b>Me entró dinero</b>Sueldo, venta, alguien me pagó</button>
+  <button data-a="nueva"><b>Debo dinero</b>A un banco, a una persona, de la casa</button><button data-a="nuevacuenta"><b>Tengo una cuenta por pagar</b>Luz, alquiler, colegio, un encargo</button></div>
+  <button class="bt mas" data-a="cerrar">Cerrar</button></dialog>
+<dialog id="dlg-mov"><form id="f-mov"><h2 id="mv-tit"></h2>
+  <label class="campo">Cuánto<input class="in der grande" id="mv-monto" inputmode="decimal" autocomplete="off" required placeholder="0"></label>
+  <label class="campo" style="margin-top:14px"><span id="mv-que"></span><input class="in" id="mv-nombre" maxlength="60" autocomplete="off"></label>
+  <p class="soft" id="mv-nota" aria-live="polite" style="margin-top:14px;min-height:52px"></p>
+  <div class="op fin"><button class="bt p">Guardar</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div></form></dialog>
+<dialog id="dlg-cuenta"><form id="f-cuenta"><h2 id="cu-tit"></h2>
+  <div class="op" id="cu-rap"></div>
+  <label class="campo" style="margin-top:16px">Qué es<input class="in" id="cu-nombre" maxlength="60" autocomplete="off" required></label>
+  <div class="campos"><label class="campo">Cuánto<input class="in der" id="cu-monto" inputmode="decimal" autocomplete="off" required></label><label class="campo">Cuándo vence<input class="in" id="cu-fecha" type="date" required></label></div>
+  <div class="op" role="radiogroup" aria-label="Se repite"><label><input type="radio" name="curep" value="no"><span>Una sola vez</span></label><label><input type="radio" name="curep" value="mes"><span>Todos los meses</span></label></div>
+  <label class="campo" style="margin-top:16px">Si no pago…<select class="in" id="cu-clase"></select></label>
+  <p class="soft" id="cu-nota" aria-live="polite" style="margin-top:12px;min-height:26px"></p>
+  <div class="op fin"><button class="bt p">Guardar</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div></form></dialog>
 <dialog id="dlg-pago"><form id="f-pago">
   <h2>Anotar un pago</h2>
   <label class="campo">¿Cuál pagaste?<select class="in" id="pg-deuda"></select></label>
   <div class="campos"><label class="campo">Cuánto<input class="in der" id="pg-monto" inputmode="decimal" autocomplete="off" required></label>
     <label class="campo">Cuándo<input class="in" id="pg-fecha" type="date" required></label></div>
   <div class="op" role="radiogroup" aria-label="Tipo de pago"><label><input type="radio" name="pgtipo" value="cuota"><span>La cuota</span></label><label><input type="radio" name="pgtipo" value="extra"><span>Un extra</span></label></div>
+  <label class="check" style="margin-top:10px"><input type="checkbox" id="pg-resta"> Restarlo del dinero que tengo hoy</label>
   <p class="soft" id="pg-nota" aria-live="polite" style="margin-top:14px;min-height:52px"></p>
   <div class="op fin"><button class="bt p">Guardar pago</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div>
 </form></dialog>
 <dialog id="dlg-deuda"><form id="f-deuda">
-  <h2>Agregar una deuda</h2>
-  <label class="campo">¿A quién le debes?<input class="in" id="nd-nombre" maxlength="60" autocomplete="off" placeholder="Tarjeta, banco, familiar…" required></label>
-  <div class="campos"><label class="campo">Cuánto debes hoy<input class="in der" id="nd-saldo" inputmode="decimal" autocomplete="off" required></label>
-    <label class="campo">Cuánto pagas al mes<input class="in der" id="nd-cuota" inputmode="decimal" autocomplete="off" required></label>
-    <label class="campo">Qué día vence<input class="in der" id="nd-dia" inputmode="numeric" autocomplete="off" placeholder="Fin de mes"></label></div>
-  <div class="op" role="radiogroup" aria-label="Interés"><label><input type="radio" name="ndint" value="tasa" checked><span>Sé el interés</span></label><label><input type="radio" name="ndint" value="n"><span>Sé cuántas cuotas faltan</span></label><label><input type="radio" name="ndint" value="no"><span>Sin interés o no sé</span></label></div>
-  <div class="campos" id="nd-c1"><label class="campo">Interés anual, TEA (%)<input class="in der" id="nd-tasa" inputmode="decimal" autocomplete="off"></label></div>
+  <h2 id="nd-tit">Agregar una deuda</h2>
+  <label class="campo">¿Qué clase de deuda es?<select class="in" id="nd-tipo"></select></label>
+  <label class="campo">Nombre o a quién le debes<input class="in" id="nd-nombre" maxlength="60" autocomplete="off" required></label>
+  <label class="campo">Cuánto debes hoy<input class="in der" id="nd-saldo" inputmode="decimal" autocomplete="off" required></label>
+  <p class="campo">¿Cómo la pagas?</p>
+  <div class="op" role="radiogroup" aria-label="Cómo la pagas"><label><input type="radio" name="ndforma" value="cuotas"><span>En cuotas</span></label><label><input type="radio" name="ndforma" value="fecha"><span>Todo en una fecha</span></label><label><input type="radio" name="ndforma" value="libre"><span>Sin fecha fija</span></label></div>
+  <div class="campos" id="nd-cc"><label class="campo">Cuota<input class="in der" id="nd-cuota" inputmode="decimal" autocomplete="off"></label>
+    <label class="campo">Se paga<select class="in" id="nd-cada"><option value="mes">Cada mes</option><option value="quincena">Cada quincena</option><option value="semana">Cada semana</option><option value="dia">Cada día</option></select></label>
+    <label class="campo">Día del mes que vence<input class="in der" id="nd-dia" inputmode="numeric" autocomplete="off" placeholder="Fin de mes"></label>
+    <label class="campo" id="nd-atrc">Cuotas atrasadas<input class="in der" id="nd-atr" inputmode="numeric" autocomplete="off" placeholder="0"></label></div>
+  <div class="campos" id="nd-cf" hidden><label class="campo">Fecha acordada<input class="in" id="nd-fecha" type="date"></label></div>
+  <p class="campo">¿Te cobra interés?</p>
+  <div class="op" role="radiogroup" aria-label="Interés"><label><input type="radio" name="ndint" value="no"><span>No, o no sé</span></label><label><input type="radio" name="ndint" value="tasa"><span>Sí, sé cuánto</span></label><label id="nd-opn"><input type="radio" name="ndint" value="n"><span>Sé cuántas cuotas faltan</span></label></div>
+  <div class="campos" id="nd-c1"><label class="campo">Interés (%)<input class="in der" id="nd-tasa" inputmode="decimal" autocomplete="off"></label><label class="campo">Es<select class="in" id="nd-per"><option value="ano">Al año (TEA)</option><option value="mes">Al mes</option></select></label></div>
   <div class="campos" id="nd-c2" hidden><label class="campo">Cuotas que faltan<input class="in der" id="nd-n" inputmode="numeric" autocomplete="off"></label></div>
+  <label class="campo" style="margin-top:14px">Si no pago…<select class="in" id="nd-clase"></select></label>
+  <label class="campo">Qué acordaron (opcional)<input class="in" id="nd-nota2" maxlength="160" autocomplete="off" placeholder="Sin papel, garantía, quién fue testigo…"></label>
   <p class="soft" id="nd-nota" aria-live="polite" style="margin-top:14px;min-height:52px"></p>
   <div class="op fin"><button class="bt p">Guardar deuda</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div>
 </form></dialog>
+<dialog id="dlg-msj"><h2>Mensaje para negociar</h2><p class="soft" style="margin-bottom:12px" id="mj-tip"></p>
+  <textarea class="in" id="mj-txt" aria-label="Mensaje"></textarea>
+  <div class="op fin"><button class="bt p" data-a="copiamsj">Copiar mensaje</button><button class="bt" data-a="cerrar">Cerrar</button></div></dialog>
 <script src="motor.js"></script>
-<script>
-{
-const $ = (i) => document.getElementById(i), M = window.Motor, CLAVE = 'consejero_v1';
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-const uid = () => Math.random().toString(36).slice(2, 9);
-const hoy = () => new Date();
-const MONEDAS = ['S/', '$', 'US$', 'RD$', 'MX$', 'COP$', '€', 'Q', 'L', 'C$', 'Bs', '₡', '₲'];
-const X = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.4"/></svg>';
-
-/* --- Pagos: el libro manda --- */
-const hoyT = () => { const f = hoy(); return f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0'); };
-const local = (t) => { const [a, m, d] = t.split('-'); return new Date(a, m - 1, d || 1); };
-const diaLargo = (t) => { const f = local(t); return f.getDate() + ' de ' + f.toLocaleDateString('es', { month: 'long' }) + (f.getFullYear() !== hoy().getFullYear() ? ' de ' + f.getFullYear() : ''); };
-const nomD = (d) => d.nombre || 'Sin nombre';
-/* El saldo de cada deuda nunca se escribe a mano: sale de su libro. */
-function sync(e) { e.deudas.forEach((d) => { d.saldo = Math.round(M.libro(d, e.pagos).saldo * 100) / 100; }); return e; }
-const EJEMPLO = () => {
-  const f = hoy();
-  const en = (m) => { const d = new Date(f.getFullYear(), f.getMonth() + m, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01'; };
-  return { ejemplo: true, moneda: 'S/', variable: false, fondo: 900,
-    ingresos: [{ nombre: 'Sueldo', monto: 3200 }, { nombre: 'Ventas', monto: 700 }],
-    gastos: [{ nombre: 'Alquiler', monto: 900 }, { nombre: 'Comida', monto: 720 }, { nombre: 'Transporte', monto: 190 }, { nombre: 'Luz, agua, internet', monto: 210 },
-      { nombre: 'Salidas', monto: 310, tipo: 'gusto' }, { nombre: 'Suscripciones', monto: 85, tipo: 'gusto' }, { nombre: 'Ropa', monto: 125, tipo: 'gusto' }],
-    deudas: [{ id: 'ejtarjeta', nombre: 'Tarjeta de crédito', base: 3300, desde: en(-5), alta: en(-5), tasa: 79, cuota: 270, dia: 28 }, { id: 'ejbanco', nombre: 'Préstamo del banco', base: 5200, desde: en(-5), alta: en(-5), tasa: 18, cuota: 230, dia: 5 }],
-    pagos: [-5, -4, -3, -2, -1, 0].flatMap((m) => [['ejtarjeta', 'Tarjeta de crédito', 270, 28], ['ejbanco', 'Préstamo del banco', 230, 5]].map(([deuda, nombre, monto, dia]) => ({ id: uid(), deuda, nombre, monto, cuota: monto, mes: en(m).slice(0, 7), fecha: M.vence(en(m).slice(0, 7), dia) })))
-      .concat({ id: uid(), deuda: 'ejtarjeta', nombre: 'Tarjeta de crédito', monto: 150, cuota: 270, mes: '', fecha: en(-2).slice(0, 8) + '15' }).filter((p) => p.fecha < hoyT()),
-    metas: [{ nombre: 'Laptop nueva', total: 2500, guardado: 300, fecha: en(18) }, { nombre: 'Viaje a Cusco', total: 1800, guardado: 0, fecha: en(26) }],
-    compra: { modo: 'cuotas', precio: 1500, n: 12, tasa: 45 }, crecer: { ini: 0, mes: 300, tasa: 6, anos: 10 },
-    historial: [[-5, -8600, 48], [-4, -8150, 52], [-3, -8240, 51], [-2, -7300, 60], [-1, -6700, 65]].map(([m, neto, nota]) => ({ mes: en(m).slice(0, 7), neto, nota })) };
-};
-const VACIO = () => ({ moneda: E.moneda, ingresos: [{ nombre: 'Sueldo' }], gastos: ['Alquiler', 'Comida', 'Transporte', 'Servicios'].map((nombre) => ({ nombre })).concat({ nombre: 'Salidas', tipo: 'gusto' }),
-  compra: { modo: 'contado', n: 12 }, crecer: { mes: 100, tasa: 5, anos: 10 } });
-
-const GOLPES = [['paro', 'Me quedo sin ingresos', 3, 60, 'meses'], ['gasto', 'Un gasto imprevisto', 3000, 1e9, ''], ['sube', 'Todo sube de precio', 10, 300, '%'], ['sueldo', 'Me aumentan el ingreso', 15, 300, '%']];
-/* Todo lo que entra de fuera pasa por aquí: nada sin tipo llega a la pantalla. */
-function limpiar(o) {
-  o = o && typeof o === 'object' ? o : {};
-  const n = (v, t) => M.leerNumero(v, t), s = (v) => String(v == null ? '' : v).slice(0, 60);
-  const l = (k, f) => (Array.isArray(o[k]) ? o[k] : []).slice(0, 200).filter((x) => x && typeof x === 'object').map((x) => ({ id: ident(x.id), nombre: s(x.nombre), ...f(x) }));
-  const usados = new Set(), ident = (v) => { const i = /^[a-z0-9]{3,16}$/.test(v) && !usados.has(v) ? v : uid(); usados.add(i); return i; };
-  const fecha = (v, d) => /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v) ? v : d, cifra = (v) => v == null || !isFinite(v) ? null : Math.max(0, +v), h0 = hoyT();
-  const c = o.compra || {}, g = o.crecer || {};
-  return sync({ ejemplo: o.ejemplo === true, moneda: MONEDAS.includes(o.moneda) ? o.moneda : 'S/', variable: o.variable === true, fondo: n(o.fondo),
-    ingresos: l('ingresos', (x) => ({ monto: n(x.monto) })),
-    gastos: l('gastos', (x) => ({ monto: n(x.monto), tipo: x.tipo === 'gusto' ? 'gusto' : 'necesario' })),
-    orden: o.orden === 'bola' ? 'bola' : 'cara',
-    deudas: l('deudas', (x) => ({ base: n(x.base == null ? x.saldo : x.base), desde: fecha(x.desde, h0), alta: fecha(x.alta, h0), dia: Math.min(31, Math.round(n(x.dia))), tasa: n(x.tasa, true), cuota: n(x.cuota) })),
-    pagos: (Array.isArray(o.pagos) ? o.pagos : []).filter((p) => p && typeof p === 'object' && n(p.monto) > 0 && fecha(p.fecha, '')).slice(-5000)
-      .map((p) => ({ id: ident(p.id), deuda: /^[a-z0-9]{3,16}$/.test(p.deuda) ? p.deuda : '', nombre: s(p.nombre), fecha: p.fecha, monto: n(p.monto), cuota: n(p.cuota), mes: /^\d{4}-(0[1-9]|1[0-2])$/.test(p.mes) ? p.mes : '', cerrado: p.cerrado === true, interes: cifra(p.interes), capital: cifra(p.capital) })),
-    metas: l('metas', (x) => ({ total: n(x.total), guardado: n(x.guardado), fecha: /^\d{4}-\d\d-\d\d$/.test(x.fecha) ? x.fecha : '' })),
-    historial: (Array.isArray(o.historial) ? o.historial : []).filter((h) => h && /^\d{4}-(0[1-9]|1[0-2])$/.test(h.mes) && isFinite(h.neto) && isFinite(h.nota))
-      .map((h) => ({ mes: h.mes, neto: +h.neto, nota: Math.round(+h.nota) })).sort((a, b) => a.mes.localeCompare(b.mes)).slice(-120),
-    golpes: Object.fromEntries(GOLPES.map(([k, , def, max]) => { const g = (o.golpes || {})[k] || {}; return [k, { on: g.on === true, v: g.v == null ? def : Math.min(max, n(g.v, k !== 'gasto')) }]; })),
-    dextra: o.dextra == null ? null : n(o.dextra),
-    compra: { modo: c.modo === 'cuotas' ? 'cuotas' : 'contado', precio: n(c.precio), n: Math.min(600, n(c.n)), tasa: n(c.tasa, true) },
-    crecer: { ini: n(g.ini), mes: n(g.mes), tasa: Math.min(100, n(g.tasa, true)), anos: Math.min(60, Math.round(n(g.anos))) } });
-}
-
-let E = null, extra = 0, puedeGuardar = true, previo = null, reloj;
-try { const g = localStorage.getItem(CLAVE); if (g) E = limpiar(JSON.parse(g)); } catch (e) { puedeGuardar = false; }
-if (!E) E = limpiar(EJEMPLO());
-/* Al tocar el ejemplo pasa a ser tuyo: se van los pagos y el historial inventados. */
-function mio() { if (E.ejemplo) { E.ejemplo = false; E.historial = []; E.pagos = []; const h = hoyT(); E.deudas.forEach((d) => { d.base = d.saldo; d.desde = d.alta = h; }); } }
-function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); puedeGuardar = true; } catch (e) { puedeGuardar = false; } $('singuardar').hidden = puedeGuardar; }
-
-/* --- Textos --- */
-const din = (n) => (n < 0 && Math.round(n) ? '−' : '') + E.moneda + '\u00a0' + Math.abs(Math.round(n)).toLocaleString('en-US');
-const pct = (x) => Math.round(x * 100) + '\u00a0%';
-const fechaEn = (m) => { const f = hoy(), d = new Date(f.getFullYear(), f.getMonth() + m, 1); return d.toLocaleDateString('es', { month: 'long' }) + ' de ' + d.getFullYear(); };
-const corta = (m) => { const f = hoy(), d = new Date(f.getFullYear(), f.getMonth() + m, 1); return d.toLocaleDateString('es', { month: 'short' }).replace('.', '') + ' ' + d.getFullYear(); };
-const dura = (m) => { if (m < 12) return m + (m === 1 ? ' mes' : ' meses'); const a = Math.floor(m / 12), r = m % 12; return a + (a === 1 ? ' año' : ' años') + (r ? ' y ' + r + (r === 1 ? ' mes' : ' meses') : ''); };
-const meses1 = (x) => { const v = x >= 100 ? '100+' : (Math.floor(x * 10) / 10).toLocaleString('es'); return v + (v === '1' ? ' mes' : ' meses'); };
-const tope = (el, max, v) => { el.max = max; el.step = max > 20000 ? 500 : max > 4000 ? 50 : 10; el.value = v; el.style.setProperty('--p', (max ? el.value / max * 100 : 0) + '%'); };
-
-/* --- Quipu ---
-   Del cordón principal cuelga un cordel por logro, en orden de fecha. Los nudos
-   escriben el monto en base diez, como en los quipus: un grupo por cifra, las
-   unidades en la punta y todos los cordeles alineados por posición.
-   En el teléfono el cordón va de pie y los cordeles se tienden de lado. */
-const LINEAS = [['fondo', 'Fondo'], ['deudas', 'Deudas'], ['metas', 'Metas'], ['inversion', 'Inversión']];
-const color = (l) => `var(--l${LINEAS.findIndex((x) => x[0] === l) + 1})`;
-const LUGAR = ['1', '10', '100', '1,000', '10 mil', '100 mil', '1 M', '10 M', '100 M', 'mil M', '10 mil M', '100 mil M', 'billón', '10 bill.', '100 bill.'];
-let primera = true;
-function rotulo(h) {
-  const gana = h.antes && h.mes ? h.antes - h.mes : 0;
-  return `<b>${esc(h.nombre)}</b><span>${h.mes === 0 ? 'Ya lo tienes' : h.mes === null ? 'Sin fecha' : corta(h.mes)}</span><span>${esc(din(h.vale))}</span>` +
-    (gana > 0 ? `<em>${dura(gana)} antes</em>` : h.antes === null && h.mes ? '<em>Ahora sí llegas</em>' : '');
-}
-function mapa() {
-  const caja = $('mapa'), W = caja.clientWidth; if (!W) return;
-  const sin = M.ruta(E, 0), est = M.ruta(E, extra).map((h, i) => ({ ...h, antes: sin[i].mes })).filter((h) => h.vale >= 1);
-  const L = [...est.filter((h) => h.mes === 0), ...est.filter((h) => h.mes !== 0).sort((a, b) => (a.mes || 9999) - (b.mes || 9999))], k = L.length;
-  $('lins').innerHTML = LINEAS.filter(([id]) => L.some((h) => h.linea === id)).map(([id, n]) => `<li style="--k:${color(id)}">${n}</li>`).join('');
-  if (!k) { caja.innerHTML = ''; caja.style.height = 0; return; }
-  const cifras = L.map((h) => String(Math.round(h.vale)).split('').reverse().map(Number)), D = Math.max(4, ...cifras.map((c) => c.length));
-  const H = W >= 700 && (W - 90) / k >= 118, cw = (W - 90) / k, A = 88;
-  const F = H ? (D > 6 ? 42 : 54) : (W - 40) / D, paso = Math.min(H ? 5.6 : 6, (F - 7) / 9);
-  // Hebra torcida: el color y encima un punteado oscuro que marca la vuelta.
-  const hebra = (d, c, g) => `<path d="${d}" stroke="${c}" stroke-width="${g}"/><path d="${d}" stroke="#1a2227" stroke-opacity=".34" stroke-width="${g}" stroke-dasharray="1.6 ${g * .9}" stroke-linecap="butt"/>`;
-  const nudo = (x, y, c) => `<ellipse cx="${x}" cy="${y}" rx="${H ? 7 : 3.3}" ry="${H ? 3.3 : 7}" fill="${c}" stroke="var(--hero)" stroke-width="1.1"/>`;
-  let g = '', li = '';
-  if (H) {
-    const comba = (x) => 14 + 18 * Math.sin(Math.PI * x / W), base = 74, fin = base + D * F;
-    caja.style.height = fin + 122 + 'px';
-    for (let p = 0; p < D; p++) { const y = base + (D - 1 - p) * F + 4 * paso; g += `<text x="0" y="${y + 5}">${LUGAR[p] || ''}</text><path d="M74 ${y}H${W}" stroke="var(--riel)" stroke-opacity=".55"/>`; }
-    let main = `M0 ${comba(0)}`; for (let x = 20; x < W; x += 20) main += `L${x} ${comba(x).toFixed(1)}`;
-    main += `L${W} ${comba(W)}`;
-    let nudos = '';
-    L.forEach((h, i) => {
-      const x = 90 + i * cw + 20, y0 = comba(x), c = color(h.linea);
-      const n = cifras[i].map((d, p) => Array.from({ length: d }, (_, q) => nudo(x, base + (D - 1 - p) * F + q * paso, c)).join('')).join('');
-      g += `<g${primera ? ` class="cuelga" style="animation-delay:${i * 70}ms"` : ''} opacity="${h.mes === null ? .5 : 1}">${hebra(`M${x} ${y0}V${fin}`, c, 3.4)}<path d="M${x} ${fin}l-3 9M${x} ${fin}l.5 10M${x} ${fin}l3.500 8" stroke="${c}" stroke-width="1.2"/>${n}</g>`;
-      nudos += `<ellipse cx="${x}" cy="${y0}" rx="5" ry="8" fill="${c}" stroke="var(--hero)" stroke-width="1.5"/>`;
-      li += `<li style="left:${x - 8}px;top:${fin + 18}px;width:${cw - 12}px">${rotulo(h)}</li>`;
-    });
-    g += hebra(main, '#a99a83', 8) + nudos;
-  } else {
-    const y0 = 24, der = W - 6; caja.style.height = y0 + k * A + 'px';
-    g = hebra(`M9 4V${y0 + k * A - 8}`, '#a99a83', 7);
-    for (let p = 0; p < D; p++) g += `<text x="${der - (p + .5) * F}" y="12" text-anchor="middle">${LUGAR[p] || ''}</text>`;
-    L.forEach((h, i) => {
-      const y = y0 + i * A + 66, c = color(h.linea);
-      const n = cifras[i].map((d, p) => Array.from({ length: d }, (_, q) => nudo(der - (p + .5) * F - (d - 1) * paso / 2 + q * paso, y, c)).join('')).join('');
-      g += `<g opacity="${h.mes === null ? .5 : 1}">${hebra(`M9 ${y}H${der}`, c, 3.2)}${n}</g><ellipse cx="9" cy="${y}" rx="8" ry="5" fill="${c}" stroke="var(--hero)" stroke-width="1.5"/>`;
-      li += `<li class="h" style="left:26px;right:0;top:${y - 54}px">${rotulo(h)}</li>`;
-    });
-  }
-  caja.innerHTML = `<svg aria-hidden="true" fill="none" stroke-linecap="round">${g}</svg><ol>${li}</ol>`;
-  primera = false;
-}
-
-function hero() {
-  const r = M.resumen(E), max = Math.max(200, Math.ceil(Math.max(r.ingreso * .3, -r.sobra * 1.5) / 50) * 50);
-  extra = Math.min(extra, max); tope($('extra'), max, extra); extra = +$('extra').value;
-  $('extra-o').textContent = '+ ' + din(extra);
-  const f = (x) => M.ruta(E, x).find((h) => h.id === 'fondo').mes, b = f(0), a = f(extra);
-  let t, s;
-  if (!r.ingreso) { t = 'Pon tus números y dibujo tu ruta'; s = 'Empieza por lo que entra y lo que sale en un mes normal, en la sección Números.'; }
-  else if (a === null && r.sobra + extra < 0) { t = 'Cada mes te faltan ' + din(-r.sobra - extra); s = 'Mientras salga más de lo que entra, no hay avance. Mueve el control para ver cuánto hace falta.'; }
-  else if (a === null) { t = 'A este ritmo no avanzas'; s = 'No queda dinero libre para alcanzar el siguiente logro. Mueve el control para ver qué cambia.'; }
-  else if (a === 0) { t = 'Ya pisas terreno firme'; s = 'Tienes el fondo completo y ninguna deuda cara. Ahora cada mes empuja tus metas.'; }
-  else { t = 'Pisas terreno firme en ' + fechaEn(a); s = `Ahí tendrás ${r.mesesFondo} meses de gastos guardados${r.vivas.some((d) => d.tasa >= M.TASA_CARA) ? ' y ninguna deuda cara' : ''}. Cuentas con ${din(r.sobra + extra)} libres al mes.`; }
-  $('h-tit').textContent = t; $('h-baj').textContent = s;
-  $('extra-p').textContent = !extra ? 'Mueve el nudo y mira cómo cambian las fechas.' : b && a && b > a ? `Llegas ${dura(b - a)} antes.` : b === null && a ? 'Con eso ya avanzas.' : a === null ? 'Todavía no alcanza para avanzar.' : 'Con eso no cambia esta fecha, pero sí las siguientes.';
-}
-
-/* --- Consejos: el primero siempre es lo más urgente --- */
-function consejos() {
-  const r = M.resumen(E), c = [], pon = (t, p) => c.push([t, p]);
-  if (!r.ingreso) return [['Anota lo que entra', 'Con tus ingresos y gastos de un mes te digo qué hacer primero.']];
-  const gusto = E.gastos.filter((g) => g.tipo === 'gusto' && g.monto).sort((a, b) => b.monto - a.monto)[0];
-  const caras = r.vivas.filter((d) => d.tasa >= M.TASA_CARA).sort((a, b) => b.tasa - a.tasa);
-  const nom = (d) => d.nombre || 'sin nombre';
-  if (r.sobra < 0) pon('Cierra el hueco de ' + din(-r.sobra), gusto ? `Sale más de lo que entra. ${gusto.monto >= -r.sobra ? `Con recortar ${din(-r.sobra)} de «${gusto.nombre}» ya cuadra` : `Quitar «${gusto.nombre}» cubre ${din(gusto.monto)}, y el resto tiene que salir de otro gasto o de un ingreso más`}.` : 'Sale más de lo que entra y no hay gustos que recortar. Toca renegociar un gasto fijo, bajar una cuota o sumar un ingreso.');
-  r.vivas.filter(M.noBaja).forEach((d) => pon(`«${nom(d)}» no baja nunca`, `La cuota de ${din(d.cuota)} no cubre el interés, que es de ${din(d.saldo * M.mensual(d.tasa))} al mes. Paga más que eso o pide refinanciarla.`));
-  if (r.cobertura < 1 && r.sobra >= 0) pon(`Junta ${din(r.basico - E.fondo)} de colchón`, r.sobra > 0 ? `Es lo que falta para cubrir un mes de gastos necesarios y cuotas. Apartando los ${din(r.sobra)} que te quedan, tardas ${dura(Math.ceil((r.basico - E.fondo) / r.sobra))}. Así un imprevisto no acaba en la tarjeta.` : 'No te queda nada libre a fin de mes. Busca primero un gasto que bajar: hasta un poco al mes te pone en marcha.');
-  if (caras.length) {
-    const d = caras[0], min = M.pagar(r.vivas, 0, 'minimos'), av = M.pagar(r.vivas, Math.max(0, r.sobra), 'avalancha');
-    pon(`Ataca «${nom(d)}»`, `Te cobra ${d.tasa}\u00a0% al año, y ninguna inversión segura rinde eso. ${r.sobra > 0 && av.interes !== null ? min.interes === null ? `Con ${din(r.sobra)} extra al mes sales de todas las deudas en ${dura(av.meses)}.` : `Meter ${din(r.sobra)} extra al mes te ahorra ${din(min.interes - av.interes)} de interés.` : 'Pregunta si otro banco te la compra con una tasa más baja.'}`);
-  }
-  if (r.cuotas > .35 * r.ingreso) pon('No tomes más deuda', `Las cuotas ya se llevan ${pct(r.cuotas / r.ingreso)} de lo que ganas. Por encima de 35 % cualquier bache aprieta.`);
-  if (r.gustos > .3 * r.ingreso) pon(`Baja los gustos a ${din(.3 * r.ingreso)}`, `Hoy van ${din(r.gustos)}, el ${pct(r.gustos / r.ingreso)} de tus ingresos. Una guía común es no pasar de 30 %.`);
-  if (r.necesario > .6 * r.ingreso) { const g = E.gastos.filter((x) => x.tipo !== 'gusto').sort((a, b) => b.monto - a.monto)[0]; pon('Revisa tu gasto más pesado', `Lo necesario se lleva ${pct(r.necesario / r.ingreso)} de lo que ganas. Empieza por «${g.nombre || 'sin nombre'}», que son ${din(g.monto)}.`); }
-  if (r.cobertura >= 1 && r.cobertura < r.mesesFondo) pon(`Completa ${r.mesesFondo} meses de fondo`, `Tienes para ${meses1(r.cobertura)}. ${E.variable ? 'Como tus ingresos cambian, conviene llegar a seis.' : 'Guárdalo donde puedas sacarlo en un día, separado de la cuenta del gasto.'}`);
-  const tarde = retrasadas()[0];
-  if (tarde) pon(`«${tarde.nombre || 'Tu meta'}» no llega a su fecha`, tarde.mes === null ? 'Con lo que te queda hoy no hay fecha posible. Muévela o libera dinero en otro lado.' : `A tu ritmo la alcanzas en ${fechaEn(tarde.mes)}. Mueve la fecha, baja el monto o sube lo que apartas.`);
-  if (!c.length) pon('Pon a trabajar lo que te queda', r.sobra > 0 ? `Tienes las bases cubiertas. Los ${din(r.sobra)} libres pueden ir a tus metas o a una inversión diversificada y de bajo costo, a cinco años o más.` : 'Tienes las bases cubiertas, pero no te queda dinero libre cada mes. Bajar un gasto le daría margen a tus metas.');
-  return c.slice(0, 5);
-}
-function retrasadas() {
-  return M.ruta(E, 0).filter((h) => h.id === 'meta' && h.mes !== 0).map((h) => ({ ...E.metas.find((m) => m.id === h.meta), mes: h.mes }))
-    .filter((m) => m.fecha && (m.mes === null || m.mes > M.mesesHasta(m.fecha, hoy())));
-}
-
-const barra = (v, marca) => `<div class="bar"><i style="width:${Math.max(0, Math.min(100, v * 100))}%"></i>${marca == null ? '' : `<u style="left:${marca * 100}%"></u>`}</div>`;
-function vRuta() {
-  hero(); mapa();
-  $('consejos').innerHTML = consejos().map(([t, p]) => `<li><h3>${esc(t)}</h3><p>${esc(p)}</p></li>`).join('');
-  const s = M.salud(E), r = M.resumen(E);
-  $('nota').innerHTML = s.total + ' <small>de 100</small>';
-  const guia = { sobra: 'Bien: 20 % o más de lo que ganas', fondo: `Bien: ${r.mesesFondo} meses cubiertos`, deuda: 'Bien: cerca de cero. Desde 40 % no suma puntos', necesario: 'Bien: 50 % o menos de lo que ganas' };
-  $('senales').innerHTML = s.partes.map((p) => `<div><p><span>${p.nombre}</span><span class="num">${p.id === 'fondo' ? meses1(p.valor) : pct(p.valor)}</span></p>${barra(p.puntos / 25)}<small>${p.puntos} de 25 puntos. ${guia[p.id]}.</small></div>`).join('');
-  vAvance();
-}
-
-/* --- Avance --- */
-const nomMes = (k) => { const [a, m] = k.split('-'); return new Date(a, m - 1, 1).toLocaleDateString('es', { month: 'short' }).replace('.', '') + ' ' + a; };
-function vAvance() {
-  const h = E.historial, u = h[h.length - 1], d = h.length > 1 ? u.neto - h[0].neto : 0;
-  $('a-tit').textContent = !h.length ? 'Mide tu avance' : h.length === 1 ? 'Primera foto guardada' : Math.abs(d) < 1 ? 'Sigues igual que en ' + nomMes(h[0].mes) : `${d > 0 ? 'Mejoraste' : 'Bajaste'} ${din(Math.abs(d))} desde ${nomMes(h[0].mes)}`;
-  $('a-tabla').innerHTML = h.length ? `<table class="hist"><tr><th>Mes</th><th>Neto</th><th>Nota</th><th><span class="soft">Quitar</span></th></tr>${h.slice(-6).reverse().map((x) => `<tr class="num"><td>${nomMes(x.mes)}</td><td>${din(x.neto)}</td><td>${x.nota}</td><td style="padding:0"><button class="x" data-a="olvidar" data-mes="${x.mes}" aria-label="Quitar ${nomMes(x.mes)}">${X}</button></td></tr>`).join('')}</table>` : '';
-  const f = $('a-fig');
-  if (h.length > 1) grafico(f, null, h.map((x) => x.neto), '', 'Neto', 'Tu patrimonio neto en cada mes guardado', { eje: (i) => nomMes(h[i].mes), tip: (i) => nomMes(h[i].mes), puntos: true });
-  else { f.pinta = null; f.innerHTML = '<p class="soft">El gráfico aparece cuando tengas dos meses guardados.</p>'; }
-}
-
-/* --- Futuro --- */
-let viajeAnos = 10, viajeMes = 60;
-function vViaje() {
-  const { serie } = M.viaje(E, 0), n = viajeAnos * 12, r = M.resumen(E);
-  viajeMes = Math.min(viajeMes, n);
-  const c = $('v-mes'); c.max = n; c.value = viajeMes; c.style.setProperty('--p', viajeMes / n * 100 + '%');
-  document.querySelectorAll('[name=anos]').forEach((x) => { x.checked = +x.value === viajeAnos; });
-  const f = serie[viajeMes];
-  $('v-o').textContent = viajeMes ? 'en ' + dura(viajeMes) : 'hoy';
-  $('v-tit').textContent = !r.ingreso ? 'Pon tus números y viajamos' : (viajeMes ? `En ${fechaEn(viajeMes)} ` : 'Hoy ') + (f.neto >= 0 ? (viajeMes ? 'tendrás ' : 'tienes ') + din(f.neto) : (viajeMes ? 'deberás ' : 'debes ') + din(-f.neto) + ' más de lo que tienes');
-  $('v-baj').textContent = r.sobra < 0 ? `Cada mes te faltan ${din(-r.sobra)}, y eso se va acumulando.` : `Si sigues como hoy, apartando ${din(r.sobra)} al mes y sin gastar lo de tus metas.`;
-  $('v-cif').innerHTML = [['Fondo', f.fondo, 1], ['Deudas', f.deuda + f.hueco, 2], ['Metas', f.metas, 3], ['Inversión', f.inv, 4]].map(([t, v, l]) => `<div style="--k:var(--l${l})">${t}<b>${din(v)}</b></div>`).join('');
-  $('v-nota').textContent = `Supone que lo invertido rinde ${M.RINDE} % al año por encima de la inflación; no está garantizado. «Vivir de lo tuyo» llega con 25 años de gastos invertidos.`;
-  grafico($('v-fig'), null, serie.slice(0, n + 1).map((x) => x.neto), '', 'Lo que tienes menos lo que debes', 'Patrimonio neto estimado mes a mes', { marca: viajeMes });
-}
-function vFuturo() {
-  vViaje();
-  const g = {}; GOLPES.forEach(([k]) => { if (E.golpes[k].on) g[k] = k === 'paro' ? Math.round(E.golpes[k].v) : E.golpes[k].v; });
-  const s = M.simulacro(E, g), r = M.resumen(E), hay = Object.values(g).some((v) => v > 0), ra = [];
-  let t;
-  if (!r.ingreso) t = 'Faltan tus ingresos';
-  else if (!hay) { t = 'Marca un golpe para probar'; ra.push(`Hoy tus ahorros cubren ${meses1(r.cobertura)} de gastos necesarios y cuotas.`); }
-  else {
-    t = s.sobra < 0 ? 'El mes deja de cerrar' : s.hueco >= 1 ? `Te faltarían ${din(s.hueco)}` : g.paro || g.gasto || g.sube ? 'Aguantas el golpe' : 'Vas más rápido';
-    if (s.sobra < 0) ra.push(`Te faltarían ${din(-s.sobra)} cada mes, sin fecha de fin.`);
-    else {
-      if (s.hueco >= 1) ra.push('Es lo que tendrías que pedir prestado en el peor momento. Aquí se cuenta sin interés: con una tarjeta sería más.');
-      else if (g.paro || g.gasto) ra.push(`En el peor momento te quedarían ${din(s.minimo)} de ahorros.`);
-      if (s.despues === null) ra.push('No llegarías a terreno firme.');
-      else if (s.antes === null) ra.push(`Llegarías a terreno firme en ${fechaEn(s.despues)}.`);
-      else if (s.despues !== s.antes) ra.push(`Pisas terreno firme en ${fechaEn(s.despues)}: ${dura(Math.abs(s.despues - s.antes))} ${s.despues > s.antes ? 'más tarde' : 'antes'}.`);
-      else ra.push('Tu fecha de terreno firme no cambia.');
-      ra.push(`Después te quedarían ${din(s.sobra)} libres al mes.`);
-    }
-    if (g.paro && s.hueco >= 1) ra.push(`Para aguantar ${dura(g.paro)} sin ingresos, sin recortar nada, necesitas unos ${din((r.basico + r.gustos) * g.paro)} ahorrados.`);
-  }
-  $('z-res').innerHTML = `<p class="gran">${esc(t)}</p><ul class="raz">${ra.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
-  grafico($('z-fig'), hay ? s.normal.slice(0, 61).map((x) => x.neto) : null, s.con.slice(0, 61).map((x) => x.neto), 'Sin golpe', hay ? 'Con el golpe' : 'Como hoy', 'Patrimonio neto con y sin el golpe');
-  vCrecer();
-}
-
-/* --- Números --- */
-function vNumeros() {
-  const r = M.resumen(E), I = r.ingreso || 1;
-  $('n-tit').textContent = !r.ingreso ? 'Empieza por un mes normal' : r.sobra >= 0 ? `Te quedan ${din(r.sobra)} al mes` : `Te faltan ${din(-r.sobra)} al mes`;
-  $('t-ing').textContent = din(r.ingreso); $('t-gas').textContent = din(r.necesario + r.gustos);
-  $('reparto').innerHTML = [['Necesario', r.necesario, .5, 'Guía: hasta 50 %'], ['Gustos', r.gustos, .3, 'Guía: hasta 30 %'], ['Cuotas de deudas', r.cuotas, .35, 'Tope prudente: 35 %'], ['Te queda', r.sobra, .2, 'Guía: 20 % o más']]
-    .map(([n, v, g, t]) => `<div><p><span>${n}</span><span class="num">${din(v)}</span></p>${barra(r.ingreso ? v / I : 0, g)}<small>${r.ingreso ? pct(v / I) + ' de lo que entra. ' : ''}${t}.</small></div>`).join('');
-  const p = M.palancas(E, .2), may = Math.max(1, ...p.lista.map((x) => x.ano));
-  $('p-tit').textContent = p.lista.length ? 'Si recortas un 20 %, esto ganas al año' : '';
-  $('palancas').innerHTML = p.lista.map((x) => `<div><p><span>${esc(x.nombre || 'Sin nombre')}</span><span class="num">${din(x.ano)}</span></p>${barra(x.ano / may)}<small>${din(x.recorte)} menos al mes. ${x.desbloquea ? 'Con eso ya avanzas.' : x.gana > 0 ? `Llegas a ${p.id === 'fondo' ? 'terreno firme' : '«Vivir de lo tuyo»'} ${dura(x.gana)} antes.` : 'Por sí solo no adelanta la fecha.'}</small></div>`).join('');
-}
-const inp = (l, i, k, v, t, extra2) => `<label${extra2 || ''}>${t}<input class="in${k === 'nombre' ? '' : ' der'}" id="${l}-${E[l][i].id}-${k}" data-l="${l}" data-i="${i}" data-k="${k}" value="${esc(v || '')}" autocomplete="off" ${k === 'nombre' ? 'maxlength="60"' : k === 'fecha' ? 'type="date"' : k === 'dia' ? 'inputmode="numeric" placeholder="Fin de mes"' : 'inputmode="decimal" placeholder="0"'}></label>`;
-const quitar = (l, i) => `<button class="x" data-a="quitar" data-l="${l}" data-i="${i}" aria-label="Quitar ${esc(E[l][i].nombre || 'fila')}">${X}</button>`;
-const FILA = {
-  ingresos: (x, i) => `<div class="fila f2">${inp('ingresos', i, 'nombre', x.nombre, 'De dónde')}${inp('ingresos', i, 'monto', x.monto, 'Al mes')}${quitar('ingresos', i)}</div>`,
-  gastos: (x, i) => `<div class="fila f3">${inp('gastos', i, 'nombre', x.nombre, 'En qué')}<label class="sel">Tipo<select class="in" id="gastos-${x.id}-tipo" data-l="gastos" data-i="${i}" data-k="tipo"><option value="necesario">Necesario</option><option value="gusto"${x.tipo === 'gusto' ? ' selected' : ''}>Gusto</option></select></label>${inp('gastos', i, 'monto', x.monto, 'Al mes')}${quitar('gastos', i)}</div>`,
-  deudas: (x, i) => `<div class="fila f5">${inp('deudas', i, 'nombre', x.nombre, 'A quién le debes', ' class="nom"')}${inp('deudas', i, 'saldo', x.saldo, 'Debes hoy')}${inp('deudas', i, 'tasa', x.tasa, 'Interés anual %')}${inp('deudas', i, 'cuota', x.cuota, 'Cuota al mes')}${inp('deudas', i, 'dia', x.dia, 'Día que vence')}${quitar('deudas', i)}<div class="res" id="res-${x.id}"></div></div>`,
-  metas: (x, i) => `<div class="fila f4 fm">${inp('metas', i, 'nombre', x.nombre, 'Para qué', ' class="nom"')}${inp('metas', i, 'total', x.total, 'Cuesta')}${inp('metas', i, 'guardado', x.guardado, 'Ya tienes')}${inp('metas', i, 'fecha', x.fecha, 'Para cuándo', ' class="fe"')}${quitar('metas', i)}<div class="res" id="res-${x.id}"></div></div>`
-};
-const NADA = { ingresos: 'Todavía no hay ingresos.', gastos: 'Todavía no hay gastos.', deudas: 'Sin deudas anotadas. Si no debes nada, no hace falta tocar esto.', metas: 'Todavía no hay metas. Ponle nombre, precio y fecha a lo que quieres.' };
-function listas() {
-  for (const l in FILA) $('l-' + l).innerHTML = E[l].map(FILA[l]).join('') || `<p class="vacio">${NADA[l]}</p>`;
-  $('z-lista').innerHTML = GOLPES.map(([k, t, , , u]) => `<div><label class="check"><input type="checkbox" id="z-${k}" data-g="${k}"${E.golpes[k].on ? ' checked' : ''}> ${t}${u ? ` (${u})` : ''}</label><input class="in der" id="z-${k}-v" data-g="${k}" inputmode="decimal" autocomplete="off" aria-label="${t}: cantidad" value="${E.golpes[k].v || ''}"></div>`).join('');
-  $('variable').checked = E.variable; $('fondo').value = E.fondo || '';
-  $('moneda').innerHTML = MONEDAS.map((m) => `<option${m === E.moneda ? ' selected' : ''}>${m}</option>`).join('');
-  const c = E.compra, g = E.crecer;
-  document.querySelectorAll('[name=modo]').forEach((x) => { x.checked = x.value === c.modo; });
-  for (const [i, v] of [['c-precio', c.precio], ['c-n', c.n], ['c-tasa', c.tasa], ['g-ini', g.ini], ['g-mes', g.mes], ['g-tasa', g.tasa], ['g-anos', g.anos]]) $(i).value = v || '';
-}
-
-/* --- Gráfico de dos líneas: gris de contexto y color para la que importa --- */
-const obs = new ResizeObserver((es) => es.forEach((e) => e.target.pinta && e.target.pinta()));
-function grafico(caja, A, B, nA, nB, titulo, op) {
-  op = op || {};
-  caja.pinta = () => {
-    const W = caja.clientWidth; if (!W) return;
-    const H = 260, todo = A ? A.concat(B) : B, n = Math.max(A ? A.length : 0, B.length), max = Math.max(0, ...todo), min = Math.min(0, ...todo), rango = Math.max(max - min, 1);
-    const p10 = 10 ** Math.floor(Math.log10(rango / 3)), pasoY = [1, 2, 5, 10].map((x) => x * p10).find((x) => rango / x <= 4.5);
-    const hi = Math.max(Math.ceil(max / pasoY - 1e-9), min < 0 ? 0 : 1) * pasoY, lo = Math.floor(min / pasoY + 1e-9) * pasoY, mayor = Math.max(hi, -lo);
-    const corto = (v) => (v < 0 ? '−' : '') + (!Math.round(v / pasoY) ? '0' : mayor >= 1e6 ? (Math.abs(v) / 1e6).toLocaleString('es', { maximumFractionDigits: 1 }) + ' M' : mayor >= 1e4 ? (Math.abs(v) / 1e3).toLocaleString('es', { maximumFractionDigits: 1 }) + ' mil' : Math.abs(v).toLocaleString('en-US'));
-    const x0 = 58, x = (i) => x0 + i / Math.max(1, n - 1) * (W - x0 - 10), y = (v) => 10 + (hi - v) / (hi - lo) * (H - 40);
-    const d = (S) => { const s = Math.max(1, Math.floor(S.length / 200)); return S.map((v, i) => i % s && i < S.length - 1 ? '' : (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(''); };
-    let g = ''; for (let q = Math.round(lo / pasoY); q <= Math.round(hi / pasoY); q++) { const v = q * pasoY; g += `<line x1="${x0}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(${!q && lo < 0 ? '--gris' : '--line'})"/><text x="${x0 - 8}" y="${y(v) + 4}" text-anchor="end">${corto(v)}</text>`; }
-    const cada = (op.eje ? [1, 2, 3, 6, 12, 24] : [3, 6, 12, 24, 60, 120, 240]).find((q) => (n - 1) / q <= Math.max(3, W / 110)) || 240;
-    for (let i = 0; i < n; i += cada) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="${!i ? 'start' : x(i) > W - 30 ? 'end' : 'middle'}">${op.eje ? op.eje(i) : !i ? 'Hoy' : cada % 12 ? i + ' m' : i / 12 + (i === 12 ? ' año' : ' años')}</text>`;
-    const pun = (i, v, c) => `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="${c}" stroke="var(--panel)" stroke-width="2"/>`;
-    if (op.marca != null) g += `<line x1="${x(op.marca)}" x2="${x(op.marca)}" y1="10" y2="${H - 30}" stroke="var(--ink)" stroke-width="1.5"/>`;
-    caja.innerHTML = `<div class="ley"${A ? '' : ' hidden'}><span style="--k:var(--marca)">${nB}</span><span style="--k:var(--gris)">${nA}</span></div><div style="position:relative"><svg role="img" aria-label="${esc(titulo)}" fill="none">${g}${A ? `<path d="${d(A)}" stroke="var(--gris)" stroke-width="2" stroke-linejoin="round"/>${pun(A.length - 1, A[A.length - 1], 'var(--gris)')}` : ''}<path d="${d(B)}" stroke="var(--marca)" stroke-width="3" stroke-linejoin="round"/>${op.marca != null ? pun(op.marca, B[op.marca], 'var(--marca)') : op.puntos ? B.map((v, i) => pun(i, v, 'var(--marca)')).join('') : pun(B.length - 1, B[B.length - 1], 'var(--marca)')}<line class="cruz" y1="10" y2="${H - 30}" stroke="var(--ink)" visibility="hidden"/></svg><div class="tip" hidden></div></div>`;
-    const svg = caja.querySelector('svg'), tip = caja.querySelector('.tip'), cruz = caja.querySelector('.cruz');
-    svg.onpointermove = svg.onpointerdown = (ev) => {
-      const i = Math.max(0, Math.min(n - 1, Math.round((ev.clientX - svg.getBoundingClientRect().left - x0) / (W - x0 - 10) * (n - 1))));
-      const val = (S) => din(i < S.length ? S[i] : S[S.length - 1]);
-      tip.innerHTML = `<b>${op.tip ? op.tip(i) : i ? 'En ' + dura(i) : 'Hoy'}</b><br>${nB}: ${esc(val(B))}${A ? `<br>${nA}: ${esc(val(A))}` : ''}`; tip.hidden = false;
-      cruz.setAttribute('x1', x(i)); cruz.setAttribute('x2', x(i)); cruz.setAttribute('visibility', 'visible');
-      tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x(i) + (x(i) > W / 2 ? -tip.offsetWidth - 12 : 12))) + 'px';
-    };
-    svg.onpointerleave = () => { tip.hidden = true; cruz.setAttribute('visibility', 'hidden'); };
-  };
-  caja.pinta(); obs.observe(caja);
-}
-
-/* --- Deudas --- */
-function vDeudas() {
-  const r = M.resumen(E), max = Math.max(200, Math.ceil(Math.max(r.sobra, r.ingreso * .3) / 50) * 50);
-  tope($('dextra'), max, E.dextra == null ? Math.max(0, Math.floor(r.sobra / 10) * 10) : E.dextra);
-  const x = +$('dextra').value; $('dextra-o').textContent = '+ ' + din(x);
-  $('d-plan').hidden = !r.vivas.length;
-  E.deudas.forEach((d) => { const p = M.pagar([d], 0, 'minimos'), el = $('res-' + d.id); if (!el) return;
-    el.className = 'res ' + (M.noBaja(d) ? 'mal' : 'soft');
-    el.textContent = !d.saldo && E.pagos.some((q) => q.deuda === d.id) ? 'Terminada.' : !d.saldo ? 'Pon cuánto debes, el interés anual y la cuota.' : M.noBaja(d) ? `No baja: el interés es de ${din(d.saldo * M.mensual(d.tasa))} al mes y la cuota no lo cubre.` : p.meses === null ? 'Con esta cuota tardas más de 50 años.' : `Solo con la cuota acabas en ${fechaEn(p.meses)} y pagas ${din(p.interes)} de interés.`; });
-  if (!r.vivas.length) { $('d-tit').textContent = 'No debes nada'; $('d-baj').textContent = 'Si tienes una tarjeta, un préstamo o le debes a alguien, anótalo para ver cómo salir antes.'; return; }
-  const mi = M.pagar(r.vivas, 0, 'minimos'), av = M.pagar(r.vivas, x, 'avalancha'), bo = M.pagar(r.vivas, x, 'bola');
-  $('d-tit').textContent = av.meses !== null ? `Libre de deudas en ${fechaEn(av.meses)}` : 'Con estas cuotas la deuda no se acaba';
-  $('d-baj').textContent = `Debes ${din(r.deuda)} y pagas ${din(r.cuotas)} al mes. ` + (av.interes !== null && mi.interes !== null ? mi.interes - av.interes >= 1 ? `Con ${din(x)} extra te ahorras ${din(mi.interes - av.interes)} de interés.` : 'Pon algo extra para ver cuánto te ahorras.' : av.meses !== null ? 'Pagando solo las cuotas no terminarías nunca.' : 'Sube el extra o la cuota.');
-  const peor = Math.max(mi.meses || 600, av.meses || 0, bo.meses || 0);
-  $('d-comp').innerHTML = [['Solo las cuotas', mi, 'Sin extra', 'c0'], ['Primero la más cara', av, 'La que menos interés te cuesta', ''], ['Primero la más pequeña', bo, 'Ves resultados antes, y eso anima', '']]
-    .map(([n, p, t, c]) => `<div class="${c}"><p><b>${n}</b><b class="num">${p.meses === null ? 'Sin fin' : dura(p.meses)}</b></p>${barra((p.meses || 600) / peor)}<small class="soft">${p.interes === null ? 'El interés crece más que el pago' : din(p.interes) + ' de interés'}. ${t}.</small></div>`).join('');
-  const lim = Math.max(av.serie.length, mi.meses ? mi.serie.length : 61);
-  grafico($('d-fig'), mi.serie.slice(0, lim), av.serie, 'Solo las cuotas', 'Primero la más cara', 'Saldo de tus deudas cada mes, solo con las cuotas y con el extra a la más cara');
-}
-
-/* --- Metas --- */
-function vMetas() {
-  const h = M.ruta(E, 0).filter((x) => x.id === 'meta'), r = M.resumen(E), tarde = retrasadas();
-  const n = E.metas.filter((m) => m.total).length;
-  $('m-tit').textContent = !n ? '¿A dónde quieres llegar?' : !tarde.length ? (n === 1 ? 'Tu meta va a tiempo' : `Tus ${n} metas van a tiempo`) : tarde.length === 1 ? `«${tarde[0].nombre || 'Tu meta'}» llega tarde` : `${tarde.length} metas llegan tarde`;
-  E.metas.forEach((m) => { const el = $('res-' + m.id); if (!el) return; const x = h.find((y) => y.meta === m.id);
-    if (!x) { el.className = 'res soft'; el.textContent = 'Pon cuánto cuesta.'; return; }
-    const falta = Math.max(0, m.total - m.guardado), q = M.mesesHasta(m.fecha, hoy()), mal = tarde.some((t) => t.id === m.id);
-    el.innerHTML = barra(Math.min(1, m.guardado / m.total)) + `<p class="${mal ? 'mal' : 'soft'}">` + esc(!falta ? 'Ya la tienes completa.' :
-      `Faltan ${din(falta)}. ` + (q > 0 ? `Para llegar a la fecha: ${din(Math.ceil(falta / q))} al mes. ` : m.fecha ? 'La fecha ya llegó. ' : '') + (x.mes === null ? 'Con lo que te queda hoy no hay fecha estimada.' : `Por tu ruta llega en ${fechaEn(x.mes)}.`)) + '</p>'; });
-}
-
-/* --- Consultas --- */
-function vCrecer() {
-  const g = E.crecer;
-  const s = M.crecer(g.ini, g.mes, g.tasa, g.anos), f = s.con[s.con.length - 1], p = s.sin[s.sin.length - 1];
-  $('g-tit').textContent = g.anos && f ? `En ${dura(g.anos * 12)} serían ${din(f)}` : '¿Cuánto crece lo que ahorras?';
-  $('g-fig').hidden = !(g.anos && f);
-  if (g.anos && f) grafico($('g-fig'), s.sin, s.con, 'Lo que pones: ' + din(p), 'Con rendimiento: ' + din(f), 'Crecimiento del ahorro con y sin rendimiento');
-}
-function vConsultas() {
-  const c = E.compra, r = M.resumen(E);
-  document.querySelectorAll('.cu').forEach((e) => { e.hidden = c.modo !== 'cuotas'; });
-  if (!c.precio || !r.ingreso) $('c-res').innerHTML = `<p class="soft">${r.ingreso ? 'Pon el precio y te digo cómo te deja.' : 'Antes necesito tus ingresos y gastos, en Números.'}</p>`;
-  else {
-    const v = M.compra(E, c), ra = [];
-    if (c.modo === 'cuotas') {
-      ra.push(`Cuota de ${din(v.cuota)} al mes; en total pagas ${din(v.total)}${v.total - c.precio >= 1 ? `, ${din(v.total - c.precio)} más que de contado` : ''}.`);
-      ra.push(v.sobra < 0 ? `El mes dejaría de cerrar: te faltarían ${din(-v.sobra)}.` : `Te quedarían ${din(v.sobra)} libres al mes.`);
-      ra.push(`Tus cuotas pasarían a ser el ${pct(v.pesoCuotas)} de lo que ganas.`);
-      if (c.tasa >= M.TASA_CARA) ra.push('Es una deuda cara. Mejor juntar y pagar de contado.');
-    } else ra.push(v.falta ? `Tus ahorros no alcanzan: faltan ${din(v.falta)}.` : `Tus ahorros pasarían de cubrir ${meses1(r.cobertura)} a cubrir ${meses1(v.cobertura)}.`);
-    if (v.antes !== null && v.despues === null) ra.push('Tu ruta se quedaría sin fecha de llegada.');
-    else if (v.despues > v.antes) ra.push(`Retrasa tu terreno firme ${dura(v.despues - v.antes)}.`);
-    if (v.nivel !== 'si' && v.espera) ra.push(`Apartando los ${din(r.sobra)} que te quedan, lo juntas en ${dura(v.espera)} sin tocar los ahorros.`);
-    $('c-res').innerHTML = `<p class="gran">${{ si: 'Sí, te lo puedes permitir', ojo: 'Puedes, pero te aprieta', no: 'Mejor espera' }[v.nivel]}</p><ul class="raz">${ra.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
-  }
-  const cara = r.vivas.slice().sort((a, b) => b.tasa - a.tasa)[0], abierto = [...$('preg').children].map((d) => d.open);
-  const Q = [
-    ['¿Ahorro o pago deudas?', !cara ? 'No tienes deudas: todo lo libre va a tu fondo y a tus metas.' : cara.tasa >= M.TASA_CARA ? `Primero un mes de colchón (${din(r.basico)})${r.cobertura >= 1 ? ', que ya tienes,' : ''} y después todo a «${cara.nombre}», que cobra ${cara.tasa}\u00a0% al año. Pagarla equivale a ganar ese interés sin riesgo.` : `Tus deudas cobran menos de ${M.TASA_CARA} % al año. Sigue con las cuotas y completa antes el fondo.`],
-    ['¿Cuánto debo tener para emergencias?', `${din(r.basico * r.mesesFondo)}: ${r.mesesFondo} meses de lo necesario y las cuotas. ${E.variable ? 'Son seis porque tus ingresos cambian.' : 'Con ingresos que cambian cada mes serían seis.'} Hoy tienes ${din(E.fondo)}.`],
-    ['¿Qué cuota nueva aguanto?', r.sobra <= 0 ? 'Ninguna por ahora: no te queda dinero libre.' : (() => { const m = Math.max(0, Math.min(r.sobra - .1 * r.ingreso, .35 * r.ingreso - r.cuotas)); return m > 0 ? `Hasta ${din(m)} al mes. Así todas tus cuotas no pasan de 35 % de lo que ganas y te sigue quedando un 10 % libre.` : 'Ninguna que sea prudente: pasarías de 35 % en cuotas o te quedarías con menos de un 10 % libre.'; })()],
-    ['¿Cuándo empiezo a invertir?', r.vivas.some((d) => d.tasa >= M.TASA_CARA) || r.cobertura < r.mesesFondo ? 'Cuando tengas el fondo completo y ninguna deuda cara. Invertir antes te obliga a vender en mal momento si surge algo.' : 'Ya puedes, con dinero que no necesites en cinco años. Diversifica, compara comisiones y desconfía de quien prometa ganancias fijas altas.'],
-    ['¿Y si me quedo sin ingresos?', r.basico ? `Tus ahorros cubren ${meses1(r.cobertura)} pagando lo necesario y las cuotas, sin gustos.` : 'Anota tus gastos y te lo calculo.']
-  ];
-  $('preg').innerHTML = Q.map(([q, a], i) => `<details${(abierto.length ? abierto[i] : !i) ? ' open' : ''}><summary>${q}</summary><p>${esc(a)}</p></details>`).join('');
-}
-
-/* Corregir el saldo cierra los pagos anteriores: ya están dentro de la cifra nueva. */
-function fijar(d, saldo) {
-  const det = M.libro(d, E.pagos).detalle;
-  E.pagos.forEach((p) => { if (det[p.id]) { p.cerrado = true; p.interes = det[p.id].interes; p.capital = det[p.id].capital; } });
-  d.base = d.saldo = saldo; d.desde = hoyT();
-}
-function detalles() {
-  const t = {}; E.deudas.forEach((d) => Object.assign(t, M.libro(d, E.pagos).detalle));
-  E.pagos.forEach((p) => { if (!t[p.id]) t[p.id] = { interes: p.interes, capital: p.capital }; });
-  return t;
-}
-const todosPend = () => E.deudas.flatMap((d) => M.pendientes(d, E.pagos, hoyT())).sort((a, b) => a.fecha.localeCompare(b.fecha));
-const cuando = (p) => p.dias < -1 ? `venció hace ${-p.dias} días` : p.dias === -1 ? 'venció ayer' : p.dias === 0 ? 'vence hoy' : p.dias === 1 ? 'vence mañana' : p.dias <= 14 ? `vence en ${p.dias} días` : `vence el ${diaLargo(p.fecha)}`;
-let recien = '';
-
-function anotar(id, monto, fecha, tipo) {
-  const d = E.deudas.find((x) => x.id === id), viejo = fecha < d.desde, nuevos = [];
-  const base = { deuda: id, nombre: d.nombre, fecha, cuota: d.cuota };
-  if (viejo) nuevos.push({ ...base, id: uid(), monto, mes: '', cerrado: true, interes: null, capital: null });
-  else if (tipo === 'extra') nuevos.push({ ...base, id: uid(), monto, mes: '' });
-  else {
-    // Si paga varias cuotas atrasadas de una vez, cada una cubre su mes.
-    const pen = M.pendientes(d, E.pagos, hoyT()), atr = pen.filter((p) => p.estado === 'atrasado');
-    const cubre = atr.length ? atr.concat(pen.filter((p) => p.estado !== 'atrasado')) : pen.slice(0, 1);
-    let resta = monto;
-    cubre.forEach((p, i) => { if (resta <= 0.005) return; const x = i === cubre.length - 1 ? resta : Math.min(resta, p.falta); nuevos.push({ ...base, id: uid(), monto: x, mes: p.mes }); resta -= x; });
-    if (!nuevos.length) nuevos.push({ ...base, id: uid(), monto, mes: '' });
-  }
-  recien = nuevos[nuevos.length - 1].id;
-  cambiar({ ...E, pagos: E.pagos.concat(nuevos) }, '');
-  const y = E.deudas.find((x) => x.id === id), t = detalles(), s = (k) => nuevos.reduce((a, p) => a + (t[p.id][k] || 0), 0);
-  const otra = objetivo();
-  avisa(viejo ? 'Guardado en el historial. No resta del saldo, porque es anterior a la cifra que anotaste.'
-    : !y.saldo ? `¡Terminaste «${nomD(y)}»!` + (otra ? ` Sus ${din(y.cuota)} al mes ahora pueden ir a «${nomD(otra)}».` : ' Ya no debes nada.')
-    : `Nudo atado. ${din(s('capital'))} bajaron tu deuda${s('interes') >= 1 ? ` y ${din(s('interes'))} fueron a interés` : ''}.`, true);
-  setTimeout(() => { recien = ''; }, 900);
-}
-/* A quién conviene darle el extra. */
-function objetivo() {
-  return E.deudas.filter((d) => d.saldo > 0).sort((a, b) => E.orden === 'bola' ? a.saldo - b.saldo : b.tasa - a.tasa || a.saldo - b.saldo)[0];
-}
-
-/* --- Hoy --- */
-function vHoy() {
-  const vivas = E.deudas.filter((d) => d.saldo > 0), pen = todosPend(), p = pen[0], atr = pen.filter((x) => x.estado === 'atrasado');
-  const nombre = (x) => nomD(E.deudas.find((d) => d.id === x.deuda)), t = detalles();
-  let h, b, bot = '';
-  const sinCuota = vivas.filter((d) => !d.cuota);
-  if (!E.deudas.length) { h = 'Empecemos por lo que debes'; b = 'Anota cada deuda con su cuota y su día de pago. Yo llevo la cuenta y te digo cuál atacar primero.'; bot = '<button class="bt p" data-a="nueva">Agregar mi primera deuda</button>'; }
-  else if (!vivas.length) { h = 'Ya no debes nada'; b = 'Todos tus cordeles están completos. Lo que pagabas en cuotas ahora puede ir a tu fondo y a tus metas.'; }
-  else if (!p) { h = 'Falta poner la cuota'; b = `Dime cuánto pagas al mes por «${nomD(sinCuota[0])}» y podré avisarte.`; bot = '<a class="bt p" href="#deudas">Completar mis deudas</a>'; }
-  else {
-    h = atr.length > 1 ? `Tienes ${atr.length} cuotas atrasadas` : atr.length ? 'Tienes una cuota atrasada' : p.dias === 0 ? `Hoy toca pagar ${din(p.falta)}` : `Próximo pago: ${din(p.falta)} el ${diaLargo(p.fecha)}`;
-    b = atr.length > 1 ? `Suman ${din(atr.reduce((a, x) => a + x.falta, 0))}. Empieza por «${nombre(p)}», que ${cuando(p)}.` : atr.length ? `${din(p.falta)} de «${nombre(p)}», que ${cuando(p)}. Págala cuanto antes para no sumar mora.` : `Es «${nombre(p)}» y ${cuando(p)}. Vas al día con todo.`;
-    bot = `<button class="bt p" data-a="pague" data-d="${p.deuda}">Ya pagué ${esc(din(p.falta))}</button><button class="bt" data-a="pago" data-d="${p.deuda}">Pagué otro monto</button>`;
-  }
-  $('y-tit').textContent = h; $('y-baj').textContent = b; $('y-bot').innerHTML = bot;
-  const debe = vivas.reduce((a, d) => a + d.saldo, 0), cap = E.pagos.filter((x) => E.deudas.some((d) => d.id === x.deuda)).reduce((a, x) => a + (t[x.id].capital || 0), 0);
-  const plan = M.pagar(vivas, 0, 'avalancha'), av = cap + debe > 0 ? cap / (cap + debe) : 0;
-  $('y-av').innerHTML = !E.deudas.length ? '' : `<p>Debes hoy</p><b>${esc(din(debe))}</b>${barra(av)}<p>${cap >= 1 ? `Ya bajaste ${esc(din(cap))}, el ${pct(av)}. ` : ''}${!vivas.length ? '' : plan.meses === null ? 'Con estas cuotas no se termina: hace falta subir alguna.' : `A este paso terminas en ${fechaEn(plan.meses)}.`}</p>`;
-  $('y-leer').hidden = !E.deudas.length;
-  cuerdas(); vExtra();
-}
-function cuerdas() {
-  const caja = $('cuerdas'), W = caja.clientWidth, hoyS = hoyT();
-  caja.hidden = !E.deudas.length;
-  caja.pinta = cuerdas; obs.observe(caja);
-  if (!W || !E.deudas.length) return;
-  // La misma separación en todos, para que el cordel más largo sea la deuda más larga.
-  const largo = Math.max(1, ...E.deudas.map((d) => E.pagos.filter((p) => p.deuda === d.id).length + (d.saldo > 0 ? M.pagar([d], 0, 'minimos').meses || 60 : 0)));
-  const G = Math.max(5, Math.min(44, Math.floor((W - 130) / largo) - 8)), cabe = Math.max(8, Math.floor((W - 130) / (8 + G)));
-  caja.innerHTML = E.deudas.map((d, n) => {
-    const pagos = E.pagos.filter((p) => p.deuda === d.id).sort((a, b) => a.fecha.localeCompare(b.fecha));
-    const plan = d.saldo > 0 ? M.pagar([d], 0, 'minimos').meses : 0, pen = M.pendientes(d, E.pagos, hoyS), p = pen[0];
-    const faltan = plan === null ? Infinity : plan, vP = Math.min(pagos.length, Math.max(Math.floor(cabe / 2), cabe - Math.min(cabe, faltan))), vF = Math.min(Math.max(0, faltan - 1), cabe - vP);
-    const atr = pen.filter((x) => x.estado === 'atrasado').length;
-    const est = !d.saldo ? 'Terminada' : !d.cuota ? 'Falta poner la cuota' : atr > 1 ? `${atr} cuotas atrasadas` : p ? (p.parcial ? `Faltan ${din(p.falta)}; ` : `Cuota de ${din(p.falta)}; `) + cuando(p) : '';
-    const hechas = new Set(pagos.filter((x) => x.mes).map((x) => x.mes)).size;
-    return `<article class="deu" style="--k:var(--l${[2, 3, 4, 1][n % 4]});--g:${G}px"><div class="top"><h3>${esc(nomD(d))}</h3><span class="num">${esc(din(d.saldo))}</span></div>` +
-      `<div class="hilo"><span style="width:16px"></span>${pagos.length > vP ? `<small>+${pagos.length - vP}</small>` : ''}${pagos.slice(pagos.length - vP).map((x) => `<i class="${x.mes ? '' : 'ex'}${x.id === recien ? ' nuevo' : ''}"></i>`).join('')}` +
-      (p ? `<button class="sig" data-a="pague" data-d="${d.id}" aria-label="Ya pagué ${esc(din(p.falta))} de ${esc(nomD(d))}"></button>` : '') + '<i class="fa"></i>'.repeat(d.saldo > 0 && d.cuota ? vF : 0) + (faltan === Infinity ? '<small>sin fin</small>' : faltan - 1 > vF ? `<small>+${faltan - 1 - vF}</small>` : '') +
-      `</div><div class="pie"><p><span${atr ? ' class="tarde"' : ''}>${esc(est)}</span><br>${hechas ? `${hechas} ${hechas === 1 ? 'mes pagado' : 'meses pagados'}` : 'Sin pagos anotados'}${d.saldo > 0 && d.cuota ? plan === null ? '. La cuota no cubre el interés' : `, ${plan === 1 ? 'falta 1 cuota' : `faltan ${plan}`}` : ''}</p>${d.saldo > 0 ? `<button class="bt" data-a="pago" data-d="${d.id}">Anotar pago</button>` : ''}</div></article>`;
-  }).join('') + `<div class="deu"><button class="bt" data-a="nueva">Agregar deuda</button></div>`;
-}
-function vExtra() {
-  const d = objetivo(), x = M.leerNumero($('x-monto').value);
-  $('y-extra').hidden = !d; if (!d) return;
-  document.querySelectorAll('[name=orden]').forEach((r) => { r.checked = r.value === E.orden; });
-  $('x-por').textContent = E.orden === 'bola' ? 'Terminas antes una deuda completa. Anima, aunque puedes pagar algo más de interés.' : 'Es la que más interés cobra, así que es donde cada sol rinde más.'.replace('sol', E.moneda === 'S/' ? 'sol' : 'moneda');
-  const atr = todosPend().filter((p) => p.estado === 'atrasado');
-  if (atr.length) { $('x-res').innerHTML = `<p class="gran">Primero ponte al día</p><p style="margin-top:12px">Tienes ${esc(din(atr.reduce((a, p) => a + p.falta, 0)))} en cuotas atrasadas. Eso va antes que cualquier extra, porque genera mora.</p>`; return; }
-  if (!x) { $('x-res').innerHTML = `<p class="gran">Va a «${esc(nomD(d))}»</p><p style="margin-top:12px">Pon un monto y te digo cuánto interés y cuántos meses te quitas.</p>`; return; }
-  const m = Math.min(x, d.saldo), r = M.abono(E.deudas, d.id, m);
-  const t = r.ahorra === null ? 'Ayuda, pero la cuota sigue siendo baja' : r.ahorra >= 1 ? `Te ahorras ${din(r.ahorra)} de interés` : `Bajas ${din(m)} de golpe`;
-  $('x-res').innerHTML = `<p class="gran">${esc(t)}</p><p style="margin:12px 0 18px">${esc(r.liquida ? `Con ${din(m)} terminas «${nomD(d)}» hoy mismo` + (x > m ? ` y te quedan ${din(x - m)} para la siguiente.` : '.') : `«${nomD(d)}» baja a ${din(d.saldo - m)}` + (r.meses > 0 ? ` y sales de todas tus deudas ${dura(r.meses)} antes.` : '.'))}</p><button class="bt p" data-a="extra" data-d="${d.id}" data-m="${m}">Ya pagué este extra</button>`;
-}
-
-/* --- Pagos --- */
-let calMes = '', calDia = '', filtro = '';
-function sucesos(mes) {
-  const s = {}, pon = (f, x) => { if (f.startsWith(mes)) (s[f] = s[f] || []).push(x); }, este = hoyT().slice(0, 7);
-  E.pagos.forEach((p) => pon(p.fecha, { tipo: 'p', nombre: p.nombre, monto: p.monto }));
-  E.deudas.forEach((d) => {
-    const pen = M.pendientes(d, E.pagos, hoyT()); if (!pen.length) return;
-    pen.forEach((p) => pon(p.fecha, { tipo: p.estado === 'atrasado' ? 't' : 'v', nombre: d.nombre, monto: p.falta, d: d.id }));
-    const ult = pen[pen.length - 1].mes, n = M.pagar([d], 0, 'minimos').meses || 600;
-    for (let i = 1, m = M.masMes(ult, 1); m <= mes && i < n - pen.length + 1; i++, m = M.masMes(m, 1)) if (m === mes && m > este) pon(M.vence(m, d.dia), { tipo: 'v', nombre: d.nombre, monto: d.cuota });
-  });
-  return s;
-}
-function vPagos() {
-  const h = hoyT(), a = h.slice(0, 4), t = detalles(), del = E.pagos.filter((p) => p.fecha.startsWith(a)), s = (k) => del.reduce((x, p) => x + (k === 'monto' ? p.monto : t[p.id][k] || 0), 0);
-  $('q-tit').textContent = del.length ? `En ${a} llevas pagados ${din(s('monto'))}` : 'Todavía no hay pagos este año';
-  $('q-baj').textContent = del.length ? `${din(s('capital'))} bajaron lo que debes y ${din(s('interes'))} se fueron en interés. El interés es un cálculo mío: tu banco puede cobrar además seguros o comisiones.` : 'Cada pago que anotes aparece aquí y en el calendario.';
-  $('q-ics').hidden = window.self !== window.top || !todosPend().length;
-  if (!calMes) calMes = h.slice(0, 7);
-  const f = local(calMes), n = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate(), hueco = (f.getDay() + 6) % 7, su = sucesos(calMes);
-  const ti = f.toLocaleDateString('es', { month: 'long' }) + ' ' + f.getFullYear();
-  $('q-mes').textContent = ti[0].toUpperCase() + ti.slice(1);
-  const nom = { p: 'pagado', v: 'por pagar', t: 'atrasado' };
-  $('q-cal').innerHTML = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'].map((x) => `<span>${x}</span>`).join('') + '<div></div>'.repeat(hueco) + Array.from({ length: n }, (_, i) => {
-    const k = calMes + '-' + String(i + 1).padStart(2, '0'), x = su[k] || [];
-    return `<button data-a="dia" data-f="${k}" class="${k === h ? 'hoy' : ''}" aria-pressed="${k === calDia}" aria-label="${diaLargo(k)}${x.length ? ': ' + x.map((y) => nom[y.tipo]).join(', ') : ''}">${i + 1}<br>${x.slice(0, 3).map((y) => `<i class="${y.tipo}"></i>`).join('')}</button>`;
-  }).join('');
-  const sel = calDia.startsWith(calMes) ? su[calDia] || [] : [];
-  $('q-dia').innerHTML = !calDia.startsWith(calMes) ? '<p class="soft">Lleno: pagado. Vacío: por pagar. Rojo: atrasado. Toca un día para ver el detalle.</p>'
-    : `<h3>${diaLargo(calDia)}</h3>` + (sel.map((x) => `<p>${x.tipo === 'p' ? 'Pagaste' : x.tipo === 't' ? 'Atrasado:' : 'Toca pagar'} ${esc(din(x.monto))} · ${esc(x.nombre || 'Sin nombre')}</p>`).join('') || '<p class="soft">Nada este día.</p>') +
-      (calDia <= h && E.deudas.some((d) => d.saldo > 0) ? `<button class="bt mas" data-a="pago" data-f="${calDia}">Anotar un pago de este día</button>` : '');
-  const ids = [...new Map(E.pagos.map((p) => [p.deuda, p.nombre || 'Sin nombre'])).entries()];
-  if (!ids.some(([i]) => i === filtro)) filtro = '';
-  $('q-filtro').innerHTML = '<option value="">Todas las deudas</option>' + ids.map(([i, nn]) => `<option value="${esc(i)}"${i === filtro ? ' selected' : ''}>${esc(nn)}</option>`).join('');
-  $('q-lista').innerHTML = E.pagos.filter((p) => !filtro || p.deuda === filtro).sort((x, y) => y.fecha.localeCompare(x.fecha)).slice(0, 300).map((p) => {
-    const q = t[p.id];
-    return `<div class="pg"><b>${esc(p.nombre || 'Sin nombre')}</b><b class="num">${esc(din(p.monto))}</b><small>${diaLargo(p.fecha)}. ${p.mes ? 'Cuota de ' + nomMes(p.mes) : 'Extra'}${q.interes == null ? ', anterior al saldo anotado' : `. ${esc(din(q.capital))} a la deuda, ${esc(din(q.interes))} de interés`}.</small><button class="x" data-a="borrapago" data-p="${p.id}" aria-label="Borrar pago de ${esc(din(p.monto))}">${X}</button></div>`;
-  }).join('') || '<p class="vacio">Aquí verás cada pago que anotes.</p>';
-}
-/* Un archivo de calendario: el celular avisa aunque la app esté cerrada. */
-function avisos() {
-  const lim = (s) => String(s).replace(/[\\;,]/g, '\\$&').replace(/\s+/g, ' '), pl = (f) => f.replace(/-/g, ''), sello = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
-  const ev = E.deudas.map((d) => {
-    const p = M.pendientes(d, E.pagos, hoyT()).find((x) => x.dias >= 0) || (d.saldo > 0 && d.cuota ? { fecha: M.vence(M.masMes(hoyT().slice(0, 7), 1), d.dia) } : null); if (!p) return '';
-    const n = M.pagar([d], 0, 'minimos').meses || 120, dia = !d.dia || d.dia === 31 ? 'BYMONTHDAY=-1' : d.dia > 28 ? 'BYMONTHDAY=' + Array.from({ length: d.dia - 27 }, (_, i) => 28 + i).join(',') + ';BYSETPOS=-1' : 'BYMONTHDAY=' + d.dia;
-    const al = (tr) => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Pagar ' + lim(nomD(d)), 'TRIGGER:' + tr, 'END:VALARM'];
-    return ['BEGIN:VEVENT', `UID:${d.id}@consejero`, 'DTSTAMP:' + sello, 'DTSTART;VALUE=DATE:' + pl(p.fecha), `RRULE:FREQ=MONTHLY;COUNT=${n};${dia}`, `SUMMARY:Pagar ${lim(nomD(d))}: ${lim(din(d.cuota))}`, ...al('-PT15H'), ...al('PT9H'), 'END:VEVENT'].join('\r\n');
-  }).filter(Boolean);
-  const u = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Consejero//ES', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n'], { type: 'text/calendar' }));
-  const l = document.createElement('a'); l.href = u; l.download = 'pagos.ics'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
-  avisa('Abre el archivo pagos.ics y acepta agregarlo. Te avisará el día antes y el mismo día.');
-}
-
-/* --- Fichas --- */
-function abrePago(id, fecha) {
-  const v = E.deudas.filter((d) => d.saldo > 0); if (!v.length) return E.deudas.length ? avisa('No te queda ninguna deuda por pagar.') : abreDeuda();
-  const p = todosPend()[0];
-  $('pg-deuda').innerHTML = v.map((d) => `<option value="${d.id}">${esc(nomD(d))}: debes ${esc(din(d.saldo))}</option>`).join('');
-  $('pg-deuda').value = id || (p ? p.deuda : v[0].id);
-  $('pg-fecha').max = hoyT(); $('pg-fecha').value = fecha || hoyT();
-  document.querySelector('[name=pgtipo][value=cuota]').checked = true;
-  sugiere(); $('dlg-pago').showModal(); $('pg-monto').select();
-}
-function sugiere() { const d = E.deudas.find((x) => x.id === $('pg-deuda').value), p = d && M.pendientes(d, E.pagos, hoyT())[0]; $('pg-monto').value = p ? Math.round(p.falta * 100) / 100 : ''; notaPago(); }
-const tipoPago = () => document.querySelector('[name=pgtipo]:checked').value;
-function notaPago() {
-  const d = E.deudas.find((x) => x.id === $('pg-deuda').value), m = M.leerNumero($('pg-monto').value), f = $('pg-fecha').value, p = M.pendientes(d, E.pagos, hoyT())[0];
-  $('pg-nota').textContent = !m ? 'Pon cuánto pagaste.' : f && f < d.desde ? `Esa fecha es anterior al saldo que anotaste el ${diaLargo(d.desde)}: lo guardo en el historial sin restarlo.`
-    : tipoPago() === 'extra' ? 'Baja tu deuda, pero no cuenta como la cuota del mes.' : p ? (m < p.falta - .5 ? `Cubre parte de ${nomMes(p.mes)}: te faltarían ${din(p.falta - m)}.` : `Cubre la cuota de ${nomMes(p.mes)}.`) : '';
-}
-function abreDeuda() { $('f-deuda').reset(); notaDeuda(); $('dlg-deuda').showModal(); $('nd-nombre').focus(); }
-function leeDeuda() {
-  const q = document.querySelector('[name=ndint]:checked').value, saldo = M.leerNumero($('nd-saldo').value), cuota = M.leerNumero($('nd-cuota').value), n = Math.min(600, Math.round(M.leerNumero($('nd-n').value)));
-  return { nombre: $('nd-nombre').value.trim(), saldo, cuota, dia: Math.min(31, Math.round(M.leerNumero($('nd-dia').value))), tasa: q === 'tasa' ? M.leerNumero($('nd-tasa').value, true) : q === 'n' ? M.tasaDe(saldo, cuota, n) : 0, q, n };
-}
-function notaDeuda() {
-  const d = leeDeuda(); $('nd-c1').hidden = d.q !== 'tasa'; $('nd-c2').hidden = d.q !== 'n';
-  const p = d.saldo && d.cuota ? M.pagar([d], 0, 'minimos') : null;
-  $('nd-nota').textContent = !p ? 'El interés anual sale en tu estado de cuenta o contrato, como TEA.' : d.q === 'n' && d.n && d.cuota * d.n < d.saldo * .999 ? 'Con esas cuotas no se cubre lo que debes. Revisa los números.'
-    : M.noBaja(d) ? `Ojo: el interés es de ${din(d.saldo * M.mensual(d.tasa))} al mes y la cuota no lo cubre. Así nunca se acaba.` : p.meses === null ? 'Con esa cuota tardas más de 50 años.' : (d.q === 'n' && d.tasa ? `Eso equivale a ${d.tasa}\u00a0% de interés al año. ` : '') + `Terminas en ${fechaEn(p.meses)}, con ${din(p.interes)} de interés.`;
-}
-
-/* --- Navegación y pintado --- */
-const VISTAS = { hoy: vHoy, pagos: vPagos, ruta: vRuta, numeros: vNumeros, deudas: vDeudas, metas: vMetas, futuro: vFuturo, consultas: vConsultas };
-const actual = () => { const h = location.hash.slice(1); return VISTAS[h] ? h : 'hoy'; };
-function pintar() { $('ejemplo').hidden = !E.ejemplo; VISTAS[actual()](); }
-function ver(sube) {
-  const v = actual();
-  document.querySelectorAll('[data-v]').forEach((d) => { d.hidden = d.dataset.v !== v; });
-  const plan = ['ruta', 'metas', 'futuro', 'consultas'].includes(v); $('sub').hidden = !plan;
-  document.querySelectorAll('nav a, #sub a').forEach((a) => a.hash === '#' + v || (plan && a.hash === '#ruta' && a.closest('nav')) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  pintar(); if (sube) scrollTo(0, 0);
-}
-function avisa(t, deshace) {
-  const c = $('toast'); c.querySelector('p').textContent = t; c.querySelector('button').hidden = !deshace; c.hidden = false;
-  clearTimeout(reloj); reloj = setTimeout(() => { c.hidden = true; }, 7000);
-}
-function cambiar(nuevo, texto) { previo = JSON.stringify(E); E = limpiar(nuevo); extra = 0; guardar(); listas(); ver(); if (texto) avisa(texto, true); }
-function cargar(txt) {
-  let o; try { o = JSON.parse(txt); } catch (e) { return avisa('Ese texto no es un respaldo. Tiene que estar completo.'); }
-  const movs = Array.isArray(o) ? o : o && o.transactions;
-  if (Array.isArray(movs)) {
-    const d = M.desdeCuentas(movs, hoy());
-    if (!d.meses.length) return avisa('El respaldo no tiene movimientos que pueda usar.');
-    const base = E.ejemplo ? { moneda: E.moneda, compra: E.compra, crecer: E.crecer } : E;
-    cambiar({ ...base, ejemplo: false, ingresos: d.ingresos, gastos: d.gastos }, `Listo: media de ${d.meses.length} ${d.meses.length === 1 ? 'mes' : 'meses'}. Quita de los gastos las cuotas que anotes en Deudas.`);
-  } else if (o && Array.isArray(o.ingresos) && Array.isArray(o.gastos)) cambiar(o, 'Copia cargada.');
-  else avisa('No reconozco ese respaldo.');
-}
-
-document.addEventListener('click', async (ev) => {
-  const b = ev.target.closest('[data-a]'); if (!b) return;
-  const { a, l, i } = b.dataset;
-  if (a === 'mas') { const x = { id: uid(), nombre: '', monto: 0, tipo: 'necesario', saldo: 0, tasa: 0, cuota: 0, total: 0, guardado: 0, fecha: '' }; E[l].push(x); guardar(); listas(); pintar(); $(`${l}-${x.id}-nombre`).focus(); }
-  if (a === 'quitar') { const n = E[l][i].nombre; cambiar({ ...E, [l]: E[l].filter((_, j) => j !== +i) }, n ? `Quitaste «${n}».` : 'Fila quitada.'); }
-  if (a === 'propio') { cambiar(VACIO(), 'Listo, agrega tu primera deuda.'); location.hash = 'hoy'; abreDeuda(); }
-  if (a === 'nueva') abreDeuda();
-  if (a === 'pago') abrePago(b.dataset.d, b.dataset.f);
-  if (a === 'pague') { const d = E.deudas.find((x) => x.id === b.dataset.d), p = M.pendientes(d, E.pagos, hoyT())[0]; if (p) anotar(d.id, Math.round(p.falta * 100) / 100, hoyT(), 'cuota'); }
-  if (a === 'extra') { $('x-monto').value = ''; anotar(b.dataset.d, +b.dataset.m, hoyT(), 'extra'); }
-  if (a === 'borrapago') { const p = E.pagos.find((x) => x.id === b.dataset.p); cambiar({ ...E, pagos: E.pagos.filter((x) => x !== p) }, p.cerrado ? 'Pago borrado del historial. Tu saldo no cambia.' : 'Pago borrado. Tu saldo vuelve a subir.'); }
-  if (a === 'mes') { calMes = M.masMes(calMes, +b.dataset.n); vPagos(); }
-  if (a === 'dia') { calDia = calDia === b.dataset.f ? '' : b.dataset.f; vPagos(); }
-  if (a === 'avisos') avisos();
-  if (a === 'cerrar') b.closest('dialog').close();
-  if (a === 'borrar') cambiar(VACIO(), 'Todo vacío.');
-  if (a === 'foto') { const r = M.resumen(E), f = hoy(), mes = f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0');
-    const x = { mes, neto: Math.round(M.viaje(E, 0).serie[0].neto), nota: M.salud(E).total };
-    if (!r.ingreso) return avisa('Antes anota tus ingresos y gastos.');
-    cambiar({ ...E, historial: E.historial.filter((h) => h.mes !== mes).concat(x) }, 'Mes guardado.'); }
-  if (a === 'olvidar') cambiar({ ...E, historial: E.historial.filter((h) => h.mes !== b.dataset.mes) }, 'Mes quitado del historial.');
-  if (a === 'cargar') cargar($('pegado').value);
-  if (a === 'deshacer' && previo) { E = limpiar(JSON.parse(previo)); previo = null; guardar(); listas(); ver(); $('toast').hidden = true; }
-  if (a === 'copiar') { const t = JSON.stringify({ app: 'consejero', version: 1, ...E }); try { await navigator.clipboard.writeText(t); avisa('Copiado. Pégalo en una nota y guárdala.'); } catch (e) { $('pegado').value = t; $('pegado').focus(); $('pegado').select(); avisa('No pude copiar. Te dejé el texto en el recuadro para copiarlo a mano.'); } }
-});
-document.addEventListener('input', (ev) => {
-  const t = ev.target, { l, i, k } = t.dataset, v = t.value;
-  if (t.closest('dialog')) { if (t.id === 'pg-deuda') sugiere(); else if (t.closest('#dlg-pago')) notaPago(); else notaDeuda(); return; }
-  if (t.id === 'x-monto') return vExtra();
-  if (t.id === 'q-filtro') { filtro = v; return vPagos(); }
-  if (l) {
-    mio(); const x = E[l][i], val = k === 'nombre' || k === 'tipo' || k === 'fecha' ? v : k === 'dia' ? Math.min(31, Math.round(M.leerNumero(v))) : M.leerNumero(v, k === 'tasa');
-    if (l === 'deudas' && k === 'saldo') fijar(x, val); else x[k] = val;
-    if (l === 'deudas') { if (k === 'nombre') E.pagos.forEach((p) => { if (p.deuda === x.id) p.nombre = val; }); sync(E); }
-  }
-  else if (t.name === 'orden') E.orden = v;
-  else if (t.id === 'extra') { extra = +v; hero(); mapa(); return; }
-  else if (t.id === 'dextra') E.dextra = +v;
-  else if (t.id === 'fondo') { E.fondo = M.leerNumero(v); mio(); }
-  else if (t.id === 'moneda') E.moneda = v;
-  else if (t.id === 'v-mes') { viajeMes = +v; vViaje(); return; }
-  else if (t.name === 'anos') { viajeAnos = +v; viajeMes = viajeAnos * 12; vViaje(); return; }
-  else if (t.dataset.g) { const g = E.golpes[t.dataset.g]; if (t.type === 'checkbox') g.on = t.checked; else { g.v = Math.min(GOLPES.find((x) => x[0] === t.dataset.g)[3], M.leerNumero(v, t.dataset.g !== 'gasto')); g.on = g.v > 0; $('z-' + t.dataset.g).checked = g.on; } }
-  else if (t.id === 'variable') E.variable = t.checked;
-  else if (t.name === 'modo') E.compra.modo = v;
-  else if (/^[cg]-/.test(t.id)) {
-    const [q, c] = t.id.split('-'), n = M.leerNumero(v, c === 'tasa');
-    (q === 'c' ? E.compra : E.crecer)[c] = c === 'anos' ? Math.min(60, Math.round(n)) : c === 'n' ? Math.min(600, Math.round(n)) : q === 'g' && c === 'tasa' ? Math.min(100, n) : n;
-  } else return;
-  guardar(); pintar();
-});
-$('archivo').addEventListener('change', async (ev) => { const f = ev.target.files[0]; if (f) cargar(await f.text()); ev.target.value = ''; });
-$('f-pago').addEventListener('submit', (ev) => {
-  ev.preventDefault(); const m = M.leerNumero($('pg-monto').value), f = $('pg-fecha').value;
-  if (!m || !f || f > hoyT()) { $('pg-nota').textContent = !m ? 'Pon cuánto pagaste.' : 'La fecha no puede ser futura.'; return; }
-  const id = $('pg-deuda').value, tipo = tipoPago(); $('dlg-pago').close(); anotar(id, m, f, tipo);
-});
-$('f-deuda').addEventListener('submit', (ev) => {
-  ev.preventDefault(); const { q, n, ...d } = leeDeuda();
-  if (!d.nombre || !d.saldo || !d.cuota) { $('nd-nota').textContent = 'Faltan el nombre, cuánto debes o la cuota.'; return; }
-  if (q === 'n' && (!n || d.cuota * n < d.saldo * .999)) { $('nd-nota').textContent = 'Revisa cuántas cuotas faltan: no cubren lo que debes.'; return; }
-  $('dlg-deuda').close(); const antes = E.ejemplo ? VACIO() : E;
-  cambiar({ ...antes, deudas: (antes.deudas || []).concat({ ...d, id: uid(), base: d.saldo, desde: hoyT(), alta: hoyT() }) }, `Agregaste «${d.nombre}».`);
-});
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('dialog[open]') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) pintar(); });
-addEventListener('hashchange', () => ver(true));
-new ResizeObserver(() => { if (actual() === 'ruta') mapa(); }).observe(document.querySelector('[data-v=ruta] .hero .w'));
-
-listas(); guardar(); ver();
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* sin sw.js: normal */ } }
-}
-</script>
+<script src="app.js"></script>
 </body>
 </html>

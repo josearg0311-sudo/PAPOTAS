@@ -89,4 +89,59 @@ a.strictEqual(M.pendientes({ ...dd, cuota: 200 }, [en], '2026-02-01')[0].mes, '2
 cerca(M.tasaDe(1200, M.cuotaDe(1200, 40, 12), 12), 40, 0.02); a.strictEqual(M.tasaDe(1200, 100, 12), 0);
 const ab = M.abono([{ id: 'x', saldo: 1000, tasa: 0, cuota: 100 }], 'x', 300); a.strictEqual(ab.meses, 3); cerca(ab.ahorra, 0);
 a(M.abono(dos.map((d, i) => ({ ...d, id: i })), 0, 500).ahorra > 0); a(M.abono(dos.map((d, i) => ({ ...d, id: i })), 1, 1000).liquida);
+
+// --- Estrategia. Hoy 1 de enero de 2027; sin gastos salvo que se diga.
+const H = '2027-01-01', est = (o) => ({ ingresos: [], gastos: [], deudas: [], cuentas: [], posibles: [], pagos: [], metas: [], fondo: 0, variable: false, ...o });
+const deu = (o) => ({ id: 'd', nombre: 'D', saldo: 1000, base: 1000, desde: H, alta: H, tasa: 0, cuota: 100, dia: 10, ...o });
+const cta = (o) => ({ id: 'c', nombre: 'C', monto: 100, fecha: '2027-01-05', clase: 'mora', repite: 'no', ...o });
+// Con dinero de sobra liquida todo hoy.
+let q = M.estrategia(est({ fondo: 5000, deudas: [deu()] }), H, { modo: 'interes' });
+a.strictEqual(q.fin, 0); a.strictEqual(q.acciones[0].tipo, 'extra'); a(q.acciones[0].liquida);
+// Pero si una cuenta de 4800 vence el día 5, la aparta: y también tres cuotas: sobran 150.
+q = M.estrategia(est({ fondo: 5250, deudas: [deu()], cuentas: [cta({ monto: 4800 })] }), H, { modo: 'interes' });
+cerca(q.acciones[0].monto, 150); a.strictEqual(q.faltas.filter((x) => x.dia < 35).length, 0);
+// Lo que te cortan va antes: 100 en mano, hoy vence algo que espera y el 5 la luz.
+q = M.estrategia(est({ fondo: 100, cuentas: [cta({ id: 'h', fecha: H, clase: 'espera' }), cta({ id: 'l', clase: 'corta' })] }), H, { dias: 40 });
+a.deepStrictEqual(q.acciones.map((x) => [x.tipo, x.id]), [['falta', 'h'], ['pagar', 'l']]);
+// Cuánto conseguir: 300 por pagar con 120 en mano son 180.
+let cg = M.conseguir(est({ fondo: 120, cuentas: [cta({ monto: 300 })] }), H, {}); a.strictEqual(cg.monto, 180); a.strictEqual(cg.fecha, '2027-01-05');
+// El dinero probable solo cuenta si se pide; el prestado nunca.
+const conP = (tipo) => est({ cuentas: [cta({ fecha: '2027-01-20' })], posibles: [{ nombre: 'P', monto: 500, fecha: '2027-01-10', tipo }] });
+a.strictEqual(M.conseguir(conP('probable'), H, {}).monto, 100); a.strictEqual(M.conseguir(conP('probable'), H, { probable: true }).monto, 0);
+a.strictEqual(M.conseguir(conP('seguro'), H, {}).monto, 0); a.strictEqual(M.conseguir(conP('prestado'), H, { probable: true }).monto, 100);
+// El dinero cuadra: lo que entra menos lo que sale es lo que queda.
+const real = est({ fondo: 1800, ingresos: [{ monto: 2000, dia: 30 }], gastos: [{ monto: 912 }], deudas: [deu({ tasa: 40 }), deu({ id: 'e', saldo: 3000, base: 3000, tasa: 80, cuota: 250, dia: 20 })], cuentas: [cta({ repite: 'mes', monto: 90 })] });
+q = M.estrategia(real, H, { modo: 'interes', piso: 100 });
+const flujo = q.acciones.reduce((t, x) => t + (x.tipo === 'entra' ? x.monto : x.tipo === 'falta' ? 0 : -x.monto), 1800) - 30 * 60;
+cerca(q.serie[60], flujo, 0.01); a.strictEqual(q.faltas.length, 0); a(q.minimo >= 100 - 31);
+const as = M.asesorar(real, H, { piso: 100 }), por = Object.fromEntries(as.planes.map((x) => [x.modo, x]));
+a(por.interes.interes <= por.cuotas.interes + 0.01 && por.interes.interes <= por.caja.interes + 0.01);
+a.strictEqual(M.asesorar(est({ deudas: [deu()] }), H, {}).mejor, 'caja');
+a.strictEqual(M.estrategia(est({ deudas: [deu()] }), H, { modo: 'interes' }).fin, null);
+// Tratos con personas: a fecha fija vence todo junto; «cuando pueda» no vence nunca.
+const trato = (o) => est({ fondo: 0, ingresos: [{ monto: 300, dia: 15 }], deudas: [deu({ cuota: 0, saldo: 500, base: 500, ...o })] });
+q = M.estrategia(trato({ forma: 'fecha', fecha: '2027-01-20' }), H, { modo: 'caja' });
+a.strictEqual(q.faltas[0].fecha, '2027-01-20'); a.strictEqual(M.conseguir(trato({ forma: 'fecha', fecha: '2027-01-20' }), H, {}).monto, 200);
+q = M.estrategia(trato({ forma: 'libre' }), H, { modo: 'interes' }); a.strictEqual(q.faltas.length, 0); a.strictEqual(q.fechaFin, '2027-02-15');
+// Una deuda con garantía pasa antes que otra que puede esperar.
+q = M.estrategia(est({ fondo: 100, deudas: [deu({ id: 'x', forma: 'fecha', fecha: H, saldo: 100, base: 100, clase: 'espera' }), deu({ id: 'y', forma: 'fecha', fecha: '2027-01-03', saldo: 100, base: 100, clase: 'corta' })] }), H, { dias: 30 });
+a.deepStrictEqual(q.acciones.map((x) => [x.tipo, x.id]), [['falta', 'x'], ['pagar', 'y']]);
+a.strictEqual(M.conseguir(est({ cuentas: [cta({ monto: 300 })] }), H, { suma: 300 }).monto, 0);
+// Al azar: adelantar deudas nunca puede dejar sin pagar algo que sin adelantar sí se pagaba.
+let sem = 7; const az = (n) => { sem = (sem * 16807) % 2147483647; return sem % n; }, fe = () => '2027-0' + (1 + az(2)) + '-' + String(1 + az(27)).padStart(2, '0'), cl = () => ['corta', 'mora', 'espera'][az(3)];
+let conExtra = 0;
+for (let k = 0; k < 400; k++) {
+  const e = est({ fondo: az(3000), ingresos: [{ monto: 500 + az(3000), dia: az(32) }, { monto: az(900), dia: az(32) }], gastos: [{ monto: az(900) }],
+    deudas: Array.from({ length: 1 + az(4) }, (_, i) => { const s = 100 + az(4000); return deu({ id: 'd' + i, nombre: 'D' + i, saldo: s, base: s, tasa: az(90), cuota: 30 + az(300), dia: az(32), clase: cl(), forma: ['cuotas', 'cuotas', 'fecha', 'libre'][az(4)], fecha: fe() }); }),
+    cuentas: Array.from({ length: az(4) }, (_, i) => cta({ id: 'c' + i, monto: 20 + az(700), fecha: fe(), clase: cl(), repite: az(2) ? 'mes' : 'no' })) });
+  const sin = M.estrategia(e, H, { modo: 'interes', sinExtra: true, dias: 61 });
+  for (const modo of ['caja', 'interes', 'cuotas']) {
+    const x = M.estrategia(e, H, { modo, dias: 61 }); a(x.serie.every((v) => v >= -0.01));
+    if (x.acciones.some((y) => y.tipo === 'extra')) conExtra++;
+    if (!sin.faltas.length) a.strictEqual(x.faltas.length, 0, `caso ${k} ${modo}: ` + JSON.stringify(x.faltas[0]));
+  }
+  const g = M.conseguir(e, H, { modo: 'caja' }); a.strictEqual(M.conseguir(e, H, { modo: 'caja', suma: g.monto }).monto, 0);
+}
+a(conExtra > 300);
+const t0 = Date.now(); M.asesorar(real, H, { piso: 100 }); M.asesorar(est({ deudas: [deu(), deu({ id: 'z' })], cuentas: [cta({ repite: 'mes' })] }), H, {}); a(Date.now() - t0 < 1500, 'lento');
 console.log('Todas las pruebas pasan');

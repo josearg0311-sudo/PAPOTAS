@@ -59,7 +59,7 @@ jobs:
           cp icon-maskable-192.png icon-maskable-512.png apple-touch-icon.png sitio/
           # El consejero financiero, en su propia carpeta: /PAPOTAS/consejero/
           mkdir -p sitio/consejero
-          cp consejero-financiero/{index.html,motor.js,sw.js,manifest.webmanifest} sitio/consejero/
+          cp consejero-financiero/{index.html,estilo.css,app.js,motor.js,sw.js,manifest.webmanifest} sitio/consejero/
           cp consejero-financiero/icon-*.png sitio/consejero/
           cp -r consejero-financiero/letra sitio/consejero/
           # El manifiesto debe arrancar en la portada, que ahora es el nuevo.

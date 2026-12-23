@@ -1,28 +1,23 @@
 # Consejero financiero
 
-Para salir de tus deudas y llevar el control de tus pagos. Se ve como un quipu:
-cada deuda es un cordel y cada pago ata un nudo.
+Anotas lo que debes (bancos, personas, tratos, la casa) y el dinero que tienes
+o podrías conseguir. Te dice qué pagar, cuándo y con qué.
 
-- **Hoy**: qué toca pagar, botón «Ya pagué», y a qué deuda meter lo que sobre.
-- **Pagos**: calendario, historial y recordatorios (`.ics`) para el celular.
-- **Ruta**: las fechas de cada logro, qué hacer por orden y una nota de 0 a 100.
-- **Números**: ingresos, gastos y ahorros. Lee el respaldo JSON de *Cuentas*.
-- **Deudas**: cuándo sales de cada una y tres maneras de pagarlas.
-- **Metas**: cuánto apartar y si llegas a la fecha.
-- **Futuro**: viaje en el tiempo, simulacro de golpes y crecimiento del ahorro.
-- **Dudas**: ¿me lo puedo comprar? y preguntas con tus números.
+- **Hoy**: una orden concreta, cuánto puedes gastar y la semana que viene. Cada
+  cuerda es algo que debes; al pagar se acorta y se ata un nudo.
+- **Debo**: deudas y cuentas por pagar juntas, por urgencia.
+- **Tengo**: efectivo, ingresos, dinero posible y gastos.
+- **Plan**: tres estrategias, pasos por fecha, mensajes para negociar y las
+  demás herramientas (calendario, metas, futuro, compras).
 
-Los cordeles son de cuatro tipos: fondo, deudas, metas e inversión.
+## Archivos
 
-## Reglas que usa
+- `motor.js`: solo cálculos. `node pruebas.js` los comprueba.
+- `app.js`: pantallas y datos. `estilo.css`: el aspecto. `index.html`: la estructura.
 
-El dinero libre va, en este orden: un mes de gastos necesarios guardado →
-deudas desde 20 % anual (`TASA_CARA`) → fondo de 3 meses, o 6 si los ingresos
-varían → metas por fecha → resto de deudas → inversión, que se supone al 4 %
-anual por encima de la inflación (`RINDE`). Los consejos salen de reglas fijas
-sobre tus números, no de una inteligencia artificial.
-
-Las tasas son anuales efectivas (TEA). No se cuentan comisiones ni seguros.
+`M.estrategia` simula el dinero día por día. Si no alcanza, paga antes lo que
+se corta o se pierde, luego lo que genera mora y al final lo que puede esperar.
+Solo adelanta deudas si los tres meses siguientes aguantan.
 
 ## Cómo lleva la cuenta
 
@@ -36,9 +31,4 @@ Publicado en https://josearg0311-sudo.github.io/PAPOTAS/consejero/
 
 Viven en el navegador (`consejero_v1`) y no se envían a ningún sitio.
 
-## Archivos
-
-    index.html   pantalla
-    motor.js     cálculos, sin pantalla
-    pruebas.js   node pruebas.js
-    letra/       Alegreya Sans, licencia OFL
+La letra es Alegreya Sans, con licencia OFL (`letra/`).
