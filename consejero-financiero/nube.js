@@ -103,7 +103,10 @@ async function pasada() {
     const v = base ? S.version || 0 : 0;
     const [r] = await conSesion('/rest/v1/libretas?select=version,datos' + (v ? '&version=neq.' + v : ''));
     sigue();
-    const otro = r ? app.limpia(r.datos) : null;
+    const borrado = !!(r && r.datos && r.datos.borrado);
+    /* Se borró todo desde otro equipo: aquí también se limpia y no se vuelve a subir. */
+    if (propio && borrado) { await calla(); sigue(); app.nuevo(); pon(SIN, null); pon(BASE, app.limpia({})); S.version = r.version; graba(); return; }
+    const otro = r && !borrado ? app.limpia(r.datos) : null;
     if (!propio) {
       /* Cuenta nueva: se sube lo anotado aquí. Si la cuenta ya tenía datos, no
          se mezcla sin preguntar. */
@@ -119,7 +122,7 @@ async function pasada() {
       const mio = app.lee(), h = huella(mio);
       if (h !== huella(otro)) { if (app.ocupado()) throw new Fallo('ocupado'); app.pon(h === huella(base) ? otro : app.limpia(juntar(base, mio, otro))); }
     }
-    if (r) { pon(BASE, otro); S.version = r.version; graba(); base = otro; }
+    if (r) { base = otro || app.limpia({}); pon(BASE, base); S.version = r.version; graba(); }
     const mio = app.lee();
     if (mio.ejemplo) return;
     if (base && huella(mio) === huella(base)) return;
@@ -173,7 +176,8 @@ const olvide = (correo) => pide('/auth/v1/recover?redirect_to=' + encodeURICompo
 const cambiaClave = (clave) => conSesion('/auth/v1/user', { metodo: 'PUT', cuerpo: { password: clave } });
 function fuera() { S = null; pon(CTA, null); pon(BASE, null); clearTimeout(reloj); duenio = ''; const g = lee(SIN); pon(SIN, null); g ? app.pon(app.limpia(g)) : app.nuevo(); dice('quieto'); }
 async function salir() { await calla(); try { if (!S.caduca) await pide('/auth/v1/logout?scope=local', { metodo: 'POST', acceso: await acceso() }); } catch (e) { /* sin red: igual se cierra aquí */ } fuera(); }
-async function borrarCuenta() { await calla(); await conSesion('/rest/v1/rpc/borrar_mi_cuenta', { metodo: 'POST', cuerpo: {} }); fuera(); }
+/* Solo lo de CrediCero: la cuenta sigue, porque CAJA y FOCO usan la misma. */
+async function borrarDatos() { await conSesion('/rest/v1/rpc/borrar_mi_credicero', { metodo: 'POST', cuerpo: {} }); pon(SIN, null); await salir(); }
 
 /* Vuelta desde un enlace del correo: se guarda la sesión y se limpia la dirección. */
 async function delCorreo() {
@@ -238,7 +242,7 @@ function inicia(a) {
   });
   app.estado(); sincroniza();
 }
-raiz.Nube = { inicia, vale, ajena, toma, get duenio() { return duenio; }, juntar, huella, sincroniza, entrar, crear, olvide, cambiaClave, salir, borrarCuenta, delCorreo, pendiente, puedeAvisar, avisar, calla, subeAvisos, pruebaAviso, get avisaAqui() { return avisaAqui(); },
+raiz.Nube = { inicia, vale, ajena, toma, get duenio() { return duenio; }, juntar, huella, sincroniza, entrar, crear, olvide, cambiaClave, salir, borrarDatos, delCorreo, pendiente, puedeAvisar, avisar, calla, subeAvisos, pruebaAviso, get avisaAqui() { return avisaAqui(); },
   cambio: () => { if (S && estado !== 'espera') luego(1500); },
   get cuenta() { return S; }, get estado() { return estado; }, get ultima() { return ultima; },
   /* La vista previa del artefacto no puede llamar afuera: allí no se ofrece la cuenta. */

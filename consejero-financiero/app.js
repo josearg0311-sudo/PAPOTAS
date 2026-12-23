@@ -887,7 +887,7 @@ function modoCta() {
   $('ct-para').textContent = n ? 'Tus datos se guardarán en la nube de esta app. Los demás usuarios no los ven; quien administra la app sí podría verlos.' : 'Verás aquí lo mismo que en tus otros equipos.';
 }
 function abreCta() {
-  for (const [i, t] of [['ct-salir', 'Cerrar sesión'], ['ct-borra', 'Borrar mi cuenta']]) { delete $(i).dataset.si; $(i).textContent = t; }
+  for (const [i, t] of [['ct-salir', 'Cerrar sesión'], ['ct-borra', 'Borrar mis datos de CrediCero']]) { delete $(i).dataset.si; $(i).textContent = t; }
   $('f-cta').reset(); $('f-clave').reset(); $('ct-clave').type = 'password'; $('ct-nota2').textContent = ''; if (Nube.cuenta) $('ct-correo').value = Nube.cuenta.correo || ''; modoCta(); $('dlg-cta').showModal(); vCta();
 }
 function cambiar(nuevo, texto) { previo = JSON.stringify(E); E = limpiar(nuevo); extra = 0; guardar(); listas(); ver(); if (texto) avisa(texto, true); }
@@ -945,7 +945,7 @@ document.addEventListener('click', async (ev) => {
   if (a === 'elige') { const f = resuelve; resuelve = null; $('dlg-elige').close(); f && f(b.dataset.q); }
   if (a === 'olvide') { const c = $('ct-correo').value.trim(); if (!c) { $('ct-nota').textContent = 'Escribe tu correo arriba y vuelve a tocar.'; $('ct-correo').focus(); } else await prueba(b, 'ct-nota', async () => { await Nube.olvide(c); $('ct-nota').textContent = 'Si ese correo tiene cuenta, te llegará un enlace para poner una clave nueva.'; }); }
   if (a === 'salir') { await Nube.sincroniza(); if (Nube.pendiente() && !b.dataset.si) { b.dataset.si = 1; b.textContent = 'Salir y perder lo no subido'; $('ct-est').textContent = 'Hay cambios que aún no llegan a tu cuenta. Si sales ahora, se pierden.'; } else await prueba(b, 'ct-est', async () => { await Nube.salir(); $('dlg-cta').close(); location.hash = 'hoy'; avisa('Sesión cerrada. Tus datos siguen en tu cuenta.'); }); }
-  if (a === 'borracta') { if (!b.dataset.si) { b.dataset.si = 1; b.textContent = 'Sí, borrar todo para siempre'; $('ct-est').textContent = 'Se borran tu cuenta y todos tus datos, aquí y en la nube. No se puede deshacer.'; $('ct-est').scrollIntoView({ block: 'nearest' }); } else await prueba(b, 'ct-est', async () => { await Nube.borrarCuenta(); $('dlg-cta').close(); location.hash = 'hoy'; avisa('Tu cuenta y tus datos se borraron.'); }); }
+  if (a === 'borracta') { if (!b.dataset.si) { b.dataset.si = 1; b.textContent = 'Sí, borrar para siempre'; $('ct-est').textContent = 'Se borra todo lo que anotaste en CrediCero, aquí, en la nube y en tus otros equipos. Tu correo y tu clave siguen sirviendo, y tus otras apps no se tocan. No se puede deshacer.'; $('ct-est').scrollIntoView({ block: 'nearest' }); } else await prueba(b, 'ct-est', async () => { await Nube.borrarDatos(); $('dlg-cta').close(); location.hash = 'hoy'; avisa('Tus datos de CrediCero se borraron.'); }); }
   if (a === 'borrar') cambiar(VACIO(), 'Todo vacío.');
   if (a === 'foto') { const r = M.resumen(E), f = hoy(), mes = f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0');
     const x = { mes, neto: Math.round(M.viaje(E, 0).serie[0].neto), nota: M.salud(E).total };

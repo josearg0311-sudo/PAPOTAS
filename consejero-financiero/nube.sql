@@ -30,9 +30,13 @@ end $$;
 revoke execute on function public.libretas_version() from public, anon, authenticated;
 create trigger libretas_version before update on public.libretas for each row execute function public.libretas_version();
 
--- Borrar la cuenta propia, con todo lo suyo. No recibe a quién: solo puede ser quien llama.
-create function public.borrar_mi_cuenta() returns void language sql security definer set search_path = '' as $$
-  delete from auth.users where id = (select auth.uid());
+-- Borrar lo propio de CrediCero (necesita las tablas de avisos.sql). La cuenta
+-- no se toca: CAJA y FOCO usan la misma. Queda una marca vacía para que los
+-- otros equipos también se limpien y no vuelvan a subir lo borrado.
+create function public.borrar_mi_credicero() returns void language sql security definer set search_path = '' as $$
+  delete from public.equipos_aviso where user_id = (select auth.uid());
+  delete from public.recordatorios where user_id = (select auth.uid());
+  update public.libretas set datos = '{"borrado":true}'::jsonb where user_id = (select auth.uid());
 $$;
-revoke execute on function public.borrar_mi_cuenta() from public, anon;
-grant execute on function public.borrar_mi_cuenta() to authenticated;
+revoke execute on function public.borrar_mi_credicero() from public, anon;
+grant execute on function public.borrar_mi_credicero() to authenticated;
