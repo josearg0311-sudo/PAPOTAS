@@ -9,8 +9,8 @@ a.strictEqual(M.leerNumero('12.125', true), 12.125);
 
 // Ruta sin deudas: 400 al mes; 600 de colchón → mes 2; 1800 de fondo → mes 5.
 let h = M.ruta(base(), 0);
-a.deepStrictEqual(h.map((x) => x.mes), [2, 5]);
-a.deepStrictEqual(M.ruta(base(), 200).map((x) => x.mes), [1, 3]);
+a.deepStrictEqual(h.slice(0, 2).map((x) => x.mes), [2, 5]);
+a.deepStrictEqual(M.ruta(base(), 200).slice(0, 2).map((x) => x.mes), [1, 3]);
 // Meta detrás del fondo: 1800 + 400 → mes 6.
 a.strictEqual(M.ruta(base({ metas: [{ id: 'm', nombre: 'X', total: 400, guardado: 0 }] }), 0)[2].mes, 6);
 // Si el mes no cierra no hay fechas; con un extra que lo tapa, sí.
@@ -47,4 +47,18 @@ const im = M.desdeCuentas([
   { date: '2026-10-02', type: 'Ingreso', amount: 1000, cat: 'Sueldo' }, { date: '2026-11-02', type: 'Ingreso', amount: 2000, cat: 'Sueldo' },
   { date: '2026-11-05', type: 'Gasto', amount: 300, cat: 'Salidas' }, { date: '2026-12-05', type: 'Gasto', amount: 999, cat: 'Renta' }], new Date(2026, 11, 23));
 a.strictEqual(im.ingresos[0].monto, 1500); a.deepStrictEqual(im.gastos, [{ nombre: 'Salidas', monto: 150, tipo: 'gusto' }]);
+// La serie cuadra: sin deudas ni inversión rentable, el neto sube 400 al mes.
+let v = M.viaje(base(), 0).serie; cerca(v[3].neto, 1200); cerca(v[5].fondo, 1800); cerca(v[5].inv, 200);
+// Con deudas, el neto cambia en lo que sobra más la cuota menos el interés.
+const cd = base({ deudas: [{ saldo: 1000, tasa: 50, cuota: 100 }] }); v = M.viaje(cd, 0).serie;
+cerca(v[1].neto - v[0].neto, 400 - 1000 * M.mensual(50));
+// Vivir de lo tuyo: 300 × 600 = 180 000 invertidos.
+const lib = M.viaje(base(), 0); const ml = lib.hitos.find((x) => x.id === 'libre').mes;
+a(lib.serie[ml].inv >= 180000 && lib.serie[ml - 1].inv < 180000);
+// Dos meses sin ingresos con 1000 ahorrados y 600 de gasto: faltan 200.
+let z = M.simulacro(base({ fondo: 1000 }), { paro: 2 }); cerca(z.hueco, 200); cerca(z.minimo, 0);
+a(z.despues > z.antes);
+z = M.simulacro(base({ fondo: 1800 }), {}); a.strictEqual(z.hueco, 0); a.strictEqual(z.antes, 0); a.strictEqual(z.despues, 0);
+a.strictEqual(M.simulacro(base(), { sube: 100 }).despues, null);
+a.strictEqual(M.palancas(base(), 0.2).lista[0].gana, 2);  // 520 al mes: fondo de 1440 en 3 meses, no en 5
 console.log('Todas las pruebas pasan');

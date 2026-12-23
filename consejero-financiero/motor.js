@@ -6,6 +6,7 @@
   'use strict';
   const TOPE = 600;          // 50 años: más allá, «sin fecha»
   const TASA_CARA = 20;      // desde aquí una deuda se ataca antes que el fondo
+  const RINDE = 4;           // % anual por encima de la inflación, para la línea de inversión
   const NADA = 0.005;
   const suma = (l, k) => l.reduce((t, x) => t + (x[k] || 0), 0);
   const mensual = (tea) => Math.pow(1 + tea / 100, 1 / 12) - 1;
@@ -63,42 +64,87 @@
   }
   const copiar = (ds) => ds.map((d) => ({ ...d }));
 
-  /* La ruta: a dónde va cada mes el dinero que sobra, en este orden:
-     un mes de colchón → deudas caras → fondo completo → metas por fecha. */
-  function ruta(e, extra) {
-    const r = resumen(e), ds = copiar(r.vivas);
-    const disponible = r.sobra + (extra || 0);
-    let fondo = e.fondo;
+  /* Un simulacro cambia el punto de partida: «sube» encarece los gastos y
+     «sueldo» mejora los ingresos, los dos en % y para siempre. */
+  function conCambios(e, g) {
+    const por = (l, x) => l.map((v) => ({ ...v, monto: v.monto * (1 + (x || 0) / 100) }));
+    return g ? { ...e, ingresos: por(e.ingresos, g.sueldo), gastos: por(e.gastos, g.sube) } : e;
+  }
+
+  /* El viaje mes a mes. El dinero que sobra va, en este orden: tapar huecos →
+     un mes de colchón → deudas caras → fondo completo → metas por fecha →
+     resto de deudas → inversión.
+     golpe = { paro: meses sin ingresos, gasto: imprevisto del primer mes,
+               sube: %, sueldo: % }. Lo que no se puede cubrir queda en «hueco». */
+  function viaje(e0, extra, golpe) {
+    const g = golpe || {}, e = conCambios(e0, golpe);
+    const r = resumen(e), ds = copiar(r.vivas), disponible = r.sobra + (extra || 0);
+    let fondo = e.fondo, inv = 0, hueco = 0;
     const metas = e.metas.filter((m) => m.total > 0)
       .map((m) => ({ ...m, falta: Math.max(0, m.total - m.guardado) }))
       .sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999'));
     const caras = ds.filter((d) => d.tasa >= TASA_CARA).sort((a, b) => b.tasa - a.tasa);
-    const colchon = r.basico;
+    const porTasa = ds.slice().sort((a, b) => b.tasa - a.tasa);
+    const colchon = r.basico, libre = 300 * (r.necesario + r.gustos);   // 25 años de gastos
     const completo = () => (r.necesario + suma(ds.filter((d) => d.saldo > 0), 'cuota')) * r.mesesFondo;
+    const sinCaras = () => caras.every((d) => !d.saldo);
+    const firme = () => hueco <= NADA && fondo >= completo() - NADA && sinCaras();
 
-    const hitos = [{ id: 'colchon', nombre: 'Un mes de colchón', ok: () => fondo >= colchon - NADA }];
-    if (caras.length) hitos.push({ id: 'caras', nombre: 'Sin deudas caras', ok: () => caras.every((d) => !d.saldo) });
-    hitos.push({ id: 'fondo', nombre: r.mesesFondo + ' meses de fondo',
-      ok: () => fondo >= completo() - NADA && caras.every((d) => !d.saldo) });
-    metas.forEach((m) => hitos.push({ id: 'meta', meta: m.id, nombre: m.nombre || 'Meta', ok: () => m.falta <= NADA }));
-    if (ds.length) hitos.push({ id: 'deudas', nombre: 'Cero deudas', ok: () => ds.every((d) => !d.saldo) });
+    const hitos = [{ id: 'colchon', linea: 'fondo', nombre: 'Un mes de colchón', ok: () => fondo >= colchon - NADA }];
+    if (caras.length) hitos.push({ id: 'caras', linea: 'deudas', nombre: 'Sin deudas caras', ok: sinCaras });
+    hitos.push({ id: 'fondo', linea: 'fondo', nombre: r.mesesFondo + ' meses de fondo', ok: firme });
+    metas.forEach((m) => hitos.push({ id: 'meta', linea: 'metas', meta: m.id, nombre: m.nombre || 'Meta', ok: () => m.falta <= NADA }));
+    if (ds.length) hitos.push({ id: 'deudas', linea: 'deudas', nombre: 'Cero deudas', ok: () => ds.every((d) => !d.saldo) });
+    hitos.push({ id: 'libre', linea: 'inversion', nombre: 'Vivir de lo tuyo', ok: () => libre > 0 && inv >= libre });
     hitos.forEach((h) => { h.mes = h.ok() ? 0 : null; });
 
-    if (disponible >= 0 && r.ingreso > 0) {
-      for (let m = 1; m <= TOPE && hitos.some((h) => h.mes === null); m++) {
-        let bolsa = disponible + pasarMes(ds).libre;
-        const echar = (falta) => { const x = Math.min(bolsa, Math.max(0, falta)); bolsa -= x; return x; };
-        fondo += echar(colchon - fondo);
-        caras.forEach((d) => { d.saldo -= echar(d.saldo); if (d.saldo <= NADA) d.saldo = 0; });
-        fondo += echar(completo() - fondo);
-        metas.forEach((x) => { x.falta -= echar(x.falta); });
-        // Con todo cubierto, lo que quede adelanta las deudas baratas.
-        ds.slice().sort((a, b) => b.tasa - a.tasa)
-          .forEach((d) => { d.saldo -= echar(d.saldo); if (d.saldo <= NADA) d.saldo = 0; });
-        hitos.forEach((h) => { if (h.mes === null && h.ok()) h.mes = m; });
+    const foto = () => {
+      const deuda = suma(ds, 'saldo'), met = metas.reduce((t, m) => t + Math.max(m.guardado, m.total - m.falta), 0);
+      return { fondo, deuda, metas: met, inv, hueco, firme: firme(), neto: fondo + met + inv - deuda - hueco };
+    };
+    const serie = [foto()], i = mensual(RINDE);
+    for (let m = 1; m <= TOPE; m++) {
+      let bolsa = (m <= (g.paro || 0) ? r.sobra - r.ingreso : disponible) + pasarMes(ds).libre - (m === 1 ? g.gasto || 0 : 0);
+      inv *= 1 + i;
+      if (bolsa < 0) {
+        // Primero se gastan los ahorros, luego lo invertido; el resto es hueco.
+        const f = Math.min(fondo, -bolsa); fondo -= f; bolsa += f;
+        const v = Math.min(inv, -bolsa); inv -= v; bolsa += v;
+        hueco -= bolsa; bolsa = 0;
       }
+      const echar = (falta) => { const x = Math.min(bolsa, Math.max(0, falta)); bolsa -= x; return x; };
+      const abonar = (d) => { d.saldo -= echar(d.saldo); if (d.saldo <= NADA) d.saldo = 0; };
+      hueco -= echar(hueco);
+      fondo += echar(colchon - fondo);
+      caras.forEach(abonar);
+      fondo += echar(completo() - fondo);
+      metas.forEach((x) => { x.falta -= echar(x.falta); });
+      porTasa.forEach(abonar);
+      inv += bolsa;
+      // Si el mes no cierra de forma permanente, no se promete ninguna fecha.
+      if (disponible >= 0 && r.ingreso > 0 && hueco <= NADA) hitos.forEach((h) => { if (h.mes === null && h.ok()) h.mes = m; });
+      serie.push(foto());
     }
-    return hitos.map(({ ok, ...h }) => h);
+    return { hitos: hitos.map(({ ok, ...h }) => h), serie };
+  }
+  const ruta = (e, extra) => viaje(e, extra).hitos;
+
+  function simulacro(e, golpe) {
+    const n = viaje(e, 0), g = viaje(e, 0, golpe);
+    const desde = (s) => { let i = s.length; while (i && s[i - 1].firme) i--; return i < s.length ? i : null; };
+    return { normal: n.serie, con: g.serie, hueco: Math.max(...g.serie.slice(0, 121).map((x) => x.hueco)),
+      minimo: Math.min(...g.serie.slice(0, 25).map((x) => x.fondo)),
+      antes: desde(n.serie), despues: desde(g.serie), sobra: resumen(conCambios(e, golpe)).sobra };
+  }
+
+  /* Cuánto acerca la ruta recortar una parte de cada gasto. */
+  function palancas(e, parte) {
+    const base = ruta(e, 0), id = base.find((h) => h.id === 'fondo').mes === 0 ? 'libre' : 'fondo';
+    const antes = base.find((h) => h.id === id).mes;
+    return { id, lista: e.gastos.filter((g) => g.monto > 0).sort((a, b) => b.monto - a.monto).slice(0, 5).map((g) => {
+      const mes = ruta({ ...e, gastos: e.gastos.map((x) => x === g ? { ...x, monto: x.monto * (1 - parte) } : x) }, 0).find((h) => h.id === id).mes;
+      return { nombre: g.nombre, recorte: g.monto * parte, ano: g.monto * parte * 12, gana: antes === null || mes === null ? null : antes - mes, desbloquea: antes === null && mes !== null };
+    }) };
   }
 
   /* Tres maneras de pagar. «minimos» no reaprovecha las cuotas que se liberan;
@@ -201,6 +247,6 @@
       gastos: lista(g.Gasto).map((x) => ({ ...x, tipo: gusto.test(x.nombre) ? 'gusto' : 'necesario' })) };
   }
 
-  const M = { TASA_CARA, leerNumero, resumen, ruta, pagar, noBaja, cuotaDe, crecer, salud, compra, mesesHasta, desdeCuentas, mensual };
+  const M = { TASA_CARA, RINDE, viaje, simulacro, palancas, leerNumero, resumen, ruta, pagar, noBaja, cuotaDe, crecer, salud, compra, mesesHasta, desdeCuentas, mensual };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else raiz.Motor = M;
 })(typeof self !== 'undefined' ? self : this);
