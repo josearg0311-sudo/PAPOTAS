@@ -77,11 +77,11 @@ function limpiar(o) {
 }
 
 let E = null, extra = 0, puedeGuardar = true, previo = null, reloj;
-try { const g = localStorage.getItem(CLAVE); if (g) E = limpiar(JSON.parse(g)); } catch (e) { puedeGuardar = false; }
+try { const g = localStorage.getItem(CLAVE); if (g && Nube.vale(JSON.parse(g).cta)) E = limpiar(JSON.parse(g)); } catch (e) { puedeGuardar = false; }
 if (!E) E = limpiar(EJEMPLO());
 /* Al tocar el ejemplo pasa a ser tuyo: se van los pagos y el historial inventados. */
 function mio() { if (E.ejemplo) { E.ejemplo = false; E.historial = []; E.pagos = []; const h = hoyT(); E.deudas.forEach((d) => { d.base = d.saldo; d.desde = d.alta = h; }); } }
-function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(E)); puedeGuardar = true; } catch (e) { puedeGuardar = false; } $('singuardar').hidden = puedeGuardar; Nube.cambio(); }
+function guardar() { if (Nube.ajena()) return; try { localStorage.setItem(CLAVE, JSON.stringify({ ...E, cta: Nube.duenio })); puedeGuardar = true; } catch (e) { puedeGuardar = false; } $('singuardar').hidden = puedeGuardar; Nube.cambio(); }
 
 /* --- Textos --- */
 const din = (n) => (n < 0 && Math.round(n) ? '−' : '') + E.moneda + '\u00a0' + Math.abs(Math.round(n)).toLocaleString('en-US');
@@ -936,7 +936,7 @@ $('f-clave').addEventListener('submit', (ev) => {
 });
 $('dlg-elige').addEventListener('close', () => { if (resuelve) { const f = resuelve; resuelve = null; f(''); } });
 /* Otra pestaña de este equipo cambió algo: se lee lo último guardado. */
-addEventListener('storage', (ev) => { if (ev.key === CLAVE && ev.newValue) try { E = limpiar(JSON.parse(ev.newValue)); previo = null; $('toast').hidden = true; listas(); ver(); } catch (e) { /* se queda lo de aquí */ } });
+addEventListener('storage', (ev) => { if (ev.key === CLAVE && ev.newValue) try { const g = JSON.parse(ev.newValue); if (!Nube.vale(g.cta)) return; E = limpiar(g); Nube.toma(g.cta); previo = null; $('toast').hidden = true; listas(); ver(); } catch (e) { /* se queda lo de aquí */ } });
 $('f-mov').addEventListener('submit', (ev) => {
   ev.preventDefault(); const m = M.leerNumero($('mv-monto').value); if (!m) { $('mv-nota').textContent = 'Pon cuánto fue.'; return; }
   const g = movT === 'gasto', x = { id: uid(), fecha: hoyT(), monto: m, tipo: movT, nombre: $('mv-nombre').value.trim() }; $('dlg-mov').close();
@@ -972,7 +972,7 @@ new ResizeObserver(() => { if (actual() === 'ruta') mapa(); }).observe(document.
 listas(); ver(); Nube.inicia({
   lee: () => E, limpia: limpiar, vacio: () => vacio(E), estado: vCta,
   ocupado: () => !!document.querySelector('dialog[open]:not(#dlg-cta)') || document.activeElement.matches('main select, main textarea, main input:not([type=radio],[type=checkbox],[type=range],[type=file])'),
-  pon: (o, solo) => { previo = solo ? null : JSON.stringify(E); if (solo) $('toast').hidden = true; E = o; extra = 0; guardar(); listas(); ver(); },
+  pon: (o) => { previo = null; $('toast').hidden = true; E = o; extra = 0; guardar(); listas(); ver(); },
   nuevo: () => { previo = null; E = limpiar(EJEMPLO()); extra = 0; guardar(); listas(); ver(); },
   elige: (m, o) => new Promise((f) => { resuelve = f; const c = (e) => `${e.deudas.length} ${e.deudas.length === 1 ? 'deuda' : 'deudas'} y ${e.cuentas.length} ${e.cuentas.length === 1 ? 'cuenta por pagar' : 'cuentas por pagar'}`; $('el-txt').textContent = `En este equipo tienes ${c(m)}. En tu cuenta hay ${c(o)}. ¿Con qué te quedas?`; $('dlg-elige').showModal(); }) });
 guardar();

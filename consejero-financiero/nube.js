@@ -6,7 +6,7 @@
 (function (raiz) {
 'use strict';
 const URL_NUBE = 'https://cuwrdlynglhyoidmawcb.supabase.co', LLAVE = 'sb_publishable_oi7snQPD1YRKYwihnx2DHw_9RfXulA2';
-const CTA = 'consejero_cuenta', BASE = 'consejero_base';
+const CTA = 'consejero_cuenta', BASE = 'consejero_base', SIN = 'consejero_sin_cuenta', DATOS = 'consejero_v1';
 
 /* --- Juntar lo de dos equipos ---
    base = lo último que ambos tenían igual. Lo que cambió uno solo, vale; lo que
@@ -51,6 +51,7 @@ function juntar(base, mio, otro) {
 if (typeof module !== 'undefined') { module.exports = { juntar, huella }; return; }
 
 /* --- La cuenta --- */
+let duenio = '';                                                                      // de qué cuenta es lo que se ve en pantalla
 let S = null, app = null, marcha = null, otra = false, reloj = 0, estado = 'quieto', ultima = 0;
 const lee = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const pon = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
@@ -87,36 +88,43 @@ async function conSesion(ruta, o) {
   catch (e) { if (e.status !== 401 || e.codigo === 'fuera') throw e; return pide(ruta, { ...o, acceso: await acceso(true) }); }
 }
 
+/* Cada guardado lleva el nombre de su cuenta. Si no es la que está dentro, no se abre. */
+const vale = (marca) => !marca || marca === (lee(CTA) || {}).uid;
+/* Una pestaña vieja que quedó con otra persona no puede escribir: se recarga. */
+function ajena() { if (((lee(CTA) || {}).uid || '') === (S ? S.uid : '')) return false; location.reload(); return true; }
+
 /* --- Sincronizar --- */
 async function pasada() {
   const uid = S.uid, sigue = () => { if (!S || S.uid !== uid) throw new Fallo('fuera', 401); };
+  if (ajena()) throw new Fallo('fuera', 401);
   { const g = lee(CTA); if (g && g.uid === uid) S.version = g.version; }       // otra pestaña pudo avanzar
   for (let i = 0; i < 6; i++) {
-    let base = lee(BASE), v = S.version || 0;
-    if (!base) v = 0;
+    const propio = duenio === uid; let base = propio ? lee(BASE) : null;
+    const v = base ? S.version || 0 : 0;
     const [r] = await conSesion('/rest/v1/libretas?select=version,datos' + (v ? '&version=neq.' + v : ''));
     sigue();
-    let subir = null;
-    if (r) {
-      const otro = app.limpia(r.datos); let mio = app.lee(), h = huella(mio);
-      if (h !== huella(otro)) {
-        if (!base) {
-          if (!app.vacio()) {
-            const q = await app.elige(mio, otro); sigue(); mio = app.lee();
-            if (!q) throw new Fallo('espera');
-            app.pon(q === 'nube' ? otro : q === 'equipo' ? mio : juntar(null, mio, otro));
-          } else app.pon(otro);
-        } else {
-          if (h !== huella(base)) { if (app.ocupado()) throw new Fallo('ocupado'); app.pon(app.limpia(juntar(base, mio, otro)), true); }
-          else { if (app.ocupado()) throw new Fallo('ocupado'); app.pon(otro, true); }
-        }
+    const otro = r ? app.limpia(r.datos) : null;
+    if (!propio) {
+      /* Cuenta nueva: se sube lo anotado aquí. Si la cuenta ya tenía datos, no
+         se mezcla sin preguntar. */
+      let q = 'nube';
+      if (!app.vacio()) {
+        q = !otro || huella(app.lee()) === huella(otro) ? 'equipo' : await app.elige(app.lee(), otro); sigue();
+        if (!q) throw new Fallo('espera');
+        if (q === 'nube') pon(SIN, app.lee());                                       // vuelve al cerrar sesión
       }
-      pon(BASE, otro); S.version = r.version; graba(); base = otro;
+      duenio = uid;
+      if (q === 'nube') otro ? app.pon(otro) : app.nuevo(); else app.pon(q === 'juntar' && otro ? juntar(null, app.lee(), otro) : app.lee());
+    } else if (r) {
+      const mio = app.lee(), h = huella(mio);
+      if (h !== huella(otro)) { if (app.ocupado()) throw new Fallo('ocupado'); app.pon(h === huella(base) ? otro : app.limpia(juntar(base, mio, otro))); }
     }
+    if (r) { pon(BASE, otro); S.version = r.version; graba(); base = otro; }
     const mio = app.lee();
     if (mio.ejemplo) return;
     if (base && huella(mio) === huella(base)) return;
-    subir = JSON.parse(JSON.stringify(mio));
+    if (duenio !== uid) return;
+    const subir = { ...JSON.parse(JSON.stringify(mio)), cta: duenio };
     let q;
     try {
       q = S.version && base ? await conSesion('/rest/v1/libretas?select=version&user_id=eq.' + uid + '&version=eq.' + S.version, { metodo: 'PATCH', cuerpo: { datos: subir }, prefer: 'return=representation' })
@@ -146,12 +154,12 @@ async function adentro(r) {
   const u = r.user, antes = S;
   if (antes && antes.uid !== u.id) {                                                // entra otra persona: lo de la anterior no se le muestra ni se le sube
     if (pendiente()) pon('consejero_de_' + antes.uid, { datos: app.lee(), base: lee(BASE), version: antes.version });
-    pon(BASE, null); app.nuevo();
+    pon(BASE, null); duenio = ''; app.nuevo();
   }
   S = { uid: u.id, correo: u.email, version: antes && antes.uid === u.id ? antes.version : 0, ...sesion(r) };
-  const g = lee('consejero_de_' + u.id);
-  if (g) { app.pon(app.limpia(g.datos)); pon(BASE, g.base); S.version = g.version; pon('consejero_de_' + u.id, null); }
   if (!graba()) { S = null; throw new Fallo('sin_guardar'); }
+  const g = lee('consejero_de_' + u.id);
+  if (g) { duenio = u.id; app.pon(app.limpia(g.datos)); pon(BASE, g.base); S.version = g.version; graba(); pon('consejero_de_' + u.id, null); }
   await sincroniza();
 }
 const entrar = async (correo, clave) => adentro(await pide('/auth/v1/token?grant_type=password', { metodo: 'POST', cuerpo: { email: correo, password: clave } }));
@@ -163,7 +171,7 @@ async function crear(correo, clave) {
 const sitio = () => location.origin + location.pathname;
 const olvide = (correo) => pide('/auth/v1/recover?redirect_to=' + encodeURIComponent(sitio()), { metodo: 'POST', cuerpo: { email: correo } });
 const cambiaClave = (clave) => conSesion('/auth/v1/user', { metodo: 'PUT', cuerpo: { password: clave } });
-function fuera() { S = null; pon(CTA, null); pon(BASE, null); clearTimeout(reloj); app.nuevo(); dice('quieto'); }
+function fuera() { S = null; pon(CTA, null); pon(BASE, null); clearTimeout(reloj); duenio = ''; const g = lee(SIN); pon(SIN, null); g ? app.pon(app.limpia(g)) : app.nuevo(); dice('quieto'); }
 async function salir() { try { if (!S.caduca) await pide('/auth/v1/logout?scope=local', { metodo: 'POST', acceso: await acceso() }); } catch (e) { /* sin red: igual se cierra aquí */ } fuera(); }
 async function borrarCuenta() { await conSesion('/rest/v1/rpc/borrar_mi_cuenta', { metodo: 'POST', cuerpo: {} }); fuera(); }
 
@@ -178,9 +186,12 @@ async function delCorreo() {
   await adentro(r); return tipo;
 }
 
+const toma = (marca) => { duenio = S && marca === S.uid ? S.uid : ''; };
 function inicia(a) {
   app = a; S = lee(CTA); if (S && !(S.uid && S.ref)) S = null;
   if (S && S.caduca) estado = 'fuera';
+  toma((lee(DATOS) || {}).cta);
+  addEventListener('pageshow', (ev) => { if (ev.persisted) location.reload(); });
   addEventListener('online', () => sincroniza());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sincroniza(); });
   document.addEventListener('focusout', () => { if (S && estado !== 'espera') luego(1500); });
@@ -190,7 +201,7 @@ function inicia(a) {
   });
   app.estado(); sincroniza();
 }
-raiz.Nube = { inicia, juntar, huella, sincroniza, entrar, crear, olvide, cambiaClave, salir, borrarCuenta, delCorreo, pendiente,
+raiz.Nube = { inicia, vale, ajena, toma, get duenio() { return duenio; }, juntar, huella, sincroniza, entrar, crear, olvide, cambiaClave, salir, borrarCuenta, delCorreo, pendiente,
   cambio: () => { if (S && estado !== 'espera') luego(1500); },
   get cuenta() { return S; }, get estado() { return estado; }, get ultima() { return ultima; },
   /* La vista previa del artefacto no puede llamar afuera: allí no se ofrece la cuenta. */
