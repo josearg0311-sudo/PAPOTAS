@@ -330,7 +330,7 @@ const Telar = (() => {
     return P;
   };
   function cuerda(r) {
-    const P = forma(r), g = r.g, [cl, me, os] = TINTE[r.k], n = P.length - 1;
+    const P = forma(r), g = r.g, L0 = r.len, [cl, me, os] = TINTE[r.k], n = P.length - 1;
     const linea = (dx, dy, w, c) => { X.beginPath(); P.forEach(([x, y], i) => i ? X.lineTo(x + dx, y + dy) : X.moveTo(x + dx, y + dy)); X.lineWidth = w; X.strokeStyle = c; X.stroke(); };
     X.globalAlpha = sel && sel !== r.id ? .5 : 1; X.lineCap = 'round'; X.lineJoin = 'round';
     linea(g * .55, g * .3, g, '#2a060f55'); linea(0, 0, g * .96, os);
@@ -346,8 +346,9 @@ const Telar = (() => {
     for (let q = -4; q <= 4; q++) { X.beginPath(); X.moveTo(fx + q * g * .1, fy); X.quadraticCurveTo(fx + q * g * .15 + Math.cos(fa) * g, fy + g * .8, fx + q * g * .2 + Math.cos(fa) * g * 1.6 - r.v * 30, fy + g * (1.7 - Math.abs(q) * .08)); X.strokeStyle = q % 2 ? me : cl; X.stroke(); }
     X.save(); X.translate(fx, fy); X.rotate(fa); X.fillStyle = os; X.fillRect(-g * .2, -g * .56, g * .34, g * 1.12); X.restore();
     // Nudos: cuatro vueltas gruesas atravesadas.
-    for (let q = 0; q < r.n; q++) {
-      const s = .1 + .78 * (r.n === 1 ? .5 : q / Math.max(r.n - 1, 5)), i = Math.min(n, Math.round(s * n)), z = q === r.n - 1 ? 1 + r.ata : 1;
+    const N = Math.min(r.n, Math.max(1, Math.floor(L0 * .8 / (g * 1.75))));
+    for (let q = 0; q < N; q++) {
+      const s = .1 + .78 * (N === 1 ? .5 : q / Math.max(N - 1, Math.min(5, L0 * .8 / (g * 1.75)))), i = Math.min(n, Math.round(s * n)), z = q === N - 1 ? 1 + r.ata : 1;
       X.save(); X.translate(P[i][0], P[i][1]); X.rotate(ang(i) + Math.PI / 2 - .14); X.scale(z, z);
       X.beginPath(); X.ellipse(g * .1, g * .16, g * .98, g * .78, 0, 0, 7); X.fillStyle = '#2a060f66'; X.fill();
       [-.48, -.16, .16, .48].forEach((o, j) => { X.beginPath(); X.ellipse(0, o * g, g * (j % 3 ? .94 : .78), g * .23, 0, 0, 7); X.fillStyle = j % 2 ? me : cl; X.fill(); X.lineWidth = 1; X.strokeStyle = os; X.stroke(); });
@@ -374,7 +375,7 @@ const Telar = (() => {
     C = C || $('lienzo'); X = X || C.getContext('2d'); sel = elegido; L = lista;
     W = C.clientWidth; H = C.clientHeight; if (!W) return;
     const z = Math.min(2, devicePixelRatio || 1); C.width = W * z; C.height = H * z; X.setTransform(z, 0, 0, z, 0, 0);
-    const cabe = L.slice(0, Math.max(4, Math.min(14, Math.floor(W / 42)))), col = W / Math.max(cabe.length, 1), max = Math.max(1, ...cabe.map((x) => x.monto)), rot = col >= 78 ? 78 : 6, g = Math.max(11, Math.min(30, col * .3));
+    const cabe = L.slice(0, Math.max(4, Math.min(14, Math.floor(W / 38)))), col = W / Math.max(cabe.length, 1), max = Math.max(1, ...cabe.map((x) => x.monto)), rot = col >= 78 && H >= 300 ? 78 : 6, g = Math.max(11, Math.min(30, col * .3));
     const antes = new Map(R.map((r) => [r.id, r])), nuevo = !R.length;
     const sigue = cabe.map((x, i) => {
       const meta = (H - rot - g * 2) * (.24 + .76 * Math.sqrt(x.monto / max)), r = antes.get(x.id), xx = col * (i + .5); antes.delete(x.id);
