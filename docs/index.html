@@ -1851,6 +1851,52 @@ body { background: var(--bg) !important; }
 .summary .sum-main .daily .d small { white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important; font-size: 12.5px !important; max-width: none !important; }
 .summary .sum-main .daily .d b { white-space: nowrap; }
 @media (max-width: 959px) { .summary.collapsed .sum-main .daily { display: none !important; } }
+
+/* ===== v64: que todo encaje (nombres largos, montos grandes, pantallas chicas) ===== */
+/* tarjeta de saldo: el nombre ocupa lo que haya, el TC se encoge */
+.summary .sum-main .eyebrow { min-width: 0; }
+.summary .sum-main .eyebrow > span { min-width: 0; flex: 1 1 auto; }
+.summary .sum-main .eyebrow .tc { flex: none; font-size: 11px !important; padding: 2px 7px !important; }
+.summary .sum-main .big { white-space: nowrap; max-width: 100%; }
+/* barra del chat (plegada): nombre se acorta, el saldo siempre entra */
+.summary.collapsed .sum-l { grid-template-columns: minmax(0, 1fr) auto !important; align-items: center !important; }
+.summary.collapsed .sum-main .eyebrow .tc { display: none !important; }
+.summary.collapsed .sum-main .big { font-size: clamp(18px, 6.2vw, 28px) !important; }
+.summary.collapsed .sum-main .big .cur { font-size: .45em !important; } .summary.collapsed .sum-main .big .dec { font-size: .55em !important; }
+/* lista de chats */
+.cl-head { flex-wrap: wrap; row-gap: 6px; }
+.cl-head > div:first-child, .cl-head > :first-child { min-width: 0; flex: 1 1 180px; }
+.cl-tot { flex: none; text-align: right; }
+.cl-tot b { white-space: nowrap; display: block; font-size: clamp(18px, 5.6vw, 24px) !important; }
+.cl-n { white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.2; }
+.cl-top { align-items: flex-start !important; }
+.cl-t { flex: none; }
+.cl-bot { min-width: 0; }
+.cl-bot .cl-p, .cl-p, .cl-empty { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.cl-bal { flex: none; white-space: nowrap; font-size: clamp(14px, 4.4vw, 18px) !important; }
+/* fichas de cuentas: el nombre en dos líneas si hace falta */
+.acard .ac-n { white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.15; }
+.acard .ac-bal { white-space: nowrap; }
+/* recuadros Entró/Salió: monto se ajusta al ancho */
+.summary .sum-main .daily .d b { font-size: clamp(16px, 5.4vw, 21px) !important; overflow: hidden; text-overflow: clip; }
+.summary .sum-main .daily .d small { font-size: clamp(11px, 3.3vw, 12.5px) !important; }
+/* movimientos y chat: descripciones largas en dos líneas en vez de cortarse */
+.mv-row b, .m-row b, .m-t b, .rc-t b, .h-fijo b, .q-row span { white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.2; overflow-wrap: anywhere; }
+.rc-amt, .q-row b, .mv-amt, .m-amt { flex: none; white-space: nowrap; }
+.acct-tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; }
+/* filtros de movimientos: el texto no se corta */
+.mv-filters { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; overflow: visible !important; }
+.mv-filters select { min-width: 0 !important; max-width: none !important; width: 100% !important; text-overflow: ellipsis; }
+/* nada se sale a lo ancho */
+html, body { overflow-x: hidden; }
+
+/* v64b */
+.summary.collapsed .sum-main { padding-right: 54px !important; }
+.summary.collapsed .sum-main .sum-l { display: flex !important; align-items: center !important; gap: 8px !important; min-width: 0; width: 100%; }
+.summary.collapsed .sum-main .eyebrow { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.summary.collapsed .sum-main .big { flex: none; margin-left: auto; }
+.cl-tot { text-align: left !important; display: grid; justify-items: start; }
+@media (min-width: 400px) { .cl-tot { text-align: right !important; justify-items: end; } }
 </style>
 </head>
 <body>
