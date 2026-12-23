@@ -1,17 +1,18 @@
 # Consejero financiero
 
-Tu dinero como una línea de metro: cada logro es una estación con su fecha.
-Se abre con `index.html`; no necesita instalar nada ni conexión.
+Para salir de tus deudas y llevar el control de tus pagos. Se ve como un quipu:
+cada deuda es un cordel y cada pago ata un nudo.
 
-- **Ruta**: las fechas de cada estación, qué hacer por orden y una nota de 0 a 100.
+- **Hoy**: qué toca pagar, botón «Ya pagué», y a qué deuda meter lo que sobre.
+- **Pagos**: calendario, historial y recordatorios (`.ics`) para el celular.
+- **Ruta**: las fechas de cada logro, qué hacer por orden y una nota de 0 a 100.
 - **Números**: ingresos, gastos y ahorros. Lee el respaldo JSON de *Cuentas*.
 - **Deudas**: cuándo sales de cada una y tres maneras de pagarlas.
 - **Metas**: cuánto apartar y si llegas a la fecha.
 - **Futuro**: viaje en el tiempo, simulacro de golpes y crecimiento del ahorro.
 - **Dudas**: ¿me lo puedo comprar? y preguntas con tus números.
 
-La ruta tiene cuatro líneas: fondo, deudas, metas e inversión. Dos paletas,
-Chicha y Cobalto, que se eligen en Números.
+Los cordeles son de cuatro tipos: fondo, deudas, metas e inversión.
 
 ## Reglas que usa
 
@@ -22,6 +23,12 @@ anual por encima de la inflación (`RINDE`). Los consejos salen de reglas fijas
 sobre tus números, no de una inteligencia artificial.
 
 Las tasas son anuales efectivas (TEA). No se cuentan comisiones ni seguros.
+
+## Cómo lleva la cuenta
+
+El saldo no se guarda: sale de `base` (lo que dijiste deber, en la fecha
+`desde`) menos los pagos, con interés por días. Corregir «Debes hoy» pone una
+base nueva y cierra los pagos anteriores, que quedan solo como historial.
 
 ## Datos
 
@@ -34,3 +41,4 @@ Viven en el navegador (`consejero_v1`) y no se envían a ningún sitio.
     index.html   pantalla
     motor.js     cálculos, sin pantalla
     pruebas.js   node pruebas.js
+    letra/       Alegreya Sans, licencia OFL

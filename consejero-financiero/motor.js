@@ -90,13 +90,15 @@
     const sinCaras = () => caras.every((d) => !d.saldo);
     const firme = () => hueco <= NADA && fondo >= completo() - NADA && sinCaras();
 
-    const hitos = [{ id: 'colchon', linea: 'fondo', nombre: 'Un mes de colchón', ok: () => fondo >= colchon - NADA }];
-    if (caras.length) hitos.push({ id: 'caras', linea: 'deudas', nombre: 'Sin deudas caras', ok: sinCaras });
-    hitos.push({ id: 'fondo', linea: 'fondo', nombre: r.mesesFondo + ' meses de fondo', ok: firme });
-    metas.forEach((m) => hitos.push({ id: 'meta', linea: 'metas', meta: m.id, nombre: m.nombre || 'Meta', ok: () => m.falta <= NADA }));
-    if (ds.length) hitos.push({ id: 'deudas', linea: 'deudas', nombre: 'Cero deudas', ok: () => ds.every((d) => !d.saldo) });
-    hitos.push({ id: 'libre', linea: 'inversion', nombre: 'Vivir de lo tuyo', ok: () => libre > 0 && inv >= libre });
-    hitos.forEach((h) => { h.mes = h.ok() ? 0 : null; });
+    // «monto» es lo que cuesta cada logro; se fija el mes en que se alcanza.
+    const debia = { caras: suma(caras, 'saldo'), todas: suma(ds, 'saldo') };
+    const hitos = [{ id: 'colchon', linea: 'fondo', nombre: 'Un mes de colchón', monto: () => colchon, ok: () => fondo >= colchon - NADA }];
+    if (caras.length) hitos.push({ id: 'caras', linea: 'deudas', nombre: 'Sin deudas caras', monto: () => debia.caras, ok: sinCaras });
+    hitos.push({ id: 'fondo', linea: 'fondo', nombre: r.mesesFondo + ' meses de fondo', monto: completo, ok: firme });
+    metas.forEach((m) => hitos.push({ id: 'meta', linea: 'metas', meta: m.id, nombre: m.nombre || 'Meta', monto: () => m.total, ok: () => m.falta <= NADA }));
+    if (ds.length) hitos.push({ id: 'deudas', linea: 'deudas', nombre: 'Cero deudas', monto: () => debia.todas, ok: () => ds.every((d) => !d.saldo) });
+    hitos.push({ id: 'libre', linea: 'inversion', nombre: 'Vivir de lo tuyo', monto: () => libre, ok: () => libre > 0 && inv >= libre });
+    hitos.forEach((h) => { h.mes = h.ok() ? 0 : null; h.vale = h.monto(); });
 
     const foto = () => {
       const deuda = suma(ds, 'saldo'), met = metas.reduce((t, m) => t + Math.max(m.guardado, m.total - m.falta), 0);
@@ -122,10 +124,10 @@
       porTasa.forEach(abonar);
       inv += bolsa;
       // Si el mes no cierra de forma permanente, no se promete ninguna fecha.
-      if (disponible >= 0 && r.ingreso > 0 && hueco <= NADA) hitos.forEach((h) => { if (h.mes === null && h.ok()) h.mes = m; });
+      if (disponible >= 0 && r.ingreso > 0 && hueco <= NADA) hitos.forEach((h) => { if (h.mes === null && h.ok()) { h.mes = m; h.vale = h.monto(); } });
       serie.push(foto());
     }
-    return { hitos: hitos.map(({ ok, ...h }) => h), serie };
+    return { hitos: hitos.map(({ ok, monto, ...h }) => h), serie };
   }
   const ruta = (e, extra) => viaje(e, extra).hitos;
 
@@ -167,6 +169,79 @@
     }
     const acaba = total() <= NADA;
     return { meses: acaba ? m : null, interes: acaba ? interes : null, serie };
+  }
+
+  /* --- Control de pagos ---
+     Las fechas son textos AAAA-MM-DD y los meses AAAA-MM: se comparan como
+     texto y no dependen de la zona horaria. */
+  const dias = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+  const masMes = (mes, n) => { const [a, m] = mes.split('-').map(Number), t = a * 12 + m - 1 + n; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); };
+  /* Día 31 en un mes de 30 vence el 30. Sin día puesto, el último del mes. */
+  function vence(mes, dia) {
+    const [a, m] = mes.split('-').map(Number), fin = new Date(Date.UTC(a, m, 0)).getUTCDate();
+    return mes + '-' + String(Math.min(dia || 31, fin)).padStart(2, '0');
+  }
+
+  /* El libro de una deuda: parte del saldo que dijiste (base, en la fecha
+     «desde») y aplica los pagos uno a uno. El interés corre por días. Los pagos
+     «cerrados» ya estaban dentro del saldo cuando lo corregiste: no restan. */
+  function libro(d, pagos) {
+    let saldo = d.base, al = d.desde;
+    const detalle = {};
+    pagos.map((p, i) => [p, i]).filter(([p]) => p.deuda === d.id && !p.cerrado)
+      .sort((a, b) => a[0].fecha.localeCompare(b[0].fecha) || a[1] - b[1]).forEach(([p]) => {
+        const interes = saldo * (Math.pow(1 + d.tasa / 100, Math.max(0, dias(al, p.fecha)) / 365) - 1);
+        const debe = saldo + interes;
+        saldo = Math.max(0, debe - p.monto);
+        if (saldo < 0.01) saldo = 0;
+        if (p.fecha > al) al = p.fecha;
+        detalle[p.id] = { interes: Math.min(interes, p.monto), capital: Math.max(0, Math.min(p.monto, debe) - interes), saldo };
+      });
+    return { saldo, al, detalle };
+  }
+
+  /* Cuotas sin cubrir de una deuda: todas las atrasadas y la siguiente. */
+  function pendientes(d, pagos, hoy) {
+    if (!(d.saldo > NADA) || !(d.cuota > 0)) return [];
+    const este = hoy.slice(0, 7), res = [];
+    let mes = d.alta.slice(0, 7);
+    if (vence(mes, d.dia) < d.alta) mes = masMes(mes, 1);
+    const tocaria = d.saldo * (1 + mensual(d.tasa));
+    for (let i = 0; i < 600; i++, mes = masMes(mes, 1)) {
+      const suyos = pagos.filter((p) => p.deuda === d.id && p.mes === mes);
+      // Cada mes se mide con la cuota que había cuando se pagó.
+      const cuota = suyos.length && suyos[0].cuota ? suyos[0].cuota : d.cuota;
+      const falta = cuota - suma(suyos, 'monto');
+      if (falta > 0.5) {
+        const fecha = vence(mes, d.dia), n = dias(hoy, fecha);
+        res.push({ deuda: d.id, mes, fecha, dias: n, falta: Math.min(falta, tocaria), parcial: suyos.length > 0,
+          estado: n < 0 ? 'atrasado' : n === 0 ? 'hoy' : n <= 7 ? 'pronto' : 'luego' });
+        if (mes >= este) break;
+      }
+    }
+    return res;
+  }
+
+  /* La tasa que explica un préstamo del que solo sabes cuota y cuotas que faltan. */
+  function tasaDe(saldo, cuota, n) {
+    if (!(saldo > 0 && cuota > 0 && n >= 1) || cuota * n <= saldo * 1.0001) return 0;
+    let a = 0, b = 1000;
+    for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (cuotaDe(saldo, m, n) < cuota) a = m; else b = m; }
+    return Math.round(a * 100) / 100;
+  }
+
+  /* Qué consigue un pago extra hoy en una deuda concreta. */
+  function abono(deudas, id, monto) {
+    const vivas = deudas.filter((d) => d.saldo > NADA), antes = pagar(vivas, 0, 'avalancha');
+    const despues = pagar(vivas.map((d) => d.id === id ? { ...d, saldo: Math.max(0, d.saldo - monto) } : d), 0, 'avalancha');
+    // Una deuda liquidada libera su cuota: se sigue usando para las demás.
+    const d = vivas.find((x) => x.id === id);
+    if (d && monto >= d.saldo) {
+      const r = pagar(vivas.filter((x) => x.id !== id), d.cuota, 'avalancha');
+      return { ahorra: antes.interes === null || r.interes === null ? null : antes.interes - r.interes, meses: antes.meses === null || r.meses === null ? null : antes.meses - r.meses, liquida: true };
+    }
+    return { ahorra: antes.interes === null || despues.interes === null ? null : antes.interes - despues.interes,
+      meses: antes.meses === null || despues.meses === null ? null : antes.meses - despues.meses, liquida: false };
   }
 
   const noBaja = (d) => d.saldo > NADA && d.cuota <= d.saldo * mensual(d.tasa) + NADA;
@@ -247,6 +322,6 @@
       gastos: lista(g.Gasto).map((x) => ({ ...x, tipo: gusto.test(x.nombre) ? 'gusto' : 'necesario' })) };
   }
 
-  const M = { TASA_CARA, RINDE, viaje, simulacro, palancas, leerNumero, resumen, ruta, pagar, noBaja, cuotaDe, crecer, salud, compra, mesesHasta, desdeCuentas, mensual };
+  const M = { libro, pendientes, vence, masMes, dias, tasaDe, abono, TASA_CARA, RINDE, viaje, simulacro, palancas, leerNumero, resumen, ruta, pagar, noBaja, cuotaDe, crecer, salud, compra, mesesHasta, desdeCuentas, mensual };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else raiz.Motor = M;
 })(typeof self !== 'undefined' ? self : this);

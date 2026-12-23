@@ -61,4 +61,32 @@ a(z.despues > z.antes);
 z = M.simulacro(base({ fondo: 1800 }), {}); a.strictEqual(z.hueco, 0); a.strictEqual(z.antes, 0); a.strictEqual(z.despues, 0);
 a.strictEqual(M.simulacro(base(), { sube: 100 }).despues, null);
 a.strictEqual(M.palancas(base(), 0.2).lista[0].gana, 2);  // 520 al mes: fondo de 1440 en 3 meses, no en 5
+a.deepStrictEqual(M.ruta(cd, 0).map((x) => Math.round(x.vale)), [700, 1000, 1800, 1000, 180000]);
+
+// --- Control de pagos
+a.strictEqual(M.vence('2027-02', 31), '2027-02-28'); a.strictEqual(M.vence('2028-02', 0), '2028-02-29');
+a.strictEqual(M.masMes('2026-12', 1), '2027-01'); a.strictEqual(M.masMes('2027-01', -1), '2026-12');
+const dd = { id: 'a', base: 1000, desde: '2026-01-01', alta: '2026-01-01', tasa: 21, cuota: 100, dia: 15, saldo: 1000 };
+let lb = M.libro(dd, [{ id: 'p', deuda: 'a', fecha: '2027-01-01', monto: 310 }]);  // un año justo al 21 %
+cerca(lb.saldo, 900); cerca(lb.detalle.p.interes, 210); cerca(lb.detalle.p.capital, 100);
+// El orden en que se anotan no cambia el resultado, y un pago cerrado no resta.
+const p1 = { id: '1', deuda: 'a', fecha: '2026-02-01', monto: 100 }, p2 = { id: '2', deuda: 'a', fecha: '2026-03-01', monto: 50 };
+cerca(M.libro(dd, [p1, p2]).saldo, M.libro(dd, [p2, p1]).saldo, 1e-9);
+a.strictEqual(M.libro(dd, [{ ...p1, cerrado: true }]).saldo, 1000);
+a.strictEqual(M.libro(dd, [{ ...p1, monto: 5000 }]).saldo, 0);
+a.strictEqual(M.libro(dd, [{ ...p1, deuda: 'otra' }]).saldo, 1000);
+// Pendientes: enero y febrero atrasados, marzo es el siguiente.
+let pe = M.pendientes(dd, [], '2026-03-10');
+a.deepStrictEqual(pe.map((x) => [x.mes, x.estado]), [['2026-01', 'atrasado'], ['2026-02', 'atrasado'], ['2026-03', 'pronto']]);
+const en = { deuda: 'a', mes: '2026-01', monto: 100, cuota: 100 };
+a.deepStrictEqual(M.pendientes(dd, [en, { ...en, mes: '2026-02', monto: 40 }], '2026-02-10').map((x) => [x.mes, x.falta, x.parcial]), [['2026-02', 60, true]]);
+a.deepStrictEqual(M.pendientes(dd, [en], '2026-01-10').map((x) => x.mes), ['2026-02']);   // al día: enseña la próxima
+a.strictEqual(M.pendientes(dd, [], '2026-01-15')[0].estado, 'hoy');
+a.strictEqual(M.pendientes({ ...dd, alta: '2026-01-20' }, [], '2026-01-20')[0].mes, '2026-02');
+a.strictEqual(M.pendientes({ ...dd, saldo: 0 }, [], '2026-03-10').length, 0);
+// Subir la cuota no convierte en atrasados los meses ya pagados.
+a.strictEqual(M.pendientes({ ...dd, cuota: 200 }, [en], '2026-02-01')[0].mes, '2026-02');
+cerca(M.tasaDe(1200, M.cuotaDe(1200, 40, 12), 12), 40, 0.02); a.strictEqual(M.tasaDe(1200, 100, 12), 0);
+const ab = M.abono([{ id: 'x', saldo: 1000, tasa: 0, cuota: 100 }], 'x', 300); a.strictEqual(ab.meses, 3); cerca(ab.ahorra, 0);
+a(M.abono(dos.map((d, i) => ({ ...d, id: i })), 0, 500).ahorra > 0); a(M.abono(dos.map((d, i) => ({ ...d, id: i })), 1, 1000).liquida);
 console.log('Todas las pruebas pasan');

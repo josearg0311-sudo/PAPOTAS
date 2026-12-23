@@ -61,6 +61,7 @@ jobs:
           mkdir -p sitio/consejero
           cp consejero-financiero/{index.html,motor.js,sw.js,manifest.webmanifest} sitio/consejero/
           cp consejero-financiero/icon-*.png sitio/consejero/
+          cp -r consejero-financiero/letra sitio/consejero/
           # El manifiesto debe arrancar en la portada, que ahora es el nuevo.
           sed -i 's#"start_url": "./papotas-nuevo.html"#"start_url": "./"#' sitio/manifest.webmanifest
           sed -i 's#"id": "./papotas-nuevo.html"#"id": "./"#' sitio/manifest.webmanifest
