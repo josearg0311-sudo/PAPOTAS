@@ -1423,6 +1423,8 @@ button.h-kpi { border: 0; text-align: left; font: inherit; color: inherit; curso
 .h-kpis > * { border-radius: 15px !important; }
 @keyframes caja-rise { from { opacity: 0; transform: translateY(10px) scale(.99); } }
 .home .h-card, .cl-row, .acard, .summary .sum-main { animation: caja-rise .5s var(--ease) both; }
+/* v53: the entrance animation plays once, when CAJA opens; later repaints (sync, saving) stay still */
+html.caja-ready .home .h-card, html.caja-ready .cl-row, html.caja-ready .acard, html.caja-ready .summary .sum-main { animation: none !important; }
 .home .h-col:nth-child(1) .h-card:nth-child(2), .cl-row:nth-child(3) { animation-delay: .05s; }
 .home .h-col:nth-child(1) .h-card:nth-child(3), .cl-row:nth-child(4), .home .h-col:nth-child(2) .h-card { animation-delay: .1s; }
 .cl-row:nth-child(5) { animation-delay: .15s; }
@@ -1651,6 +1653,7 @@ b, strong { font-weight: 650; }
     const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = light ? "#f0f2f5" : "#111b21";
   }
   applyTema();
+  setTimeout(() => document.documentElement.classList.add("caja-ready"), 1500);
   try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", applyTema); } catch (e) {}
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const SYM = { PEN: "S/", USD: "US$" };
@@ -5316,7 +5319,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       } catch (er) {}
     });
     const view = () => { const d = { ...docs }; for (const o of pending) { if (o.del) delete d[o.id]; else d[o.id] = o.v; } return d; };
-    const emit = () => { const d = view(); const snap = { docs: Object.entries(d).map(([id, v]) => ({ id, data: () => v })), metadata: { hasPendingWrites: pending.length > 0 } }; subs.forEach((f) => f(snap)); };
+    // v53: only repaint when the data really changed (a sync that brings nothing new no longer makes the screen flash)
+    let lastSig = null;
+    const emit = () => { const d = view(); const sig = JSON.stringify(d) + (pending.length > 0 ? "|p" : ""); if (sig === lastSig) return; lastSig = sig; const snap = { docs: Object.entries(d).map(([id, v]) => ({ id, data: () => v })), metadata: { hasPendingWrites: pending.length > 0 } }; subs.forEach((f) => f(snap)); };
     const why = (e) => (cfg.sb ? sbWhy(e) : jbWhy(e));
     const latest = cfg.sb ? sbLatest : async () => { const rec = await jb("GET", `/b/${cfg.bin}/latest`, cfg, undefined, { "X-Bin-Meta": "false" }); return { docs: (rec && rec.docs) || {}, v: (rec && rec.v) || 0, w: (rec && rec.w) || "" }; };
     async function pull() {

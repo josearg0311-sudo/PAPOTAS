@@ -2522,7 +2522,8 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     try { const c = JSON.parse(localStorage.getItem("foco-sync-cache") || "null"); if (c && c.bin === cfg.bin) { docs = c.docs || {}; version = c.version || 0; wtag = c.w || ""; pending = Array.isArray(c.pending) ? c.pending.filter((o) => o && typeof o.id === "string") : []; } } catch (e) {}
     const cache = () => { try { localStorage.setItem("foco-sync-cache", JSON.stringify({ bin: cfg.bin, docs, version, w: wtag, pending })); syncInfo.pend = pending.length; } catch (e) {} };
     const view2 = () => { const d = { ...docs }; for (const o of pending) { if (o.del) delete d[o.id]; else d[o.id] = o.v; } return d; };
-    const emit = () => { const d = view2(); const snap = { docs: Object.entries(d).map(([id, v]) => ({ id, data: () => v })) }; subs.forEach((f) => f(snap)); };
+    let lastSig = null;   // repaint only when the data really changed: no flashes when a sync brings nothing new
+    const emit = () => { const d = view2(); const sig = JSON.stringify(d); if (sig === lastSig) return; lastSig = sig; const snap = { docs: Object.entries(d).map(([id, v]) => ({ id, data: () => v })) }; subs.forEach((f) => f(snap)); };
     const latest = cfg.sb ? sbLatest : async () => { const rec = await jb("GET", `/b/${cfg.bin}/latest`, cfg, undefined, { "X-Bin-Meta": "false" }); return { docs: (rec && rec.docs) || {}, v: (rec && rec.v) || 0, w: (rec && rec.w) || "" }; };
     async function pull() {
       try { const r = await latest(); if (r.w !== wtag || r.v !== version) { docs = r.docs; version = r.v; wtag = r.w; cache(); emit(); } else emit(); setSync("on", "Sincronizado"); syncInfo.last = Date.now(); }
