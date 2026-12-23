@@ -92,61 +92,19 @@ const dura = (m) => { if (m < 12) return m + (m === 1 ? ' mes' : ' meses'); cons
 const meses1 = (x) => { const v = x >= 100 ? '100+' : (Math.floor(x * 10) / 10).toLocaleString('es'); return v + (v === '1' ? ' mes' : ' meses'); };
 const tope = (el, max, v) => { el.max = max; el.step = max > 20000 ? 500 : max > 4000 ? 50 : 10; el.value = v; el.style.setProperty('--p', (max ? el.value / max * 100 : 0) + '%'); };
 
-/* --- Quipu ---
-   Del cordón principal cuelga un cordel por logro, en orden de fecha. Los nudos
-   escriben el monto en base diez, como en los quipus: un grupo por cifra, las
-   unidades en la punta y todos los cordeles alineados por posición.
-   En el teléfono el cordón va de pie y los cordeles se tienden de lado. */
+/* --- La ruta: un logro por parada, en orden de fecha --- */
 const LINEAS = [['fondo', 'Fondo'], ['deudas', 'Deudas'], ['metas', 'Metas'], ['inversion', 'Inversión']];
 const color = (l) => `var(--l${LINEAS.findIndex((x) => x[0] === l) + 1})`;
-const LUGAR = ['1', '10', '100', '1,000', '10 mil', '100 mil', '1 M', '10 M', '100 M', 'mil M', '10 mil M', '100 mil M', 'billón', '10 bill.', '100 bill.'];
-let primera = true;
 function rotulo(h) {
   const gana = h.antes && h.mes ? h.antes - h.mes : 0;
   return `<b>${esc(h.nombre)}</b><span>${h.mes === 0 ? 'Ya lo tienes' : h.mes === null ? 'Sin fecha' : corta(h.mes)}</span><span>${esc(din(h.vale))}</span>` +
     (gana > 0 ? `<em>${dura(gana)} antes</em>` : h.antes === null && h.mes ? '<em>Ahora sí llegas</em>' : '');
 }
 function mapa() {
-  const caja = $('mapa'), W = caja.clientWidth; if (!W) return;
   const sin = M.ruta(E, 0), est = M.ruta(E, extra).map((h, i) => ({ ...h, antes: sin[i].mes })).filter((h) => h.vale >= 1);
-  const L = [...est.filter((h) => h.mes === 0), ...est.filter((h) => h.mes !== 0).sort((a, b) => (a.mes || 9999) - (b.mes || 9999))], k = L.length;
+  const L = [...est.filter((h) => h.mes === 0), ...est.filter((h) => h.mes !== 0).sort((a, b) => (a.mes || 9999) - (b.mes || 9999))];
   $('lins').innerHTML = LINEAS.filter(([id]) => L.some((h) => h.linea === id)).map(([id, n]) => `<li style="--k:${color(id)}">${n}</li>`).join('');
-  if (!k) { caja.innerHTML = ''; caja.style.height = 0; return; }
-  const cifras = L.map((h) => String(Math.round(h.vale)).split('').reverse().map(Number)), D = Math.max(4, ...cifras.map((c) => c.length));
-  const H = W >= 700 && (W - 90) / k >= 118, cw = (W - 90) / k, A = 88;
-  const F = H ? (D > 6 ? 42 : 54) : (W - 40) / D, paso = Math.min(H ? 5.6 : 6, (F - 7) / 9);
-  // Hebra torcida: el color y encima un punteado oscuro que marca la vuelta.
-  const hebra = (d, c, g) => `<path d="${d}" stroke="${c}" stroke-width="${g}"/><path d="${d}" stroke="#1a2227" stroke-opacity=".34" stroke-width="${g}" stroke-dasharray="1.6 ${g * .9}" stroke-linecap="butt"/>`;
-  const nudo = (x, y, c) => `<ellipse cx="${x}" cy="${y}" rx="${H ? 7 : 3.3}" ry="${H ? 3.3 : 7}" fill="${c}" stroke="var(--hero)" stroke-width="1.1"/>`;
-  let g = '', li = '';
-  if (H) {
-    const comba = (x) => 14 + 18 * Math.sin(Math.PI * x / W), base = 74, fin = base + D * F;
-    caja.style.height = fin + 122 + 'px';
-    for (let p = 0; p < D; p++) { const y = base + (D - 1 - p) * F + 4 * paso; g += `<text x="0" y="${y + 5}">${LUGAR[p] || ''}</text><path d="M74 ${y}H${W}" stroke="var(--riel)" stroke-opacity=".55"/>`; }
-    let main = `M0 ${comba(0)}`; for (let x = 20; x < W; x += 20) main += `L${x} ${comba(x).toFixed(1)}`;
-    main += `L${W} ${comba(W)}`;
-    let nudos = '';
-    L.forEach((h, i) => {
-      const x = 90 + i * cw + 20, y0 = comba(x), c = color(h.linea);
-      const n = cifras[i].map((d, p) => Array.from({ length: d }, (_, q) => nudo(x, base + (D - 1 - p) * F + q * paso, c)).join('')).join('');
-      g += `<g${primera ? ` class="cuelga" style="animation-delay:${i * 70}ms"` : ''} opacity="${h.mes === null ? .5 : 1}">${hebra(`M${x} ${y0}V${fin}`, c, 3.4)}<path d="M${x} ${fin}l-3 9M${x} ${fin}l.5 10M${x} ${fin}l3.500 8" stroke="${c}" stroke-width="1.2"/>${n}</g>`;
-      nudos += `<ellipse cx="${x}" cy="${y0}" rx="5" ry="8" fill="${c}" stroke="var(--hero)" stroke-width="1.5"/>`;
-      li += `<li style="left:${x - 8}px;top:${fin + 18}px;width:${cw - 12}px">${rotulo(h)}</li>`;
-    });
-    g += hebra(main, '#a99a83', 8) + nudos;
-  } else {
-    const y0 = 24, der = W - 6; caja.style.height = y0 + k * A + 'px';
-    g = hebra(`M9 4V${y0 + k * A - 8}`, '#a99a83', 7);
-    for (let p = 0; p < D; p++) g += `<text x="${der - (p + .5) * F}" y="12" text-anchor="middle">${LUGAR[p] || ''}</text>`;
-    L.forEach((h, i) => {
-      const y = y0 + i * A + 66, c = color(h.linea);
-      const n = cifras[i].map((d, p) => Array.from({ length: d }, (_, q) => nudo(der - (p + .5) * F - (d - 1) * paso / 2 + q * paso, y, c)).join('')).join('');
-      g += `<g opacity="${h.mes === null ? .5 : 1}">${hebra(`M9 ${y}H${der}`, c, 3.2)}${n}</g><ellipse cx="9" cy="${y}" rx="8" ry="5" fill="${c}" stroke="var(--hero)" stroke-width="1.5"/>`;
-      li += `<li class="h" style="left:26px;right:0;top:${y - 54}px">${rotulo(h)}</li>`;
-    });
-  }
-  caja.innerHTML = `<svg aria-hidden="true" fill="none" stroke-linecap="round">${g}</svg><ol>${li}</ol>`;
-  primera = false;
+  $('mapa').innerHTML = L.map((h) => `<li class="${h.mes === 0 ? 'ya' : h.mes === null ? 'no' : ''}" style="--k:${color(h.linea)}">${rotulo(h)}</li>`).join('');
 }
 
 function hero() {
@@ -161,7 +119,7 @@ function hero() {
   else if (a === 0) { t = 'Ya pisas terreno firme'; s = 'Tienes el fondo completo y ninguna deuda cara. Ahora cada mes empuja tus metas.'; }
   else { t = 'Pisas terreno firme en ' + fechaEn(a); s = `Ahí tendrás ${r.mesesFondo} meses de gastos guardados${r.vivas.some((d) => d.tasa >= M.TASA_CARA) ? ' y ninguna deuda cara' : ''}. Cuentas con ${din(r.sobra + extra)} libres al mes.`; }
   $('h-tit').textContent = t; $('h-baj').textContent = s;
-  $('extra-p').textContent = !extra ? 'Mueve el nudo y mira cómo cambian las fechas.' : b && a && b > a ? `Llegas ${dura(b - a)} antes.` : b === null && a ? 'Con eso ya avanzas.' : a === null ? 'Todavía no alcanza para avanzar.' : 'Con eso no cambia esta fecha, pero sí las siguientes.';
+  $('extra-p').textContent = !extra ? 'Mueve el control y mira cómo cambian las fechas.' : b && a && b > a ? `Llegas ${dura(b - a)} antes.` : b === null && a ? 'Con eso ya avanzas.' : a === null ? 'Todavía no alcanza para avanzar.' : 'Con eso no cambia esta fecha, pero sí las siguientes.';
 }
 
 /* --- Consejos: el primero siempre es lo más urgente --- */
@@ -317,83 +275,66 @@ function grafico(caja, A, B, nA, nB, titulo, op) {
   caja.pinta(); obs.observe(caja);
 }
 
-/* Lana de cada grupo: luz, medio y sombra del hilo */
-const TINTES = { persona: ['#f3e9d4', '#d3c4a5', '#8d7f63'], banco: ['#e3b655', '#bb8c2f', '#6f4f12'], casa: ['#c3d3a6', '#9bb07c', '#58693f'], otro: ['#d5e9e4', '#a5c8c1', '#587f78'], cuenta: ['#e0a07a', '#b87650', '#6b3d22'] };
-/* --- El telar: cuerdas con peso. Cada una es algo que debes; el largo es el
-   monto y los nudos, los pagos hechos. Se mueven solo cuando algo pasa y luego
-   descansan, para no gastar batería. --- */
-const Telar = (() => {
-  const TINTE = TINTES;
+/* Metal de cada grupo: brillo, cuerpo y canto */
+const TINTES = { persona: ['#fbf4e2', '#d9ccb0', '#94866b'], banco: ['#ffdc8f', '#dba63f', '#8a5f17'], casa: ['#d6e4b8', '#a0b87a', '#5c6f3d'], otro: ['#e2f1ec', '#a9c9c2', '#587f78'], cuenta: ['#f6c3a4', '#cf8259', '#7a4326'] };
+/* --- Las pilas: cada una es algo que debes y su alto es el monto. Las monedas
+   caen al abrir; al pagar, las de arriba saltan y la pila baja. Se mueven solo
+   cuando algo pasa y luego descansan, para no gastar batería. --- */
+const Pilas = (() => {
   const quieto = matchMedia('(prefers-reduced-motion:reduce)');
-  let C, X, W = 0, H = 0, R = [], sel = '', sombra = '', raf = 0, t0 = 0, alElegir = () => {}, dedo = null;
-  const forma = (r) => {
-    const L = r.len, P = [], n = Math.max(6, Math.round(L / (r.g * .36)));
-    for (let i = 0; i <= n; i++) { const s = i / n, q = Math.pow(s, 1.5); P.push([r.x + L * (r.a * q + r.b * Math.sin(s * Math.PI * 1.35) * .45), r.y + L * s * (1 - r.a * r.a * s * .35)]); }
-    return P;
-  };
-  function cuerda(r) {
-    const P = forma(r), g = r.g, L0 = r.len, [cl, me, os] = TINTE[r.k], n = P.length - 1;
-    const linea = (dx, dy, w, c) => { X.beginPath(); P.forEach(([x, y], i) => i ? X.lineTo(x + dx, y + dy) : X.moveTo(x + dx, y + dy)); X.lineWidth = w; X.strokeStyle = c; X.stroke(); };
-    X.globalAlpha = sel && sel !== r.id ? .5 : 1; X.lineCap = 'round'; X.lineJoin = 'round';
-    linea(g * .55, g * .3, g, sombra); linea(0, 0, g * .96, os);
-    const ang = (i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(n, i + 1)]; return Math.atan2(b[1] - a[1], b[0] - a[0]); };
-    // Cada vuelta del hilo: un óvalo inclinado con su luz.
-    for (let i = 0; i <= n; i++) {
-      X.save(); X.translate(P[i][0], P[i][1]); X.rotate(ang(i) + .62);
-      X.beginPath(); X.ellipse(0, 0, g * .56, g * .2, 0, 0, 7); X.fillStyle = i % 3 ? me : cl; X.fill();
-      X.beginPath(); X.ellipse(-g * .08, -g * .06, g * .34, g * .05, 0, 0, 7); X.fillStyle = cl; X.globalAlpha *= .75; X.fill(); X.restore();
-    }
-    // Fleco de la punta.
-    const [fx, fy] = P[n], fa = ang(n); X.lineWidth = Math.max(1, g * .09);
-    for (let q = -4; q <= 4; q++) { X.beginPath(); X.moveTo(fx + q * g * .1, fy); X.quadraticCurveTo(fx + q * g * .15 + Math.cos(fa) * g, fy + g * .8, fx + q * g * .2 + Math.cos(fa) * g * 1.6 - r.v * 30, fy + g * (1.7 - Math.abs(q) * .08)); X.strokeStyle = q % 2 ? me : cl; X.stroke(); }
-    X.save(); X.translate(fx, fy); X.rotate(fa); X.fillStyle = os; X.fillRect(-g * .2, -g * .56, g * .34, g * 1.12); X.restore();
-    // Nudos: cuatro vueltas gruesas atravesadas.
-    const N = Math.min(r.n, Math.max(1, Math.floor(L0 * .8 / (g * 1.75))));
-    for (let q = 0; q < N; q++) {
-      const s = .1 + .78 * (N === 1 ? .5 : q / Math.max(N - 1, Math.min(5, L0 * .8 / (g * 1.75)))), i = Math.min(n, Math.round(s * n)), z = q === N - 1 ? 1 + r.ata : 1;
-      X.save(); X.translate(P[i][0], P[i][1]); X.rotate(ang(i) + Math.PI / 2 - .14); X.scale(z, z);
-      X.beginPath(); X.ellipse(g * .1, g * .16, g * .98, g * .78, 0, 0, 7); X.fillStyle = sombra; X.fill();
-      [-.48, -.16, .16, .48].forEach((o, j) => { X.beginPath(); X.ellipse(0, o * g, g * (j % 3 ? .94 : .78), g * .23, 0, 0, 7); X.fillStyle = j % 2 ? me : cl; X.fill(); X.lineWidth = 1; X.strokeStyle = os; X.stroke(); });
-      X.restore();
-    }
-    X.globalAlpha = 1;
+  let C, X, W = 0, H = 0, R = [], vuelo = [], sel = '', sombra = '', raf = 0, t0 = 0, L = [], alElegir = () => {};
+  function moneda(x, y, r, h, [cl, me, os]) {
+    const e = r * .34, lado = (a, k) => { X.beginPath(); X.moveTo(x - r, y); X.lineTo(x - r, y + a); X.ellipse(x, y + a, r, e, 0, Math.PI, 0, true); X.lineTo(x + r, y); X.closePath(); X.fillStyle = k; X.fill(); };
+    lado(h, os); lado(h * .84, me);
+    X.strokeStyle = os; X.lineWidth = Math.max(.8, r * .05); X.beginPath();
+    for (let i = -4; i <= 4; i++) { const q = Math.sin(i * .36), yy = y + Math.sqrt(1 - q * q) * e; X.moveTo(x + q * r, yy + h * .12); X.lineTo(x + q * r, yy + h * .72); } X.stroke();
+    const o = (a, b, k) => { X.beginPath(); X.ellipse(x, y + b, r * a, e * a, 0, 0, 7); X.fillStyle = k; X.fill(); };
+    o(1, 0, cl); o(.8, e * .05, me); o(.74, e * .12, cl); o(.74, e * .2, me);
   }
-  function pinta() { if (!W) return; X.clearRect(0, 0, W, H); R.filter((r) => r.id !== sel).forEach(cuerda); R.filter((r) => r.id === sel).forEach(cuerda); }
+  const cuantas = (r) => Math.max(1, Math.round(r.alto / (r.r * .44)));
+  function pinta(t) {
+    if (!W) return false; X.clearRect(0, 0, W, H); let vivo = false;
+    R.forEach((p) => {
+      const n = cuantas(p), h = p.alto / n; X.globalAlpha = sel && sel !== p.id ? .42 : 1;
+      X.beginPath(); X.ellipse(p.x + p.r * .16, p.y + p.r * .1, p.r * 1.24, p.r * .42, 0, 0, 7); X.fillStyle = sombra; X.fill();
+      for (let j = 0; j < n; j++) {
+        const q = p.nace ? (t - p.nace - j * Math.min(26, 620 / n)) / 260 : 1; if (q < 0) { vivo = true; break; } if (q < 1) vivo = true;
+        moneda(p.x + ((p.i * 7 + j * 5) % 5 - 2) * p.r * .022, p.y - (j + 1) * h - (q < 1 ? (1 - q * q) * 130 : 0) - (j === n - 1 ? p.salto : 0), p.r, h, TINTES[p.k]);
+      }
+    });
+    vuelo.forEach((m) => { X.save(); X.globalAlpha = Math.min(1, m.vida * 2.5); X.translate(m.x, m.y); X.rotate(m.g); moneda(0, 0, m.r, m.r * .44, TINTES[m.k]); X.restore(); });
+    X.globalAlpha = 1; return vivo;
+  }
   function paso(t) {
     const dt = Math.min(.034, (t - t0) / 1000 || .016); t0 = t; let vivo = false;
-    R = R.filter((r) => r.y < H + 60);
-    R.forEach((r) => {
-      if (r.cae) { r.vy = (r.vy || 0) + 1500 * dt; r.y += r.vy * dt; r.a += dt * .5; vivo = true; return; }
-      if (dedo) { const d = (r.x - dedo.x) / 70, f = Math.exp(-d * d) * Math.min(1, dedo.y / r.len + .2); r.v += dedo.v * f * .0009; }
-      const k = 5200 / (r.len + 160); r.v += (-k * r.a - 1.05 * r.v) * dt; r.a = Math.max(-.6, Math.min(.6, r.a + r.v * dt)); r.b += (-r.v * .12 - r.b) * Math.min(1, dt * 7);
-      r.len += (r.meta - r.len) * Math.min(1, dt * 4); r.ata *= Math.pow(.02, dt);
-      if (Math.abs(r.v) > .004 || Math.abs(r.a) > .002 || Math.abs(r.meta - r.len) > .5 || r.ata > .02) vivo = true;
+    R.forEach((p) => {
+      p.alto += (p.meta - p.alto) * Math.min(1, dt * 7); if (Math.abs(p.meta - p.alto) > .4) vivo = true; else p.alto = p.meta;
+      if (p.salto > 0 || p.vs > 0) { p.vs -= 900 * dt; p.salto = Math.max(0, p.salto + p.vs * dt); if (!p.salto) p.vs = 0; vivo = true; }
     });
-    if (dedo) dedo.v *= .8; pinta(); raf = vivo ? requestAnimationFrame(paso) : 0;
+    vuelo = vuelo.filter((m) => { m.vida -= dt; m.vy += 1100 * dt; m.x += m.vx * dt; m.y += m.vy * dt; m.g += m.vg * dt; return m.vida > 0 && m.y < H + 60; });
+    vivo = pinta(t) || vivo || vuelo.length; raf = vivo ? requestAnimationFrame(paso) : 0;
   }
-  const anda = () => { if (quieto.matches) { R = R.filter((r) => !r.cae); R.forEach((r) => { r.a = r.v = r.b = r.ata = 0; r.len = r.meta; }); return pinta(); } if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(paso); } };
-  let L = [];
+  const anda = () => { if (quieto.matches) { vuelo = []; R.forEach((p) => { p.alto = p.meta; p.nace = p.salto = p.vs = 0; }); return pinta(0); } if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(paso); } };
+  const lanza = (p, n) => { const h = p.alto / cuantas(p); for (let i = 0; i < n; i++) vuelo.push({ x: p.x, y: p.y - p.alto + i * h, r: p.r, k: p.k, vx: (i % 2 ? 1 : -1) * (60 + i * 22), vy: -330 - (n - i) * 26, g: 0, vg: (i % 2 ? 1 : -1) * 3.4, vida: 1.1 }); };
   function pon(lista, elegido) {
     sombra = getComputedStyle(document.documentElement).getPropertyValue('--sombra').trim(); C = C || $('lienzo'); X = X || C.getContext('2d'); sel = elegido; L = lista;
-    W = C.clientWidth; H = C.clientHeight; if (!W) return;
+    W = C.clientWidth; H = C.clientHeight; if (!W) return 0;
     const z = Math.min(2, devicePixelRatio || 1); C.width = W * z; C.height = H * z; X.setTransform(z, 0, 0, z, 0, 0);
-    const cabe = L.slice(0, Math.max(4, Math.min(14, Math.floor(W / 38)))), col = W / Math.max(cabe.length, 1), max = Math.max(1, ...cabe.map((x) => x.monto)), rot = col >= 78 && H >= 300 ? 78 : 6, g = Math.max(11, Math.min(30, col * .3));
-    const antes = new Map(R.map((r) => [r.id, r])), nuevo = !R.length;
-    const sigue = cabe.map((x, i) => {
-      const meta = (H - rot - g * 2) * (.24 + .76 * Math.sqrt(x.monto / max)), r = antes.get(x.id), xx = col * (i + .5); antes.delete(x.id);
-      if (!r || r.cae) return { id: x.id, k: x.k, n: x.n, x: xx, y: -4, g, meta, len: nuevo ? meta * .55 : 20, a: (i % 2 ? 1 : -1) * .2, v: 0, b: 0, ata: 0 };
-      if (x.n > r.n) { r.ata = 1.4; r.v += .9; } if (Math.abs(r.meta - meta) > 3 && r.meta) r.v += .35;
-      return Object.assign(r, { k: x.k, n: x.n, x: xx, g, meta });
+    const cabe = L.slice(0, Math.max(4, Math.min(12, Math.floor(W / 46)))), col = Math.min(132, W / Math.max(cabe.length, 1)), x0 = (W - col * cabe.length) / 2, max = Math.max(1, ...cabe.map((x) => x.monto));
+    const r = Math.min(38, col * .41, H * .16), pie = H < 230 ? 26 : 44, base = H - pie - r * .4, libre = base - r * .34 - 30, ancho = col >= 74, antes = new Map(R.map((p) => [p.id, p])), t = performance.now();
+    R = cabe.map((x, i) => {
+      const meta = Math.max(r * .44, libre * Math.sqrt(x.monto / max)), p = antes.get(x.id), xx = x0 + col * (i + .5); antes.delete(x.id);
+      if (!p) return { id: x.id, k: x.k, n: x.n, monto: x.monto, i, x: xx, y: base, r, meta, alto: meta, nace: t + i * 70, salto: 0, vs: 0 };
+      if (x.monto < p.monto - .5) lanza(p, Math.min(6, Math.max(1, Math.round((p.alto - meta) / (r * .44)))));
+      return Object.assign(p, { k: x.k, n: x.n, monto: x.monto, i, x: xx, y: base, r, meta });
     });
-    R = sigue.concat([...antes.values()].filter((r) => r.y < H).map((r) => ({ ...r, cae: true, n: r.n })));
-    $('manos').innerHTML = cabe.map((x, i) => `<button data-cuerda="${x.id}" aria-pressed="${x.id === sel}" style="left:${col * i}px;width:${col}px" aria-label="${esc(x.nombre)}: ${esc(din(x.monto))}">${rot > 50 ? `<span style="top:${Math.min(H - 70, sigue[i].meta + g * 1.9)}px"><b>${esc(din(x.monto))}</b>${esc(x.nombre.length > 24 ? x.nombre.slice(0, 22) + '…' : x.nombre)}</span>` : ''}</button>`).join('');
-    anda();
+    if (!quieto.matches) antes.forEach((p) => { if (L.length && !L.some((x) => x.id === p.id) || !L.length) lanza(p, Math.min(12, cuantas(p))); });
+    $('manos').innerHTML = cabe.map((x, i) => `<button data-pila="${x.id}" aria-pressed="${x.id === sel}" style="left:${x0 + col * i}px;width:${col}px" aria-label="${esc(x.nombre)}: ${esc(din(x.monto))}"><b class="${ancho ? '' : 'c'}" style="top:${Math.max(0, base - R[i].meta - r * .34 - 28)}px">${esc(ancho ? din(x.monto) : Math.round(x.monto).toLocaleString('en-US'))}</b><span class="${ancho ? '' : 'c'}" style="top:${H - pie + 4}px;-webkit-line-clamp:${H < 230 ? 1 : 2}">${esc(x.nombre)}</span></button>`).join('');
+    anda(); return cabe.length;
   }
   addEventListener('load', () => {
-    const T = $('telar');
-    T.addEventListener('pointermove', (ev) => { const b = T.getBoundingClientRect(), x = ev.clientX - b.left; dedo = { x, y: ev.clientY - b.top, v: dedo ? Math.max(-900, Math.min(900, (x - dedo.x) * 60)) : 0 }; anda(); });
-    T.addEventListener('pointerleave', () => { dedo = null; });
-    T.addEventListener('click', (ev) => { const b = ev.target.closest('[data-cuerda]'); if (!b) return; const id = b.dataset.cuerda; alElegir(id === sel ? '' : id); const r = R.find((q) => q.id === id); if (r) { r.v += 1.1; anda(); } const nb = T.querySelector(`[data-cuerda="${id}"]`); if (nb) nb.focus({ preventScroll: true }); });
+    const T = $('pilas');
+    T.addEventListener('click', (ev) => { const b = ev.target.closest('[data-pila]'); if (!b) return; const id = b.dataset.pila; alElegir(id === sel ? '' : id); const p = R.find((q) => q.id === id); if (p) { p.vs = 210; anda(); } const nb = T.querySelector(`[data-pila="${id}"]`); if (nb) nb.focus({ preventScroll: true }); });
     let w0 = 0; new ResizeObserver(() => { if (T.clientWidth && T.clientWidth + T.clientHeight !== w0) { w0 = T.clientWidth + T.clientHeight; pon(L, sel); } }).observe(T);
   });
   return { pon, elegir: (f) => { alElegir = f; } };
@@ -412,7 +353,7 @@ const botonPagar = (x, c) => x.c ? `<button class="bt ${c}" data-a="pagacuenta" 
 
 /* --- Hoy --- */
 let tocada = '';
-Telar.elegir((id) => { tocada = id; vHoy(); });
+Pilas.elegir((id) => { tocada = id; vHoy(); });
 /* Lo que puedes gastar hoy sin tocar lo que ya tiene dueño antes del próximo ingreso. */
 function limite() {
   const p = M.estrategia(E, hoyT(), { modo: 'caja', piso: E.piso, dias: 35, sinExtra: true }), ing = p.acciones.find((a) => a.tipo === 'entra'), dias = ing ? ing.dia : 30, v = new Set();
@@ -424,14 +365,14 @@ function limite() {
 function vHoy() {
   const h = hoyT(), T = todo(), con = conDinero();
   if (tocada && !T.some((x) => x.id === tocada)) tocada = '';
-  Telar.pon(T, tocada); $('telar').hidden = !T.length; llego();
+  $('pilas').hidden = !T.length; const caben = Pilas.pon(T, tocada); llego();
   $('y-dia').hidden = !T.length || !con;
   const x = T.find((y) => y.id === tocada);
   $('y-ficha').innerHTML = x ? `<div class="fi"><p><b>${esc(x.nombre)}: ${esc(din(x.monto))}</b><small>${esc((x.fecha ? (x.d && x.toca < x.monto - .5 ? `${din(x.toca)}, ` : '') + plazo(x.fecha) : 'Sin fecha fija') + '. ' + (x.d ? tipoDe(x.d)[1] : 'Cuenta por pagar') + '.')}</small></p><div class="op">${botonPagar(x, 'p')}</div></div>`
-    : T.length ? '<p class="pista">Cada cuerda es algo que debes: cuanto más larga, más debes. Cada nudo es un pago. Toca una para pagarla.</p>' : '';
+    : T.length ? `<p class="pista">Cada pila es algo que debes, en ${esc(E.moneda)}. Pagas y baja. Toca una para pagarla.${caben && caben < T.length ? ` Aquí ves ${caben} de ${T.length}; el resto está en Debo.` : ''}</p>` : '';
   if (!T.length) {
     const fin = E.deudas.length || E.pagos.length; $('y-sobre').textContent = '';
-    $('y-tit').textContent = fin ? 'No debes nada' : 'Vamos a sacarte de deudas'; $('y-baj').textContent = fin ? 'Ni una cuerda colgando. Lo que pagabas en cuotas ahora es tuyo.' : 'Anota lo que debes, a quien sea: banco, persona, casa. Luego me dices con cuánto cuentas y te digo qué pagar, cuándo y con qué.';
+    $('y-tit').textContent = fin ? 'No debes nada' : 'Vamos a sacarte de deudas'; $('y-baj').textContent = fin ? 'Llegaste a cero. Lo que pagabas en cuotas ahora es tuyo.' : 'Anota lo que debes, a quien sea: banco, persona, casa. Luego me dices con cuánto cuentas y te digo qué pagar, cuándo y con qué.';
     $('y-bot').innerHTML = '<button class="bt p" data-a="nueva">Agregar una deuda</button><button class="bt" data-a="nuevacuenta">Agregar una cuenta por pagar</button>'; return;
   }
   if (!con) { $('y-sobre').textContent = `Debes ${din(T.reduce((a, y) => a + y.monto, 0))}`; $('y-tit').textContent = '¿Con cuánto cuentas?'; $('y-baj').textContent = 'Sigue agregando lo que debes o dime ya cuánto tienes y cuánto te entra. Con eso armo tu plan.';
@@ -673,7 +614,7 @@ function anotar(id, monto, fecha, tipo, resta = true) {
   const otra = objetivo();
   avisa(viejo ? 'Guardado en el historial. No resta del saldo, porque es anterior a la cifra que anotaste.'
     : !y.saldo ? `¡Terminaste «${nomD(y)}»!` + (otra && y.cuota ? ` Sus ${din(y.cuota)} al mes ahora pueden ir a «${nomD(otra)}».` : otra ? '' : ' Ya no debes nada.')
-    : `Nudo atado. ${din(s('capital'))} bajaron tu deuda${s('interes') >= 1 ? ` y ${din(s('interes'))} fueron a interés` : ''}.`, true);
+    : `Pago anotado. ${din(s('capital'))} bajaron tu deuda${s('interes') >= 1 ? ` y ${din(s('interes'))} fueron a interés` : ''}.`, true);
   setTimeout(() => { recien = ''; }, 900);
 }
 const objetivo = () => E.deudas.filter((d) => d.saldo > 0).sort((a, b) => b.tasa - a.tasa || a.saldo - b.saldo)[0];
@@ -737,7 +678,7 @@ function avisos() {
     const p = M.pendientes(d, E.pagos, hoyT()).find((x) => x.dias >= 0) || (d.saldo > 0 && d.cuota ? { fecha: M.vence(M.masMes(hoyT().slice(0, 7), 1), d.dia) } : null); if (!p) return '';
     return evento(d, p.fecha, d.cuota, d.dia, M.pagar([d], 0, 'minimos').meses || 120);
   }).concat(E.cuentas.filter((c) => c.monto && c.fecha >= hoyT()).map((c) => evento(c, c.fecha, c.monto, c.dia, c.repite === 'mes' ? 60 : 1))).filter(Boolean);
-  const u = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Consejero//ES', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n'], { type: 'text/calendar' }));
+  const u = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CrediCero//ES', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n'], { type: 'text/calendar' }));
   const l = document.createElement('a'); l.href = u; l.download = 'pagos.ics'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
   avisa('Abre el archivo pagos.ics y acepta agregarlo. Te avisará el día antes y el mismo día.');
 }
@@ -967,7 +908,6 @@ $('f-deuda').addEventListener('submit', (ev) => {
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('dialog[open]') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) pintar(); });
 addEventListener('hashchange', () => ver(true));
-new ResizeObserver(() => { if (actual() === 'ruta') mapa(); }).observe(document.querySelector('[data-v=ruta] .hero .w'));
 
 listas(); ver(); Nube.inicia({
   lee: () => E, limpia: limpiar, vacio: () => vacio(E), estado: vCta,

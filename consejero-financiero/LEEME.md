@@ -1,10 +1,10 @@
-# Consejero financiero
+# CrediCero
 
 Anotas lo que debes (bancos, personas, tratos, la casa) y el dinero que tienes
 o podrías conseguir. Te dice qué pagar, cuándo y con qué.
 
 - **Hoy**: una orden concreta, cuánto puedes gastar y la semana que viene. Cada
-  cuerda es algo que debes; al pagar se acorta y se ata un nudo.
+  pila de monedas es algo que debes; al pagar, baja.
 - **Debo**: deudas y cuentas por pagar juntas, por urgencia.
 - **Tengo**: efectivo, ingresos, dinero posible y gastos.
 - **Plan**: tres estrategias, pasos por fecha, mensajes para negociar y las
@@ -31,8 +31,8 @@ Publicado en https://josearg0311-sudo.github.io/PAPOTAS/consejero/
 
 Viven en el navegador (`consejero_v1`). Sin cuenta, no se envían a ningún sitio.
 
-Con cuenta, `nube.js` los sincroniza con un proyecto de Supabase propio del
-consejero (`nube.sql`). Una fila por persona; las reglas de la base impiden ver
+Con cuenta, `nube.js` los sincroniza con un proyecto de Supabase propio de
+la app (`nube.sql`). Una fila por persona; las reglas de la base impiden ver
 o tocar la de otro. La clave que aparece en `nube.js` es pública a propósito.
 Si dos equipos cambian cosas a la vez, se juntan (`node pruebas-nube.js`).
 

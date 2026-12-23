@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Consejero financiero</title>
-<meta name="claude:search" content="Consejero de deudas en español. Anotas deudas con bancos, personas o de la casa, tus cuentas por pagar y el dinero que tienes o podrías conseguir. Arma tres estrategias, recomienda una y da los pasos por fecha, con mensajes para negociar. Lleva los pagos como un quipu: un cordel por deuda y un nudo por pago.">
+<title>CrediCero</title>
+<meta name="claude:search" content="CrediCero: consejero de deudas en español. Anotas deudas con bancos, personas o de la casa, tus cuentas por pagar y el dinero que tienes o podrías conseguir. Arma tres estrategias, recomienda una y da los pasos por fecha, con mensajes para negociar. Con cuenta, sincroniza tus equipos.">
 <meta name="description" content="Anota lo que debes y el dinero que tienes: te armo la estrategia para pagarlo.">
 <meta name="theme-color" content="#1d3b2b">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Consejero">
+<meta name="apple-mobile-web-app-title" content="CrediCero">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -16,17 +16,17 @@
 </head>
 <body>
 <header class="azul"><div class="w">
-  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke-linecap="round"><path d="M3 7q13 5 26 0" stroke="currentColor" stroke-width="2.5"/><path d="M9 9v19" stroke="var(--l1)" stroke-width="2"/><path d="M16 10v13" stroke="var(--l2)" stroke-width="2"/><path d="M23 9v17" stroke="var(--l3)" stroke-width="2"/><g stroke="none"><ellipse cx="9" cy="17" rx="3.4" ry="2.3" fill="var(--l1)"/><ellipse cx="9" cy="22" rx="3.4" ry="2.3" fill="var(--l1)"/><ellipse cx="16" cy="17" rx="3.4" ry="2.3" fill="var(--l2)"/><ellipse cx="23" cy="21" rx="3.4" ry="2.3" fill="var(--l3)"/></g></svg>Consejero</div>
+  <div class="logo"><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="344" cy="322" r="150" fill="#8a4a28"/><circle cx="344" cy="308" r="150" fill="#d98d63"/><circle cx="344" cy="308" r="118" fill="none" stroke="#8a4a28" stroke-width="12"/><circle cx="212" cy="226" r="204" fill="var(--hero)"/><circle cx="212" cy="240" r="184" fill="#8a5f17"/><circle cx="212" cy="222" r="184" fill="#ecb955"/><circle cx="212" cy="222" r="150" fill="none" stroke="#ffe3a3" stroke-width="13"/><path fill="#1d3b2b" fill-rule="evenodd" d="M212 116c56 0 84 44 84 106s-28 106-84 106-84-44-84-106 28-106 84-106zm0 54c-20 0-28 22-28 52s8 52 28 52 28-22 28-52-8-52-28-52z"/></svg><span>Credi<b>Cero</b></span></div>
 <div id="ejemplo" hidden><span>Datos de ejemplo</span><button class="bt p" data-a="propio">Empezar con lo mío</button></div><button id="b-cta" data-a="cuenta" hidden><svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="14" cy="9.5" r="4.8"/><path d="M4.5 24c1.2-5.4 5-8 9.5-8s8.3 2.6 9.5 8"/></svg><i id="cta-punto"></i></button><nav aria-label="Secciones">
   <a href="#hoy">Hoy</a><a href="#debo">Debo</a><button data-a="anotar"><i aria-hidden="true"></i><span>Anotar</span></button><a href="#tengo">Tengo</a><a href="#plan">Plan</a>
 </nav></div></header>
 <div id="sub" hidden><div class="w"><a class="volver" href="#plan">‹ Volver al plan</a></div></div>
-<div class="aviso" id="singuardar" hidden><div class="w"><p><b>Este navegador no deja guardar.</b> Puedes usar el consejero, pero al cerrar se pierde lo escrito.</p></div></div>
+<div class="aviso" id="singuardar" hidden><div class="w"><p><b>Este navegador no deja guardar.</b> Puedes usar la app, pero al cerrar se pierde lo escrito.</p></div></div>
 
 <main>
 <div data-v="hoy">
   <div class="azul portada"><div class="w">
-    <div id="telar"><canvas id="lienzo" aria-hidden="true"></canvas><div id="manos"></div></div>
+    <div id="pilas"><canvas id="lienzo" aria-hidden="true"></canvas><div id="manos"></div></div>
     <div class="orden"><p class="sobre" id="y-sobre"></p><h1 id="y-tit"></h1><p class="baj" id="y-baj"></p><div class="op" id="y-bot"></div></div>
   </div><div class="w" id="y-ficha" aria-live="polite"></div><div class="w" id="s-llego"></div></div>
   <section id="y-dia"><div class="w dos">
@@ -74,7 +74,7 @@
       <div class="ctl"><label for="extra">Y si aparto más al mes <output id="extra-o" for="extra"></output></label>
         <input type="range" id="extra" min="0" value="0"><p id="extra-p" aria-live="polite"></p></div>
     </div>
-    <ul class="lins" id="lins" aria-label="Líneas"></ul><div id="mapa"></div><p class="leer">Cómo se lee: cada grupo de nudos es una cifra del monto, y su lugar en el cordel dice si son unidades, decenas, centenas o millares. Donde no hay nudos, hay un cero. Así guardaban los números los quipus.</p>
+    <ul class="lins" id="lins" aria-label="Líneas"></ul><ol id="mapa"></ol>
   </div></div>
   <section><div class="w dos a">
     <div><h2>Qué hacer, por orden</h2><ol class="cons" id="consejos"></ol></div>
@@ -103,7 +103,7 @@
       <div><h3 style="margin-top:22px" id="p-tit"></h3><div class="sen" id="palancas"></div></div></div></div></section>
   <section id="t-cta" hidden><div class="w"><h2>Tu cuenta</h2><p class="soft" id="t-ctat" style="margin:8px 0 14px"></p><button class="bt p" data-a="cuenta" id="t-ctab"></button></div></section>
   <section><div class="w dos">
-    <div><h2>Traer mis datos</h2><p class="soft" style="margin:8px 0 14px">Elige un respaldo de la app Cuentas y calculo tu mes medio con los últimos tres meses. También sirve una copia de este consejero.</p>
+    <div><h2>Traer mis datos</h2><p class="soft" style="margin:8px 0 14px">Elige un respaldo de la app Cuentas y calculo tu mes medio con los últimos tres meses. También sirve una copia de CrediCero.</p>
       <input class="in" type="file" id="archivo" accept=".json,application/json,text/plain" aria-label="Archivo de respaldo">
       <label class="campo" style="margin-top:12px">O pega aquí el texto de la copia<textarea class="in" id="pegado" rows="3"></textarea></label>
       <button class="bt mas" data-a="cargar">Cargar lo pegado</button></div>
@@ -113,7 +113,7 @@
 </div>
 
 <div data-v="metas" hidden>
-  <section><div class="w"><h2 id="m-tit"></h2><p>Cada meta es un cordel de tu quipu. La fecha estimada supone que antes completas el fondo y sales de las deudas caras.</p>
+  <section><div class="w"><h2 id="m-tit"></h2><p>La fecha estimada supone que antes completas el fondo y sales de las deudas caras.</p>
     <div id="l-metas" style="margin-top:18px"></div><button class="bt mas" data-a="mas" data-l="metas">Agregar meta</button></div></section>
 </div>
 
