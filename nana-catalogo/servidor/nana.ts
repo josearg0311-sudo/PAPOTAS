@@ -7,7 +7,7 @@ const mal = (error: string, status = 400) => di({ error }, status);
 const UUID = /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/, DIA = /^\d{4}-\d\d-\d\d$/;
 // deno-lint-ignore no-explicit-any
 type D = Record<string, any>;
-type Yo = { id: string; usuario: string; nombre: string; rol: string; permisos: Record<string, boolean> };
+type Yo = { id: string; usuario: string; nombre: string; rol: string; permisos: Record<string, boolean>; foto: string | null };
 const LARGO: Record<string, number> = { marca: 80, prenda: 120, categoria: 40, color: 80, talla: 60, tipo: 20, descripcion: 1000 };
 const AJUSTES: Record<string, number> = { extra: 300, extraNavidad: 300, moneda: 8, contacto: 120, pasos: 2000, tema: 20, whatsapp: 20, instagram: 60 };
 const PERMISOS = ["costos", "ventas", "borrar"];
@@ -88,6 +88,12 @@ const todo = async (q: (desde: number, hasta: number) => any): Promise<D[]> => {
   for (let n = 0; n < 5000; n += 1000) { const x = ok(await q(n, n + 999)) as D[]; L.push(...x); if (x.length < 1000) break; }
   return L;
 };
+// Solo se borra una foto que ya no usa ningún producto, venta ni perfil
+const suelta = async (id: string) => {
+  if (!ok(await db.rpc("nana_foto_libre", { p_foto: id }))) return false;
+  await db.storage.from("nana").remove([`${id}.jpg`, `${id}-m.jpg`]);
+  return true;
+};
 const huella = async (t: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 Deno.serve(async (req) => {
@@ -108,15 +114,21 @@ Deno.serve(async (req) => {
     }
 
     const p: D = await req.json();
-    if (p.a === "entra" || p.a === "registra") {
+    if (p.a === "entra" || p.a === "registra" || p.a === "solicita") {
       const usuario = String(p.usuario ?? "").trim(), clave = String(p.clave ?? "");
       if (!usuario || usuario.length > 60 || !clave || new TextEncoder().encode(clave).length > 72) return mal("datos");
-      if (p.a === "registra" && clave.length < 8) return mal("corta");
+      if (p.a !== "entra" && clave.length < 8) return mal("corta");
+      if (p.a === "solicita") {
+        const nombre = texto(p.nombre, 60);
+        if (!nombre) return mal("datos");
+        const r = ok(await db.rpc("nana_solicita", { p_nombre: nombre, p_usuario: usuario, p_clave: clave }));
+        return r === "ok" ? di({ pendiente: true }) : mal(r, 409);
+      }
       const data = ok(p.a === "entra"
         ? await db.rpc("nana_entra", { p_usuario: usuario, p_clave: clave })
         : await db.rpc("nana_registra", { p_codigo: String(p.codigo ?? ""), p_usuario: usuario, p_clave: clave }));
       if (data === "espera") return mal("espera", 429);
-      if (data === "ocupado") return mal("ocupado", 409);
+      if (data === "ocupado" || data === "pendiente") return mal(data, 409);
       return data ? di({ token: data }) : mal(p.a === "entra" ? "clave" : "codigo", 403);
     }
     const yo = await quien();
@@ -148,6 +160,28 @@ Deno.serve(async (req) => {
       for (const k in AJUSTES) if (typeof d[k] === "string") o[k] = d[k].slice(0, AJUSTES[k]);
       o.desc = d.desc === true; o.porHoja = [1, 2, 3, 4, 6].includes(d.porHoja) ? d.porHoja : 3;
       ok(await db.from("nana_ajustes").update({ datos: o }).eq("id", true));
+      return di({});
+    }
+    if (p.a === "perfil") {
+      const nombre = texto(p.nombre, 60), foto = p.foto == null ? null : String(p.foto);
+      if (!nombre || (foto && !UUID.test(foto))) return mal("datos");
+      const v = ok(await db.rpc("nana_perfil", { p_id: yo.id, p_nombre: nombre, p_foto: foto }));
+      if (v) await suelta(v);
+      return di({});
+    }
+    if (p.a === "miclave") {
+      const nueva = String(p.nueva ?? "");
+      if (nueva.length < 8) return mal("corta");
+      if (new TextEncoder().encode(nueva).length > 72) return mal("datos");
+      const r = ok(await db.rpc("nana_mi_clave", { p_id: yo.id, p_actual: String(p.actual ?? "").slice(0, 72), p_nueva: nueva, p_token: token }));
+      return r === "ok" ? di({}) : mal(r, r === "espera" ? 429 : 403);
+    }
+    if (p.a === "aprueba") {
+      if (!jefa) return no();
+      if (!UUID.test(String(p.id))) return mal("id");
+      const r = ok(await db.rpc("nana_aprueba", { p_id: p.id, p_permisos: permisos(p.permisos) }));
+      if (r !== "ok") return r === "lleno" ? mal(r, 409) : mal("no existe", 404);
+      await anota("aprobó un perfil nuevo");
       return di({});
     }
     if (p.a === "invita" || p.a === "clave") {
@@ -237,15 +271,7 @@ Deno.serve(async (req) => {
       return di({});
     }
     if (p.a === "borrafoto") {
-      // Solo se borra una foto que ya no usa ningún producto ni venta
-      const usos = await Promise.all([
-        db.from("nana_prendas").select("id", { count: "exact", head: true }).eq("foto", p.id),
-        db.from("nana_prendas").select("id", { count: "exact", head: true }).contains("fotos", [p.id]),
-        db.from("nana_ventas").select("id", { count: "exact", head: true }).eq("foto", p.id),
-      ]);
-      for (const u of usos) { if (u.error) throw u.error; if (u.count) return mal("en uso", 409); }
-      await db.storage.from("nana").remove([`${p.id}.jpg`, `${p.id}-m.jpg`]);
-      return di({});
+      return await suelta(p.id) ? di({}) : mal("en uso", 409);
     }
     return mal("accion");
   } catch (e) {

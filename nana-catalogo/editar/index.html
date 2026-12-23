@@ -4,26 +4,30 @@
 <title>Administrar Nana Import</title>
 <meta name="robots" content="noindex"><meta name="theme-color" content="#fdeef1">
 <link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-apple.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Playball&display=swap">
+<link rel="preconnect" href="https://ipezqafjtlpvperazrex.supabase.co" crossorigin>
+<link rel="preload" href="../letra/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../letra/playball.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head><body>
 <nav id="nav" aria-label="Secciones">
-<img src="../logo.png" alt="Nana Import">
+<img src="../logo.webp" alt="Nana Import">
 <button data-ir="inicio"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Inicio</button>
 <button data-ir="productos"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>Productos</button>
 <button id="bsubir" class="p" aria-label="Subir fotos"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Subir fotos</span></button>
 <button data-ir="ventas"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Dinero</button>
-<button data-ir="mas"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 14c3 .6 4 3 4 6"/></svg><span id="nmas">Equipo</span></button>
+<button data-ir="mas"><i class="yo"></i><span>Perfil</span><b id="nb" hidden></b></button>
 </nav>
 <main>
 <div id="aviso" role="status" hidden></div>
-<section id="s-inicio"><div class="cab"><h1 id="hola">Hola</h1><img class="lg" src="../logo.png" alt=""><div class="fila"><button id="enlace">Compartir catálogo</button><a class="b" id="ver" target="_blank" rel="noopener">Ver como clienta</a></div></div><div id="resumen"><p>Cargando</p></div></section>
-<section id="s-productos" hidden><div class="cab"><h1>Productos</h1><div class="fila"><button id="todo">Crear catálogo PDF</button><button id="csvp">Descargar Excel</button></div></div>
+<section id="s-inicio"><div class="cab"><h1 id="hola">Hola</h1><button class="yo" data-ir="mas" data-p="perfil" aria-label="Mi perfil"></button><div class="fila"><button id="enlace">Compartir catálogo</button><a class="b" id="ver" target="_blank" rel="noopener">Ver como clienta</a></div></div><div id="resumen"><p>Cargando</p></div></section>
+<section id="s-productos" hidden><div class="cab"><h1>Productos</h1><button id="exporta">PDF o Excel</button></div>
 <div class="barra"><input id="busca" type="search" placeholder="Buscar marca, color, talla" aria-label="Buscar"><select id="orden" aria-label="Ordenar"><option value="nuevo">Más nuevos</option><option value="viejo">Más antiguos</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option></select></div>
 <div class="hist" id="filtros" role="group" aria-label="Mostrar"></div>
 <div id="vacio" hidden></div><div id="grid"></div><i id="fin"></i></section>
 <section id="s-ventas" hidden></section>
-<section id="s-mas" hidden><div class="cab"><h1 id="tmas">Equipo</h1></div><div id="equipo"></div><div id="ajustes"></div><div class="fila fin"><button id="instala" hidden>Instalar app</button><button id="clave">Cambiar mi clave</button><button id="salir">Cerrar sesión</button></div></section>
+<section id="s-mas" hidden><div class="cab perf"><button class="yo" id="yof" aria-label="Cambiar mi foto"></button><div><h1 id="tmas"></h1><p id="ymas"></p></div></div>
+<div class="pest" id="pest" role="group" aria-label="Secciones del perfil"><button data-p="perfil">Mi perfil</button><button data-p="equipo">Equipo</button><button data-p="tienda">Tienda</button></div>
+<div id="m-perfil" class="menu"><button id="editap"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>Editar nombre y foto</button><button id="clave"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Cambiar mi clave</button><button data-instala hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg>Instalar la app</button><button id="salir"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Cerrar sesión</button><p id="puedo" class="m"></p></div>
+<div id="equipo"></div><div id="ajustes"></div></section>
 </main>
 <div id="pie" hidden><strong id="nsel"></strong><button id="todas">Elegir todas</button><button id="nada">Quitar</button><button id="copiar">Copiar textos</button><button id="mandar">Enviar fotos</button><button id="cambiar">Cambiar varias</button><button id="borrar">Eliminar</button><button id="hacer" class="p">Crear catálogo</button></div>
 
@@ -73,10 +77,20 @@
 <label>Estado<select name="estado"><option value="">Sin cambio</option><option value="disponible">Disponible</option><option value="separado">Separado</option><option value="agotado">Agotado</option></select></label><label>Clientas<select name="oculto"><option value="">Sin cambio</option><option value="0">Mostrar</option><option value="1">Ocultar</option></select></label></div>
 <button class="p">Aplicar</button></form></dialog>
 
+<dialog id="xp" aria-labelledby="xpt"><div class="d"><div class="cab"><h2 id="xpt">PDF o Excel</h2><button data-cierra>Cerrar</button></div><div class="menu"><button id="todo">Catálogo en PDF con lo disponible</button><button id="csvp">Lista de productos en Excel</button></div><p class="m">Para un PDF solo con algunos, márcalos primero en Productos.</p></div></dialog>
+
+<dialog id="pf" aria-labelledby="pft"><form class="d" id="fp"><div class="cab"><h2 id="pft">Mi perfil</h2><button type="button" data-cierra>Cerrar</button></div>
+<label class="fperf" for="pf-foto"><i class="yo" id="pf-v"></i><span class="b">Elegir foto</span><input class="vh" type="file" id="pf-foto" accept="image/*"></label><button type="button" id="pf-sin">Quitar foto</button>
+<label>Nombre<input name="nombre" maxlength="60" required autocomplete="name"></label><button class="p gde">Guardar</button></form></dialog>
+
+<dialog id="mc" aria-labelledby="mct"><form class="d" id="fc"><div class="cab"><h2 id="mct">Cambiar mi clave</h2><button type="button" data-cierra>Cerrar</button></div>
+<label>Clave actual<input name="actual" type="password" autocomplete="current-password" required maxlength="72"></label><label>Clave nueva, de 8 letras o números como mínimo<input name="nueva" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+<p class="m">Se cerrará tu sesión en los demás equipos.</p><button class="p gde">Guardar</button></form></dialog>
+
 <dialog id="iv" aria-labelledby="ivt"><form class="d" id="fi"><div class="cab"><h2 id="ivt">Invitar a tu equipo</h2><button type="button" data-cierra>Cerrar</button></div>
-<label>Nombre<input name="nombre" maxlength="60" required></label><p>Podrá subir y editar productos. Elige qué más puede hacer:</p>
+<label id="iv-n">Nombre<input name="nombre" maxlength="60" required></label><p>Podrá subir y editar productos. Elige qué más puede hacer:</p>
 <label class="ck"><input type="checkbox" name="ventas" checked>Ver ventas, ingresos y gastos</label><label class="ck"><input type="checkbox" name="costos">Ver y editar los costos</label><label class="ck"><input type="checkbox" name="borrar">Eliminar productos</label>
-<button class="p">Crear invitación</button></form></dialog>
+<button class="p gde" id="iv-b"></button></form></dialog>
 
 <dialog id="li" aria-labelledby="lit"><div class="d"><div class="cab"><h2 id="lit"></h2><button data-cierra>Cerrar</button></div><p id="li-p"></p><pre id="li-u"></pre><button class="p" id="li-b">Enviar enlace</button></div></dialog>
 <dialog id="co" aria-labelledby="cot"><div class="d"><h2 id="cot"></h2><p id="co-p"></p><div class="fila"><button class="p" id="co-si"></button><button data-cierra>Cancelar</button></div></div></dialog>
@@ -87,9 +101,11 @@
 
 <datalist id="l-marca"></datalist><datalist id="l-categoria"></datalist>
 <div id="toast" role="status" hidden></div>
-<div id="entrar" hidden><form id="fen"><img src="../logo.png" alt="Nana Import"><h1 id="en-t">Entra</h1><p id="en-p"></p>
+<div id="entrar" hidden><form id="fen"><img src="../logo.webp" alt="Nana Import"><h1 id="en-t">Entra</h1><p id="en-p"></p>
+<label id="en-ln" hidden>Tu nombre<input id="en-nombre" autocomplete="name" maxlength="60"></label>
 <label id="en-lu">Usuario<input id="en-usuario" autocomplete="username" autocapitalize="none" required maxlength="60"></label>
 <label>Clave<input id="en-clave" type="password" required maxlength="72"></label>
-<p id="en-e" class="falta" role="alert"></p><button class="p" id="en-b">Entrar</button></form></div>
-<script src="../tipos.js"></script><script src="nube.js"></script><script src="hojas.js"></script><script src="app.js"></script>
+<label class="ck"><input type="checkbox" id="en-v">Mostrar la clave</label>
+<p id="en-e" class="falta" role="alert"></p><button class="p gde" id="en-b">Entrar</button><button type="button" id="en-c"></button><button type="button" class="suelto" data-instala hidden>Instalar la app en este equipo</button></form></div>
+<script defer src="../instalar.js"></script><script defer src="../tipos.js"></script><script defer src="nube.js"></script><script defer src="hojas.js"></script><script defer src="app.js"></script>
 </body></html>

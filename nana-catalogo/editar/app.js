@@ -10,7 +10,7 @@ const jefa = () => yo?.rol === 'principal', puede = k => jefa() || yo?.permisos?
 let tt;
 const toast = m => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 3500); };
 const aviso = m => { $('aviso').hidden = !m; $('aviso').textContent = m || ''; };
-const ERR = { red: 'No hay conexión. Intenta otra vez.', permiso: 'No tienes permiso para hacer esto.', stock: 'No quedan tantas unidades de este producto.', lleno: 'Tu equipo ya llegó a 10 personas.', 'no existe': 'Ese producto ya no existe.' };
+const ERR = { red: 'No hay conexión. Intenta otra vez.', permiso: 'No tienes permiso para hacer esto.', stock: 'No quedan tantas unidades de este producto.', lleno: 'Tu equipo ya llegó a 10 personas.', 'no existe': 'Eso ya no existe.', actual: 'La clave actual no coincide.', espera: 'Demasiados intentos. Espera 15 minutos.', corta: 'La clave necesita 8 letras o números como mínimo.' };
 const mal = e => toast(ERR[e?.code] || 'No se pudo guardar. Intenta otra vez.');
 const num = v => { const m = String(v ?? '').replace(',', '.').match(/\d+(\.\d+)?/); return m ? Number(m[0]) : null; };
 const valor = p => p == null ? '' : cfg.moneda + (Number.isInteger(+p) ? +p : (+p).toFixed(2));
@@ -69,13 +69,13 @@ const fecha = s => new Date(s + 'T12:00').toLocaleDateString('es-PE', { day: 'nu
 const wa = (t, m) => { let n = String(t).replace(/\D/g, ''); if (/^9\d{8}$/.test(n)) n = '51' + n; return `https://wa.me/${n}?text=${encodeURIComponent(m)}`; };
 
 // ---------- secciones ----------
-let donde = 'inicio';
+let donde = 'inicio', pes = 'perfil';
 const ir = s => {
   donde = s; for (const x of ['inicio', 'productos', 'ventas', 'mas']) $('s-' + x).hidden = x !== s;
   todos('[data-ir]').forEach(b => b.dataset.ir === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   scrollTo(0, 0); pinta();
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) { if (b.dataset.f) filtro = b.dataset.f; ir(b.dataset.ir); } if (e.target.closest('[data-cierra]')) e.target.closest('dialog').close(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) { if (b.dataset.f) filtro = b.dataset.f; if (b.dataset.p) pes = b.dataset.p; ir(b.dataset.ir); } if (e.target.closest('[data-cierra]')) e.target.closest('dialog').close(); });
 todos('dialog').forEach(d => d.addEventListener('mousedown', e => { if (e.target === d && !d.querySelector('form')) d.close(); }));
 
 // ---------- inicio ----------
@@ -87,12 +87,13 @@ const pintaInicio = () => {
   if (!cargado) return;
   $('hola').textContent = 'Hola, ' + yo.nombre; const A = items.filter(activo), F = A.filter(i => falta(i).length), S = items.filter(i => i.estado === 'separado'), hoy = dia(Date.now()), N = [];
   if (ventas) { const c = caja(0); N.push([grande(c.entra - c.sale), 'queda este mes'], [grande(c.entra), 'ingresos'], [grande(c.sale), 'gastos']); }
-  const P = [];
+  const P = []; for (const s of equipo?.solicitudes || []) P.push([`${s.nombre} creó su perfil`, 'Quiere entrar a tu equipo.', '<button data-ir="mas" data-p="equipo">Revisar</button>']);
   if (!items.length) P.push(['Sube tus primeras fotos', 'Puedes elegir varias a la vez.', '']);
-  if (jefa() && !cfg.whatsapp) P.push(['Falta tu WhatsApp', 'Sin él las clientas no pueden enviarte pedidos.', '<button data-ir="mas">Agregar</button>']);
+  if (jefa() && !cfg.whatsapp) P.push(['Falta tu WhatsApp', 'Sin él las clientas no pueden enviarte pedidos.', '<button data-ir="mas" data-p="tienda">Agregar</button>']);
   for (const i of S.filter(i => i.separado?.hasta).sort((a, b) => a.separado.hasta.localeCompare(b.separado.hasta)).slice(0, 5)) P.push([completo(i), `${esc(i.separado.clienta || 'Separado')}${i.separado.hasta < hoy ? ', venció el ' : ', hasta el '}${fecha(i.separado.hasta)}`, `<button data-abre="${i.id}">Ver</button>`]);
   const viejos = A.filter(i => i.estado === 'disponible' && Date.now() - i.creado > 45 * 864e5).length; if (viejos) P.push([`${viejos} con más de 45 días sin venderse`, 'Quizás les ayude una rebaja.', '<button data-ir="productos" data-f="viejo">Ver</button>']);
-  $('resumen').innerHTML = `<div class="sube"><button class="p" data-h="subir"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir productos</button>${F.length ? `<button data-h="llena">Completar especificaciones de ${F.length}</button>` : ''}</div><div class="hist">${historias(() => false)}</div>${N.length ? `<div class="nums">${N.map(([a, b]) => `<div><b>${esc(a)}</b><span>${b}</span></div>`).join('')}</div><div class="fila" style="margin-bottom:30px"><button data-mov="gasto">Anotar gasto</button><button data-mov="ingreso">Anotar ingreso</button></div>` : ''}<div class="par"><div>${ventas ? '<h2>Ventas de los últimos 14 días</h2><div id="graf"></div>' : ''}</div><div><h2>Pendientes</h2>${P.length ? `<ul class="li">${P.map(([a, b, c]) => `<li><div><b>${esc(a)}</b><p class="m">${b}</p></div>${c}</li>`).join('')}</ul>` : '<p class="m">Todo al día.</p>'}${actividad?.length ? `<details><summary>Lo último que hizo tu equipo</summary><ul class="li">${actividad.slice(0, 20).map(a => `<li><div>${esc(a.quien)} ${esc(a.que)}<p class="m">${cuando(a.cuando)}</p></div></li>`).join('')}</ul></details>` : ''}</div></div>`;
+  if (tactil && Instalar.falta()) P.push(['Instala la app en tu celular', 'Queda con el logo de Nana y se abre con un toque.', '<button data-instala>Instalar</button>']);
+  $('resumen').innerHTML = `<div class="sube"><button class="p" data-h="subir"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir productos</button>${F.length ? `<button data-h="llena">Completar especificaciones de ${F.length}</button>` : ''}</div><div class="hist">${historias(() => false)}</div>${N.length ? `<div class="caja"><div class="nums">${N.map(([a, b]) => `<div><b>${esc(a)}</b><span>${b}</span></div>`).join('')}</div><div class="fila"><button data-mov="gasto">Anotar gasto</button><button data-mov="ingreso">Anotar ingreso</button></div></div>` : ''}<div class="par"><div><h2>Pendientes</h2>${P.length ? `<ul class="li">${P.map(([a, b, c]) => `<li><div><b>${esc(a)}</b><p class="m">${b}</p></div>${c}</li>`).join('')}</ul>` : '<p class="m">Todo al día.</p>'}${actividad?.length ? `<details><summary>Lo último que hizo tu equipo</summary><ul class="li">${actividad.slice(0, 20).map(a => `<li><div>${esc(a.quien)} ${esc(a.que)}<p class="m">${cuando(a.cuando)}</p></div></li>`).join('')}</ul></details>` : ''}</div><div>${ventas ? '<h2>Ventas de los últimos 14 días</h2><div id="graf"></div>' : ''}</div></div>`;
   if (ventas) grafico();
 };
 const grafico = () => {
@@ -193,7 +194,7 @@ const leeMensaje = t => {
 // Hace varias tareas a la vez, cuatro como máximo
 const aLaVez = (L, f) => { let k = 0; return Promise.all([...Array(4)].map(async () => { while (k < L.length) { const n = k++; await f(L[n], n); } })); };
 let subiendo = false, buzon = [];
-const prepara = async f => { const u = URL.createObjectURL(f); try { return await Hojas.aJpeg(await Hojas.imagen(u), 1400); } finally { URL.revokeObjectURL(u); } };
+const prepara = async (f, lado = 1400) => { const u = URL.createObjectURL(f); try { return await Hojas.aJpeg(await Hojas.imagen(u), lado); } finally { URL.revokeObjectURL(u); } };
 const subir = async lista => {
   const fs = [...lista].filter(f => f.type.startsWith('image/') || !f.type); if (!fs.length || subiendo) return;
   if (!yo) return toast('Primero entra con tu usuario');
@@ -342,11 +343,11 @@ const pintaVentas = () => {
   if (!cargado) return; const S = $('s-ventas'); if (!ventas) { S.innerHTML = '<div class="cab"><h1>Dinero</h1></div><p>La persona principal no te dio acceso a ventas, ingresos y gastos.</p>'; return; }
   const k = caja(mes), c = puede('costos'), O = [...Array(12)].map((_, n) => { const h = new Date(), d = new Date(h.getFullYear(), h.getMonth() - n, 1); return `<option value="${n}" ${n === mes ? 'selected' : ''}>${d.toLocaleDateString('es-PE', { month: 'long', year: 'numeric' })}</option>`; });
   const L = [...k.v.map(v => ({ v, d: dia(v.fecha), t: v.fecha })), ...k.m.map(m => ({ m, d: m.fecha, t: m.creado }))].sort((a, b) => b.d.localeCompare(a.d) || b.t.localeCompare(a.t)), G = {}; for (const m of k.m) if (m.tipo === 'gasto') G[m.categoria || 'Otros'] = (G[m.categoria || 'Otros'] || 0) + m.monto;
-  S.innerHTML = `<div class="cab"><h1>Dinero</h1><div class="fila"><select id="mes" aria-label="Mes" style="width:auto;background-color:#fff">${O.join('')}</select><button id="csvv" ${L.length ? '' : 'disabled'}>Descargar Excel</button></div></div>
-<div class="nums"><div><b>${esc(grande(k.entra - k.sale))}</b><span>queda del mes: ingresos menos gastos</span></div><div><b>${esc(grande(k.entra))}</b><span>ingresos</span></div><div><b>${esc(grande(k.sale))}</b><span>gastos</span></div><div><b>${esc(grande(suma(k.v)))}</b><span>de ventas, ${k.v.reduce((a, v) => a + v.unidades, 0)} unidades</span></div>${c ? `<div><b>${esc(grande(ganancia(k.v)))}</b><span>ganancia de lo vendido${k.v.some(v => v.costo == null) ? ', solo con costo anotado' : ''}</span></div>` : ''}</div>
-<div class="fila" style="margin-bottom:24px"><button class="p" data-mov="gasto">Anotar gasto</button><button data-mov="ingreso">Anotar ingreso</button></div>${Object.keys(G).length ? `<details><summary>En qué se gastó</summary><table>${Object.entries(G).sort((a, b) => b[1] - a[1]).map(([n, t]) => `<tr><td>${esc(n)}</td><td>${esc(valor(Math.round(t * 100) / 100))}</td></tr>`).join('')}</table></details>` : ''}` +
-    (L.length ? `<ul class="li">${L.map(({ v, m }) => m ? `<li><span class="ic"><svg viewBox="0 0 24 24"><path d="${m.tipo === 'gasto' ? 'M12 5v14M6 13l6 6 6-6' : 'M12 19V5M6 11l6-6 6 6'}"/></svg></span><div><b>${esc(m.categoria || 'Otros')}</b>${m.concepto ? `<p>${esc(m.concepto)}</p>` : ''}<p class="m">${fecha(m.fecha)}, ${esc(m.pago)}, anotó ${esc(m.quien)}</p></div><span class="mon ${m.tipo === 'gasto' ? 'menos' : 'mas'}">${m.tipo === 'gasto' ? '-' : '+'}${esc(valor(m.monto))}</span><button data-bm="${m.id}">Borrar</button></li>`
-      : `<li>${v.foto ? `<img src="${Nana.foto(v.foto, true)}" crossorigin loading="lazy" alt="">` : ''}<div><b>${esc(v.nombre || 'Producto')}</b><p>Venta${v.unidades > 1 ? ` de ${v.unidades} unidades` : ''}${v.clienta ? ' a ' + esc(v.clienta) : ''}</p><p class="m">${cuando(v.fecha)}, ${esc(v.pago)}, anotó ${esc(v.quien)}${v.nota ? '. ' + esc(v.nota) : ''}</p></div><span class="mon mas">+${esc(valor(v.precio * v.unidades))}</span><div class="fila">${v.telefono ? `<a class="b" target="_blank" rel="noopener" href="${esc(wa(v.telefono, `Hola${v.clienta ? ' ' + v.clienta : ''}, gracias por tu compra en Nana Import.\n${v.nombre}: ${valor(v.precio * v.unidades)}`))}">WhatsApp</a>` : ''}<button data-anula="${v.id}">Anular</button></div></li>`).join('')}</ul>` : '<p>Sin movimientos este mes.</p>');
+  S.innerHTML = `<div class="cab"><h1>Dinero</h1><div class="fila"><select id="mes" aria-label="Mes" style="width:auto;background-color:#fff">${O.join('')}</select><button id="csvv" ${L.length ? '' : 'disabled'}>Excel</button></div></div>
+<div class="caja"><div class="nums"><div><b>${esc(grande(k.entra - k.sale))}</b><span>queda del mes: ingresos menos gastos</span></div><div><b>${esc(grande(k.entra))}</b><span>ingresos</span></div><div><b>${esc(grande(k.sale))}</b><span>gastos</span></div><div><b>${esc(grande(suma(k.v)))}</b><span>de ventas, ${k.v.reduce((a, v) => a + v.unidades, 0)} unidades</span></div>${c ? `<div><b>${esc(grande(ganancia(k.v)))}</b><span>ganancia de lo vendido${k.v.some(v => v.costo == null) ? ', solo con costo anotado' : ''}</span></div>` : ''}</div>
+<div class="fila"><button class="p" data-mov="gasto">Anotar gasto</button><button data-mov="ingreso">Anotar ingreso</button></div></div>${Object.keys(G).length ? `<details><summary>En qué se gastó</summary><table>${Object.entries(G).sort((a, b) => b[1] - a[1]).map(([n, t]) => `<tr><td>${esc(n)}</td><td>${esc(valor(Math.round(t * 100) / 100))}</td></tr>`).join('')}</table></details>` : ''}` +
+    (L.length ? `<ul class="li">${L.map(({ v, m }) => m ? `<li><span class="ic"><svg viewBox="0 0 24 24"><path d="${m.tipo === 'gasto' ? 'M12 5v14M6 13l6 6 6-6' : 'M12 19V5M6 11l6-6 6 6'}"/></svg></span><div><b>${esc(m.categoria || 'Otros')}</b>${m.concepto ? `<p>${esc(m.concepto)}</p>` : ''}<p class="m">${fecha(m.fecha)}, ${esc(m.pago)}, anotó ${esc(m.quien)}</p></div><div class="der"><span class="mon ${m.tipo === 'gasto' ? 'menos' : 'mas'}">${m.tipo === 'gasto' ? '-' : '+'}${esc(valor(m.monto))}</span><button data-bm="${m.id}">Borrar</button></div></li>`
+      : `<li>${v.foto ? `<img src="${Nana.foto(v.foto, true)}" crossorigin loading="lazy" alt="">` : ''}<div><b>${esc(v.nombre || 'Producto')}</b><p>Venta${v.unidades > 1 ? ` de ${v.unidades} unidades` : ''}${v.clienta ? ' a ' + esc(v.clienta) : ''}</p><p class="m">${cuando(v.fecha)}, ${esc(v.pago)}, anotó ${esc(v.quien)}${v.nota ? '. ' + esc(v.nota) : ''}</p></div><div class="der"><span class="mon mas">+${esc(valor(v.precio * v.unidades))}</span><div class="fila">${v.telefono ? `<a class="b" target="_blank" rel="noopener" href="${esc(wa(v.telefono, `Hola${v.clienta ? ' ' + v.clienta : ''}, gracias por tu compra en Nana Import.\n${v.nombre}: ${valor(v.precio * v.unidades)}`))}">WhatsApp</a>` : ''}<button data-anula="${v.id}">Anular</button></div></div></li>`).join('')}</ul>` : '<p>Sin movimientos este mes.</p>');
   $('mes').onchange = e => { mes = +e.target.value; pintaVentas(); };
   $('csvv').onclick = () => csv('dinero-nana-import.csv', ['Fecha', 'Tipo', 'Detalle', 'Categoría', 'Ingreso', 'Gasto', 'Unidades', ...(c ? ['Costo por unidad'] : []), 'Pago', 'Clienta', 'WhatsApp', 'Nota', 'Anotó'], L.map(({ v, m, d }) => m ? [d, m.tipo === 'gasto' ? 'Gasto' : 'Ingreso', m.concepto, m.categoria, m.tipo === 'ingreso' ? m.monto : '', m.tipo === 'gasto' ? m.monto : '', '', ...(c ? [''] : []), m.pago, '', '', '', m.quien] : [d, 'Venta', v.nombre, '', (v.precio * v.unidades).toFixed(2), '', v.unidades, ...(c ? [v.costo] : []), v.pago, v.clienta, v.telefono, v.nota, v.quien]));
   todos('[data-anula]', S).forEach(b => b.onclick = () => confirma('Anular venta', 'Se borra del registro y el producto vuelve a estar disponible.', 'Anular venta', async () => { await Nana.hace({ a: 'anula', id: b.dataset.anula }); toast('Venta anulada'); }));
@@ -355,29 +356,54 @@ const pintaVentas = () => {
 
 // ---------- equipo y ajustes ----------
 const PERM = { ventas: 'Dinero', costos: 'Costos', borrar: 'Eliminar' };
+const cara = p => p.foto ? `<img src="${Nana.foto(p.foto, true)}" crossorigin alt="">` : esc((p.nombre || p.usuario || 'N').trim()[0]?.toUpperCase());
 const pintaEquipo = () => {
-  if (!cargado) return; $('nmas').textContent = jefa() ? 'Equipo' : 'Cuenta'; $('tmas').textContent = jefa() ? 'Equipo y ajustes' : 'Tu cuenta'; $('clave').hidden = !jefa();
-  if (!equipo) { $('equipo').innerHTML = `<p>Entraste como ${esc(yo.nombre)}. ${Object.keys(PERM).some(puede) ? 'También puedes usar: ' + Object.keys(PERM).filter(puede).map(k => PERM[k].toLowerCase()).join(', ') + '.' : ''} Para cambiar tu clave, pídele un enlace a la persona principal.</p>`; return; }
-  $('equipo').innerHTML = `<div class="cab"><h2>Quiénes ayudan</h2><button class="p" id="invita">Invitar a alguien</button></div><ul class="li">${equipo.personas.map(p => `<li><div><b>${esc(p.nombre || p.usuario)}</b><p class="m">${p.rol === 'principal' ? 'Principal, controla todo' : p.activo ? 'Ayudante' : 'En pausa, no puede entrar'}${p.ultima ? `. Última vez: ${cuando(p.ultima)}` : ''}</p>${p.rol === 'ayudante' ? `<div class="fila" style="justify-content:flex-start;gap:4px 18px">${Object.entries(PERM).map(([k, t]) => `<label class="ck"><input type="checkbox" data-perm="${k}" data-id="${p.id}" ${p.permisos[k] ? 'checked' : ''}>${t}</label>`).join('')}</div>` : ''}</div>${p.rol === 'ayudante' ? `<div class="fila"><button data-e="clave" data-id="${p.id}">Nueva clave</button><button data-e="${p.activo ? 'pausa' : 'activa'}" data-id="${p.id}">${p.activo ? 'Pausar' : 'Reactivar'}</button><button data-e="quita" data-id="${p.id}">Quitar</button></div>` : ''}</li>`).join('')}${equipo.invitaciones.map(v => `<li><div><b>${esc(v.nombre)}</b><p class="m">Invitación pendiente, vence ${cuando(v.vence)}</p></div><button data-e="anula" data-id="${v.id}">Anular</button></li>`).join('')}</ul>`;
+  if (!cargado) return; const n = equipo?.solicitudes?.length || 0; todos('.yo:not(#pf-v):not(.li .yo)').forEach(x => { const c = cara(yo); if (x.dataset.c !== c) { x.dataset.c = c; x.innerHTML = c; } });
+  $('nb').hidden = !n; $('nb').textContent = n; $('tmas').textContent = yo.nombre; $('ymas').textContent = `@${yo.usuario}, ${jefa() ? 'principal' : 'ayudante'}`; if (!jefa()) pes = 'perfil';
+  $('pest').hidden = !jefa(); for (const b of $('pest').children) { b.setAttribute('aria-pressed', b.dataset.p === pes); if (b.dataset.p === 'equipo') b.textContent = n ? `Equipo (${n})` : 'Equipo'; }
+  $('m-perfil').hidden = pes !== 'perfil'; $('equipo').hidden = pes !== 'equipo'; $('ajustes').hidden = pes !== 'tienda';
+  const P = Object.keys(PERM).filter(puede).map(k => PERM[k].toLowerCase()); $('puedo').textContent = jefa() ? '' : P.length ? `Puedes subir y editar productos, y usar: ${P.join(', ')}.` : 'Puedes subir y editar productos.';
+  if (!equipo) return;
+  const ab = new Set(todos('#equipo details[open]').map(d => d.dataset.id));
+  $('equipo').innerHTML = `${n ? `<h2>Quieren entrar</h2><ul class="li" style="margin-bottom:26px">${equipo.solicitudes.map(s => `<li><i class="yo">${cara(s)}</i><div><b>${esc(s.nombre)}</b><p class="m">@${esc(s.usuario)}, ${cuando(s.creado)}</p></div><div class="fila"><button class="p" data-e="si" data-id="${s.id}">Aprobar</button><button data-e="no" data-id="${s.id}">Rechazar</button></div></li>`).join('')}</ul>` : ''}<div class="cab"><h2>Quiénes ayudan</h2><button class="p" id="invita">Invitar</button></div><p class="m">También pueden crear su perfil en la pantalla de entrada y tú lo apruebas aquí.</p><ul class="li">${equipo.personas.map(p => `<li><i class="yo">${cara(p)}</i><div><b>${esc(p.nombre || p.usuario)}</b><p class="m">${p.rol === 'principal' ? 'Principal, controla todo' : p.activo ? 'Ayudante' : 'En pausa, no puede entrar'}${p.ultima ? `. Última vez: ${cuando(p.ultima)}` : ''}</p></div>${p.rol === 'ayudante' ? `<details data-id="${p.id}" style="flex-basis:100%" ${ab.has(p.id) ? 'open' : ''}><summary>Permisos y acceso</summary><div class="fila" style="gap:4px 18px;margin-bottom:8px">${Object.entries(PERM).map(([k, t]) => `<label class="ck"><input type="checkbox" data-perm="${k}" data-id="${p.id}" ${p.permisos[k] ? 'checked' : ''}>${t}</label>`).join('')}</div><div class="fila"><button data-e="clave" data-id="${p.id}">Nueva clave</button><button data-e="${p.activo ? 'pausa' : 'activa'}" data-id="${p.id}">${p.activo ? 'Pausar' : 'Reactivar'}</button><button data-e="quita" data-id="${p.id}">Quitar</button></div></details>` : ''}</li>`).join('')}${equipo.invitaciones.map(v => `<li><i class="yo">${cara(v)}</i><div><b>${esc(v.nombre)}</b><p class="m">Invitación pendiente, vence ${cuando(v.vence)}</p></div><button data-e="anula" data-id="${v.id}">Anular</button></li>`).join('')}</ul>`;
 };
+$('pest').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { pes = b.dataset.p; pintaEquipo(); } };
+// mi perfil
+let pfFoto = null, pfNueva = null;
+const verPf = () => { $('pf-v').innerHTML = pfNueva ? `<img src="${pfNueva.u}" alt="">` : cara({ ...yo, foto: pfFoto }); $('pf-sin').hidden = !pfNueva && !pfFoto; };
+const abrePf = () => { pfFoto = yo.foto || null; pfNueva = null; $('pf-foto').value = ''; $('fp').elements.nombre.value = yo.nombre; verPf(); $('pf').showModal(); };
+$('editap').onclick = $('yof').onclick = abrePf;
+$('pf-foto').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const b = await prepara(f, 600); pfNueva = { b, u: URL.createObjectURL(b) }; verPf(); } catch { toast('No se pudo abrir esa foto'); } };
+$('pf-sin').onclick = () => { pfFoto = pfNueva = null; $('pf-foto').value = ''; verPf(); };
+$('fp').onsubmit = async e => {
+  e.preventDefault(); const b = e.submitter; b.disabled = true; let id = null;
+  try { if (pfNueva) id = await Nana.sube(pfNueva.b); await Nana.hace({ a: 'perfil', nombre: $('fp').elements.nombre.value, foto: id || pfFoto }); $('pf').close(); toast('Perfil guardado'); }
+  catch (x) { if (id) Nana.pide({ a: 'borrafoto', id }).catch(() => {}); mal(x); }
+  b.disabled = false;
+};
+$('clave').onclick = () => { $('fc').reset(); $('mc').showModal(); };
+$('fc').onsubmit = async e => { e.preventDefault(); const b = e.submitter, f = $('fc').elements; b.disabled = true; try { await Nana.pide({ a: 'miclave', actual: f.actual.value, nueva: f.nueva.value }); $('mc').close(); toast('Clave cambiada'); } catch (x) { mal(x); } b.disabled = false; };
 const muestraEnlace = (t, p, u) => { $('lit').textContent = t; $('li-p').textContent = p; $('li-u').textContent = u; $('li-b').onclick = () => enlaza(u, t); $('li').showModal(); };
 const raiz = () => location.href.split(/[#?]/)[0];
 $('equipo').onclick = async e => {
-  const b = e.target.closest('button'); if (!b) return; if (b.id === 'invita') { $('fi').reset(); return $('iv').showModal(); }
+  const b = e.target.closest('button'); if (!b) return; if (b.id === 'invita') return abreIv();
   const { e: q, id } = b.dataset, p = equipo.personas.find(x => x.id === id), n = p?.nombre || p?.usuario;
+  if (!q) return; const s = equipo.solicitudes?.find(x => x.id === id); if (q === 'si') return abreIv(s);
   try {
-    if (q === 'clave') { const d = await Nana.hace({ a: 'clave', id }); muestraEnlace('Nueva clave para ' + n, 'Envíaselo solo a esa persona. Sirve una vez y vence en 7 días.', raiz() + '#clave-' + d.codigo); }
+    if (q === 'no') confirma('Rechazar a ' + s.nombre, 'Se borra su solicitud y no podrá entrar.', 'Rechazar', async () => { await Nana.hace({ a: 'miembro', que: 'quita', id }); toast('Listo'); });
+    else if (q === 'clave') { const d = await Nana.hace({ a: 'clave', id }); muestraEnlace('Nueva clave para ' + n, 'Envíaselo solo a esa persona. Sirve una vez y vence en 7 días.', raiz() + '#clave-' + d.codigo); }
     else if (q === 'quita') confirma('Quitar a ' + n, 'Ya no podrá entrar. Lo que subió se conserva.', 'Quitar', async () => { await Nana.hace({ a: 'miembro', que: 'quita', id }); toast('Listo'); });
     else { await Nana.hace({ a: 'miembro', que: q, id }); toast('Listo'); }
   } catch (x) { mal(x); }
 };
 $('equipo').onchange = async e => { const { id, perm } = e.target.dataset; if (!perm) return; const p = equipo.personas.find(x => x.id === id); try { await Nana.hace({ a: 'miembro', que: 'permisos', id, permisos: { ...p.permisos, [perm]: e.target.checked } }); toast('Permisos guardados'); } catch (x) { mal(x); pintaEquipo(); } };
-$('fi').onsubmit = async e => { e.preventDefault(); const f = $('fi').elements, n = f.nombre.value.trim(); e.submitter.disabled = true; try { const d = await Nana.hace({ a: 'invita', nombre: n, permisos: { ventas: f.ventas.checked, costos: f.costos.checked, borrar: f.borrar.checked } }); $('iv').close(); muestraEnlace('Invitación para ' + n, 'Envíasela solo a esa persona. Sirve una vez y vence en 7 días.', raiz() + '#invita-' + d.codigo); } catch (x) { mal(x); } e.submitter.disabled = false; };
-$('clave').onclick = () => confirma('Cambiar mi clave', 'Escribirás una nueva y se cerrará tu sesión en los demás equipos.', 'Continuar', async () => { const d = await Nana.pide({ a: 'clave', id: yo.id }); location.hash = 'clave-' + d.codigo; });
+let aprueba = null;
+const abreIv = s => { aprueba = s || null; $('fi').reset(); $('ivt').textContent = s ? 'Aprobar a ' + s.nombre : 'Invitar a tu equipo'; $('iv-n').hidden = !!s; $('fi').elements.nombre.value = s?.nombre || ''; $('iv-b').textContent = s ? 'Aprobar' : 'Crear invitación'; $('iv').showModal(); };
+$('fi').onsubmit = async e => { e.preventDefault(); const f = $('fi').elements, n = f.nombre.value.trim(); const permisos = { ventas: f.ventas.checked, costos: f.costos.checked, borrar: f.borrar.checked }; e.submitter.disabled = true; try { if (aprueba) { await Nana.hace({ a: 'aprueba', id: aprueba.id, permisos }); $('iv').close(); toast(n + ' ya puede entrar'); e.submitter.disabled = false; return; } const d = await Nana.hace({ a: 'invita', nombre: n, permisos }); $('iv').close(); muestraEnlace('Invitación para ' + n, 'Envíasela solo a esa persona. Sirve una vez y vence en 7 días.', raiz() + '#invita-' + d.codigo); } catch (x) { mal(x); } e.submitter.disabled = false; };
 let hechoAj = false;
 const pintaAjustes = () => {
   if (!cargado || !jefa() || hechoAj) return; hechoAj = true; const c = (k, t, x = '') => `<label>${t}<input name="${k}" ${x}></label>`;
-  $('ajustes').innerHTML = `<h2>Ajustes de la tienda</h2><form id="fa">${c('whatsapp', 'WhatsApp para recibir pedidos', 'inputmode="tel" placeholder="987654321"')}${c('instagram', 'Instagram', 'placeholder="@nanaimport"')}<label>Cómo comprar (un paso por línea)<textarea name="pasos" rows="4"></textarea></label><label>Apariencia del catálogo<select name="tema"><option value="nana">Nana Import</option><option value="rojo">Rojo</option><option value="navidad">Navidad</option></select></label>${c('contacto', 'Contacto en el PDF y al pie de la web')}${c('extra', 'Línea final de cada texto (opcional)')}${c('extraNavidad', 'Línea extra, solo con la apariencia Navidad')}${c('moneda', 'Símbolo de precio')}<label class="ck"><input type="checkbox" name="desc">Incluir la descripción en los textos</label><button class="p">Guardar ajustes</button></form>`;
+  $('ajustes').innerHTML = `<form id="fa">${c('whatsapp', 'WhatsApp para recibir pedidos', 'inputmode="tel" placeholder="987654321"')}${c('instagram', 'Instagram', 'placeholder="@nanaimport"')}<label>Cómo comprar (un paso por línea)<textarea name="pasos" rows="4"></textarea></label><label>Apariencia del catálogo<select name="tema"><option value="nana">Nana Import</option><option value="rojo">Rojo</option><option value="navidad">Navidad</option></select></label>${c('contacto', 'Contacto en el PDF y al pie de la web')}${c('extra', 'Línea final de cada texto (opcional)')}${c('extraNavidad', 'Línea extra, solo con la apariencia Navidad')}${c('moneda', 'Símbolo de precio')}<label class="ck"><input type="checkbox" name="desc">Incluir la descripción en los textos</label><button class="p">Guardar ajustes</button></form>`;
   const f = $('fa').elements, K = ['whatsapp', 'instagram', 'pasos', 'tema', 'contacto', 'extra', 'extraNavidad', 'moneda']; for (const k of K) f[k].value = cfg[k]; f.desc.checked = cfg.desc;
   $('fa').onsubmit = async e => {
     e.preventDefault(); const d = { ...cfg }; for (const k of K) d[k] = f[k].value.trim(); d.desc = f.desc.checked; d.whatsapp = d.whatsapp.replace(/\D/g, ''); if (/^9\d{8}$/.test(d.whatsapp)) d.whatsapp = '51' + d.whatsapp;
@@ -413,10 +439,7 @@ $('pdf').onclick = async () => {
 };
 
 // ---------- instalar y arrancar ----------
-let ins; const ios = /iP(hone|ad)/.test(navigator.userAgent) && !navigator.standalone;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); ins = e; $('instala').hidden = false; }); addEventListener('appinstalled', () => $('instala').hidden = true);
-$('instala').hidden = !ios; $('instala').onclick = () => ins ? ins.prompt() : aviso('En Safari toca el botón Compartir y elige “Agregar a inicio”.');
-navigator.serviceWorker?.register('../sw.js').catch(() => {});
+$('exporta').onclick = () => $('xp').showModal(); $('xp').addEventListener('click', e => { if (e.target.closest('.menu button')) $('xp').close(); }, true);
 function pinta() {
   $('borrar').hidden = !puede('borrar'); $('borrar').classList.toggle('pri', filtro === 'agotado' || filtro === 'vendido'); // primero donde más se usa
   $('pie').hidden = !sel.size || donde !== 'productos'; ({ inicio: pintaInicio, productos: pintaProductos, ventas: pintaVentas, mas: () => { pintaEquipo(); pintaAjustes(); } })[donde]();
@@ -429,6 +452,6 @@ Nana.empieza(d => {
   yo = d.yo; items = d.prendas; ventas = d.ventas; movs = d.movimientos; sabeLeer = d.lee === true; equipo = d.equipo; actividad = d.actividad; cfg = { ...BASE, ...d.ajustes }; if (!Hojas.T[cfg.tema]) cfg.tema = 'nana'; Hojas.usa(cfg);
   const ids = new Set(items.map(i => i.id)); for (const k of sel) if (!ids.has(k)) sel.delete(k);
   for (const k of ['marca', 'categoria']) $('l-' + k).replaceChildren(...[...new Set(items.map(i => i[k]).filter(Boolean))].sort().map(v => new Option(v, v)));
-  const p = !cargado; cargado = true; $('nmas').textContent = jefa() ? 'Equipo' : 'Cuenta'; pinta(); if (p) primera();
+  const p = !cargado; cargado = true; pintaEquipo(); pinta(); if (p) primera();
 }, aviso);
 }

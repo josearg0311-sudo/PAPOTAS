@@ -1,8 +1,13 @@
-// Hace instalables el catálogo y la administración. Siempre intenta la red primero: lo guardado solo se usa sin conexión.
-const V = 'nana-7', FOTOS = 'nana-fotos', BUZON = 'nana-buzon';
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => Promise.allSettled(['./', 'tipos.js', 'catalogo.js', 'logo.png'].map(u => c.add(u))))); });
+// Hace instalables el catálogo y la administración, y los abre al instante.
+// F: huella de cada archivo de la app. Se escribe con «python3 servidor/sella.py» antes de publicar; así cada versión se guarda completa y nunca mezclada.
+const F = {"./": "b66b8d3184", "editar/": "744e15a563", "tipos.js": "bb16f5e595", "instalar.js": "3c0c95b9ac", "catalogo.js": "9b0854c720", "logo.webp": "b43e8621ce", "letra/figtree.woff2": "4ba7d3d096", "letra/playball.woff2": "4211c69e4c", "editar/estilo.css": "6a4ea60c1a", "editar/nube.js": "bc9a8cf134", "editar/hojas.js": "657fe3bdc2", "editar/app.js": "91823886ff"};
+const V = 'nana-app-' + Object.values(F).join('').replace(/(..)......../g, '$1'), FOTOS = 'nana-fotos', BUZON = 'nana-buzon', DATOS = 'nana-lectura';
+const huella = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 10);
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => Promise.allSettled(Object.entries(F).map(async ([u, h]) => {
+  const x = await fetch(u, { cache: 'reload' }); if (x.ok && await huella(await x.clone().arrayBuffer()) === h) await c.put(u, x); // si llegó otra versión no se guarda: se pide a la red
+})))); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k.startsWith('nana-') && ![V, FOTOS, BUZON].includes(k)) await caches.delete(k);
+  for (const k of await caches.keys()) if (k.startsWith('nana-') && ![V, FOTOS, BUZON, DATOS].includes(k)) await caches.delete(k);
   await clients.claim();
 })()));
 const red = async (r, nombre) => {
@@ -10,6 +15,7 @@ const red = async (r, nombre) => {
   try { const x = await fetch(r); if (x.ok) c.put(r, x.clone()); return x; }
   catch (e) { const g = await c.match(r, { ignoreSearch: r.mode === 'navigate' }); if (g) return g; throw e; }
 };
+const propia = async r => await (await caches.open(V)).match(r, { ignoreSearch: r.mode === 'navigate' }) || red(r, DATOS);
 const guardada = async r => {
   const c = await caches.open(FOTOS), g = await c.match(r); if (g) return g;
   const x = await fetch(r); if (x.ok) { await c.put(r, x.clone()); const L = await c.keys(); if (L.length > 300) await Promise.all(L.slice(0, 60).map(k => c.delete(k))); }
@@ -27,6 +33,6 @@ self.addEventListener('fetch', e => {
   if (r.method === 'POST' && u.origin === location.origin && u.pathname.endsWith('/editar/compartir')) return e.respondWith(recibe(r).catch(() => Response.redirect('./editar/', 303)));
   if (r.method !== 'GET') return;
   if (u.pathname.includes('/public/nana/')) { if (u.pathname.endsWith('-m.jpg') && r.mode === 'cors') e.respondWith(guardada(r)); return; }
-  if (/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return e.respondWith(red(r, V));
-  if (u.origin === location.origin || u.pathname.startsWith('/rest/v1/nana_')) e.respondWith(red(r, V));
+  if (u.origin === location.origin) return e.respondWith(propia(r));
+  if (u.pathname.startsWith('/rest/v1/nana_')) e.respondWith(red(r, DATOS));
 });
