@@ -107,7 +107,7 @@ const grafico = () => {
 document.addEventListener('click', e => { const b = e.target.closest('[data-abre]'), i = b && items.find(x => x.id === b.dataset.abre); if (i) abre(i); });
 
 // ---------- productos ----------
-const FILTROS = { activo: ['Todos', activo], disponible: ['Disponibles', i => i.estado === 'disponible'], falta: ['Por completar', i => activo(i) && falta(i).length > 0], separado: ['Separados', i => i.estado === 'separado'], oculto: ['Ocultos', i => activo(i) && i.oculto], viejo: ['Más de 45 días', i => i.estado === 'disponible' && Date.now() - i.creado > 45 * 864e5], vendido: ['Vendidos', i => i.estado === 'vendido'] };
+const FILTROS = { activo: ['Todos', activo], disponible: ['Disponibles', i => i.estado === 'disponible'], falta: ['Por completar', i => activo(i) && falta(i).length > 0], separado: ['Separados', i => i.estado === 'separado'], agotado: ['Agotados', i => i.estado === 'agotado'], oculto: ['Ocultos', i => activo(i) && i.oculto], viejo: ['Más de 45 días', i => i.estado === 'disponible' && Date.now() - i.creado > 45 * 864e5], vendido: ['Vendidos', i => i.estado === 'vendido'] };
 const visibles = () => {
   const q = $('busca').value.trim().toLowerCase().split(/\s+/).filter(Boolean), o = $('orden').value;
   const L = items.filter(i => FILTROS[filtro][1](i) && q.every(p => [i.marca, i.prenda, i.categoria, Tipos.nombre(i.tipo), Tipos.lista(i).flat().join(' '), i.descripcion, i.separado?.clienta].join(' ').toLowerCase().includes(p)));
@@ -129,13 +129,13 @@ const pintaProductos = () => {
     }
     if (c.clave !== clave) {
       c.clave = clave; const x = falta(i), q = s => c.el.querySelector(s);
-      c.el.className = `c ${seVe(i) || falta(i).length && activo(i) && !i.oculto ? '' : 'gris'} ${sel.has(i.id) ? 'sel' : ''}`;
+      c.el.className = `c ${(seVe(i) && i.estado !== 'agotado') || falta(i).length && activo(i) && !i.oculto ? '' : 'gris'} ${sel.has(i.id) ? 'sel' : ''}`;
       q('.info').innerHTML = `<h3>${esc(titulo(i))}</h3>${i.marca && i.prenda ? `<p>${esc(i.prenda)}</p>` : ''}<p class="m">${esc([Tipos.corta(i), i.cantidad > 1 && i.cantidad + ' unidades'].filter(Boolean).join(', '))}</p>` + (i.precio != null ? `<p class="v">${esc(valor(i.precio))}</p>` : '') + (x.length && activo(i) ? `<p class="falta">Falta ${x.join(', ')}</p>` : '');
-      const b = x.length && activo(i) ? '<button class="p" data-a="llena">Completar</button>' : activo(i) ? (puede('ventas') ? '<button data-a="vende">Vender</button><button class="r" data-a="manda" aria-label="Compartir"><svg viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></button>' : '<button data-a="manda">Compartir</button>') : '<button data-a="vuelve">Volver a ofrecer</button>';
+      const b = x.length && activo(i) ? '<button class="p" data-a="llena">Completar</button>' : i.estado === 'agotado' ? '<button data-a="vuelve">Ya hay stock</button>' : activo(i) ? (puede('ventas') ? '<button data-a="vende">Vender</button><button class="r" data-a="manda" aria-label="Compartir"><svg viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></button>' : '<button data-a="manda">Compartir</button>') : '<button data-a="vuelve">Volver a ofrecer</button>';
       if (c.b !== b) { c.b = b; q('.ac').innerHTML = b; }
       if (c.foto !== i.foto) { c.foto = i.foto; q('img').src = Nana.foto(i.foto, true); }
       q('.f button').setAttribute('aria-label', 'Abrir ' + completo(i)); const ck = q('.f input'); ck.checked = sel.has(i.id); ck.setAttribute('aria-label', 'Elegir ' + completo(i));
-            const e = i.estado === 'vendido' ? 'Vendido' : i.oculto ? 'Oculto' : i.estado === 'separado' ? 'Separado' + (i.separado?.clienta ? ': ' + i.separado.clienta : '') : i.destacado ? 'En portada' : ''; q('.e').hidden = !e; q('.e').textContent = e;
+            const e = i.estado === 'vendido' ? 'Vendido' : i.oculto ? 'Oculto' : i.estado === 'agotado' ? 'Agotado' : i.estado === 'separado' ? 'Separado' + (i.separado?.clienta ? ': ' + i.separado.clienta : '') : i.destacado ? 'En portada' : ''; q('.e').hidden = !e; q('.e').textContent = e;
     }
     if (g.children[n] !== c.el) g.insertBefore(c.el, g.children[n] || null);
   });
@@ -163,7 +163,7 @@ $('cambiar').onclick = () => { $('fl').reset(); $('lot').textContent = `Cambiar 
 $('fl').elements.tipo.append(...Object.entries(Tipos.T).map(([k, t]) => new Option(t.n, k)));
 $('fl').onsubmit = async e => {
   e.preventDefault(); const f = $('fl').elements, d = {}, s = f.pct.value.trim(); for (const k of ['tipo', 'categoria', 'marca', 'estado']) if (f[k].value.trim()) d[k] = f[k].value.trim(); if (f.oculto.value) d.oculto = f.oculto.value === '1';
-  if (d.estado === 'disponible') d.separado = null;
+  if (d.estado === 'disponible' || d.estado === 'agotado') d.separado = null;
   const pct = s ? Number(s.replace(/[%\s]/g, '').replace(',', '.')) : 0; if (Number.isNaN(pct) || pct < -90 || pct > 300) return toast('Escribe un porcentaje entre -90 y 300');
   if (!pct && !Object.keys(d).length) return toast('Llena al menos un cambio');
   e.submitter.disabled = true; try { for (const ids = [...sel]; ids.length;) { const p = ids.splice(0, 200); await Nana.pide({ a: 'varios', ids: p, datos: d, ...(pct ? { pct } : {}) }); p.forEach(x => sel.delete(x)); } await Nana.trae(); $('lo').close(); sel.clear(); pinta(); toast('Cambios guardados'); } catch (x) { mal(x); } e.submitter.disabled = false;
@@ -296,7 +296,7 @@ function abre(i) {
   $('e-det').open = i.estado === 'separado';
   $('e-lee').hidden = !sabeLeer; $('e-leer').disabled = false; $('e-lmsg').textContent = ''; tipoEd = i.tipo || ''; pintaSpecs(i); abierto = i.id; const s = i.separado || {}; for (const k of [...TXT, ...DIN]) E[k].value = i[k] ?? ''; E.estado.value = i.estado; E.cantidad.value = i.cantidad; E.destacado.checked = i.destacado; E.oculto.checked = i.oculto;
   E.s_clienta.value = s.clienta ?? ''; E.s_telefono.value = s.telefono ?? ''; E.s_adelanto.value = s.adelanto ?? ''; E.s_hasta.value = s.hasta ?? '';
-  todos('[data-costo]').forEach(x => x.hidden = !puede('costos')); $('e-borra').hidden = !puede('borrar'); $('e-vende').hidden = !puede('ventas') || !activo(i);
+  todos('[data-costo]').forEach(x => x.hidden = !puede('costos')); $('e-borra').hidden = !puede('borrar'); $('e-vende').hidden = !puede('ventas') || !activo(i) || i.estado === 'agotado'; $('e-agota').hidden = !activo(i); $('e-agota').textContent = i.estado === 'agotado' ? 'Ya hay stock' : 'Marcar agotado';
   fotosEd = [i.foto, ...(i.fotos || [])]; elegida = 0; minis(); previa(); if (!$('ed').open) $('ed').showModal(); $('ed').scrollTop = 0;
 }
 $('fe').oninput = previa; $('ed').onclose = () => { abierto = null; };
@@ -312,6 +312,7 @@ $('fe').onsubmit = async e => { e.preventDefault(); const b = e.submitter; if (b
     if ($('ra').open) { const n = filas.findIndex(f => f.i.id === id), x = n >= 0 && items.find(x => x.id === filas[n].i.id); if (x) { Object.assign(filas[n], { i: x, tipo: x.tipo }); for (const k of ['prenda', 'precio', 'talla']) campoFila(n, k).value = x[k] ?? ''; pintaFila(n); } } } catch (x) { mal(x); } if (b) b.disabled = false; };
 $('e-vende').onclick = async () => { try { const i = await guardaEd(); $('ed').close(); vender(i); } catch (x) { mal(x); } };
 $('e-manda').onclick = () => manda([{ ...items.find(x => x.id === abierto), ...leeForm() }], true); $('e-copia').onclick = () => copia(texto(leeForm()));
+$('e-agota').onclick = () => { E.estado.value = E.estado.value === 'agotado' ? 'disponible' : 'agotado'; previa(); $('fe').requestSubmit(); };
 $('e-dup').onclick = async () => { try { const d = await Nana.hace({ a: 'crea', id: crypto.randomUUID(), datos: { ...leeForm(), talla: '', cantidad: 1, estado: 'disponible', separado: null, destacado: false, creado: Date.now() } }); const n = items.find(x => x.id === d.id); if (n) { abre(n); toast('Copia creada. Cambia lo que sea distinto.'); } } catch (x) { mal(x); } };
 $('e-borra').onclick = () => { const i = items.find(x => x.id === abierto); if (i) confirma('Eliminar producto', `${completo(i)} se borrará con sus fotos. Las ventas ya registradas se conservan.`, 'Eliminar', async () => { await Nana.hace({ a: 'borra', id: i.id }); sel.delete(i.id); $('ed').close(); for (const f of [i.foto, ...(i.fotos || [])]) Nana.pide({ a: 'borrafoto', id: f }).catch(() => {}); toast('Eliminado'); }); };
 

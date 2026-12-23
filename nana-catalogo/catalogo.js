@@ -42,8 +42,8 @@ const portada = () => {
   $('carr').replaceChildren(...L.map(i => { const b = el('button'), t = el('span', 't'); b.style.backgroundImage = `url(${foto(i.foto, true)})`; const m = img(i.foto); m.loading = 'lazy'; t.append(el('span', '', nombre(i)), el('span', 'v', valor(i.precio))); b.append(m, t); b.onclick = () => abre(i); return b; }));
 };
 const MAS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', SI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-const redondo = (b, i) => { const si = pedido.has(i.id); b.hidden = !aj.whatsapp || i.estado === 'separado'; b.innerHTML = si ? SI : MAS; b.classList.toggle('on', si); b.setAttribute('aria-label', (si ? 'Quitar del pedido ' : 'Agregar al pedido ') + nombre(i)); };
-const boton = (b, i) => { const si = pedido.has(i.id), sep = i.estado === 'separado'; b.hidden = !aj.whatsapp; b.disabled = sep; b.textContent = sep ? 'Separado' : si ? 'En tu pedido' : 'Agregar al pedido'; b.classList.toggle('on', si); };
+const redondo = (b, i) => { const si = pedido.has(i.id); b.hidden = !aj.whatsapp || i.estado !== 'disponible'; b.innerHTML = si ? SI : MAS; b.classList.toggle('on', si); b.setAttribute('aria-label', (si ? 'Quitar del pedido ' : 'Agregar al pedido ') + nombre(i)); };
+const boton = (b, i) => { const si = pedido.has(i.id), sep = i.estado !== 'disponible'; b.hidden = !aj.whatsapp; b.disabled = sep; b.textContent = i.estado === 'agotado' ? 'Agotado' : sep ? 'Separado' : si ? 'En tu pedido' : 'Agregar al pedido'; b.classList.toggle('on', si); };
 const alterna = i => { pedido.has(i.id) ? pedido.delete(i.id) : pedido.add(i.id); recuerda(); pinta(); };
 // Se pintan de 60 en 60 mientras se baja
 let tope = 60, hay = 0; const desdeCero = () => { tope = 60; pinta(); };
@@ -51,7 +51,7 @@ const pinta = () => {
   if (!items) return;
   const q = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), m = $('marca').value, t = $('talla').value, o = +$('orden').value;
   let L = items.filter(i => (!m || i.marca === m) && (!t || i.talla === t) && (!cat || (cat === OFERTA ? rebaja(i) : i.tipo === cat)) && (!$('categoria').value || i.categoria === $('categoria').value) && q.every(p => `${i.marca} ${i.prenda} ${i.categoria} ${Tipos.nombre(i.tipo)} ${Tipos.lista(i).flat().join(' ')}`.toLowerCase().includes(p)));
-  if (o) L = [...L].sort((a, b) => o * (a.precio - b.precio));
+  L = [...L].sort((a, b) => (a.estado === 'agotado') - (b.estado === 'agotado') || o * (a.precio - b.precio)); // lo agotado va al final
   hay = L.length; L = L.slice(0, tope); const usados = new Set(L.map(i => i.id)); for (const [id, c] of cards) if (!usados.has(id)) { c.e.remove(); cards.delete(id); }
   L.forEach((i, n) => {
     const s = JSON.stringify([i, aj.moneda]); let c = cards.get(i.id);
@@ -59,7 +59,7 @@ const pinta = () => {
       const e = el('article'), f = el('div', 'f'), fb = el('button'), im = img(i.foto, true), b = el('button', 'mas');
       im.loading = 'lazy'; fb.append(im); fb.setAttribute('aria-label', 'Ver ' + nombre(i)); fb.onclick = () => abre(i);
       f.append(fb, b);
-      const marca = i.estado === 'separado' ? 'Separado' : rebaja(i) ? `${Math.round((1 - i.precio / i.antes) * 100)}% menos` : Date.now() - i.creado < 5 * 864e5 ? 'Nuevo' : ''; if (marca) f.append(el('span', 'e', marca));
+      e.classList.toggle('ago', i.estado === 'agotado'); const marca = i.estado === 'agotado' ? 'Agotado' : i.estado === 'separado' ? 'Separado' : rebaja(i) ? `${Math.round((1 - i.precio / i.antes) * 100)}% menos` : Date.now() - i.creado < 5 * 864e5 ? 'Nuevo' : ''; if (marca) f.append(el('span', 'e', marca));
       b.onclick = () => alterna(i); e.append(f, el('h3', '', nombre(i))); if (i.marca && i.prenda) e.append(el('p', 'm', i.prenda));
       const d = el('p'); d.append(el('span', 'v', valor(i.precio))); if (rebaja(i)) d.append(el('s', '', valor(i.antes))); e.append(el('p', 'm', datos(i)), d);
       c?.e.remove(); c = { e, b, s }; cards.set(i.id, c);

@@ -21,7 +21,7 @@ function limpia(d: D, yo: Yo) {
   for (const k in LARGO) if (typeof d[k] === "string") o[k] = texto(d[k], LARGO[k]);
   for (const k of ["precio", "antes"]) if (k in d) o[k] = dinero(d[k]);
   if ("costo" in d && puede(yo, "costos")) o.costo = dinero(d.costo);
-  if (["disponible", "separado", "vendido"].includes(d.estado)) o.estado = d.estado;
+  if (["disponible", "separado", "agotado", "vendido"].includes(d.estado)) o.estado = d.estado;
   if (typeof d.foto === "string" && UUID.test(d.foto)) o.foto = d.foto;
   if (Array.isArray(d.fotos)) o.fotos = d.fotos.filter((f: unknown) => typeof f === "string" && UUID.test(f)).slice(0, 5);
   // Especificaciones: lista de [nombre, valor]
