@@ -71,4 +71,4 @@ dialog{border:0;border-radius:30px;padding:0;width:min(560px,calc(100vw - 16px))
 #e-lee button{width:100%}#e-lmsg:empty{display:none}#e-lmsg{margin:6px 0 0}
 .desliza{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px 14px;padding:0 18px;scrollbar-width:none}.desliza button{flex:none}
 #ra-l li{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:start}#ra-l img{width:92px;height:116px;border-radius:18px;object-fit:cover}#ra-l li>div{display:grid;gap:7px;min-width:0}#ra-l .libre{gap:7px}#ra-l input{margin:0;min-width:0}#ra-l .m{margin:0}#ra-l .m:empty{display:none}#ra-l button{justify-self:start;padding:4px 0;min-height:44px;background:none;color:var(--dk)}#ra-l [hidden]{display:none}
-#fin{display:block;height:1px}
+#nsel{order:-2}#borrar.pri{order:-1}#fin{display:block;height:1px}

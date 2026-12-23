@@ -142,7 +142,7 @@ const pintaProductos = () => {
   $('vacio').hidden = ver.length > 0 || !cargado; $('vacio').innerHTML = items.length ? '<h2>Nada por aquí</h2><p>Cambia el filtro o la búsqueda.</p>' : '<h2>Aún no hay productos</h2><p>Toca Subir y elige las fotos que te llegaron.</p>';
   $('todo').disabled = !items.some(i => i.estado === 'disponible'); $('nsel').textContent = sel.size === 1 ? '1 elegido' : `${sel.size} elegidos`;
 };
-$('filtros').onclick = e => { const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; desdeCero(); } };
+$('filtros').onclick = e => { const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; tope = 60; pinta(); } };
 $('resumen').addEventListener('click', e => { const h = e.target.closest('[data-h]')?.dataset.h; if (h === 'subir') abreSubir(); if (h === 'llena') completa(items.filter(FILTROS.falta[1]).slice(0, 60)); const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; ir('productos'); } });
 $('grid').onclick = async e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
@@ -160,6 +160,16 @@ const elegidos = () => items.filter(i => sel.has(i.id)).sort((a, b) => a.creado 
 $('copiar').onclick = () => copia(elegidos().map(texto).join('\n\n')); $('mandar').onclick = () => manda(elegidos());
 $('csvp').onclick = () => { const c = puede('costos'); csv('productos-nana-import.csv', ['Tipo', 'Marca', 'Producto', 'Categoría', 'Color', 'Talla', 'Otras especificaciones', 'Precio', 'Precio anterior', ...(c ? ['Costo'] : []), 'Unidades', 'Estado', 'Separado por', 'Subido'], items.map(i => [Tipos.nombre(i.tipo), i.marca, i.prenda, i.categoria, i.color, i.talla, (i.specs || []).map(x => x.join(': ')).join(', '), i.precio, i.antes, ...(c ? [i.costo] : []), i.cantidad, i.estado, i.separado?.clienta, dia(i.creado)])); };
 $('cambiar').onclick = () => { $('fl').reset(); $('lot').textContent = `Cambiar ${sel.size} ${sel.size === 1 ? 'producto' : 'productos'}`; $('lo').showModal(); };
+$('borrar').onclick = () => {
+  const L = elegidos(), n = L.length, uno = n === 1, v = L.filter(i => i.estado === 'disponible' || i.estado === 'separado').length; if (!n) return;
+  confirma(uno ? 'Eliminar 1 producto' : `Eliminar ${n} productos`, `Se ${uno ? 'borrará' : 'borrarán'} con sus fotos y no se ${uno ? 'puede' : 'pueden'} recuperar. Las ventas ya registradas se conservan.${v ? ` Ojo: ${v} ${v === 1 ? 'todavía está disponible o separado' : 'todavía están disponibles o separados'}.` : ''}`, 'Eliminar', async () => {
+    let k = 0, mala; await aLaVez(L, async i => {
+      try { await Nana.pide({ a: 'borra', id: i.id }); } catch (e) { mala = e; return; }
+      sel.delete(i.id); $('co-si').textContent = `Eliminando ${++k} de ${n}`; for (const f of [i.foto, ...(i.fotos || [])]) await Nana.pide({ a: 'borrafoto', id: f }).catch(() => {});
+    });
+    await Nana.trae(); pinta(); if (mala) aviso(`Se eliminaron ${k} de ${n}. Los demás siguen elegidos para que lo intentes otra vez.`); else toast(`${k} ${k === 1 ? 'producto eliminado' : 'productos eliminados'}`);
+  });
+};
 $('fl').elements.tipo.append(...Object.entries(Tipos.T).map(([k, t]) => new Option(t.n, k)));
 $('fl').onsubmit = async e => {
   e.preventDefault(); const f = $('fl').elements, d = {}, s = f.pct.value.trim(); for (const k of ['tipo', 'categoria', 'marca', 'estado']) if (f[k].value.trim()) d[k] = f[k].value.trim(); if (f.oculto.value) d.oculto = f.oculto.value === '1';
@@ -408,6 +418,7 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); ins = e; $('i
 $('instala').hidden = !ios; $('instala').onclick = () => ins ? ins.prompt() : aviso('En Safari toca el botón Compartir y elige “Agregar a inicio”.');
 navigator.serviceWorker?.register('../sw.js').catch(() => {});
 function pinta() {
+  $('borrar').hidden = !puede('borrar'); $('borrar').classList.toggle('pri', filtro === 'agotado' || filtro === 'vendido'); // primero donde más se usa
   $('pie').hidden = !sel.size || donde !== 'productos'; ({ inicio: pintaInicio, productos: pintaProductos, ventas: pintaVentas, mas: () => { pintaEquipo(); pintaAjustes(); } })[donde]();
 }
 const primera = () => {
