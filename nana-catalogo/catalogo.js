@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const foto = (id, chica) => `${SB}/storage/v1/object/public/nana/${id}${chica ? '-m' : ''}.jpg`;
 const nombre = i => i.marca || i.prenda, valor = p => (aj.moneda || 'S/.') + (Number.isInteger(+p) ? +p : (+p).toFixed(2));
 const datos = Tipos.corta;
-let items = null, crudo = '', aj = {}, viendo = null, antes = '', cat = '', enlace = (location.hash.match(/^#p-([\w-]{36})$/) || [])[1];
+let items = null, crudo = '', aj = {}, viendo = null, antes = '', cat = '', enlace = (location.hash.match(/^#p-([\w-]{36})$/) || [])[1], irPago = (location.hash.match(/^#pago-([\w-]{36})$/) || [])[1];
 // El pedido en curso: producto -> cuántas unidades
 let pedido = new Map(); try { pedido = new Map(JSON.parse(localStorage.getItem('nana-pedido') || '[]').map(x => Array.isArray(x) ? x : [x, 1])); } catch {}
 const recuerda = () => { try { localStorage.setItem('nana-pedido', JSON.stringify([...pedido])); } catch {} };
@@ -32,6 +32,7 @@ const pone = (a, b) => {
   const L = (aj.pasos || '').split('\n').map(x => x.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean);
   if (!L.length && aj.whatsapp) L.push('Elige tus productos y agrégalos a tu pedido', 'Envía tu pedido por WhatsApp', 'Te confirmamos el stock y coordinamos la entrega'); $('pasos').hidden = !L.length; $('lp').replaceChildren(...L.map(x => el('li', '', x)));
   opciones('marca', 'Todas las marcas'); opciones('categoria', 'Todos los grupos'); menu(); opciones('talla', 'Todas las tallas'); categorias(); portada(); pinta(); pintaVistos();
+  pintaPend(); if (irPago) { const id = irPago; irPago = null; history.replaceState(null, '', location.pathname); abrePago(id); }
   if (enlace) { const i = items.find(x => x.id === enlace); if (i) { enlace = null; history.replaceState(null, '', location.pathname); abre(i); } }
   else if (viendo) { const i = items.find(x => x.id === viendo); i ? abre(i) : $('de').close(); }
 };
@@ -158,17 +159,18 @@ const envia = async o => {
 $('pide').onclick = () => { $('fpe').hidden = false; $('pe-ok').hidden = true; try { const y = JSON.parse(localStorage.getItem(YO) || '{}'); for (const k of ['nombre', 'telefono', 'distrito']) if (!F[k].value) F[k].value = y[k] || ''; } catch {} abreModo(''); pintaPedido(); $('pe').showModal(); $('pe').scrollTop = 0; };
 // Tres formas de cerrar: pagar de una vez, pedir que lo separen o solo pedir. Va al inicio de la nota y así lo lee la app de administrar
 const medios = () => Array.isArray(aj.pagos) ? aj.pagos : [];
-const pintaModo = () => { const m = F.modo.value, L = medios(); $('pe-ya').hidden = !L.length; $('pe-ya').querySelector('small').textContent = 'Con ' + [...new Set(L.map(p => p.t))].join(', '); $('pe-me').hidden = m !== 'paga' || L.length < 2; $('pe-en').textContent = m === 'paga' ? 'Ir a pagar' : m === 'separa' ? 'Pedir que lo separen' : 'Enviar pedido por WhatsApp'; };
+const plazo = () => { const h = aj.plazo ?? 24; return !h ? '' : h > 24 && h % 24 === 0 ? h / 24 + ' días' : h === 1 ? '1 hora' : h + ' horas'; };
+const pintaModo = () => { const m = F.modo.value, L = medios(); $('pe-gu').textContent = plazo() ? `Te lo guardamos ${plazo()} para que pagues` : 'Pides que te lo guarden y coordinas el adelanto'; $('pe-ya').hidden = !L.length; $('pe-ya').querySelector('small').textContent = `Con ${[...new Set(L.map(p => p.t))].join(', ')}. Envías tu captura y queda separado`; $('pe-me').hidden = m !== 'paga' || L.length < 2; $('pe-en').textContent = m === 'paga' ? 'Ir a pagar' : m === 'separa' ? 'Pedir que lo separen' : 'Enviar pedido por WhatsApp'; };
 const abreModo = m => { F.modo.value = m === 'paga' && !medios().length ? '' : m; F.medio.replaceChildren(...medios().map((p, n) => new Option(p.t, n))); $('pe-av').hidden = true; pintaModo(); };
 $('pe-como').onchange = pintaModo;
 // Los mensajes usan las negritas de WhatsApp; lo que escribe la gente va sin esos signos para no romperlas
 const limpio = s => String(s ?? '').replace(/[*_~`]/g, ''), SALUDO = '¡Hola, Nana Import!', negra = s => `*${limpio(s).trim()}*`;
 const enMensaje = (i, v, n) => [negra((n ? n + ' x ' : '') + [i.marca, i.prenda].filter(Boolean).join(' ')), limpio(cual(i, v).filter(Boolean).join(', ').replace(/^t/, 'T')), n > 1 ? `${valor(i.precio)} cada uno, ${valor(i.precio * n)}` : valor(i.precio)].filter(Boolean).join('\n');
-const mensaje = ({ cod, P, total, d, pago, modo }) => [
+const mensaje = ({ cod, P, total, d, pago, modo, sub }) => [
   SALUDO, pago ? `Ya pagué mi pedido por ${negra(pago.t)}.` : modo === 'separa' ? 'Quiero separar estos productos.' : 'Quiero hacer este pedido.', '',
   negra('PEDIDO ' + cod), '', P.map(l => enMensaje(l.i, l.v, pedido.get(l.k))).join('\n\n'), '', negra((pago ? 'TOTAL PAGADO: ' : 'TOTAL: ') + valor(total)), '',
   negra('MIS DATOS'), `Nombre: ${limpio(d.nombre)}`, `Celular: ${d.telefono}`, `Distrito: ${limpio(d.distrito)}`, ...(d.nota ? [`Nota: ${limpio(d.nota)}`] : []), '',
-  pago ? 'Te envío la captura del pago.' : modo === 'separa' ? '¿Hay stock? ¿Con cuánto de adelanto lo separo?' : '¿Me confirmas el stock y la entrega?', ...(P.length === 1 && !pago ? ['', enlaceDe(P[0].i.id)] : [])].join('\n');
+  sub ? 'Ya les mandé la captura del pago por la página.' : pago ? 'Te envío la captura del pago.' : modo === 'separa' ? '¿Hay stock? ¿Con cuánto de adelanto lo separo?' : '¿Me confirmas el stock y la entrega?', ...(P.length === 1 && !pago ? ['', enlaceDe(P[0].i.id)] : [])].join('\n');
 $('fpe').onsubmit = async e => {
   e.preventDefault(); let { P, total } = cuenta(); if (!P.length) return; const modo = F.modo.value, antesT = total + '|' + cuenta().n; const d = {}; for (const k of ['nombre', 'telefono', 'distrito', 'nota']) d[k] = F[k].value.trim();
   if (!d.nombre) { F.nombre.value = ''; return F.nombre.reportValidity(); }
@@ -178,11 +180,12 @@ $('fpe').onsubmit = async e => {
   const ficha = pago ? `Paga ahora por ${pago.t.replace(/\./g, '')}` : modo === 'separa' ? 'Quiere separarlo' : '';
   const o = { a: 'pide', id: crypto.randomUUID(), ...d, nota: [ficha, d.nota].filter(Boolean).join('. '), items: P.map(l => ({ id: l.i.id, n: pedido.get(l.k), t: l.v ? l.v.t : l.i.talla, c: l.v ? l.v.c : l.i.color })) }, cod = o.id.slice(0, 5).toUpperCase();
   const url = chat(mensaje({ cod, P, total, d, pago, modo }));
+  acto = { id: o.id, cod, o, wa: chat(mensaje({ cod, P, total, d, pago, modo, sub: true })) }; ponPorPagar({ id: o.id, cod, f: Date.now() });
   // Todo en el mismo toque: así el celular deja abrir WhatsApp
   ponPend([...porEnviar(), o]); envia(o); if (pago); else if (numeros().length > 1) aQuien(url); else window.open(url, '_blank', 'noopener');
   try { localStorage.setItem(YO, JSON.stringify({ nombre: d.nombre, telefono: d.telefono, distrito: d.distrito })); } catch {}
-  $('pe-ok').classList.toggle('paga', !!pago); $('pe-m').textContent = pago ? 'Paga con estos datos. Luego envía la captura para que confirmemos tu pedido.' : 'Falta un paso: envía el mensaje que se abrió en WhatsApp. Si no se abrió, toca aquí.'; $('pe-w').textContent = pago ? 'Ya pagué, enviar captura' : 'Abrir WhatsApp';
-  pagar(total, pago); $('pe-c').textContent = cod; $('pe-w').href = url; $('fpe').hidden = true; $('pe-ok').hidden = false; F.nota.value = ''; pedido.clear(); recuerda(); pinta(); $('pe').scrollTop = 0;
+  $('pe-ok').classList.toggle('paga', !!pago); $('pe-m').textContent = pago ? 'Paga con estos datos y envía tu captura: tu pedido se separa al instante.' : 'Falta un paso: envía el mensaje que se abrió en WhatsApp. Si no se abrió, toca aquí.'; $('pe-w').textContent = pago ? 'Enviarla por WhatsApp' : 'Abrir WhatsApp'; $('pe-ca').hidden = !pago; $('pe-cm').textContent = '';
+  pagar(total, pago); $('pe-w').hidden = false; $('pe-c').textContent = cod; $('pe-w').href = url; $('fpe').hidden = true; $('pe-ok').hidden = false; F.nota.value = ''; pedido.clear(); recuerda(); pinta(); $('pe').scrollTop = 0;
 };
 $('pe-x').onclick = $('pe-y').onclick = () => $('pe').close(); $('pe').onclick = e => { if (e.target === $('pe')) $('pe').close(); };
 // WhatsApp en computadora cambia los emojis de un enlace por «�»: en estos mensajes no van, tampoco los que escriba la gente
@@ -200,10 +203,54 @@ $('qwx').onclick = () => $('qw').close(); $('qw').addEventListener('click', e =>
 const enlaceDe = id => location.href.split(/[#?]/)[0] + (/\.pages\.dev$/.test(location.hostname) ? 'p/' : '#p-') + id;
 // Cuenta una vista por producto, celular y día. No se manda quién es, y no cuenta al equipo.
 const mira = id => { const h = new Date().toDateString(); let m = {}; try { m = JSON.parse(localStorage.getItem('nana-miradas') || '{}'); if (localStorage.getItem('nana-sesion')) return; } catch {} if (m.h !== h) m = { h, l: [] }; if (m.l.includes(id)) return; m.l.push(id); try { localStorage.setItem('nana-miradas', JSON.stringify(m)); } catch {} fetch(`${SB}/rest/v1/rpc/nana_mira?apikey=${K}`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: id, keepalive: true }).catch(() => {}); };
-const pagar = (total, uno) => {
-  const L = uno ? [uno] : medios(); $('pe-p').hidden = !L.length; if (!L.length) return; $('pe-pt').textContent = uno ? `Total: ${valor(total)}` : `Total: ${valor(total)}. Espera a que te confirmemos el stock antes de pagar.`;
+const pagar = (total, uno, ya) => {
+  const L = uno ? [uno] : medios(); $('pe-p').hidden = !L.length; if (!L.length) return; $('pe-pt').textContent = uno || ya ? `Total: ${valor(total)}` : `Total: ${valor(total)}. Espera a que te confirmemos el stock antes de pagar.`;
   $('pe-pl').replaceChildren(...L.map(p => { const li = el('li'), d = el('div'), b = el('button', '', 'Copiar'); b.type = 'button'; b.setAttribute('aria-label', 'Copiar ' + p.t); b.onclick = async () => { try { await navigator.clipboard.writeText(p.n.replace(/[ -]/g, '')); b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 2000); } catch { prompt('Copia el número', p.n); } }; d.append(el('b', '', p.t), el('span', '', p.n), el('small', '', p.q || '')); li.append(d, b); return li; }));
 };
+// ---------- la captura del pago ----------
+// Quien pide desde este celular puede volver a su pedido para pagar o subir la captura; también se abre con #pago-…
+const PORPAGAR = 'nana-porpagar'; let acto = null;
+const porPagar = () => { try { const x = JSON.parse(localStorage.getItem(PORPAGAR)); return x && Date.now() - x.f < 4 * 864e5 ? x : null; } catch { return null; } };
+const pintaPend = () => { const x = porPagar(); $('pp').hidden = !x; if (x) $('pp').textContent = `Mi pedido ${x.cod}: ver o enviar captura`; };
+const ponPorPagar = x => { try { x ? localStorage.setItem(PORPAGAR, JSON.stringify(x)) : localStorage.removeItem(PORPAGAR); } catch {} pintaPend(); };
+const captura = async q => { const x = await fetch(`${SB}/rest/v1/rpc/nana_captura?apikey=${K}`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(q) }); if (!x.ok) throw x.status; return x.json(); };
+const cuandoVence = v => new Date(v).toLocaleString('es-PE', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).replace(/\.?$/, '.');
+const comoVa = s => {
+  let t, paga = false, sube = false; const lleg = s.cobro === 'captura', conf = s.estado === 'confirmado';
+  if (s.e) t = s.e === 'no existe' ? 'Todavía no encontramos ese pedido. Si acabas de hacerlo, intenta en un momento.' : 'Este pedido ya se cerró. Escríbenos por WhatsApp.';
+  else if (s.estado === 'entregado') t = 'Este pedido ya se entregó. ¡Gracias por tu compra!';
+  else if (s.estado === 'cancelado' && !s.vencido) t = 'Este pedido se canceló. Escríbenos por WhatsApp si tienes dudas.';
+  else if (s.cobro === 'ok') t = 'Recibimos tu pago. Tu pedido está separado y te escribiremos para coordinar la entrega.';
+  else if (s.cobro === 'parte') { sube = paga = true; t = `Recibimos ${valor(s.pagado)} y tu pedido está separado. Te falta pagar ${valor(Math.round((s.total - s.pagado) * 100) / 100)}.`; }
+  else if (lleg) t = conf ? 'Recibimos tu captura. Tu pedido quedó separado a tu nombre mientras revisamos el pago.' : 'Recibimos tu captura, pero falta confirmar el stock. Escríbenos por WhatsApp para verlo contigo.';
+  else { sube = true; paga = s.hay; t = !s.hay ? 'Lo que pediste ya no está disponible. No pagues todavía: escríbenos por WhatsApp. Si ya pagaste, envía tu captura.' : s.vencido ? 'Se venció el plazo, pero todavía está disponible. Paga y envía tu captura para separarlo.' : conf ? `Separado a tu nombre${s.vence ? ` hasta el ${cuandoVence(s.vence)} Paga y envía tu captura antes de esa hora.` : '. Paga y envía tu captura.'}` : 'Paga con estos datos y envía tu captura: tu pedido se separa al instante.'; }
+  $('pe-m').textContent = t; $('pe-ca').hidden = !sube; if (paga) pagar(Math.round((s.total - (s.pagado || 0)) * 100) / 100, medios().length === 1 ? medios()[0] : null, true); else $('pe-p').hidden = true;
+  $('pe-w').textContent = lleg ? 'Avisar por WhatsApp' : 'Escribir por WhatsApp'; if (!s.e && !sube && (s.cobro === 'ok' || s.estado === 'entregado' || s.estado === 'cancelado')) ponPorPagar(null);
+};
+const abrePago = async id => {
+  const x = porPagar(); acto = { id, cod: x?.id === id ? x.cod : id.slice(0, 5).toUpperCase() }; const yo = acto;
+  $('fpe').hidden = true; $('pe-ok').hidden = false; $('pe-ok').classList.add('paga'); $('pe-c').textContent = acto.cod; $('pe-m').textContent = 'Un momento…'; $('pe-cm').textContent = ''; $('pe-p').hidden = $('pe-ca').hidden = true;
+  $('pe-w').hidden = !aj.whatsapp; $('pe-w').textContent = 'Escribir por WhatsApp'; $('pe-w').href = acto.wa = chat(`${SALUDO}\nTe escribo por mi ${negra('pedido ' + acto.cod)}.`); if (!$('pe').open) $('pe').showModal();
+  try { const s = await captura({ p: id }); if (acto === yo) comoVa(s); } catch { if (acto === yo) $('pe-m').textContent = 'No se pudo abrir tu pedido. Revisa tu conexión e intenta otra vez.'; }
+};
+$('pp').onclick = () => { const x = porPagar(); x ? abrePago(x.id) : pintaPend(); };
+// La captura se achica antes de subir: basta con que se lea
+const achica = async f => {
+  const b = await createImageBitmap(f);
+  for (const [lado, q] of [[1300, .7], [1000, .6], [800, .5]]) { const k = Math.min(1, lado / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height); const u = c.toDataURL('image/jpeg', q); if (u.length < 380000) return u; }
+  throw 'grande';
+};
+$('pe-f').onchange = async e => {
+  const f = e.target.files[0], yo = acto; e.target.value = ''; if (!f || !yo) return; const M = $('pe-cm'), L = $('pe-f').closest('label'); let i; L.classList.add('sube'); $('pe-f').disabled = true; M.textContent = 'Subiendo tu captura…';
+  try { i = await achica(f); } catch { M.textContent = 'No se pudo abrir esa imagen. Prueba con una captura de pantalla.'; }
+  if (i) try {
+    let s; for (let n = 0; n < 4; n++) { s = await captura({ p: yo.id, i }); if (s.e !== 'no existe') break; if (yo.o) await envia(yo.o); await new Promise(z => setTimeout(z, 900)); }
+    if (acto === yo) { if (s.e && s.e !== 'cerrado') M.textContent = 'No se pudo subir. Envíala por WhatsApp.'; else { M.textContent = ''; $('pe-w').href = yo.wa; comoVa(s); $('pe').scrollTop = 0; trae(); } }
+  } catch { M.textContent = 'No se pudo subir. Revisa tu conexión e intenta otra vez.'; }
+  L.classList.remove('sube'); $('pe-f').disabled = false;
+};
+// Quien abre el catálogo ayuda a soltar lo que se separó y no se pagó a tiempo
+const suelta = () => { if (!document.hidden) fetch(`${SB}/rest/v1/rpc/nana_vence?apikey=${K}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => {}); };
 const PREG = { agotado: '¿Cuándo vuelve a haber?', separado: '¿Todavía está separado?' };
 const abre = i => {
   const nuevo = viendo !== i.id; viendo = i.id; if (nuevo) elige = { t: '', c: '' };
@@ -238,11 +285,11 @@ const abre = i => {
   if (!$('de').open) $('de').showModal();
 };
 $('de').onclose = () => { viendo = null; }; $('dx').onclick = () => $('de').close(); $('de').onclick = e => { if (e.target === $('de')) $('de').close(); };
-addEventListener('hashchange', () => { const i = items?.find(x => '#p-' + x.id === location.hash); if (i) { history.replaceState(null, '', location.pathname); abre(i); } });
+addEventListener('hashchange', () => { const g = location.hash.match(/^#pago-([\w-]{36})$/); if (g && items) { history.replaceState(null, '', location.pathname); return abrePago(g[1]); } const i = items?.find(x => '#p-' + x.id === location.hash); if (i) { history.replaceState(null, '', location.pathname); abre(i); } });
 $('q').oninput = $('marca').onchange = $('categoria').onchange = $('talla').onchange = $('tramo').onchange = $('orden').onchange = desdeCero; new IntersectionObserver(e => { if (e[0].isIntersecting && tope < hay) { tope += 60; pinta(); } }, { rootMargin: '900px' }).observe($('fin')); $('bf').onclick = () => $('fi').showModal(); $('fi').onclick = e => { if (e.target === $('fi')) $('fi').close(); }; $('fq').onclick = () => { limpia(); $('fi').close(); }; $('quita').onclick = () => { pedido.clear(); recuerda(); pinta(); };
 const FILTROS = ['q', 'marca', 'talla', 'categoria', 'orden', 'tramo'], limpia = () => { for (const k of FILTROS) $(k).value = ''; desdeCero(); };
 Atras.capa(() => !!cat || FILTROS.some(k => $(k).value), () => { if (cat) $('hist').firstElementChild.click(); limpia(); scrollTo(0, 0); });
 try { const g = JSON.parse(localStorage.getItem(GUARDA)); if (g?.a) { antes = g.s; crudo = JSON.stringify(g.a); pone(g.a, g.b); } } catch {}
 for (const o of porEnviar()) envia(o);
-trae(); setInterval(() => { if (!document.hidden) trae(); }, 8000); addEventListener('visibilitychange', () => { if (!document.hidden) trae(); });
+trae().then(suelta); setInterval(suelta, 60000); setInterval(() => { if (!document.hidden) trae(); }, 8000); addEventListener('visibilitychange', () => { if (!document.hidden) trae(); });
 }

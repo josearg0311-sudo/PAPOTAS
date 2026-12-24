@@ -87,6 +87,8 @@ const chica = async b => {
 };
 const sube = async b => { const f = new FormData(); f.append('grande', b, 'g.jpg'); f.append('chica', await chica(b), 'c.jpg'); return (await pide(f)).id; };
 return {
+  // Pagos y plazos de los pedidos; «falta:…» dice qué producto no alcanza
+  cobro: (a, q) => manda('nana_cobro', { a, ...q }).catch(e => { const m = /^falta:(.*)/.exec(e.code); throw m ? { code: 'falta', producto: m[1] } : e; }), verCaptura: id => directo('nana_cobro', { t: token, a: 'ver', id }),
   ponEquipo, ponWhatsapp, ponPagos: l => manda('nana_pon_pagos', { l }), deuda: (a, d) => manda('nana_deuda', { a, d }), vistas: () => directo('nana_vistas', token), sabeLeer: () => sabe, pide, hace, sube, sale, trae, foto: (id, ch) => `${SB}/storage/v1/object/public/nana/${id}${ch ? '-m' : ''}.jpg`,
   publico: new URL('../', location.href).href.split(/[#?]/)[0], tieneSesion: () => !!token,
   empieza: (f, g) => { oye = f; falla = g; if (token && !codigo()[2]) { try { const d = JSON.parse(localStorage.getItem(GUARDA)); if (d?.prendas && d.yo) { ultimo = d; antes = d.v || ''; oye(d); } } catch {} pasa(); } else puerta(); }, reabre: () => { if (codigo()[2]) puerta(); }
