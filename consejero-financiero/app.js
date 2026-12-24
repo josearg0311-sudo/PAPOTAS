@@ -403,6 +403,7 @@ function vHoy() {
   $('pilas').hidden = !T.length; const caben = Pilas.pon(T, tocada); llego();
   $('y-dia').hidden = !T.length || !con;
   $('y-cob').innerHTML = cobrosHoy(); $('y-avisa').hidden = !Nube.hay || Nube.avisaAqui || E.ejemplo || !T.length;
+  const K = asesor(); $('y-conse').hidden = !E.deudas.some((d) => d.saldo > 0); $('y-ctit').textContent = K.tit; $('y-cons').innerHTML = K.P.length ? K.P.map((t) => `<li>${esc(t)}</li>`).join('') : `<li>${esc(K.txt)}</li>`;
   const x = T.find((y) => y.id === tocada);
   $('y-ficha').innerHTML = x ? `<div class="fi"><p><b>${esc(x.nombre)}: ${esc(din(x.monto))}</b><small>${esc((x.fecha ? (x.d && x.toca < x.monto - .5 ? `${din(x.toca)}, ` : '') + plazo(x.fecha) : 'Sin fecha fija') + '. ' + (x.d ? tipoDe(x.d)[1] : 'Cuenta por pagar') + '.')}</small></p><div class="op">${botonPagar(x, 'p')}</div></div>`
     : T.length ? `<p class="pista">Cada pila es algo que debes, en ${esc(E.moneda)}. Pagas y baja. Toca una para pagarla.${caben && caben < T.length ? ` Aquí ves ${caben} de ${T.length}; el resto está en Deudas.` : ''}</p>` : '';
@@ -418,6 +419,7 @@ function vHoy() {
   const bot = (a) => `<button class="bt p" data-a="hecho" data-c="${a.clase}" data-t="${a.tipo}" data-d="${a.id}" data-m="${a.monto}">Ya lo pagué</button>`;
   if (pa) { const d = E.deudas.find((y) => y.id === pa.id); $('y-tit').textContent = pa.tipo === 'extra' ? pa.liquida ? `Termina hoy «${pa.nombre}» con ${din(pa.monto)}` : `Adelanta ${din(pa.monto)} a «${pa.nombre}»` : `Paga hoy ${din(pa.monto)} de «${pa.nombre}»`;
     $('y-baj').textContent = pa.tipo === 'extra' ? `Es lo que te sobra después de apartar lo que vence y tus gastos.${d && d.tasa ? ` Esa deuda cobra ${Math.round(d.tasa)}\u00a0% al año.` : ''}` : pa.tarde ? pa.n > 1 ? `Son ${pa.n} cuotas atrasadas y tienes con qué: hazlo ahora.` : 'Está atrasada y tienes con qué: hazlo ahora.' : 'Vence hoy y tienes con qué.';
+    if (pa.tarde && K.cortas && K.cortas.some((c) => c.id === pa.id)) $('y-baj').textContent = `${pa.n > 1 ? `Son ${pa.n} cuotas atrasadas.` : 'Está atrasada.'} Pero esa cuota no entra en tu sueldo: al pagarle, propón una más baja. Abajo te digo cuánto.`;
     $('y-bot').innerHTML = bot(pa) + '<a class="bt" href="#plan">Ver el porqué</a>'; }
   else if (fa) { $('y-tit').textContent = `Habla hoy por «${fa.nombre}»`; $('y-baj').textContent = `Son ${din(fa.monto)}${fa.n > 1 ? ` en ${fa.n} cuotas` : ''} y no conviene pagarlo ahora: ese dinero hace falta para algo más urgente. Avisa y propón una fecha.`; $('y-bot').innerHTML = negocia(fa.id, fa.monto, fa.falta, fa.fecha, 'p') + '<a class="bt" href="#plan">De dónde sacarlo</a>'; }
   else { $('y-tit').textContent = 'Hoy no pagues nada'; $('y-baj').textContent = prox ? `Guarda. Lo próximo es «${prox.nombre}»: ${din(prox.monto)} el ${diaLargo(prox.fecha)}.` : 'No hay nada con fecha en los próximos dos meses.'; $('y-bot').innerHTML = '<a class="bt p" href="#plan">Ver mi plan</a>'; }
@@ -1021,7 +1023,66 @@ function notaDeuda() {
 }
 
 /* --- Navegación y pintado --- */
-const VISTAS = { hoy: vHoy, debo: vDebo, medeben: vDebo, tengo: vNumeros, plan: vPlan, pagos: vPagos, ruta: vRuta, metas: vMetas, futuro: vFuturo, consultas: vConsultas };
+/* --- Consejos: cómo asumir las deudas, con montos --- */
+const CADA_T = { mes: 'al mes', quincena: 'cada quincena', semana: 'cada semana', dia: 'al día' };
+const esBanco = (d) => tipoDe(d)[2] === 'banco', firmeD = (d) => esBanco(d) && d.forma !== 'libre';
+const asumir = (op) => M.asumir(E, hoyT(), { firme: firmeD, ...op });
+const atrasada = (d) => M.pendientes(d, E.pagos, hoyT()).some((x) => x.dias < 0);
+const enMes = (m) => m <= 1 ? 'el próximo mes' : fechaEn(m), enF = (m) => m <= 1 ? 'el próximo mes' : 'en ' + fechaEn(m), nomsY = (L) => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1];
+function asesor() {
+  const A = asumir(), de = (p) => E.deudas.find((d) => d.id === p.id), n = (p) => `«${nomD(de(p))}»`, cortas = A.partes.filter((p) => p.corto), meta = A.partes.find((p) => p.meta), P = []; let tit, txt;
+  if (!A.partes.length) return { A, vacio: true, tit: 'No tienes deudas anotadas', txt: 'Anota lo que debes y te digo cómo asumirlo.', P };
+  if (!E.ingresos.some((x) => x.monto > 0)) return { A, vacio: true, sinIngreso: true, tit: 'Dime cuánto te entra al mes', txt: 'Con eso te digo cuánto puedes pagar, a quién primero y qué propuesta hacerle a cada uno.', P };
+  if (A.margen <= 0) { tit = 'Hoy tu sueldo no deja nada para las deudas'; txt = `Te entran ${din(A.ingreso)} y vivir te cuesta ${din(A.vivir)}. Antes de prometer pagos, hay que bajar gastos o sumar ingresos, y pedir una pausa a quienes les debes.`; }
+  else if (A.cabe) { tit = A.piden ? 'Sí puedes con tus deudas' : 'Puedes pagarlas por partes'; txt = `Después de vivir te quedan ${din(A.margen)} al mes${A.piden ? ` y tus cuotas suman ${din(A.piden)}` : ''}. ${meta ? `Lo que sobra va entero a ${n(meta)}: una por una se acaban antes que repartiendo de a poquitos.` : 'Paga cada una en su fecha y no tomes más deuda.'}`; }
+  else { tit = 'Tus cuotas son más grandes que tu sueldo'; txt = `Te piden ${din(A.piden)} al mes y, después de vivir, puedes dar ${din(A.para)}. No se arregla apretándote más: toca bajar la cuota de ${nomsY(cortas.map(n))}. Abajo tienes cuánto proponer.`; }
+  if (A.fin && A.margen > 0) txt += ` Siguiendo esto terminas ${enF(A.fin)}, más o menos.`;
+  cortas.sort((a, b) => b.pide - b.da - (a.pide - a.da)).slice(0, 2).forEach((p) => P.push(p.vez ? `Propón a ${n(p)} pagar ${din(p.vez)} ${CADA_T[de(p).cada]} en vez de ${din(de(p).pago || de(p).cuota)}.` : p.da >= 1 ? `Ofrece a ${n(p)} ${din(p.da)} este mes y el resto en partes.` : `Pide una pausa a ${n(p)}${p.empieza ? ` hasta ${enMes(p.empieza)}` : ''}.`));
+  if (meta) P.push(`Pon ${din(meta.da)} al mes en ${n(meta)} hasta terminarla.`);
+  if (A.estimado) P.push('Dime cuánto gastas en vivir: por ahora lo estoy suponiendo.'); else if (P.length < 3 && !A.cabe) P.push('No pidas otro préstamo para pagar estos.');
+  return { A, tit, txt, P, de, meta, cortas };
+}
+/* Un consejo por deuda: qué hacer, por qué, y el botón para hacerlo. */
+function consejoDe(p, d, A) {
+  const cada = CADA_T[d.cada] || 'al mes', ya = din(d.pago || d.cuota), termina = p.fin ? ` Terminas ${enF(p.fin)}.` : '', per = tipoDe(d)[2] === 'persona', msj = (m, t) => `<button class="bt p" data-a="proponle" data-d="${d.id}" data-m="${m}" data-e="${p.empieza || 0}">${t}</button>`; let t, x, b = '';
+  if (p.corto && p.vez) { t = `Propón ${din(p.vez)} ${cada} en vez de ${ya}`; x = `Es lo que tu sueldo aguanta. ${per ? 'A una persona le sirve más un pago chico que llega siempre que uno grande que falla.' : 'Pide reprogramar antes de atrasarte más y pregunta cuánto pagarías en total.'}${atrasada(d) ? ' Lo atrasado, al final.' : ''}${termina}`; b = msj(p.vez, 'Mensaje con la propuesta') + `<button class="bt" data-a="acepta" data-d="${d.id}" data-m="${p.vez}">Ya aceptó</button>`; }
+  else if (p.corto && p.da >= 1) { t = `Ofrece ${din(p.da)} este mes y el resto en partes`; x = consejoTrato(d) + termina; b = msj(Math.floor(p.da), 'Mensaje con la propuesta'); }
+  else if (p.corto) { t = p.empieza ? `Pide una pausa hasta ${enMes(p.empieza)}` : 'Pide una pausa sin interés'; x = 'Ahora no te alcanza para esta. Dilo antes de fallar y da una fecha que sí puedas cumplir.'; b = msj(0, 'Mensaje para pedirla'); }
+  else if (p.meta) { t = p.da >= d.saldo - 1 ? `Termínala este mes con ${din(p.da)}` : `Dale ${din(p.da)} al mes hasta terminarla`; x = (d.tasa >= M.TASA_CARA ? `Te cobra ${tasaTxt(d.tasa)}: es la que más te cuesta, por eso va primero.` : 'Es la más fácil de cerrar. Al terminarla, ese dinero pasa a la siguiente.') + termina; }
+  else if (p.da >= 1) { t = p.extra ? `Dale ${din(p.da)} al mes` : d.forma === 'cuotas' ? `Sigue igual: ${ya} ${cada}` : `Aparta ${din(p.da)} al mes`; x = `Entra en tu sueldo. No la atrases.${termina}`; }
+  else if (esBanco(d) && p.empieza) { t = `Pide reprogramar para empezar ${enF(p.empieza)}`; x = `Habla antes de dejar de pagar: una tienda o un banco puede cobrarte mora y reportarte. Pregunta la cuota nueva y el total.${termina}`; b = msj(0, 'Mensaje para pedirlo'); }
+  else { t = p.empieza ? `Que espere hasta ${enMes(p.empieza)}` : 'Todavía no le prometas una fecha'; x = p.empieza ? `Primero cierra las otras. Avísale desde ahora cuándo empiezas: así confía y no te presiona.${termina}` : 'Con lo que entra hoy no alcanza. Primero sube lo que te queda al mes.'; if (p.empieza) b = msj(0, 'Mensaje para avisarle'); }
+  if (d.tasa >= 40) x += ` ${esBanco(d) ? 'Pregunta en otra entidad si te la compran con menos interés.' : 'Pide que el interés no siga sumando mientras pagas, y exige recibo.'}`;
+  else if (!d.tasa && esBanco(d)) { x += ' Ojo: dice «sin interés». Tiendas y bancos casi siempre cobran; revisa tu estado de cuenta y anótalo.'; b += `<button class="bt" data-a="editar" data-d="${d.id}">Poner el interés</button>`; }
+  return `<li data-id="k${d.id}">${ini(d.id, nomD(d))}<div><small>${esc(nomD(d))}, debes ${esc(din(d.saldo))}</small><h3>${esc(t)}</h3><p>${esc(x)}</p>${b ? `<div class="op">${b}</div>` : ''}</div></li>`;
+}
+function masRapido(R) {
+  const { A, meta } = R, L = [], pon = (t, x, b) => L.push([t, x, b]), I = E.ingresos.reduce((a, x) => a + x.monto, 0), ex = Math.max(50, Math.round(I * .1 / 50) * 50), q = asumir({ extra: ex });
+  if (q.fin && (!A.fin || q.fin < A.fin)) pon(`Consigue ${din(ex)} más al mes`, `Un trabajo de fin de semana, horas extra o vender algo por tu cuenta. ${A.fin ? `Terminas ${dura(A.fin - q.fin)} antes.` : 'Con eso las deudas ya tienen final.'}`);
+  const G = E.gastos.filter((g) => g.tipo === 'gusto' && g.monto > 0).sort((a, b) => b.monto - a.monto), gs = G.reduce((a, g) => a + g.monto, 0);
+  if (gs) { const w = asumir({ recorta: gs / 2 }); pon(`Baja tus gustos a ${din(gs / 2)}`, `Empieza por «${G[0].nombre || 'el más grande'}». ${w.fin && A.fin && w.fin < A.fin ? `Terminas ${dura(A.fin - w.fin)} antes.` : `Son ${din(gs / 2)} más al mes para tus deudas.`}`); }
+  const C = E.cobros.filter((c) => c.saldo > 0), cs = C.reduce((a, c) => a + c.saldo, 0), chica = E.deudas.filter((d) => d.saldo > 0).sort((a, b) => a.saldo - b.saldo)[0];
+  if (cs) pon('Cobra lo que te deben', `Son ${din(cs)}. Lo que te llegue, directo a ${`«${nomD(meta ? R.de(meta) : chica)}»`}, antes de que se vaya en otra cosa.`, '<a class="bt" href="#medeben">Ver quién me debe</a>');
+  if (chica && chica.saldo <= I) pon('Vende algo que no uses', `Con ${din(chica.saldo)} cierras «${nomD(chica)}» de una vez y tienes una deuda menos.`);
+  if (!A.cabe) pon('No tapes esto con otro préstamo', 'Un préstamo nuevo suma otra cuota al mismo sueldo. Solo sirve si junta las que tienes, con menos interés y una cuota que sí te alcance.');
+  return L;
+}
+function vConsejo() {
+  const R = asesor(), { A } = R; $('k-tit').textContent = R.tit; $('k-txt').textContent = R.txt; $('k-todo').hidden = R.vacio; $('k-bot').hidden = !R.vacio; $('k-bot').innerHTML = R.sinIngreso ? '<a class="bt p" href="#tengo">Poner lo que me entra</a>' : '<button class="bt p" data-a="nueva">Agregar una deuda</button>'; if (R.vacio) return;
+  $('k-gasto').hidden = !A.estimado; $('k-supone').textContent = `No has anotado tus gastos. Por ahora supongo la mitad de lo que te entra: ${din(A.vivir)}. Pon el tuyo y corrijo todo.`;
+  const fila = (i, t, s, v) => `<li>${i}<span>${esc(t)}<small>${esc(s)}</small></span><b class="num">${esc(din(v))}</b></li>`, pt = (k) => `<i class="ini s" style="--k:${k}" aria-hidden="true"></i>`;
+  $('k-rep').innerHTML = fila(pt('#cfd8d2'), 'Para vivir', A.estimado ? 'Lo estimo yo: corrígelo arriba' : 'Comida, casa, pasajes y lo demás', A.vivir) + A.partes.map((p) => ({ p, d: R.de(p) })).sort((a, b) => b.p.da - a.p.da).map(({ p, d }) => fila(ini(d.id, nomD(d), 1), nomD(d), p.da < 1 ? 'Por ahora espera' : p.vez ? `${din(p.vez)} ${CADA_T[d.cada]}, si acepta` : p.meta ? 'La que atacas primero' : p.pide ? 'Su cuota' : 'Con lo que sobra', p.da)).join('') + (A.margen > 0 ? fila(pt('#8fd19e'), 'Para guardar', 'Para un imprevisto, y no volver a pedir', A.aparta + A.queda) : '');
+  $('k-reps').textContent = `De ${din(A.ingreso)} que te entran al mes.`;
+  $('k-cada').innerHTML = A.partes.slice().sort((a, b) => b.corto - a.corto || b.meta - a.meta || b.da - a.da).map((p) => consejoDe(p, R.de(p), A)).join('');
+  $('k-mas').innerHTML = masRapido(R).map(([t, x, b]) => `<li><b>${esc(t)}</b><br>${esc(x)}${b ? `<br>${b}` : ''}</li>`).join('');
+}
+function mensajeProp(d, v, m) {
+  const per = tipoDe(d)[2] === 'persona', cu = d.forma === 'cuotas', c = CADA_T[d.cada] || 'al mes', cierre = per ? '¿Te parece bien? Si quieres, lo dejamos por escrito.' : '¿Pueden aprobarlo? Indíquenme, por favor, si hay recargos y el total que pagaría, por escrito.', qu = per ? `lo que te debo, ${din(d.saldo)}` : `mi deuda de ${din(d.saldo)} («${nomD(d)}»)`;
+  if (v && cu) return `Hola. Quiero pagar completo ${qu}. La cuota de ${din(d.pago || d.cuota)} ${c} no me está alcanzando y prefiero decirlo antes que fallar. Propongo ${din(v)} ${c}, fijo, empezando ya, hasta terminar.${atrasada(d) ? ' Lo atrasado lo pago al final.' : ''} ${cierre}`;
+  if (v) return `Hola. Quiero pagar completo ${qu}. Este mes puedo dar ${din(v)} y el resto en partes, con fechas fijas. ${cierre}`;
+  return `Hola. No me olvido de ${qu}. Ahora estoy ordenando mis pagos y no quiero prometer algo que no pueda cumplir. ${m ? `Puedo empezar a pagar ${enF(+m)}` : 'Puedo empezar a pagar el [fecha que puedas cumplir]'}, por partes y sin fallar. ${cierre}`;
+}
+const VISTAS = { consejo: vConsejo, hoy: vHoy, debo: vDebo, medeben: vDebo, tengo: vNumeros, plan: vPlan, pagos: vPagos, ruta: vRuta, metas: vMetas, futuro: vFuturo, consultas: vConsultas };
 const actual = () => { const h = location.hash.slice(1); return VISTAS[h] ? h : 'hoy'; };
 /* Cambia solo lo que cambió. Borrar una lista y dibujarla entera en cada toque hace parpadear la pantalla. */
 function iguala(a, b) {
@@ -1045,7 +1106,7 @@ function iguala(a, b) {
   while (x) { const q = x.nextSibling; x.remove(); x = q; }
 }
 const HTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
-['y-cob', 'y-ficha', 'y-bot', 'y-sem', 'manos', 'd-filtro', 'd-lista', 'c-lista', 's-ops', 's-lista', 's-saca', 'q-cal', 'q-dia', 'q-lista', 'reparto', 'palancas', 'senales', 'consejos', 'lins', 'mapa'].forEach((i) => {
+['y-cob', 'y-cons', 'k-bot', 'k-rep', 'k-cada', 'k-mas', 'y-ficha', 'y-bot', 'y-sem', 'manos', 'd-filtro', 'd-lista', 'c-lista', 's-ops', 's-lista', 's-saca', 'q-cal', 'q-dia', 'q-lista', 'reparto', 'palancas', 'senales', 'consejos', 'lins', 'mapa'].forEach((i) => {
   Object.defineProperty($(i), 'innerHTML', { get() { return HTML.get.call(this); }, set(h) { const t = document.createElement('template'); t.innerHTML = h; iguala(this, t.content); } });
 });
 let diaVisto = '';
@@ -1138,6 +1199,9 @@ document.addEventListener('click', async (ev) => {
   if (a === 'llego') { const h = hoyT(); cambiar({ ...E, fondo: E.fondo + +b.dataset.m, fondoAl: h, posibles: E.posibles.filter((x) => !(x.tipo === 'seguro' && x.fecha && x.fecha <= h)) }, 'Dinero actualizado.'); }
   if (a === 'negociar') { const D = b.dataset, d = E.deudas.find((x) => x.id === D.d); abreMensaje('Mensaje para negociar', consejoTrato(d) + ' Cambia lo que está entre corchetes.', mensaje(D.d, +D.m, +D.t, D.f)); }
   if (a === 'cobro') abreCobro();
+  if (a === 'proponle') { const d = E.deudas.find((x) => x.id === b.dataset.d); if (d) abreMensaje('Tu propuesta', 'Léelo y cámbialo a tu manera. No ofrezcas más de lo que puedas cumplir.', mensajeProp(d, +b.dataset.m, +b.dataset.e)); }
+  if (a === 'acepta') { const h = hoyT(), v = +b.dataset.m, d = E.deudas.find((x) => x.id === b.dataset.d); if (d && v > 0) { const x = { ...d, pago: d.cada === 'mes' ? 0 : v, cuota: v * M.POR_MES[d.cada], alta: h }; cambiar({ ...E, deudas: E.deudas.map((y) => y === d ? { ...x, ...M.inicio(x, E.pagos, h, 0) } : y) }, `Listo: «${nomD(d)}» queda en ${din(v)} ${CADA_T[d.cada]}, desde hoy.`); } }
+  if (a === 'gastovivir') { const v = M.leerNumero($('k-viv').value); if (v > 0) cambiar({ ...E, gastos: E.gastos.filter((g) => g.monto > 0).concat({ id: uid(), nombre: 'Gastos de vivir', monto: v, tipo: 'necesario' }) }, `Anotado: ${din(v)} al mes para vivir. Ya corregí tus consejos.`); else { avisa('Escribe cuánto gastas al mes.'); $('k-viv').focus(); } }
   if (a === 'aldia') { const k = b.dataset.d, l2 = E.deudas.some((x) => x.id === k) ? 'deudas' : 'cobros', L = l2 === 'deudas' ? E.pagos : E.recibos, h = hoyT();
     cambiar({ ...E, [l2]: E[l2].map((x) => x.id === k ? { ...x, ...M.inicio({ ...x, alta: h }, L, h, 0) } : x) }, 'Listo: las cuotas cuentan desde hoy.'); }
   if (a === 'editacobro') abreCobro(b.dataset.d);

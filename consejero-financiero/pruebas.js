@@ -199,4 +199,15 @@ a.deepStrictEqual(entra1(co({ forma: 'cuotas', cada: 'semana', pago: 150, cuota:
 for (const cada of ['mes', 'quincena', 'semana', 'dia']) for (const n of [1, 2, 7, 12, 49]) for (const tasa of [0, 24, 161]) {
   const d = { id: 'a', saldo: 2120, base: 2120, desde: '2026-12-23', alta: '2026-12-01', ancla: '2026-12-28', dia: 16, cada, tasa, forma: 'cuotas' }, v = M.cuotaPara(d, [], '2026-12-23', n), c = M.cronograma({ ...d, cuota: v, pago: v }, [], '2026-12-23');
   a.ok(c.acaba && c.lista.length === n, [cada, n, tasa, v, c.lista.length].join()); }
+// --- Asumir las deudas: nunca reparte más de lo que entra, lo que corta va primero y todo cuadra.
+{ let sem = 7; const az = (n) => (sem = (sem * 16807) % 2147483647) % n, CA = ['mes', 'quincena', 'semana', 'dia'];
+  for (let v = 0; v < 400; v++) {
+    const deudas = Array.from({ length: 1 + az(5) }, (_, i) => { const cada = CA[az(4)], pago = 5 + az(300); return { id: 'd' + i, saldo: 50 + az(6000), tasa: [0, 0, 30, 90][az(4)], cada, pago, cuota: Math.round(pago * M.POR_MES[cada] * 100) / 100, forma: ['cuotas', 'cuotas', 'libre', 'fecha'][az(4)], fecha: '2027-02-10', clase: ['mora', 'corta', 'espera'][az(3)] }; });
+    const e = { ingresos: [{ monto: az(5000) }], gastos: az(3) ? [{ monto: az(3000), tipo: 'necesario' }] : [], cuentas: [], deudas }, r = M.asumir(e, '2026-12-23'), t = r.partes.reduce((x, p) => x + p.da, 0);
+    a.ok(r.partes.every((p) => p.da >= 0 && isFinite(p.da) && (p.vez === 0 || p.da <= p.pide + .01)), 'partes ' + v); a.ok(t <= Math.max(0, r.margen) + .01, 'pasa ' + v);
+    if (r.margen > 0) a.ok(Math.abs(r.vivir + t + r.aparta + r.queda - r.ingreso) < .02, 'cuadra ' + v);
+    if (r.partes.some((p) => p.firme && p.corto)) a.ok(r.partes.every((p) => p.firme || p.da < 1), 'orden ' + v);
+    if (r.cabe) a.ok(!r.partes.some((p) => p.corto), 'cabe ' + v);
+    const m = M.asumir(e, '2026-12-23', { extra: 500 }); a.ok(!r.fin || m.fin && m.fin <= r.fin, 'extra ' + v);
+  } }
 console.log('Todas las pruebas pasan');

@@ -503,6 +503,41 @@
       gastos: lista(g.Gasto).map((x) => ({ ...x, tipo: gusto.test(x.nombre) ? 'gusto' : 'necesario' })) };
   }
 
-  const M = { estrategia, conseguir, asesorar, libro, porVez, periodo, cronograma, cuotaPara, reparte, inicio, pendientes, vence, masMes, dias, tasaDe, abono, TASA_CARA, RINDE, viaje, simulacro, palancas, leerNumero, resumen, ruta, pagar, noBaja, cuotaDe, crecer, salud, compra, mesesHasta, desdeCuentas, mensual };
+  /* Cómo asumir las deudas: cuánto puede dar el sueldo al mes y cuánto le toca a cada una.
+     Lo que corta un servicio, cobra caro o es de un banco va completo primero; a las demás se
+     les reparte lo que queda. Lo que sobra ataca una sola deuda, y al terminarla, la siguiente. */
+  const POR_MES = { mes: 1, quincena: 2, semana: 52 / 12, dia: 365 / 12 };
+  const baja = (n) => { const p = n >= 500 ? 10 : n >= 50 ? 5 : 1; return n < 1 ? 0 : Math.floor((n + 1e-6) / p) * p; };
+  function asumir(e, hoy, op) {
+    op = op || {};
+    const firme = op.firme || (() => false), ingreso = suma(e.ingresos, 'monto') + (op.extra || 0), fijo = suma(e.cuentas.filter((c) => c.repite === 'mes'), 'monto'), anotado = suma(e.gastos, 'monto');
+    const estimado = !(anotado > 0), vivir = (estimado ? Math.max(0, suma(e.ingresos, 'monto') / 2 - fijo) : anotado - (op.recorta || 0)) + fijo, margen = ingreso - vivir;
+    const D = e.deudas.filter((d) => d.saldo > NADA).map((d) => ({ d, id: d.id, saldo: d.saldo, i: mensual(d.tasa), firme: d.clase === 'corta' || d.tasa >= 40 || !!firme(d), plazo: d.forma === 'fecha' && d.fecha ? Math.max(1, Math.ceil(dias(hoy, d.fecha) / 30.4)) : 1, fin: null, empieza: null }));
+    const pide = (x, m) => x.d.forma === 'cuotas' && x.d.cuota ? Math.min(x.d.cuota, x.saldo) : x.d.forma === 'fecha' ? x.saldo / Math.max(1, x.plazo - m + 1) : 0;
+    const piden = D.reduce((t, x) => t + pide(x, 1), 0), aparta = Math.max(0, Math.min(ingreso * .05, margen * .1)), cabe = margen > 0 && piden <= margen + NADA, para = Math.max(0, cabe ? Math.max(piden, margen - aparta) : margen - aparta);
+    const reparte1 = (m) => {
+      const V = D.filter((x) => x.saldo > NADA), da = new Map(V.map((x) => [x, 0])); let queda = para;
+      for (const g of [V.filter((x) => x.firme), V.filter((x) => !x.firme)]) { const t = g.reduce((a, x) => a + pide(x, m), 0), k = t > 0 ? Math.min(1, queda / t) : 0; g.forEach((x) => da.set(x, pide(x, m) * k)); queda = Math.max(0, queda - t * k); }
+      let meta = null;
+      V.slice().sort((a, b) => (b.d.tasa >= TASA_CARA ? b.d.tasa : 0) - (a.d.tasa >= TASA_CARA ? a.d.tasa : 0) || (b.d.forma === 'libre') - (a.d.forma === 'libre') || a.saldo - b.saldo).forEach((x) => { const y = Math.min(queda, x.saldo - da.get(x)); if (y > 1) { da.set(x, da.get(x) + y); queda -= y; meta = meta || x; } });
+      return { da, meta, queda };
+    };
+    const uno = reparte1(1), partes = D.map((x) => {
+      const p = pide(x, 1), cu = x.d.forma === 'cuotas' && x.d.cuota > 0; let da = uno.da.get(x) || 0, vez = 0; const corto = p > 0 && da < p - 1;
+      if (cu && corto) { vez = baja(da / POR_MES[x.d.cada || 'mes']); da = vez * POR_MES[x.d.cada || 'mes']; }
+      return { id: x.id, pide: p, da, vez, corto, extra: !corto && da > p + 1, meta: uno.meta === x, firme: x.firme, x };
+    });
+    let fin = null, interes = 0;
+    for (let m = 1; m <= 360 && D.length; m++) {
+      const { da } = reparte1(m);
+      D.forEach((x) => { if (!(x.saldo > NADA)) return; const y = da.get(x); if (y > 1 && x.empieza === null) x.empieza = m; x.saldo -= y; if (x.saldo <= NADA) { x.saldo = 0; x.fin = m; } else { interes += x.saldo * x.i; x.saldo *= 1 + x.i; } });
+      if (D.every((x) => !x.saldo)) { fin = m; break; }
+    }
+    partes.forEach((p) => { p.fin = p.x.fin; p.empieza = p.x.empieza; delete p.x; });
+    const dado = partes.reduce((t, p) => t + p.da, 0);
+    return { ingreso, vivir, estimado, margen, piden, cabe, para, aparta: Math.max(0, Math.min(aparta, margen - dado)), queda: Math.max(0, margen - dado - Math.min(aparta, Math.max(0, margen - dado))), partes, fin, interes };
+  }
+
+  const M = { asumir, POR_MES, estrategia, conseguir, asesorar, libro, porVez, periodo, cronograma, cuotaPara, reparte, inicio, pendientes, vence, masMes, dias, tasaDe, abono, TASA_CARA, RINDE, viaje, simulacro, palancas, leerNumero, resumen, ruta, pagar, noBaja, cuotaDe, crecer, salud, compra, mesesHasta, desdeCuentas, mensual };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else raiz.Motor = M;
 })(typeof self !== 'undefined' ? self : this);
