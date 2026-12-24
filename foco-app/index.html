@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#010206">
+<meta name="theme-color" content="#030b18">
 <meta name="description" content="FOCO: tu día, listas, hábitos, agenda y modo foco.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=50">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=50">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=50">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=50">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=75">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=75">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=75">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=75">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -862,15 +862,40 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   .ribbon { height: 46px !important; }
   .hello span { gap: 6px; }
 }
+
+/* ===== tema Agenda: colores del logo (cuero azul marino, celeste del marcador, dorado de la hebilla) ===== */
+:root[data-theme="agenda"] { --bg: #030b18; --surface: #0a1528; --raise: #101e38; --raise-2: #172848; --line: #172744; --line-2: #243a62; --ink: #eef3fb; --muted: #a6b5d0; --faint: #6f80a2;
+  --accent: #7fb0f0; --accent-2: #1c3563; --accent-hi: #a9cdfb; --accent-ink: #061227; --acc: 40 80 160; --glow2: 6 16 40; --hl: 170 200 245; --amber: #e3ad4f; --gold: #e3ad4f;
+  --grad: linear-gradient(140deg, #1d3666, #0a1529); --ring-edge: linear-gradient(140deg, rgb(227 173 79 / .45), rgb(170 200 245 / .06) 35%, rgb(170 200 245 / .03) 65%, rgb(127 176 240 / .3)); }
+:root[data-theme="agenda"] body { background: radial-gradient(80% 45% at 90% -10%, rgb(60 110 200 / .18), transparent 65%), radial-gradient(60% 40% at -10% 40%, rgb(227 173 79 / .06), transparent 70%), var(--bg); }
+:root[data-theme="agenda"] .btn.primary, :root[data-theme="agenda"] .qa-send, :root[data-theme="agenda"] .dock-plus, :root[data-theme="agenda"] .wq.on, :root[data-theme="agenda"] .seg.dens button.on {
+  background: linear-gradient(160deg, #9cc4f6, #5f93dc) !important; color: #061227 !important; box-shadow: inset 0 0 0 1px rgb(227 173 79 / .45), 0 12px 26px -14px #000 !important; }
+:root[data-theme="agenda"] .seg button[aria-pressed="true"], :root[data-theme="agenda"] .seg button.on { background: #1c3563 !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgb(227 173 79 / .4) !important; }
+:root[data-theme="agenda"] .tab[aria-current="page"], :root[data-theme="agenda"] .tab.t-more.on { background: rgb(127 176 240 / .16) !important; color: var(--accent-hi) !important; }
+:root[data-theme="agenda"] .t3-n, :root[data-theme="agenda"] .lv-b { background: #1c3563; color: #e6efff; box-shadow: inset 0 0 0 1px rgb(227 173 79 / .45); }
+:root[data-theme="agenda"] .load i, :root[data-theme="agenda"] .lv-bar i { background: linear-gradient(90deg, #4f7fc9, #9cc4f6); }
+:root[data-theme="agenda"] .gap { border-color: rgb(127 176 240 / .4); background: rgb(60 110 200 / .12); }
+:root[data-theme="agenda"] .logo { filter: drop-shadow(0 8px 18px rgb(60 120 220 / .45)); }
+/* pantalla de inicio con el logo */
+.splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; justify-items: center; gap: 6px;
+  background: radial-gradient(70% 50% at 50% 42%, #14305e 0%, #030b18 70%); color: #eef3fb; animation: splashOut .45s ease 1s forwards; pointer-events: none; }
+.splash img { width: 150px; height: 150px; filter: drop-shadow(0 18px 34px rgb(0 0 0 / .6)); animation: splashIn .6s cubic-bezier(.2,.9,.3,1.2) both; }
+.splash b { font: 900 30px/1.1 "Nunito", system-ui, sans-serif; letter-spacing: .22em; margin-top: 14px; padding-left: .22em; animation: splashTxt .5s .15s ease both; }
+.splash small { font: 700 13px "Nunito", system-ui, sans-serif; letter-spacing: .08em; color: #e3ad4f; animation: splashTxt .5s .25s ease both; }
+@keyframes splashIn { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes splashTxt { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes splashOut { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .splash { animation-duration: .01s; animation-delay: .6s; } .splash img, .splash b, .splash small { animation: none; } }
 </style>
 </head>
 <body>
+<div class="splash" id="splash" aria-hidden="true"><img src="icon-512.png?v=75" alt="" width="150" height="150"><b>FOCO</b><small>tu día en orden</small></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent-hi)"/><stop offset="1" style="stop-color:var(--accent-2)"/></linearGradient><linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08f"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs></svg>
 
 <div class="app" id="app">
   <header class="top">
-    <img class="logo" src="icon-192.png?v=50" alt="">
+    <img class="logo" src="icon-192.png?v=75" alt="">
     <div class="hello"><b id="hello">Hola</b><span><span>FOCO</span><span class="sync" id="sync">Conectando…</span></span></div>
     <button class="pill-install" id="installBtn" type="button" hidden>Instalar</button>
     <button class="icon-btn" id="focusBtn" type="button" aria-label="Modo foco"></button>
@@ -915,6 +940,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   // ---------- themes ----------
   const THEMES = [
+    ["agenda", "Agenda", "Azul marino, celeste y dorado", "#030b18", "#0a1528", "#7fb0f0", "#eef3fb"],
     ["eclipse", "Eclipse", "Negro con azul noche", "#010206", "#060a16", "#16264f", "#eef2fb"],
     ["neon", "Neón", "Negro, cian y magenta", "#050508", "#0d0d16", "#00e1ff", "#f4f7ff"],
     ["cobalto", "Cobalto", "Azul marino profundo", "#060d2b", "#0c1640", "#6aa8ff", "#eef3ff"],
@@ -927,7 +953,8 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   ];
   if (ls.get("foco-theme-v2", "") !== "1") { ls.set("foco-theme", "medianoche"); ls.set("foco-theme-v2", "1"); }
   if (ls.get("foco-theme-v3", "") !== "1") { ls.set("foco-theme", "eclipse"); ls.set("foco-theme-v3", "1"); }
-  let theme = ls.get("foco-theme", "eclipse"); if (!THEMES.some((t) => t[0] === theme)) theme = "eclipse";
+  if (ls.get("foco-theme-v4", "") !== "1") { ls.set("foco-theme", "agenda"); ls.set("foco-theme-v4", "1"); }
+  let theme = ls.get("foco-theme", "agenda"); if (!THEMES.some((t) => t[0] === theme)) theme = "agenda";
   let density = ls.get("foco-density", "comoda"); document.documentElement.dataset.density = density;
   let sounds = ls.get("foco-sounds", "1") === "1";
   function applyTheme(k) { document.documentElement.dataset.theme = k; const T = THEMES.find((t) => t[0] === k), m = document.querySelector('meta[name="theme-color"]'); if (m && T) m.content = T[3]; }
