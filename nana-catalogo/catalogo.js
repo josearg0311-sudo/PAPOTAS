@@ -70,7 +70,7 @@ const soloDe = v => v.startsWith('g:') ? i => i.categoria === v.slice(2) : v.sta
 const menu = () => {
   const s = $('orden'), v = s.value, g = (t, L) => { const o = el('optgroup'); o.label = t; o.append(...L.map(([k, n]) => new Option(n, k))); return o; };
   const S = Object.entries(SOLO).filter(([, x]) => items.some(x[1])).map(([k, x]) => ['v:' + k, x[0]]), C = lista('categoria').map(x => ['g:' + x, x]);
-  s.replaceChildren(g('Ordenar por', [['', 'Lo más nuevo'], ['1', 'Menor precio'], ['-1', 'Mayor precio'], ['az', 'Nombre, de la A a la Z']]), ...(S.length ? [g('Ver solo', S)] : []), ...(C.length ? [g('Grupos', C)] : []));
+  s.replaceChildren(g('Ordenar por', [['', 'Lo más nuevo'], ['1', 'Menor precio'], ['-1', 'Mayor precio'], ['az', 'Nombre (A-Z)']]), ...(S.length ? [g('Ver solo', S)] : []), ...(C.length ? [g('Grupos', C)] : []));
   s.value = [...s.options].some(o => o.value === v) ? v : '';
 };
 // Un botón con foto y precio. Si ya estaba, se usa el mismo: volver a crear la foto produce un parpadeo
