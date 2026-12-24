@@ -194,6 +194,11 @@
     pagos.map((p, i) => [p, i]).filter(([p]) => p.deuda === d.id && !p.cerrado)
       .sort((a, b) => a[0].fecha.localeCompare(b[0].fecha) || a[1] - b[1]).forEach(([p]) => {
         const interes = saldo * (Math.pow(1 + d.tasa / 100, Math.max(0, dias(al, p.fecha)) / 365) - 1);
+        if (p.solo) { // Pagó solo el interés: la deuda queda igual, salvo que haya dado bastante menos.
+          if (interes > p.monto * 1.1) saldo += interes - p.monto;
+          if (p.fecha > al) al = p.fecha;
+          detalle[p.id] = { interes: p.monto, capital: 0, saldo }; return;
+        }
         const debe = saldo + interes;
         saldo = Math.max(0, debe - p.monto);
         if (saldo < 0.01) saldo = 0;
@@ -220,10 +225,11 @@
     let m = d.alta.slice(0, 7); if (vence(m, d.dia) < d.alta) m = masMes(m, 1);
     m = masMes(m, k); return { mes: m, fecha: vence(m, d.dia) };
   }
-  /* Lo que falta de cada cuota. Se mide con la cuota que había cuando se pagó. */
+  /* Lo que falta de cada cuota. Si la cuota cambió después de pagar, vale la menor:
+     corregirla de 1200 a 49 no deja debiendo el resto de la vieja. */
   function lector(d, pagos) {
     const s = {}; pagos.forEach((p) => { if (p.deuda === d.id && p.mes) { const x = s[p.mes] = s[p.mes] || { t: 0, c: p.cuota }; x.t += p.monto; } });
-    return (k) => { const x = periodo(d, k), y = s[x.mes]; return { ...x, k, falta: (y && y.c ? y.c : porVez(d)) - (y ? y.t : 0), parcial: !!y }; };
+    return (k) => { const x = periodo(d, k), y = s[x.mes]; return { ...x, k, falta: (y && y.c ? Math.min(y.c, porVez(d) || y.c) : porVez(d)) - (y ? y.t : 0), parcial: !!y }; };
   }
   /* Cuánto se paga de un saldo: un resto menor que el 5 % de la cuota se cobra
      en la misma, para no inventar una cuota de céntimos. */

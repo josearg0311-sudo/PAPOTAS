@@ -51,10 +51,10 @@
     <div class="planes" id="s-ops" role="radiogroup" aria-label="Estrategia"></div>
     <label class="check" id="s-probl"><input type="checkbox" id="s-prob"> <span id="s-probt"></span></label></div></section>
   <section class="gris" id="s-pasos"><div class="w dos a">
-    <div><h2>Paso a paso</h2><p class="soft" id="s-pbaj" style="margin-top:8px"></p><ol class="pasos" id="s-lista"></ol></div>
+    <div><h2>Paso a paso</h2><p class="soft" id="s-pbaj" style="margin-top:8px"></p><ol class="pasos" id="s-lista"></ol><button class="bt" data-a="vermas" id="s-vermas"></button></div>
     <div><div id="s-saca"></div><h3 style="margin-top:34px">Tu dinero, día a día</h3><p class="soft">Después de pagar lo que toca y tus gastos.</p><div class="fig" id="s-fig"></div></div>
   </div></section>
-  <section><div class="w"><h2>Más herramientas</h2><div class="utiles"><a href="#pagos"><b>Calendario e historial</b>Lo que pagaste y lo que viene, con recordatorios</a><a href="#consultas"><b>¿Me lo puedo comprar?</b>Mira cómo te deja una compra antes de hacerla</a><a href="#metas"><b>Metas</b>Lo que quieres después de las deudas</a><a href="#futuro"><b>Futuro</b>Prueba un imprevisto, un aumento o invertir</a><a href="#ruta"><b>Ruta larga</b>Fondo, deudas, metas e inversión en orden</a></div></div></section>
+  <section><div class="w"><h2>Más herramientas</h2><div class="utiles"><a href="#pagos"><b>Calendario e historial</b><small>Lo que pagaste y lo que viene, con recordatorios</small></a><a href="#consultas"><b>¿Me lo puedo comprar?</b><small>Mira cómo te deja una compra antes de hacerla</small></a><a href="#metas"><b>Metas</b><small>Lo que quieres después de las deudas</small></a><a href="#futuro"><b>Futuro</b><small>Prueba un imprevisto, un aumento o invertir</small></a><a href="#ruta"><b>Ruta larga</b><small>Fondo, deudas, metas e inversión en orden</small></a></div></div></section>
 </div>
 
 <div data-v="pagos" hidden>
@@ -92,24 +92,24 @@
     <div><div class="campos" style="margin-top:0"><label class="campo">Dinero que tengo hoy<input class="in der" id="fondo" inputmode="decimal" autocomplete="off"></label>
       <label class="campo">Moneda<select class="in" id="moneda"></select></label></div>
       <p class="soft">Efectivo y cuentas que puedas usar esta semana. No incluyas lo que ya apartaste para una meta.</p>
-      <div class="tit" style="margin-top:34px"><h3>Lo que entra cada mes</h3><b class="num" id="t-ing"></b></div><div id="l-ingresos" data-c="verde"></div><button class="bt mas" data-a="mas" data-l="ingresos">Agregar ingreso</button>
-      <label class="check" style="margin-top:14px"><input type="checkbox" id="variable"> Mis ingresos cambian de un mes a otro</label></div>
-    <div><div class="tit"><h3>Dinero que podría conseguir</h3><b class="num" id="t-pos"></b></div><p class="soft">Algo que puedes vender, un trabajo extra, una gratificación. Si alguien te debe, va en «Me deben».</p><div id="l-posibles" data-c="mar"></div><button class="bt mas" data-a="mas" data-l="posibles">Agregar dinero posible</button>
-      <div class="tit" style="margin-top:34px"><h3>Lo que gastas en vivir</h3><b class="num" id="t-gas"></b></div><div id="l-gastos" data-c="cobre"></div><button class="bt mas" data-a="mas" data-l="gastos">Agregar gasto</button>
-      <p class="soft" style="margin-top:14px">Solo el día a día: comida, pasajes, salidas. Lo que tiene fecha va en Debo, y así no se cuenta dos veces.</p></div>
+      <details class="bloque"><summary><h3>Lo que entra cada mes</h3><b class="num" id="t-ing"></b></summary><div><div id="l-ingresos" data-c="verde"></div><button class="bt mas" data-a="mas" data-l="ingresos">Agregar ingreso</button>
+      <label class="check" style="margin-top:14px"><input type="checkbox" id="variable"> Mis ingresos cambian de un mes a otro</label></div></details></div>
+    <div><details class="bloque"><summary><h3>Dinero que podría conseguir</h3><b class="num" id="t-pos"></b></summary><div><p class="soft">Algo que puedes vender, un trabajo extra, una gratificación. Si alguien te debe, va en «Me deben».</p><div id="l-posibles" data-c="mar"></div><button class="bt mas" data-a="mas" data-l="posibles">Agregar dinero posible</button></div></details>
+      <details class="bloque"><summary><h3>Lo que gastas en vivir</h3><b class="num" id="t-gas"></b></summary><div><div id="l-gastos" data-c="cobre"></div><button class="bt mas" data-a="mas" data-l="gastos">Agregar gasto</button>
+      <p class="soft" style="margin-top:14px">Solo el día a día: comida, pasajes, salidas. Lo que tiene fecha va en Debo, y así no se cuenta dos veces.</p></div></details></div>
   </div></div></section>
   <section><div class="w"><div class="tit"><h2>Me deben</h2><b class="num" id="c-tot" style="font-size:28px"></b></div><p class="soft" id="c-baj"></p><div class="dg" id="c-lista" style="margin-top:14px"></div><button class="bt p mas" data-a="cobro">Anotar quién me debe</button></div></section>
   <section class="gris"><div class="w"><h2 id="n-tit"></h2><p>Pon un mes normal. Si algo lo pagas una vez al año, divídelo entre doce.</p>
     <div class="dos" style="margin-top:8px"><div class="sen" id="reparto"></div>
-      <div><h3 style="margin-top:22px" id="p-tit"></h3><div class="sen" id="palancas"></div></div></div></div></section>
+      <div><details class="bloque"><summary><h3 id="p-tit"></h3></summary><div class="sen" id="palancas"></div></details></div></div></div></section>
   <section id="t-cta" hidden><div class="w"><h2>Tu cuenta</h2><p class="soft" id="t-ctat" style="margin:8px 0 14px"></p><div class="op"><button class="bt p" data-a="cuenta" id="t-ctab"></button><button class="bt" data-a="avabre">Avisos al celular</button></div></div></section>
   <section><div class="w dos">
-    <div><h2>Traer mis datos</h2><p class="soft" style="margin:8px 0 14px">Elige un respaldo de la app Cuentas y calculo tu mes medio con los últimos tres meses. También sirve una copia de CrediCero.</p>
+    <div><details class="bloque"><summary><h3>Traer mis datos</h3></summary><div><p class="soft" style="margin:8px 0 14px">Elige un respaldo de la app Cuentas y calculo tu mes medio con los últimos tres meses. También sirve una copia de CrediCero.</p>
       <label class="bt arch">Elegir archivo<input type="file" id="archivo" accept=".json,application/json,text/plain"></label>
       <label class="campo" style="margin-top:12px">O pega aquí el texto de la copia<textarea class="in" id="pegado" rows="3"></textarea></label>
-      <button class="bt mas" data-a="cargar">Cargar lo pegado</button></div>
-    <div><h2>Guardar una copia</h2><p class="soft" style="margin:8px 0 14px" id="t-copia"></p>
-      <div class="op"><button class="bt p" data-a="copiar">Copiar mis datos</button><button class="bt" data-a="borrar">Vaciar todo</button></div></div>
+      <button class="bt mas" data-a="cargar">Cargar lo pegado</button></div></details></div>
+    <div><details class="bloque"><summary><h3>Guardar una copia</h3></summary><div><p class="soft" style="margin:8px 0 14px" id="t-copia"></p>
+      <div class="op"><button class="bt p" data-a="copiar">Copiar mis datos</button><button class="bt" data-a="borrar">Vaciar todo</button></div></div></details></div>
   </div></section>
 </div>
 
@@ -152,12 +152,12 @@
   <section><div class="w"><h2>Preguntas, con tus números</h2><div id="preg" style="margin-top:14px"></div></div></section>
 </div>
 </main>
-<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 19</b></footer>
+<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 20</b></footer>
 <div id="toast" role="status" hidden><p></p><button data-a="deshacer">Deshacer</button></div>
 
 <dialog id="dlg-mas" data-c="verde"><h2>¿Qué quieres anotar?</h2><div class="elige">
-  <button data-c="verde" data-a="pago"><b>Pagué una deuda</b>Entera o una parte</button><button data-c="cobre" data-a="mov" data-t="gasto"><b>Gasté dinero</b>Comida, pasajes, lo que sea</button><button data-c="verde" data-a="mov" data-t="ingreso"><b>Me entró dinero</b>Sueldo, una venta, un regalo</button>
-  <button data-c="oro" data-a="nueva"><b>Debo dinero</b>A un banco, a una persona, de la casa</button><button data-c="cobre" data-a="nuevacuenta"><b>Tengo una cuenta por pagar</b>Luz, alquiler, colegio, un encargo</button><button data-c="mar" data-a="cobro"><b>Me deben dinero</b>Le presté a alguien o me deben un trabajo</button></div>
+  <button data-c="verde" data-a="pago"><b>Pagué una deuda</b><small>Entera o una parte</small></button><button data-c="cobre" data-a="mov" data-t="gasto"><b>Gasté dinero</b><small>Comida, pasajes, lo que sea</small></button><button data-c="verde" data-a="mov" data-t="ingreso"><b>Me entró dinero</b><small>Sueldo, una venta, un regalo</small></button>
+  <button data-c="oro" data-a="nueva"><b>Debo dinero</b><small>A un banco, a una persona, de la casa</small></button><button data-c="cobre" data-a="nuevacuenta"><b>Tengo una cuenta por pagar</b><small>Luz, alquiler, colegio, un encargo</small></button><button data-c="mar" data-a="cobro"><b>Me deben dinero</b><small>Le presté a alguien o me deben un trabajo</small></button></div>
   <div class="op fin"><button class="bt" data-a="cerrar">Cerrar</button></div></dialog>
 <dialog id="dlg-mov" data-c="cobre"><form id="f-mov"><h2 id="mv-tit"></h2>
   <label class="campo">Cuánto<input class="in der grande" id="mv-monto" inputmode="decimal" autocomplete="off" required placeholder="0"></label>
@@ -175,9 +175,12 @@
 <dialog id="dlg-pago" data-c="verde"><form id="f-pago">
   <h2>Anotar un pago</h2>
   <label class="campo">¿Cuál pagaste?<select class="in" id="pg-deuda"></select></label>
+  <p class="campo">¿Qué pagaste?</p>
+  <div class="op cuatro" role="radiogroup" aria-label="Qué pagaste"><label id="pg-ocu"><input type="radio" name="pgtipo" value="cuota"><span>Mi cuota<small id="pg-vcu"></small></span></label><label><input type="radio" name="pgtipo" value="interes"><span>Solo el interés<small id="pg-vin"></small></span></label><label><input type="radio" name="pgtipo" value="otro"><span>Otro monto<small>Tú pones cuánto</small></span></label><label><input type="radio" name="pgtipo" value="todo"><span>Toda la deuda<small id="pg-vto"></small></span></label></div>
+  <div class="cuantas" id="pg-nc"><span>¿Cuántas cuotas?</span><button type="button" class="bt" id="pg-menos" data-a="pgn" data-n="-1" aria-label="Una menos">−</button><b id="pg-n" aria-live="polite">1</b><button type="button" class="bt" id="pg-mas" data-a="pgn" data-n="1" aria-label="Una más">+</button></div>
   <div class="campos"><label class="campo">Cuánto<input class="in der" id="pg-monto" inputmode="decimal" autocomplete="off" required></label>
     <label class="campo">Cuándo<input class="in" id="pg-fecha" type="date" required></label></div>
-  <div class="op" role="radiogroup" aria-label="Tipo de pago"><label><input type="radio" name="pgtipo" value="cuota"><span>La cuota</span></label><label><input type="radio" name="pgtipo" value="extra"><span>Un extra</span></label></div>
+  <label class="check" id="pg-cuc" hidden><input type="checkbox" id="pg-cu" checked> Cuenta para mi cuota</label>
   <label class="check" style="margin-top:10px"><input type="checkbox" id="pg-resta"> Restarlo del dinero que tengo hoy</label>
   <p class="soft" id="pg-nota" aria-live="polite" style="margin-top:14px;min-height:52px"></p>
   <div class="op fin"><button class="bt p">Guardar pago</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div>

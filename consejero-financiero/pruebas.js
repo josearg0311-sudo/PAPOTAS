@@ -189,4 +189,10 @@ a.deepStrictEqual(entra1(co({ forma: 'cuotas', cada: 'semana', pago: 150, cuota:
   const m = (o, id) => M.ruta({ ...e, orden: o }, 0).find((h) => h.id === id).mes;
   for (const o of ['interes', 'cuotas']) { a.ok(m(o, 'deudas') <= m(o, 'colchon'), o); a.ok(m(o, 'deudas') < m(o, 'meta'), o); }
   a.ok(m('caja', 'colchon') <= m('caja', 'deudas') && m('caja', 'deudas') < m('caja', 'meta')); a.ok(m('interes', 'deudas') <= m(undefined, 'deudas')); }
+// --- Corregir la cuota después de pagar no deja debiendo el resto de la vieja (1225.67 - 49 = 1176.67).
+{ const d = { id: 'aaa', base: 2169, saldo: 2120, desde: '2026-12-01', alta: '2026-12-01', cada: 'mes', cuota: 49, dia: 28, tasa: 0, forma: 'cuotas' }, g = (cuota, monto) => [{ id: 'p1', deuda: 'aaa', fecha: '2026-12-10', monto, cuota, mes: '2026-12' }];
+  const f = (p, h = '2026-12-23') => M.pendientes(d, p, h)[0]; a.equal(f(g(1225.67, 49)).falta, 49); a.equal(f(g(1225.67, 49)).mes, '2027-01'); a.equal(f(g(49, 20)).falta, 29); a.equal(f(g(30, 30)).mes, '2027-01'); }
+// --- Pagar solo el interés no baja la deuda, pero deja el interés al día.
+{ const d = { id: 'aaa', base: 1000, desde: '2026-01-01', tasa: 60 }, p = (monto) => M.libro(d, [{ id: 'p1', deuda: 'aaa', fecha: '2026-02-01', monto, solo: true }]);
+  a.equal(p(40).saldo, 1000); a.equal(p(40).al, '2026-02-01'); a.equal(p(40).detalle.p1.capital, 0); a.ok(p(10).saldo > 1000); a.equal(p(300).saldo, 1000); }
 console.log('Todas las pruebas pasan');

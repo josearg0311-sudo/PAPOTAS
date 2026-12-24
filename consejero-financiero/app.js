@@ -78,7 +78,7 @@ function limpiar(o) {
     cobros: l('cobros', (x) => ({ conf: x.conf === 'seguro' ? 'seguro' : 'probable', ...trato(x) })),
     avisos: { on: a.on === true, hora: HORAS.some(([k]) => k === +a.hora) ? +a.hora : 9, monto: a.monto !== false },
     pagos: (Array.isArray(o.pagos) ? o.pagos : []).filter((p) => p && typeof p === 'object' && n(p.monto) > 0 && fecha(p.fecha, '')).slice(-5000)
-      .map((p) => ({ id: ident(p.id), deuda: /^[a-z0-9]{3,16}$/.test(p.deuda) ? p.deuda : '', nombre: s(p.nombre), fecha: p.fecha, monto: n(p.monto), cuota: n(p.cuota), mes: /^\d{4}-(0[1-9]|1[0-2])(-\d\d)?$/.test(p.mes) ? p.mes : '', cerrado: p.cerrado === true, cuenta: p.cuenta === true, interes: cifra(p.interes), capital: cifra(p.capital) })),
+      .map((p) => ({ id: ident(p.id), deuda: /^[a-z0-9]{3,16}$/.test(p.deuda) ? p.deuda : '', nombre: s(p.nombre), fecha: p.fecha, monto: n(p.monto), cuota: n(p.cuota), mes: /^\d{4}-(0[1-9]|1[0-2])(-\d\d)?$/.test(p.mes) ? p.mes : '', cerrado: p.cerrado === true, solo: p.solo === true, cuenta: p.cuenta === true, interes: cifra(p.interes), capital: cifra(p.capital) })),
     recibos: l('recibos', (x) => ({ deuda: /^[a-z0-9]{3,16}$/.test(x.deuda) ? x.deuda : '', fecha: fecha(x.fecha, h0), monto: n(x.monto), cuota: n(x.cuota), mes: /^\d{4}-(0[1-9]|1[0-2])(-\d\d)?$/.test(x.mes) ? x.mes : '', cerrado: x.cerrado === true })).filter((x) => x.monto > 0),
     movs: l('movs', (x) => ({ monto: n(x.monto), fecha: fecha(x.fecha, h0), tipo: x.tipo === 'ingreso' ? 'ingreso' : 'gasto' })),
     metas: l('metas', (x) => ({ total: n(x.total), guardado: n(x.guardado), fecha: /^\d{4}-\d\d-\d\d$/.test(x.fecha) ? x.fecha : '' })),
@@ -98,6 +98,8 @@ function mio() { if (E.ejemplo) { E.ejemplo = false; E.historial = []; E.pagos =
 function guardar() { if (Nube.ajena()) return; try { localStorage.setItem(CLAVE, JSON.stringify({ ...E, cta: Nube.duenio })); puedeGuardar = true; } catch (e) { puedeGuardar = false; } $('singuardar').hidden = puedeGuardar; Nube.cambio(); }
 
 /* --- Textos --- */
+/* Con céntimos, solo donde importan. */
+const din2 = (n) => Math.abs(n - Math.round(n)) < .005 ? din(n) : E.moneda + '\u00a0' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const din = (n) => (n < 0 && Math.round(n) ? '−' : '') + E.moneda + '\u00a0' + Math.abs(Math.round(n)).toLocaleString('en-US');
 const pct = (x) => Math.round(x * 100) + '\u00a0%';
 const fechaEn = (m) => { const f = hoy(), d = new Date(f.getFullYear(), f.getMonth() + m, 1); return d.toLocaleDateString('es', { month: 'long' }) + ' de ' + d.getFullYear(); };
@@ -502,10 +504,12 @@ function vPlan() {
   grafico($('s-fig'), null, p.serie, '', 'Tendrías', 'Dinero que tendrías en mano cada día durante los próximos 60 días', { eje: (i) => i ? dia(i) : 'Hoy', tip: (i) => i ? dia(i) : 'Hoy' });
 }
 const mesLargo = (t) => { const f = local(t); return f.toLocaleDateString('es', { month: 'long' }) + ' de ' + f.getFullYear(); };
+let todoPlan = false;
 function pasos(p) {
   $('s-pbaj').textContent = mas ? `Prueba con ${din(mas)} más. Borra esa cifra para volver a tu plan real.` : 'Los próximos 45 días, en orden. Marca lo que vayas haciendo y rehago el plan.';
   const L = p.acciones.filter((a) => a.dia <= 45);
   $('s-lista').innerHTML = (L[0] && !L[0].dia ? '' : '<li><h3>Hoy</h3><p>No pagues nada todavía.</p></li>') + lineas(p, L);
+  const n = $('s-lista').children.length; $('s-lista').classList.toggle('corto', !todoPlan); $('s-vermas').hidden = n < 5; $('s-vermas').textContent = todoPlan ? 'Ver menos' : 'Ver los 45 días';
 }
 function lineas(p, lista) {
   const dias = [...new Set(lista.map((a) => a.fecha))], libre = !mas;
@@ -513,9 +517,9 @@ function lineas(p, lista) {
     const n = `«${esc(a.nombre)}»`, d = a.clase === 'deuda' && E.deudas.find((x) => x.id === a.id), m = esc(din(a.monto));
     if (a.tipo === 'entra') return `<p>Entran <b>${m}</b> de ${n}</p>`;
     if (a.tipo === 'falta') return `<p><b class="mal">No alcanza para ${n}</b><small>Son ${m}${a.vence < a.fecha ? `, venció el ${diaLargo(a.vence)},` : ''} y faltan ${esc(din(a.falta))}. ${a.prio === 3 ? 'Es lo que mejor puede esperar.' : a.prio === 1 ? 'Es lo más urgente: consíguelo antes que nada.' : a.vence < a.fecha ? 'Habla hoy mismo: cada día suma mora.' : 'Avisa antes de que venza, no después.'}</small></p><button class="bt" data-a="negociar" data-d="${a.id}" data-m="${a.monto}" data-t="${Math.max(0, Math.round(a.monto - a.falta))}" data-f="${a.fecha}">Mensaje para negociar</button>`;
-    const porque = a.tipo === 'extra' ? (p.modo === 'cuotas' && d.cuota ? `Te libera ${din(d.cuota)} al mes cuando la cierres.` : d.tasa ? `Cobra ${tasaTxt(d.tasa)}, la que más de las que quedan.` : 'No cobra interés, pero ya no queda otra más cara.') : a.tarde ? 'Está atrasada: ponte al día con esto.' : a.prio === 1 ? 'Va primero: si no pagas, te lo cortan o lo pierdes.' : a.prio === 3 ? 'Puede esperar, pero te alcanza.' : 'Así evitas mora y quedar mal.';
+    const porque = a.tipo === 'extra' ? (p.modo === 'cuotas' && d.cuota ? `Te libera ${din(d.cuota)} al mes cuando la cierres.` : d.tasa ? `Cobra ${tasaTxt(d.tasa)}, la que más de las que quedan.` : 'No cobra interés, pero ya no queda otra más cara.') : a.tarde ? 'Está atrasada: ponte al día con esto.' : a.prio === 1 ? 'Va primero: si no pagas, te lo cortan o lo pierdes.' : a.prio === 3 ? 'Puede esperar, pero te alcanza.' : '';
     const btn = libre && a.dia <= (a.tipo === 'extra' ? 0 : 7) ? `<button class="bt" data-a="hecho" data-c="${a.clase}" data-t="${a.tipo}" data-d="${a.id}" data-m="${a.monto}">Ya lo pagué</button>` : '';
-    return `<p>${a.tipo === 'extra' ? a.liquida ? `Termina ${n} con <b>${m}</b>` : `Adelanta <b>${m}</b> a ${n}` : `Paga <b>${m}</b> de ${n}`}<small>${esc(porque)}</small></p>${btn}`;
+    return `<p>${a.tipo === 'extra' ? a.liquida ? `Termina ${n} con <b>${m}</b>` : `Adelanta <b>${m}</b> a ${n}` : `Paga <b>${m}</b> de ${n}`}${porque ? `<small>${esc(porque)}</small>` : ''}</p>${btn}`;
   };
   const hoyS = hoyT();
   return dias.map((f) => `<li><h3>${f === hoyS ? 'Hoy' : diaLargo(f).replace(/ de \d+$/, '')}</h3>${lista.filter((a) => a.fecha === f).map((a) => `<div class="paso">${cuerpo(a)}</div>`).join('')}</li>`).join('');
@@ -644,6 +648,7 @@ function anotar(id, monto, fecha, tipo, resta = true) {
   const d = E.deudas.find((x) => x.id === id), viejo = fecha < d.desde, nuevos = [];
   const base = { deuda: id, nombre: d.nombre, fecha, cuota: M.porVez(d) };
   if (viejo) nuevos.push({ ...base, id: uid(), monto, mes: '', cerrado: true, interes: null, capital: null });
+  else if (tipo === 'interes') nuevos.push({ ...base, id: uid(), monto, mes: '', solo: true });
   else if (tipo === 'extra') nuevos.push({ ...base, id: uid(), monto, mes: '' });
   else M.reparte(d, E.pagos, hoyT(), monto).forEach((x) => nuevos.push({ ...base, id: uid(), monto: x.monto, mes: x.mes }));
   recien = nuevos[nuevos.length - 1].id;
@@ -696,7 +701,7 @@ function vPagos() {
   $('q-filtro').innerHTML = '<option value="">Todas las deudas</option>' + ids.map(([i, nn]) => `<option value="${esc(i)}"${i === filtro ? ' selected' : ''}>${esc(nn)}</option>`).join('');
   $('q-lista').innerHTML = E.pagos.filter((p) => !filtro || p.deuda === filtro).sort((x, y) => y.fecha.localeCompare(x.fecha)).slice(0, 300).map((p) => {
     const q = t[p.id];
-    return `<div class="pg"><b>${esc(p.nombre || 'Sin nombre')}</b><b class="num">${esc(din(p.monto))}</b><small>${diaLargo(p.fecha)}. ${p.cuenta ? 'Cuenta por pagar' : p.mes ? (p.mes.length > 7 ? 'Cuota del ' : 'Cuota de ') + nomCuota(p.mes) : 'Pago a la deuda'}${p.cuenta ? '' : q.interes == null ? ', anterior al saldo anotado' : `. ${esc(din(q.capital))} a la deuda, ${esc(din(q.interes))} de interés`}.</small><button class="x" data-a="borrapago" data-p="${p.id}" aria-label="Borrar pago de ${esc(din(p.monto))}">${X}</button></div>`;
+    return `<div class="pg"><b>${esc(p.nombre || 'Sin nombre')}</b><b class="num">${esc(din(p.monto))}</b><small>${diaLargo(p.fecha)}. ${p.cuenta ? 'Cuenta por pagar' : p.mes ? (p.mes.length > 7 ? 'Cuota del ' : 'Cuota de ') + nomCuota(p.mes) : p.solo ? 'Solo interés' : 'Pago a la deuda'}${p.cuenta ? '' : q.interes == null ? ', anterior al saldo anotado' : `. ${esc(din(q.capital))} a la deuda, ${esc(din(q.interes))} de interés`}.</small><button class="x" data-a="borrapago" data-p="${p.id}" aria-label="Borrar pago de ${esc(din(p.monto))}">${X}</button></div>`;
   }).join('') || '<p class="vacio">Aquí verás cada pago que anotes.</p>';
 }
 /* Un archivo de calendario: el celular avisa aunque la app esté cerrada. */
@@ -808,19 +813,34 @@ function abrePago(id, fecha) {
   $('pg-deuda').innerHTML = v.map((d) => `<option value="${d.id}">${esc(nomD(d))}: debes ${esc(din(d.saldo))}</option>`).join('');
   $('pg-deuda').value = id || (p ? p.deuda : v[0].id);
   $('pg-fecha').max = hoyT(); $('pg-fecha').value = fecha || hoyT();
-  document.querySelector('[name=pgtipo][value=cuota]').checked = true;
-  $('pg-resta').checked = !fecha || fecha === hoyT(); sugiere(); $('dlg-pago').showModal(); $('pg-monto').select();
+  $('pg-resta').checked = !fecha || fecha === hoyT(); sugiere(); fechas(); $('dlg-pago').showModal(); $('dlg-pago').scrollTop = 0;
 }
-function sugiere() { const d = E.deudas.find((x) => x.id === $('pg-deuda').value), p = d && M.pendientes(d, E.pagos, hoyT())[0]; $('pg-monto').value = p ? Math.round(p.falta * 100) / 100 : ''; notaPago(); }
-const tipoPago = () => document.querySelector('[name=pgtipo]:checked').value;
+/* Qué pagaste: cuotas enteras, solo el interés, todo, o el monto que digas. */
+let pgN = 1;
+const deudaPg = () => E.deudas.find((x) => x.id === $('pg-deuda').value), tipoPago = () => cual('pgtipo');
+const cuotasPg = (d) => d.forma === 'cuotas' ? M.cronograma(d, E.pagos, hoyT()).lista : [];
+/* El interés de un mes, o el que se haya juntado si es más. */
+function interesPg(d) { const l = M.libro(d, E.pagos); return Math.max(d.saldo - l.saldo, l.saldo * M.mensual(d.tasa)); }
+function sugiere() {
+  const d = deudaPg(), L = cuotasPg(d); pgN = 1; $('pg-cu').checked = true;
+  $('pg-ocu').hidden = !L.length; $('pg-vcu').textContent = L.length ? din2(L[0].falta) : ''; $('pg-vin').textContent = d.tasa ? din2(interesPg(d)) : 'Tú pones cuánto'; $('pg-vto').textContent = din2(d.saldo);
+  marca('pgtipo', L.length ? 'cuota' : d.forma === 'fecha' ? 'todo' : 'otro'); montoPago();
+}
+function montoPago(toca) {
+  const d = deudaPg(), t = tipoPago(), L = cuotasPg(d); pgN = Math.max(1, Math.min(pgN, L.length));
+  const m = t === 'cuota' ? L.slice(0, pgN).reduce((a, x) => a + x.falta, 0) : t === 'todo' ? d.saldo : t === 'interes' && d.tasa ? interesPg(d) : 0;
+  $('pg-monto').value = m ? Math.round(m * 100) / 100 : ''; if (toca && !m) $('pg-monto').focus(); notaPago();
+}
+function notaPago() {
+  const d = deudaPg(), t = tipoPago(), L = cuotasPg(d), m = M.leerNumero($('pg-monto').value), f = $('pg-fecha').value;
+  $('pg-nc').hidden = t !== 'cuota' || L.length < 2; $('pg-n').textContent = pgN; $('pg-menos').disabled = pgN < 2; $('pg-mas').disabled = pgN >= L.length; $('pg-cuc').hidden = t !== 'otro' || !L.length;
+  $('pg-nota').textContent = !m ? 'Pon cuánto pagaste.' : f && f < d.desde ? `Esa fecha es anterior al saldo que anotaste el ${diaLargo(d.desde)}: lo guardo en el historial sin restarlo.`
+    : t === 'interes' ? `Es solo interés: sigues debiendo ${din(M.libro(d, E.pagos).saldo)}${L.length ? ' y la cuota queda pendiente' : ''}.` : m >= d.saldo - .005 ? 'Con esto la terminas.'
+      : L.length && (t === 'cuota' || $('pg-cu').checked) ? `${L[0].parcial && t === 'cuota' && pgN === 1 ? 'Es lo que falta de una cuota que ya pagaste en parte. ' : ''}${cubre(d, m).trim()} Te quedarían ${din(d.saldo - m)}.` : `Te quedarían ${din(d.saldo - m)}.${L.length ? ' Tu cuota sigue pendiente.' : ''}`;
+}
 function cubre(d, m) {
   const r = M.reparte(d, E.pagos, hoyT(), m), u = r[r.length - 1], ok = r.filter((x) => x.monto >= x.falta - .5), nom = (x) => nomCuota(x.mes);
   return (ok.length ? `Cubre ${ok.length === 1 ? 'la cuota de ' + nom(ok[0]) : `${ok.length} cuotas: ${ok.slice(0, 4).map(nom).join(', ')}${ok.length > 4 ? '…' : ''}`}. ` : '') + (ok.length < r.length ? `De ${nom(u)} te faltarían ${din(u.falta - u.monto)}.` : u.monto - u.falta >= 1 ? `Los ${din(u.monto - u.falta)} que sobran bajan tu deuda.` : '');
-}
-function notaPago() {
-  const d = E.deudas.find((x) => x.id === $('pg-deuda').value), m = M.leerNumero($('pg-monto').value), f = $('pg-fecha').value, p = M.pendientes(d, E.pagos, hoyT())[0];
-  $('pg-nota').textContent = !m ? 'Pon cuánto pagaste.' : f && f < d.desde ? `Esa fecha es anterior al saldo que anotaste el ${diaLargo(d.desde)}: lo guardo en el historial sin restarlo.`
-    : tipoPago() === 'extra' ? 'Baja tu deuda, pero no cuenta como la cuota del mes.' : d.forma !== 'cuotas' ? m >= d.saldo ? 'Con esto la terminas.' : `Te quedarían ${din(d.saldo - m)}.` : p ? cubre(d, m) : '';
 }
 let editando = '', tasaPuesta = '';
 const marca = (n, v) => { document.querySelector(`[name=${n}][value=${v}]`).checked = true; }, cual = (n) => document.querySelector(`[name=${n}]:checked`).value;
@@ -953,6 +973,8 @@ document.addEventListener('click', async (ev) => {
   if (a === 'mes') { calMes = M.masMes(calMes, +b.dataset.n); vPagos(); }
   if (a === 'dia') { calDia = calDia === b.dataset.f ? '' : b.dataset.f; vPagos(); }
   if (a === 'avisos') avisos();
+  if (a === 'pgn') { pgN += +b.dataset.n; montoPago(); }
+  if (a === 'vermas') { todoPlan = !todoPlan; vPlan(); }
   if (a === 'cerrar') b.closest('dialog').close();
   if (a === 'cuenta') { $('dlg-avisos').close(); abreCta(); }
   if (a === 'sinc') { await Nube.sincroniza(); vCta(); }
@@ -1016,10 +1038,12 @@ const mide = () => document.querySelectorAll('.enorme,.cifras b,.dg summary stro
 mide(); if (window.MutationObserver) new MutationObserver(mide).observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
 /* Toda ficha se cierra con la X de arriba a la derecha, aunque se haya bajado. */
 document.querySelectorAll('dialog').forEach((d) => d.insertAdjacentHTML('afterbegin', `<button type="button" class="cierra" data-a="cerrar" aria-label="Cerrar">${X}</button>`));
+/* En pantalla grande hay sitio: los bloques de «Tengo» salen abiertos. */
+if (innerWidth >= 820) document.querySelectorAll('.bloque').forEach((d) => { d.open = true; });
 $('dlg-mas').addEventListener('click', (ev) => { if (ev.target === $('dlg-mas')) $('dlg-mas').close(); });
 document.addEventListener('input', (ev) => {
   const t = ev.target, { l, i, k } = t.dataset, v = t.value;
-  if (t.closest('dialog')) { if (t.name === 'ctmodo') modoCta(); else if (t.id === 'ct-ver') $('ct-clave').type = t.checked ? 'text' : 'password'; else if (t.id === 'pg-deuda') sugiere(); else if (t.closest('#dlg-cobro')) notaCobro(); else if (t.id === 'av-hora' || t.id === 'av-monto') { E.avisos.hora = +$('av-hora').value; E.avisos.monto = $('av-monto').checked; guardar(); Nube.subeAvisos().then(() => vAvisos('Guardado.'), () => vAvisos('Guardado aquí. Se sube cuando haya conexión.')); } else if (t.closest('#dlg-mov')) notaMov(); else if (t.closest('#dlg-pago')) notaPago(); else if (t.closest('#dlg-deuda')) { if (t.id === 'nd-tipo') porTipo(); notaDeuda(); } return; }
+  if (t.closest('dialog')) { if (t.name === 'ctmodo') modoCta(); else if (t.id === 'ct-ver') $('ct-clave').type = t.checked ? 'text' : 'password'; else if (t.id === 'pg-deuda') sugiere(); else if (t.closest('#dlg-cobro')) notaCobro(); else if (t.id === 'av-hora' || t.id === 'av-monto') { E.avisos.hora = +$('av-hora').value; E.avisos.monto = $('av-monto').checked; guardar(); Nube.subeAvisos().then(() => vAvisos('Guardado.'), () => vAvisos('Guardado aquí. Se sube cuando haya conexión.')); } else if (t.closest('#dlg-mov')) notaMov(); else if (t.name === 'pgtipo') { pgN = 1; montoPago(true); } else if (t.closest('#dlg-pago')) { if (t.id === 'pg-monto' && ['cuota', 'todo'].includes(tipoPago())) marca('pgtipo', 'otro'); notaPago(); } else if (t.closest('#dlg-deuda')) { if (t.id === 'nd-tipo') porTipo(); notaDeuda(); } return; }
   if (t.id === 's-mas') { mas = M.leerNumero(v); return vPlan(); }
   if (t.name === 'grupo-d') { grupoD = v; vDebo(); document.querySelector('[name=grupo-d]:checked').focus(); return; }
   if (t.name === 'modo-s') { elegida = v; vPlan(); document.querySelector('[name=modo-s]:checked').focus(); return; }
@@ -1048,7 +1072,7 @@ $('archivo').addEventListener('change', async (ev) => { const f = ev.target.file
 $('f-pago').addEventListener('submit', (ev) => {
   ev.preventDefault(); const m = M.leerNumero($('pg-monto').value), f = $('pg-fecha').value;
   if (!m || !f || f > hoyT()) { $('pg-nota').textContent = !m ? 'Pon cuánto pagaste.' : 'La fecha no puede ser futura.'; return; }
-  const id = $('pg-deuda').value, tipo = tipoPago(); $('dlg-pago').close(); anotar(id, m, f, tipo, $('pg-resta').checked);
+  const id = $('pg-deuda').value, t0 = tipoPago(), tipo = t0 === 'todo' || t0 === 'otro' && !$('pg-cu').checked ? 'extra' : t0 === 'interes' ? t0 : 'cuota'; $('dlg-pago').close(); anotar(id, m, f, tipo, $('pg-resta').checked);
 });
 $('f-cobro').addEventListener('submit', (ev) => {
   ev.preventDefault(); const { d, fe } = leeCobro(), h = hoyT(), falta = !d.nombre ? 'quién te debe' : !d.saldo ? 'cuánto te debe' : d.forma === 'cuotas' && !d.cuota ? 'cuánto te paga cada vez' : d.forma !== 'libre' && !fe ? 'la fecha' : '';

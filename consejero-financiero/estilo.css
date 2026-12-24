@@ -336,3 +336,49 @@ dialog h2,#dlg-op h2{position:sticky;top:-24px;z-index:2;margin:-24px -24px 18px
 [data-c]>.fila{border:0;border-radius:14px;padding:14px;margin-bottom:10px}
 main .in,main textarea{color-scheme:light;--ink:#222b30;--soft:#4b575d;background-color:#fff;color:var(--ink)}
 dialog{scroll-padding:84px 0 90px}
+
+/* Qué pagaste: cuatro opciones con su monto, y cuántas cuotas */
+.cuatro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.cuatro>label>span{height:100%;text-align:left;font-weight:700;line-height:1.25;background:#fff}.cuatro small{display:block;font-weight:500;font-size:14px;opacity:.85}
+.cuantas{display:flex;align-items:center;gap:10px;margin-top:10px}.cuantas span{margin-right:auto}.cuantas b{min-width:26px;text-align:center;font-size:20px}.cuantas .bt{width:44px;padding:0;font-size:22px}.cuantas .bt:disabled{opacity:.35}
+#dlg-pago .campos{margin-block:14px 6px}
+/* Bloques que se abren: primero el total, luego el detalle */
+.bloque>summary{display:flex;align-items:center;gap:10px;list-style:none;padding:12px 0}.bloque>summary::-webkit-details-marker{display:none}
+.bloque>summary h3{margin-right:auto}.bloque>summary b{font-size:20px;white-space:nowrap}
+.bloque>summary::after{content:"";flex:none;width:9px;height:9px;margin:-4px 4px 0;border:solid var(--soft);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.bloque[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.bloque>div{max-width:none;padding-bottom:18px}
+.elige small,.utiles small{display:block;font-size:16px}
+#s-vermas{margin-top:12px}.corto>li:nth-child(n+5){display:none}
+/* Celular: todo más chico y junto. La letra de los campos no baja de 16 para que
+   el teléfono no haga zoom, y lo que se toca sigue midiendo 44. */
+@media(max-width:600px){
+  body{font-size:16px;line-height:1.38;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  h1{font-size:29px;line-height:1.02}h2{font-size:21px;line-height:1.1}h3{font-size:16.5px}
+  .w{padding-inline:16px}section{padding-block:20px}.dos{gap:22px}
+  header .w{padding-block:calc(6px + env(safe-area-inset-top)) 6px}.logo .sim{width:34px;height:34px}.logo .pal{height:18px;width:102px}
+  nav a{font-size:15px;padding:16px 0;min-height:52px}nav a[aria-current]{box-shadow:inset 0 4px 0 var(--l2)}nav button{width:54px;height:54px;margin-top:-16px;box-shadow:0 0 0 4px var(--hero)}nav button i{width:20px;height:20px}
+  .bt{padding:7px 14px;font-size:15px}.op span{padding:11px 13px;font-size:15px}.cuatro>label>span{padding:9px 13px}.dos:has(>div>.bloque){gap:0}.campos+.soft{margin-bottom:8px}.in{font-size:16px}#ejemplo .bt{font-size:14px}
+  .portada{padding-block:4px 20px}.portada.llana{padding-top:18px}.sobre{font-size:14.5px}
+  #pilas{height:clamp(140px,calc(100vh - 560px),230px);margin-bottom:8px}#manos b,#manos b.c{font-size:13px}#manos span,#manos span.c{font-size:12px}
+  .portada .baj,.hero .baj{font-size:15.5px;margin-top:6px}.portada .orden>.op{margin-top:14px}.portada .orden .bt{min-height:44px;padding:8px 18px;font-size:16px}
+  #y-ficha .pista{font-size:13.5px;margin-top:10px}#y-ficha .fi,#y-cob .fi{margin-top:16px;padding:12px 14px;gap:8px 14px}#y-ficha b,#y-cob b{font-size:17px}#y-ficha small,#y-cob small{font-size:14px}
+  .enorme{font-size:min(42px,calc(232cqw/var(--n,4)));margin:4px 0 8px;line-height:.95}
+  .campo,.fila label,.fila small,.sen small,.cons p,.f4 .res,.pg small,.planes small,.paso small,.hist{font-size:14px}.campos{gap:10px;margin-block:12px}#s-din{margin:14px 0 0}
+  .dg{margin-top:20px}.dg>h3{font-size:16px;padding-bottom:4px;border-bottom-width:2px}.dg summary{grid-template-columns:24px minmax(0,1fr) auto;gap:0 10px;padding:9px 0}.dg summary::before{width:24px;height:24px;box-shadow:0 2px 0 color-mix(in srgb,var(--k) 58%,#1c2224)}
+  .dg summary b{font-size:16.5px}.dg summary small{font-size:13.5px}.dg summary strong{font-size:18px;letter-spacing:-.01em}.dg details>div{padding:0 0 14px 34px;font-size:15px}
+  .pasos{margin:12px 0 0 6px;border-left-width:3px}.pasos>li{padding:0 0 12px 18px}.pasos>li::before{left:-8px;width:13px;height:13px}.pasos h3{font-size:14.5px;color:var(--soft);margin:0}.paso{padding:3px 0;gap:4px 10px}.paso p{flex:1 1 150px}.paso small{font-size:13.5px}
+  .planes{gap:8px;margin-top:12px}.planes label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding:11px 14px}.planes b{font-size:16px}.planes strong{grid-area:1/2;font-size:16px;margin:0}.planes em{grid-column:1/-1;font-size:13.5px}.planes small{grid-column:1/-1;margin:2px 0 0!important}.planes label:not(:has(:checked)) small{display:none}
+  .saca{margin-top:6px;font-size:15px}.saca li{padding:9px 0}.fig{margin-top:12px}.fig text{font-size:12.5px}
+  .utiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.utiles a{padding:12px;min-height:48px}.utiles b{font-size:15px}.utiles small{display:none}
+  .elige{grid-template-columns:repeat(2,minmax(0,1fr))}.elige button{padding:11px 12px;line-height:1.25;display:flex;flex-direction:column;justify-content:flex-start}.elige b{font-size:16px}.elige small{font-size:13.5px;margin-top:3px}
+  .cifras{gap:10px 16px;margin-top:14px;grid-template-columns:repeat(2,minmax(0,1fr))}.cifras b{font-size:min(21px,calc(205cqw/var(--n,4)))}.gran{font-size:24px}.nota{font-size:46px}.nota small{font-size:16px}.ctl output{font-size:22px}.ctl p{font-size:14px;min-height:40px}
+  #mapa{margin-top:18px}#mapa li{padding:0 0 16px 44px;min-height:60px}#mapa li::before{left:13px;width:3px}#mapa li::after{width:29px;height:29px}#mapa li.ya::after{font-size:16px}#mapa b{font-size:16.5px}#mapa span,#mapa em{font-size:14px}
+  .cons{margin-top:14px}.cons li{padding:0 0 18px 32px}.cons li::after{top:3px}.cons li:first-child h3{font-size:18px;font-weight:700}
+  .tit b,.bloque>summary b{font-size:16.5px}#c-tot{font-size:18px!important}.sen{gap:12px;margin-top:12px}.bar{height:6px}summary{font-size:16px;padding:11px 0}.bloque>summary{padding:10px 0}
+  .cal button{min-height:44px}.cal span{font-size:13px}[data-c]>.fila{padding:10px 12px;margin-bottom:8px}.fila.f7,.fila.f3{padding-block:10px}footer{font-size:13px;padding-block:16px}.check{font-size:15px}
+  dialog .campo{margin-top:11px;font-size:14px}dialog .campos .campo,dialog h2+.campo{margin-top:0}
+  dialog h2,#dlg-op h2{font-size:20px;padding:14px 62px 13px 18px;margin-bottom:12px}
+  .cierra{margin:-20px -10px -24px 0;top:-20px;background:radial-gradient(circle,#fff 16px,transparent 16.8px)}.cierra svg{width:16px;height:16px}#dlg-op .cierra{top:3px;margin:3px -10px -47px 0}
+  .in.grande{font-size:30px;height:56px}.opc button{font-size:16px;min-height:44px;padding:7px 12px}.opc h3{font-size:14px;padding-top:10px}.meses button{min-height:46px;font-size:16px}#op-cuerpo .cal button{min-height:44px}#op-cuerpo .mesb{font-size:17px}
+  dialog .soft[style]{min-height:42px!important;margin-top:8px!important;font-size:14.5px}
+}
+.bloque>summary b{flex:none}.bloque>summary h3{min-width:0}
