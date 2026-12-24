@@ -955,6 +955,66 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
 :root[data-theme="agenda"] .sheet { background: linear-gradient(180deg, #0f1e3a, #071226) !important; border-top: 1px solid rgb(227 173 79 / .35) !important; }
 :root[data-theme="agenda"] .in, :root[data-theme="agenda"] select.in, :root[data-theme="agenda"] textarea.in { background: rgb(4 10 24 / .6) !important; border-color: rgb(170 200 245 / .18) !important; border-radius: 14px !important; }
 :root[data-theme="agenda"] .in:focus { border-color: rgb(227 173 79 / .6) !important; outline: none; }
+
+/* ===== v36: pantallas más dinámicas y entretenidas ===== */
+/* fondo vivo: auroras lentas azul, celeste y dorado */
+:root[data-theme="agenda"] body::before { content: ""; position: fixed; inset: -20% !important; z-index: -1; pointer-events: none;
+  background: radial-gradient(30% 25% at 20% 20%, rgb(60 110 210 / .22), transparent 70%), radial-gradient(25% 20% at 80% 35%, rgb(227 173 79 / .09), transparent 70%), radial-gradient(35% 30% at 50% 85%, rgb(127 176 240 / .12), transparent 70%) !important;
+  animation: aurora 22s ease-in-out infinite alternate !important; }
+@keyframes aurora { 0% { transform: translate(0,0) rotate(0); } 50% { transform: translate(4%,-3%) rotate(6deg); } 100% { transform: translate(-3%,4%) rotate(-5deg); } }
+/* las tarjetas entran una tras otra */
+:root[data-theme="agenda"] .view:not(.still) > * { animation: riseIn .55s cubic-bezier(.2,.9,.25,1.15) both; }
+:root[data-theme="agenda"] .view:not(.still) > *:nth-child(2) { animation-delay: .05s; } :root[data-theme="agenda"] .view:not(.still) > *:nth-child(3) { animation-delay: .1s; }
+:root[data-theme="agenda"] .view:not(.still) > *:nth-child(4) { animation-delay: .15s; } :root[data-theme="agenda"] .view:not(.still) > *:nth-child(5) { animation-delay: .2s; }
+:root[data-theme="agenda"] .view:not(.still) > *:nth-child(6) { animation-delay: .25s; } :root[data-theme="agenda"] .view:not(.still) > *:nth-child(n+7) { animation-delay: .3s; }
+:root[data-theme="agenda"] .view:not(.still) .task, :root[data-theme="agenda"] .view:not(.still) .lcard, :root[data-theme="agenda"] .view:not(.still) .sch, :root[data-theme="agenda"] .view:not(.still) .dia-row { animation: riseIn .5s cubic-bezier(.2,.9,.25,1.15) both; }
+:root[data-theme="agenda"] .view:not(.still) .task:nth-child(2), :root[data-theme="agenda"] .view:not(.still) .lcard:nth-child(2), :root[data-theme="agenda"] .view:not(.still) .sch:nth-child(2) { animation-delay: .07s; }
+:root[data-theme="agenda"] .view:not(.still) .task:nth-child(3), :root[data-theme="agenda"] .view:not(.still) .lcard:nth-child(3), :root[data-theme="agenda"] .view:not(.still) .sch:nth-child(3) { animation-delay: .14s; }
+:root[data-theme="agenda"] .view:not(.still) .task:nth-child(4), :root[data-theme="agenda"] .view:not(.still) .lcard:nth-child(4), :root[data-theme="agenda"] .view:not(.still) .sch:nth-child(4) { animation-delay: .21s; }
+:root[data-theme="agenda"] .view:not(.still) .task:nth-child(n+5), :root[data-theme="agenda"] .view:not(.still) .lcard:nth-child(n+5), :root[data-theme="agenda"] .view:not(.still) .sch:nth-child(n+5) { animation-delay: .28s; }
+@keyframes riseIn { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+/* brillo que recorre la tapa de cuero */
+:root[data-theme="agenda"] .dayhead { isolation: isolate; }
+:root[data-theme="agenda"] .dayhead .dayinfo::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 28px;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .07) 45%, rgb(240 197 116 / .1) 50%, transparent 60%); background-size: 250% 100%; animation: sheen 7s ease-in-out 1.2s infinite; }
+@keyframes sheen { 0% { background-position: 130% 0; } 35%, 100% { background-position: -60% 0; } }
+/* ícono según la hora del día */
+:root[data-theme="agenda"] .dayhead .date::before { display: inline-block; margin-right: 6px; animation: bob 3s ease-in-out infinite; }
+:root[data-theme="agenda"] .dayhead[data-tod="morning"] .date::before { content: "☀️"; } :root[data-theme="agenda"] .dayhead[data-tod="afternoon"] .date::before { content: "🌤️"; } :root[data-theme="agenda"] .dayhead[data-tod="night"] .date::before { content: "🌙"; }
+@keyframes bob { 50% { transform: translateY(-3px) rotate(-8deg); } }
+/* anillo que se llena y respira */
+:root[data-theme="agenda"] .ring .val { animation: ringFill 1.2s cubic-bezier(.3,.9,.3,1) both .25s; }
+@keyframes ringFill { from { stroke-dashoffset: 252; } }
+:root[data-theme="agenda"] .ring { animation: ringGlow 3.5s ease-in-out infinite; border-radius: 50%; }
+@keyframes ringGlow { 50% { box-shadow: 0 0 26px rgb(227 173 79 / .25); } }
+/* barra de nivel con destello */
+:root[data-theme="agenda"] .lv-bar i { position: relative; overflow: hidden; }
+:root[data-theme="agenda"] .lv-bar i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .55), transparent); animation: shine 2.6s ease-in-out infinite; transform: translateX(-100%); }
+@keyframes shine { 60%, 100% { transform: translateX(200%); } }
+/* respuesta al tocar */
+:root[data-theme="agenda"] .task, :root[data-theme="agenda"] .lcard, :root[data-theme="agenda"] .sec-tile, :root[data-theme="agenda"] .bento, :root[data-theme="agenda"] .top3, :root[data-theme="agenda"] .gl, :root[data-theme="agenda"] .gap, :root[data-theme="agenda"] .btn, :root[data-theme="agenda"] .seg button, :root[data-theme="agenda"] .icon-btn, :root[data-theme="agenda"] .sch { transition: transform .18s cubic-bezier(.3,1.4,.5,1), box-shadow .2s, background .2s; }
+:root[data-theme="agenda"] .task:active, :root[data-theme="agenda"] .lcard:active, :root[data-theme="agenda"] .sec-tile:active, :root[data-theme="agenda"] .bento:active, :root[data-theme="agenda"] .top3:active, :root[data-theme="agenda"] .sch:active { transform: scale(.975); }
+:root[data-theme="agenda"] .btn:active, :root[data-theme="agenda"] .gl:active, :root[data-theme="agenda"] .gap:active, :root[data-theme="agenda"] .seg button:active, :root[data-theme="agenda"] .icon-btn:active { transform: scale(.92); }
+:root[data-theme="agenda"] .lcard:hover, :root[data-theme="agenda"] .sec-tile:hover { transform: translateY(-3px) rotate(-.4deg); }
+:root[data-theme="agenda"] .lcard .le, :root[data-theme="agenda"] .lcard > span:first-child { display: inline-block; transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+:root[data-theme="agenda"] .lcard:hover .le, :root[data-theme="agenda"] .lcard:hover > span:first-child { transform: scale(1.2) rotate(-8deg); }
+:root[data-theme="agenda"] .task.done .check { animation: checkPop .45s cubic-bezier(.3,1.8,.5,1); }
+@keyframes checkPop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: none; } }
+/* botón + que respira y gira al tocar */
+:root[data-theme="agenda"] .dock-plus { animation: breathe 3.2s ease-in-out infinite; transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+:root[data-theme="agenda"] .dock-plus:active { transform: rotate(90deg) scale(.9); }
+@keyframes breathe { 50% { box-shadow: 0 0 0 3px #0a1529, 0 0 0 5px rgb(227 173 79 / .9), 0 0 26px 4px rgb(127 176 240 / .45); } }
+/* pestaña activa: el ícono salta */
+:root[data-theme="agenda"] .tab[aria-current="page"] svg, :root[data-theme="agenda"] .tab.t-more.on svg { animation: tabHop .5s cubic-bezier(.3,1.8,.5,1); }
+@keyframes tabHop { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-5px) scale(1.18); } 100% { transform: none; } }
+:root[data-theme="agenda"] .tab[aria-current="page"]::after, :root[data-theme="agenda"] .tab.t-more.on::after { animation: barIn .35s ease both; }
+@keyframes barIn { from { width: 0; margin-left: 0; opacity: 0; } }
+/* encabezados de sección con ícono que flota */
+:root[data-theme="agenda"] .sec-ic { animation: floaty 4s ease-in-out infinite; }
+@keyframes floaty { 50% { transform: translateY(-3px) rotate(3deg); } }
+/* hojas con rebote */
+:root[data-theme="agenda"] .sheet.open, :root[data-theme="agenda"] .sheet[open] { transition-timing-function: cubic-bezier(.2,1.1,.3,1.05) !important; }
+@media (prefers-reduced-motion: reduce) { :root[data-theme="agenda"] body::before, :root[data-theme="agenda"] .view > *, :root[data-theme="agenda"] .task, :root[data-theme="agenda"] .dayhead .dayinfo::after, :root[data-theme="agenda"] .ring, :root[data-theme="agenda"] .ring .val, :root[data-theme="agenda"] .dock-plus, :root[data-theme="agenda"] .sec-ic, :root[data-theme="agenda"] .lv-bar i::after, :root[data-theme="agenda"] .dayhead .date::before { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -1959,7 +2019,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (!keep) { lastPct = 0; lastLv = 0; }
     document.getElementById("app").dataset.sec = view;
     main.innerHTML = view === "hoy" ? viewHoy() : view === "listas" ? viewListas() : view === "habitos" ? viewHabitos() : view === "fechas" ? viewFechas() : viewAgenda();
-    if (keep) { main.scrollTop = top; main.querySelector(".view").style.animation = "none"; }
+    if (keep) { main.scrollTop = top; main.querySelector(".view").style.animation = "none"; main.querySelector(".view").classList.add("still"); }
     renderTabs(); preview();
     if (view === "hoy") animHero();
     if (!keep && view === "agenda" && agView !== "mes") { const tgt = main.querySelector(".tl-now") || main.querySelector(".ev") ; const col = main.querySelector(".tl-col"); if (col) { const hp = HP(), h0 = +col.dataset.h0, ref = tgt ? tgt.offsetTop : (8 - h0) * hp; const wrap = main.querySelector(".tl"); main.scrollTop = Math.max(0, wrap.offsetTop + ref - 120); } }
