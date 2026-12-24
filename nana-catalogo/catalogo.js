@@ -66,7 +66,7 @@ const rebaja = i => i.antes > i.precio;
 const portada = () => {
   const D = items.filter(x => x.estado === 'disponible'), L = [...D.filter(x => x.destacado), ...D.filter(x => !x.destacado)].slice(0, 3), P = L.length > 2 ? [['0%', '-2deg', 3], ['-62%', '-11deg', 1], ['62%', '9deg', 2]] : L.length > 1 ? [['-32%', '-7deg', 2], ['32%', '7deg', 1]] : [['0%', '-3deg', 1]];
   $('carr').replaceChildren(...L.map((i, n) => { const b = el('button'), m = img(i.foto, true); if (!n) m.fetchPriority = 'high'; b.style.cssText = `--x:${P[n][0]};--g:${P[n][1]};z-index:${P[n][2]}`; b.setAttribute('aria-label', `Ver ${nombre(i)}, ${valor(i.precio)}`); b.append(m, el('span', 't', valor(i.precio))); b.onclick = () => abre(i); return b; }));
-  for (const a of document.querySelectorAll('[data-chat]')) { a.hidden = !aj.whatsapp; if (aj.whatsapp) a.href = chat('Hola, vi el catálogo de Nana Import y quiero hacer una consulta.'); }
+  for (const a of document.querySelectorAll('[data-chat]')) { a.hidden = !aj.whatsapp; if (aj.whatsapp) a.href = chat('¡Hola, Nana Import! 👋\nVi el catálogo y quiero hacer una consulta.'); }
 };
 const tira = L => L.map(i => { const b = el('button'), m = img(i.foto, true); m.loading = 'lazy'; b.append(m, el('span', '', valor(i.precio))); b.setAttribute('aria-label', `Ver ${nombre(i)}, ${valor(i.precio)}`); b.onclick = () => abre(i); return b; });
 const pintaVistos = () => { const L = vistos.map(id => items.find(i => i.id === id)).filter(Boolean); $('vistos').hidden = L.length < 2; $('vl').replaceChildren(...tira(L)); };
@@ -138,16 +138,34 @@ const porEnviar = () => { try { return JSON.parse(localStorage.getItem(PEND) || 
 const envia = async o => {
   try { const r = await fetch(SB + '/functions/v1/nana', { method: 'POST', keepalive: true, body: JSON.stringify(o) }); if (r.ok || r.status === 409 || r.status === 400) ponPend(porEnviar().filter(x => x.id !== o.id)); } catch {}
 };
-$('pide').onclick = () => { $('fpe').hidden = false; $('pe-ok').hidden = true; try { const y = JSON.parse(localStorage.getItem(YO) || '{}'); for (const k of ['nombre', 'telefono', 'distrito']) if (!F[k].value) F[k].value = y[k] || ''; } catch {} pintaPedido(); $('pe').showModal(); $('pe').scrollTop = 0; };
-$('fpe').onsubmit = e => {
-  e.preventDefault(); const { P, total } = cuenta(); if (!P.length) return; const d = {}; for (const k of ['nombre', 'telefono', 'distrito', 'nota']) d[k] = F[k].value.trim();
+$('pide').onclick = () => { $('fpe').hidden = false; $('pe-ok').hidden = true; try { const y = JSON.parse(localStorage.getItem(YO) || '{}'); for (const k of ['nombre', 'telefono', 'distrito']) if (!F[k].value) F[k].value = y[k] || ''; } catch {} abreModo(''); pintaPedido(); $('pe').showModal(); $('pe').scrollTop = 0; };
+// Tres formas de cerrar: pagar de una vez, pedir que lo separen o solo pedir. Va al inicio de la nota y así lo lee la app de administrar
+const medios = () => Array.isArray(aj.pagos) ? aj.pagos : [];
+const pintaModo = () => { const m = F.modo.value, L = medios(); $('pe-ya').hidden = !L.length; $('pe-ya').querySelector('small').textContent = 'Con ' + [...new Set(L.map(p => p.t))].join(', '); $('pe-me').hidden = m !== 'paga' || L.length < 2; $('pe-en').textContent = m === 'paga' ? 'Ir a pagar' : m === 'separa' ? 'Pedir que lo separen' : 'Enviar pedido por WhatsApp'; };
+const abreModo = m => { F.modo.value = m === 'paga' && !medios().length ? '' : m; F.medio.replaceChildren(...medios().map((p, n) => new Option(p.t, n))); $('pe-av').hidden = true; pintaModo(); };
+$('pe-como').onchange = pintaModo;
+// Los mensajes usan las negritas de WhatsApp; lo que escribe la gente va sin esos signos para no romperlas
+const limpio = s => String(s ?? '').replace(/[*_~`]/g, ''), SALUDO = '¡Hola, Nana Import! 👋', negra = s => `*${limpio(s).trim()}*`;
+const enMensaje = (i, v, n) => [negra((n ? n + ' x ' : '') + [i.marca, i.prenda].filter(Boolean).join(' ')), limpio(cual(i, v).filter(Boolean).join(', ').replace(/^t/, 'T')), n > 1 ? `${valor(i.precio)} cada uno, ${valor(i.precio * n)}` : valor(i.precio)].filter(Boolean).join('\n');
+const mensaje = ({ cod, P, total, d, pago, modo }) => [
+  SALUDO, pago ? `Ya pagué mi pedido por ${negra(pago.t)} 💸` : modo === 'separa' ? 'Quiero separar estos productos 📌' : 'Quiero hacer este pedido 🛍️', '', `🧾 ${negra('Pedido ' + cod)}`, '',
+  P.map(l => enMensaje(l.i, l.v, pedido.get(l.k))).join('\n\n'), '', `💰 ${negra((pago ? 'Total pagado: ' : 'Total: ') + valor(total))}`, '',
+  `👤 ${limpio(d.nombre)}`, `📱 ${d.telefono}`, `📍 ${limpio(d.distrito)}`, ...(d.nota ? [`📝 ${limpio(d.nota)}`] : []), '',
+  pago ? 'Aquí te envío la captura del pago 👇' : modo === 'separa' ? '¿Hay stock? ¿Con cuánto de adelanto lo separo?' : '¿Me confirmas el stock y la entrega?', ...(P.length === 1 && !pago ? ['', enlaceDe(P[0].i.id)] : [])].join('\n');
+$('fpe').onsubmit = async e => {
+  e.preventDefault(); let { P, total } = cuenta(); if (!P.length) return; const modo = F.modo.value, antesT = total + '|' + cuenta().n; const d = {}; for (const k of ['nombre', 'telefono', 'distrito', 'nota']) d[k] = F[k].value.trim();
   if (!d.nombre) { F.nombre.value = ''; return F.nombre.reportValidity(); }
-  const o = { a: 'pide', id: crypto.randomUUID(), ...d, items: P.map(l => ({ id: l.i.id, n: pedido.get(l.k), t: l.v ? l.v.t : l.i.talla, c: l.v ? l.v.c : l.i.color })) }, cod = o.id.slice(0, 5).toUpperCase();
-  const url = chat([`Hola, quiero hacer el pedido ${cod}:`, ...P.map(({ k, i, v }) => `• ${pedido.get(k)} x ${[i.marca, i.prenda, ...cual(i, v)].filter(Boolean).join(', ')}: ${valor(i.precio * pedido.get(k))}`), 'Total: ' + valor(total), '', 'Nombre: ' + d.nombre, 'Celular: ' + d.telefono, 'Distrito: ' + d.distrito, d.nota && 'Nota: ' + d.nota].filter((x, n) => x || n === P.length + 2).join('\n'));
+  const pago = modo === 'paga' ? medios()[+F.medio.value || 0] : null;
+  // Antes de pagar se mira otra vez el precio y el stock, para que nadie pague algo que se acaba de ir
+  if (pago) { $('pe-en').disabled = true; await trae(); $('pe-en').disabled = false; if (!$('pe').open) return; ({ P, total } = cuenta()); if (!P.length) return; if (total + '|' + cuenta().n !== antesT) { pintaPedido(); $('pe-av').textContent = 'Cambió el stock o el precio de un producto. Revisa tu pedido y vuelve a tocar el botón.'; $('pe-av').hidden = false; return; } }
+  const ficha = pago ? `Paga ahora por ${pago.t.replace(/\./g, '')}` : modo === 'separa' ? 'Quiere separarlo' : '';
+  const o = { a: 'pide', id: crypto.randomUUID(), ...d, nota: [ficha, d.nota].filter(Boolean).join('. '), items: P.map(l => ({ id: l.i.id, n: pedido.get(l.k), t: l.v ? l.v.t : l.i.talla, c: l.v ? l.v.c : l.i.color })) }, cod = o.id.slice(0, 5).toUpperCase();
+  const url = chat(mensaje({ cod, P, total, d, pago, modo }));
   // Todo en el mismo toque: así el celular deja abrir WhatsApp
-  ponPend([...porEnviar(), o]); envia(o); if (numeros().length > 1) aQuien(url); else window.open(url, '_blank', 'noopener');
+  ponPend([...porEnviar(), o]); envia(o); if (pago); else if (numeros().length > 1) aQuien(url); else window.open(url, '_blank', 'noopener');
   try { localStorage.setItem(YO, JSON.stringify({ nombre: d.nombre, telefono: d.telefono, distrito: d.distrito })); } catch {}
-  pagar(total); $('pe-c').textContent = cod; $('pe-w').href = url; $('fpe').hidden = true; $('pe-ok').hidden = false; F.nota.value = ''; pedido.clear(); recuerda(); pinta(); $('pe').scrollTop = 0;
+  $('pe-ok').classList.toggle('paga', !!pago); $('pe-m').textContent = pago ? 'Paga con estos datos. Luego envía la captura para que confirmemos tu pedido.' : 'Falta un paso: envía el mensaje que se abrió en WhatsApp. Si no se abrió, toca aquí.'; $('pe-w').textContent = pago ? 'Ya pagué, enviar captura' : 'Abrir WhatsApp';
+  pagar(total, pago); $('pe-c').textContent = cod; $('pe-w').href = url; $('fpe').hidden = true; $('pe-ok').hidden = false; F.nota.value = ''; pedido.clear(); recuerda(); pinta(); $('pe').scrollTop = 0;
 };
 $('pe-x').onclick = $('pe-y').onclick = () => $('pe').close(); $('pe').onclick = e => { if (e.target === $('pe')) $('pe').close(); };
 const chat = m => `https://wa.me/${String(aj.whatsapp).replace(/\D/g, '').replace(/^9\d{8}$/, '51$&')}?text=${encodeURIComponent(m)}`;
@@ -163,8 +181,8 @@ $('qwx').onclick = () => $('qw').close(); $('qw').addEventListener('click', e =>
 const enlaceDe = id => location.href.split(/[#?]/)[0] + (/\.pages\.dev$/.test(location.hostname) ? 'p/' : '#p-') + id;
 // Cuenta una vista por producto, celular y día. No se manda quién es, y no cuenta al equipo.
 const mira = id => { const h = new Date().toDateString(); let m = {}; try { m = JSON.parse(localStorage.getItem('nana-miradas') || '{}'); if (localStorage.getItem('nana-sesion')) return; } catch {} if (m.h !== h) m = { h, l: [] }; if (m.l.includes(id)) return; m.l.push(id); try { localStorage.setItem('nana-miradas', JSON.stringify(m)); } catch {} fetch(`${SB}/rest/v1/rpc/nana_mira?apikey=${K}`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: id, keepalive: true }).catch(() => {}); };
-const pagar = total => {
-  const L = Array.isArray(aj.pagos) ? aj.pagos : []; $('pe-p').hidden = !L.length; if (!L.length) return; $('pe-pt').textContent = `Total: ${valor(total)}. Espera a que te confirmemos el stock antes de pagar.`;
+const pagar = (total, uno) => {
+  const L = uno ? [uno] : medios(); $('pe-p').hidden = !L.length; if (!L.length) return; $('pe-pt').textContent = uno ? `Total: ${valor(total)}` : `Total: ${valor(total)}. Espera a que te confirmemos el stock antes de pagar.`;
   $('pe-pl').replaceChildren(...L.map(p => { const li = el('li'), d = el('div'), b = el('button', '', 'Copiar'); b.type = 'button'; b.setAttribute('aria-label', 'Copiar ' + p.t); b.onclick = async () => { try { await navigator.clipboard.writeText(p.n.replace(/[ -]/g, '')); b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 2000); } catch { prompt('Copia el número', p.n); } }; d.append(el('b', '', p.t), el('span', '', p.n), el('small', '', p.q || '')); li.append(d, b); return li; }));
 };
 const PREG = { agotado: '¿Cuándo vuelve a haber?', separado: '¿Todavía está separado?' };
@@ -184,12 +202,18 @@ const abre = i => {
   boton($('db'), i); $('db').onclick = () => {
     const f = varias(i) ? faltaElegir(i) : []; if (f.length) { $('dtf').textContent = 'Elige ' + f.join(' y '); return $('dt').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     alterna(i, varias(i) ? elegida(i) : null); boton($('db'), i); };
+  // Directo a pagar o separar: lo suma al pedido si falta y abre el pedido con esa opción puesta
+  $('dya').hidden = !aj.whatsapp || i.estado !== 'disponible'; $('dya').firstElementChild.hidden = !medios().length;
+  $('dya').onclick = e => {
+    const b = e.target.closest('[data-ya]'); if (!b) return; const f = varias(i) ? faltaElegir(i) : []; if (f.length) { $('dtf').textContent = 'Elige ' + f.join(' y '); return $('dt').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    const v = varias(i) ? elegida(i) : null; if (!pedido.has(llave(i, v))) alterna(i, v); $('de').close(); $('pide').onclick(); abreModo(b.dataset.ya);
+  };
   // Directo al WhatsApp de la tienda, con el producto y su enlace ya escritos
   $('dw').hidden = !aj.whatsapp; $('dw').classList.toggle('solo', i.estado !== 'disponible');
-  if (aj.whatsapp) $('dw').href = chat(`Hola, vi este producto en el catálogo. ${PREG[i.estado] || 'Quiero más información.'}\n${[i.marca, i.prenda, ...(varias(i) ? cual(i, { t: elige.t, c: elige.c }) : cual(i)), valor(i.precio)].filter(Boolean).join(', ')}\n${enlaceDe(i.id)}`);
+  if (aj.whatsapp) $('dw').href = chat(`${SALUDO}\nMe interesa este producto:\n\n${enMensaje(i, varias(i) ? { t: elige.t, c: elige.c } : null)}\n\n${PREG[i.estado] || '¿Me das más información?'}\n\n${enlaceDe(i.id)}`);
   $('ds').textContent = 'Compartir'; $('ds').onclick = async () => {
     const url = enlaceDe(i.id);
-    try { if (navigator.share) return await navigator.share({ title: `${nombre(i)} en Nana Import`, url }); } catch (e) { if (e.name === 'AbortError') return; }
+    try { if (navigator.share) return await navigator.share({ title: `${nombre(i)} en Nana Import`, text: `Mira lo que encontré en Nana Import 😍\n\n${negra([i.marca, i.prenda].filter(Boolean).join(' '))}\n${valor(i.precio)}\n`, url }); } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(url); $('ds').textContent = 'Enlace copiado'; } catch { prompt('Copia el enlace', url); }
   };
   if (!$('de').open) $('de').showModal();
