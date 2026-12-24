@@ -17,7 +17,8 @@ const pide = async cuerpo => {
 // ---------- entrar ----------
 const codigo = () => location.hash.match(/^#(invita|clave)-([\w-]+)$/) || [];
 let modo = 'entra', espera = false; // entra, crea u olvido. «espera»: el perfil existe y le falta la clave del equipo
-const directo = async (f, q) => { let r; try { r = await fetch(`${SB}/rest/v1/rpc/${f}?apikey=${K}`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(q) }); } catch { throw { code: 'red' }; } if (!r.ok) throw { code: 'servidor' }; return r.json(); };
+const directo = async (f, q) => { let r; try { r = await fetch(`${SB}/rest/v1/rpc/${f}?apikey=${K}`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: typeof q === 'string' ? q : JSON.stringify(q) }); } catch { throw { code: 'red' }; } if (!r.ok) throw { code: 'servidor' }; return r.json(); };
+const manda = async (f, q) => { const d = await directo(f, { t: token, ...q }); if (d !== 'ok') throw { code: d }; await trae(); };
 const ponWhatsapp = async l => { const d = await directo('nana_pon_whatsapp', { t: token, l }); if (d !== 'ok') throw { code: d }; trae(); };
 const ponEquipo = async clave => { const d = await directo('nana_pon_equipo', { t: token, clave }); if (d !== 'ok') throw { code: d }; trae(); };
 const puerta = (nota = '') => {
@@ -86,7 +87,7 @@ const chica = async b => {
 };
 const sube = async b => { const f = new FormData(); f.append('grande', b, 'g.jpg'); f.append('chica', await chica(b), 'c.jpg'); return (await pide(f)).id; };
 return {
-  ponEquipo, ponWhatsapp, sabeLeer: () => sabe, pide, hace, sube, sale, trae, foto: (id, ch) => `${SB}/storage/v1/object/public/nana/${id}${ch ? '-m' : ''}.jpg`,
+  ponEquipo, ponWhatsapp, ponPagos: l => manda('nana_pon_pagos', { l }), deuda: (a, d) => manda('nana_deuda', { a, d }), vistas: () => directo('nana_vistas', token), sabeLeer: () => sabe, pide, hace, sube, sale, trae, foto: (id, ch) => `${SB}/storage/v1/object/public/nana/${id}${ch ? '-m' : ''}.jpg`,
   publico: new URL('../', location.href).href.split(/[#?]/)[0], tieneSesion: () => !!token,
   empieza: (f, g) => { oye = f; falla = g; if (token && !codigo()[2]) { try { const d = JSON.parse(localStorage.getItem(GUARDA)); if (d?.prendas && d.yo) { ultimo = d; antes = d.v || ''; oye(d); } } catch {} pasa(); } else puerta(); }, reabre: () => { if (codigo()[2]) puerta(); }
 };

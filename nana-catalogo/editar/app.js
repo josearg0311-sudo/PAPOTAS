@@ -10,7 +10,7 @@ const jefa = () => yo?.rol === 'principal', puede = k => jefa() || yo?.permisos?
 let tt;
 const toast = m => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 3500); };
 const aviso = m => { $('aviso').hidden = !m; $('aviso').textContent = m || ''; };
-const ERR = { red: 'No hay conexión. Intenta otra vez.', permiso: 'No tienes permiso para hacer esto.', stock: 'No quedan tantas unidades de este producto.', lleno: 'Tu equipo ya llegó a 10 personas.', 'no existe': 'Eso ya no existe.', actual: 'La clave actual no coincide.', apartado: 'Hay unidades apartadas para un pedido. Entrégalo o cancélalo primero.', cambio: 'Otra persona ya cambió este pedido.', adelanto: 'El adelanto no puede ser mayor que la venta.', variante: 'Elige la talla o el color que vendes.', muchas: 'Son demasiadas combinaciones: 60 como máximo.', espera: 'Demasiados intentos. Espera 15 minutos.', corta: 'La clave necesita 8 letras o números como mínimo.' };
+const ERR = { red: 'No hay conexión. Intenta otra vez.', permiso: 'No tienes permiso para hacer esto.', stock: 'No quedan tantas unidades de este producto.', lleno: 'Tu equipo ya llegó a 10 personas.', 'no existe': 'Eso ya no existe.', actual: 'La clave actual no coincide.', apartado: 'Hay unidades apartadas para un pedido. Entrégalo o cancélalo primero.', cambio: 'Otra persona ya cambió este pedido.', adelanto: 'El adelanto no puede ser mayor que la venta.', variante: 'Elige la talla o el color que vendes.', muchas: 'Son demasiadas combinaciones: 60 como máximo.', espera: 'Demasiados intentos. Espera 15 minutos.', corta: 'La clave necesita 8 letras o números como mínimo.', demas: 'Es más de lo que debe.' };
 const mal = e => toast(e?.code === 'falta' ? `No alcanza el stock de ${e.producto}. Escríbele a la clienta o cancela el pedido.` : ERR[e?.code] || 'No se pudo guardar. Intenta otra vez.');
 const num = v => { const m = String(v ?? '').replace(',', '.').match(/\d+(\.\d+)?/); return m ? Number(m[0]) : null; };
 const valor = p => p == null ? '' : cfg.moneda + (Number.isInteger(+p) ? +p : (+p).toFixed(2));
@@ -52,6 +52,8 @@ const manda = async (L, conTexto) => {
   try { await entrega(await Promise.all(L.length === 1 ? [L[0].foto, ...(L[0].fotos || [])].map((f, n) => fotoDe(L[0], f, n ? '-' + (n + 1) : '')) : L.map((i, n) => fotoDe(i, i.foto, '-' + (n + 1)))), conTexto ? L.map(texto).join('\n\n') : ''); }
   catch { toast('No se pudieron abrir las fotos'); }
 };
+// En la web propia, /p/… muestra la foto y el precio en el mensaje; en otra dirección se usa el enlace simple
+const deProducto = id => Nana.publico + (/\.pages\.dev$/.test(location.hostname) ? 'p/' : '#p-') + id;
 const enlaza = async (url, title) => {
   if (tactil && navigator.share) { try { return await navigator.share({ title, url }); } catch (e) { if (e.name === 'AbortError') return; } }
   copia(url, 'Enlace copiado');
@@ -71,6 +73,7 @@ const fecha = s => new Date(s + 'T12:00').toLocaleDateString('es-PE', { day: 'nu
 const wa = (t, m) => { let n = String(t).replace(/\D/g, ''); if (/^9\d{8}$/.test(n)) n = '51' + n; return `https://wa.me/${n}?text=${encodeURIComponent(m)}`; };
 
 // ---------- secciones ----------
+let deudas = null, vistas = {}; // vistas: veces que se abrió cada producto en 30 días
 let donde = 'inicio', pes = 'perfil', ves = 'pedidos';
 const ir = s => {
   donde = s; for (const x of ['inicio', 'productos', 'ventas', 'mas']) $('s-' + x).hidden = x !== s;
@@ -82,8 +85,8 @@ Atras.capa(() => donde !== 'inicio', () => ir('inicio'));
 todos('dialog').forEach(d => d.addEventListener('mousedown', e => { if (e.target === d && !d.querySelector('form')) d.close(); }));
 
 // Si hay algo escrito sin guardar, se pregunta antes de cerrar
-const comoEsta = d => d.id === 'wn' ? JSON.stringify(leeWa().map(x => [x.v, x.q])) : d.id === 'ed' ? JSON.stringify(leeForm()) : JSON.stringify([...new FormData(d.querySelector('form'))].filter(x => typeof x[1] === 'string')) + (d.id === 'mo' ? movC : d.id === 'pf' ? pfNueva?.u || pfFoto : '');
-for (const k of ['ed', 've', 'pn', 'mo', 'pf', 'fl', 'wn']) {
+const comoEsta = d => d.id === 'wn' || d.id === 'pg' ? JSON.stringify(todos('li input', d).map(x => x.value)) : d.id === 'ed' ? JSON.stringify(leeForm()) : JSON.stringify([...new FormData(d.querySelector('form'))].filter(x => typeof x[1] === 'string')) + (d.id === 'mo' ? movC : d.id === 'pf' ? pfNueva?.u || pfFoto : '');
+for (const k of ['ed', 've', 'pn', 'mo', 'pf', 'fl', 'wn', 'pg', 'nd', 'cb']) {
   const d = $(k); d.addEventListener('abierto', () => d.base = comoEsta(d));
   d.addEventListener('cancel', e => {
     if (e.target !== d || comoEsta(d) === d.base) return; e.preventDefault();
@@ -110,11 +113,14 @@ const pintaInicio = () => {
   for (const s of equipo?.solicitudes || []) P.push([`${s.nombre} creó su perfil`, 'Quiere entrar a tu equipo.', '<button data-ir="mas" data-p="equipo">Revisar</button>']);
   if (yo.rescate === false) P.push(['Guarda tu código de recuperación', 'Es la forma de volver a entrar si olvidas tu clave.', '<button data-rescate>Crear</button>']);
   if (!items.length) P.push(['Sube tus primeras fotos', 'Puedes elegir varias a la vez.', '']);
+  if (puede('ventas') && cfg.whatsapp && !cfg.pagos?.length) P.push(['Agrega tu Yape, Plin o cuentas', 'La clienta los ve al terminar su pedido.', '<button data-pagos>Agregar</button>']);
+  const DD = ventas ? clientas().filter(c => c.debe > 0) : []; if (DD.length) P.push([`Te deben ${valor(plata(DD.reduce((a, c) => a + c.debe, 0)))}`, DD.length === 1 ? DD[0].nombre : `${DD.length} clientas`, '<button data-ir="ventas" data-v="clientas">Ver</button>']);
+  const VM = A.filter(i => vistas[i.id]).sort((a, b) => vistas[b.id] - vistas[a.id]).slice(0, 5);
   for (const i of S.filter(i => i.separado?.hasta).sort((a, b) => a.separado.hasta.localeCompare(b.separado.hasta)).slice(0, 5)) P.push([completo(i), `${esc(i.separado.clienta || 'Separado')}${i.separado.hasta < hoy ? ', venció el ' : ', hasta el '}${fecha(i.separado.hasta)}`, `<button data-abre="${i.id}">Ver</button>`]);
   const viejos = A.filter(i => i.estado === 'disponible' && Date.now() - i.creado > 45 * 864e5).length; if (viejos) P.push([`${viejos} con más de 45 días sin venderse`, 'Quizás les ayude una rebaja.', '<button data-ir="productos" data-f="viejo">Ver</button>']);
   if (ventas && tactil && ['falta', 'instala'].includes(Avisos.estado())) P.push(['Activa los avisos de pedidos', 'Tu celular te avisa cuando llega uno, aunque la app esté cerrada.', '<button data-avisar>Activar</button>']);
   const T = (c, at, d, n, k) => `<button ${at} style="--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}${k ? `<b class="nb">${k}</b>` : ''}</button>`;
-  $('resumen').innerHTML = `<div class="sube"><button data-h="subir"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir productos</button>${puede('ventas') && !cfg.whatsapp ? '<button data-wa class="wsp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 18.900z"/></svg>Agregar WhatsApp para el catálogo</button>' : ''}${F.length ? `<button data-h="llena">Completar ${F.length === 1 ? '1 producto' : F.length + ' productos'}</button>` : ''}</div>${ventas ? `<div class="acc">${T('#ccefdc', 'data-ir="productos" data-f="disponible"', 'M3 12V4h8l10 10-8 8zM7.500 8.500h.01', 'Vender')}${T('#cfe2ff', 'data-ir="ventas" data-v="pedidos"', 'M5 9h14l1 11H4zM8.500 9V7a3.500 3.500 0 0 1 7 0v2', 'Pedidos', nue.length)}${T('#ffd0da', 'data-mov="gasto"', 'M12 4v14M6 12l6 6 6-6', 'Gasto')}${T('#e5d8ff', 'data-mov="ingreso"', 'M12 20V6M6 12l6-6 6 6', 'Ingreso')}</div>` : ''}${N.length ? `<div class="caja"><div class="nums">${N.map(([a, b]) => `<div><b>${esc(a)}</b><span>${b}</span></div>`).join('')}</div></div>` : ''}<div class="par"><div><h2>Pendientes</h2>${P.length ? `<ul class="li">${P.map(([a, b, c]) => `<li><div><b>${esc(a)}</b><p class="m">${b}</p></div>${c}</li>`).join('')}</ul>` : '<p class="m">Todo al día.</p>'}${actividad?.length ? `<details><summary>Lo último que hizo tu equipo</summary><ul class="li">${actividad.slice(0, 20).map(a => `<li><div>${esc(a.quien)} ${esc(a.que)}<p class="m">${cuando(a.cuando)}</p></div></li>`).join('')}</ul></details>` : ''}</div><div>${ventas ? '<h2>Ventas de los últimos 14 días</h2><div id="graf"></div>' : ''}</div></div>`;
+  $('resumen').innerHTML = `<div class="sube"><button data-h="subir"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir productos</button>${puede('ventas') && !cfg.whatsapp ? '<button data-wa class="wsp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 18.900z"/></svg>Agregar WhatsApp para el catálogo</button>' : ''}${F.length ? `<button data-h="llena">Completar ${F.length === 1 ? '1 producto' : F.length + ' productos'}</button>` : ''}</div>${ventas ? `<div class="acc">${T('#ccefdc', 'data-ir="productos" data-f="disponible"', 'M3 12V4h8l10 10-8 8zM7.500 8.500h.01', 'Vender')}${T('#cfe2ff', 'data-ir="ventas" data-v="pedidos"', 'M5 9h14l1 11H4zM8.500 9V7a3.500 3.500 0 0 1 7 0v2', 'Pedidos', nue.length)}${T('#ffd0da', 'data-mov="gasto"', 'M12 4v14M6 12l6 6 6-6', 'Gasto')}${T('#e5d8ff', 'data-mov="ingreso"', 'M12 20V6M6 12l6-6 6 6', 'Ingreso')}</div>` : ''}${N.length ? `<div class="caja"><div class="nums">${N.map(([a, b]) => `<div><b>${esc(a)}</b><span>${b}</span></div>`).join('')}</div></div>` : ''}<div class="par"><div><h2>Pendientes</h2>${P.length ? `<ul class="li">${P.map(([a, b, c]) => `<li><div><b>${esc(a)}</b><p class="m">${b}</p></div>${c}</li>`).join('')}</ul>` : '<p class="m">Todo al día.</p>'}${actividad?.length ? `<details><summary>Lo último que hizo tu equipo</summary><ul class="li">${actividad.slice(0, 20).map(a => `<li><div>${esc(a.quien)} ${esc(a.que)}<p class="m">${cuando(a.cuando)}</p></div></li>`).join('')}</ul></details>` : ''}${VM.length ? `<h2 style="margin-top:26px">Lo más visto del mes</h2><ul class="li">${VM.map(i => `<li><img src="${Nana.foto(i.foto, true)}" crossorigin loading="lazy" alt=""><div><b>${esc(titulo(i))}</b><p class="m">${vistas[i.id]} ${vistas[i.id] === 1 ? 'vista' : 'vistas'}</p></div><button data-abre="${i.id}">Ver</button></li>`).join('')}</ul>` : ''}</div><div>${ventas ? '<h2>Ventas de los últimos 14 días</h2><div id="graf"></div>' : ''}</div></div>`;
   if (ventas) grafico();
 };
 const grafico = () => {
@@ -133,7 +139,7 @@ const FILTROS = { activo: ['Todos', activo], disponible: ['Disponibles', i => i.
 const visibles = () => {
   const q = $('busca').value.trim().toLowerCase().split(/\s+/).filter(Boolean), o = $('orden').value;
   const L = items.filter(i => FILTROS[filtro][1](i) && q.every(p => [i.marca, i.prenda, i.categoria, Tipos.nombre(i.tipo), Tipos.lista(i).flat().join(' '), i.descripcion, i.separado?.clienta].join(' ').toLowerCase().includes(p)));
-  return L.sort({ nuevo: (a, b) => b.creado - a.creado, viejo: (a, b) => a.creado - b.creado, menor: (a, b) => (a.precio ?? 1e9) - (b.precio ?? 1e9), mayor: (a, b) => (b.precio ?? -1) - (a.precio ?? -1) }[o]);
+  return L.sort({ nuevo: (a, b) => b.creado - a.creado, viejo: (a, b) => a.creado - b.creado, menor: (a, b) => (a.precio ?? 1e9) - (b.precio ?? 1e9), mayor: (a, b) => (b.precio ?? -1) - (a.precio ?? -1), vistos: (a, b) => (vistas[b.id] || 0) - (vistas[a.id] || 0) || b.creado - a.creado }[o]);
 };
 const TONO = { activo: '#fdeef1', disponible: '#ccefdc', falta: '#fff0ab', separado: '#e5d8ff', agotado: '#ffc2b0', oculto: '#ebe6e8', viejo: '#ffe0b0', vendido: '#cfe2ff' };
 const historias = es => items.length ? Object.entries(FILTROS).map(([k, [n, f]]) => [k, n, items.filter(f).length]).filter(([k, , c]) => c || es(k)).map(([k, n, c]) => `<button data-filtro="${k}" aria-pressed="${es(k)}" style="--c:${TONO[k]}">${n}<b>${c}</b></button>`).join('') : '';
@@ -146,7 +152,7 @@ const pintaProductos = () => {
   const todas = visibles(), ver = todas.slice(0, tope), ids = new Set(ver.map(i => i.id)), g = $('grid');
   for (const [id, c] of cards) if (!ids.has(id)) { c.el.remove(); cards.delete(id); }
   ver.forEach((i, n) => {
-    const clave = JSON.stringify([i, sel.has(i.id), cfg.moneda, yo]); let c = cards.get(i.id);
+    const clave = JSON.stringify([i, sel.has(i.id), cfg.moneda, yo, vistas[i.id]]); let c = cards.get(i.id);
     if (!c) {
       c = { el: document.createElement('article') }; cards.set(i.id, c); c.el.dataset.id = i.id;
       c.el.innerHTML = '<div class="f"><button data-a="abre"><img loading="lazy" alt="" crossorigin></button><span class="e"></span><label><input type="checkbox" data-a="sel"></label></div><div class="info"></div><div class="ac"></div>';
@@ -154,7 +160,7 @@ const pintaProductos = () => {
     if (c.clave !== clave) {
       c.clave = clave; const x = falta(i), q = s => c.el.querySelector(s);
       c.el.className = `c ${(seVe(i) && i.estado !== 'agotado') || falta(i).length && activo(i) && !i.oculto ? '' : 'gris'} ${sel.has(i.id) ? 'sel' : ''}`;
-      q('.info').innerHTML = `<h3>${esc(titulo(i))}</h3>${i.marca && i.prenda ? `<p>${esc(i.prenda)}</p>` : ''}<p class="m">${esc([Tipos.corta(i), i.cantidad > 1 && i.cantidad + ' unidades', i.apartado && `${i.apartado} en pedidos`].filter(Boolean).join(', '))}</p>` + (i.precio != null ? `<button class="v" data-a="rapido" aria-label="Cambiar precio de ${esc(completo(i))}, ${esc(valor(i.precio))}">${esc(valor(i.precio))}${LAPIZ}</button>` : '') + (x.length && activo(i) ? `<p class="falta">Falta ${x.join(', ')}</p>` : '');
+      q('.info').innerHTML = `<h3>${esc(titulo(i))}</h3>${i.marca && i.prenda ? `<p>${esc(i.prenda)}</p>` : ''}<p class="m">${esc([Tipos.corta(i), i.cantidad > 1 && i.cantidad + ' unidades', i.apartado && `${i.apartado} en pedidos`, vistas[i.id] && `${vistas[i.id]} ${vistas[i.id] === 1 ? 'vista' : 'vistas'}`].filter(Boolean).join(', '))}</p>` + (i.precio != null ? `<button class="v" data-a="rapido" aria-label="Cambiar precio de ${esc(completo(i))}, ${esc(valor(i.precio))}">${esc(valor(i.precio))}${LAPIZ}</button>` : '') + (x.length && activo(i) ? `<p class="falta">Falta ${x.join(', ')}</p>` : '');
       const b = (x.length && activo(i) ? '<button class="p" data-a="llena">Completar</button>' : i.estado === 'agotado' ? '<button data-a="vuelve">Ya hay stock</button>' : !activo(i) ? '<button data-a="vuelve">Volver a ofrecer</button>' : puede('ventas') ? '<button data-a="vende">Vender</button>' : '<button data-a="manda">Compartir</button>') + '<button class="r" data-a="rapido" aria-label="Más opciones"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/></svg></button>';
       if (c.b !== b) { c.b = b; q('.ac').innerHTML = b; }
       if (c.foto !== i.foto) { c.foto = i.foto; q('img').src = Nana.foto(i.foto, true); }
@@ -185,7 +191,7 @@ let qkI = null;
 const rapido = i => {
   qkI = i.id; $('qk-f').src = Nana.foto(i.foto, true); $('qk-t').textContent = completo(i); $('qk-p').value = i.precio ?? ''; const v = activo(i);
   $('qk-ag').hidden = !v; $('qk-ag').lastChild.textContent = i.estado === 'agotado' ? 'Ya hay stock' : 'Marcar agotado'; $('qk-de').lastChild.textContent = i.destacado ? 'Quitar de la portada' : 'Poner en la portada'; $('qk-oc').lastChild.textContent = i.oculto ? 'Mostrar en el catálogo' : 'Ocultar del catálogo';
-  $('qk-de').hidden = $('qk-oc').hidden = !v; $('qk-bo').hidden = !puede('borrar'); $('qk').showModal();
+  $('qk-de').hidden = $('qk-oc').hidden = !v; $('qk-en').hidden = !seVe(i) && !(i.estado === 'agotado' && !i.oculto && i.precio != null); $('qk-bo').hidden = !puede('borrar'); $('qk').showModal();
 };
 const qkHace = async (datos, msj) => { const B = todos('#qk button'); B.forEach(b => b.disabled = true); try { await Nana.hace({ a: 'cambia', id: qkI, datos }); $('qk').close(); toast(msj); } catch (e) { mal(e); } B.forEach(b => b.disabled = false); };
 $('qk-fo').onsubmit = e => { e.preventDefault(); const p = num($('qk-p').value); if (p == null) return toast('Escribe el precio'); qkHace({ precio: p }, 'Precio cambiado'); };
@@ -196,7 +202,7 @@ $('qk').addEventListener('click', e => {
   if (q === 'oculta') return qkHace({ oculto: !i.oculto }, i.oculto ? 'Las clientas ya lo ven' : 'Oculto para las clientas');
   $('qk').close();
   if (q === 'agotado') document.querySelector(`#grid article[data-id="${i.id}"] [data-a=vuelve]`)?.click();
-  if (q === 'comparte') manda([i], true); if (q === 'edita') abre(i); if (q === 'borra') borraUno(i);
+  if (q === 'comparte') manda([i], true); if (q === 'enlace') enlaza(deProducto(i.id), completo(i)); if (q === 'edita') abre(i); if (q === 'borra') borraUno(i);
 });
 $('busca').oninput = $('orden').onchange = desdeCero;
 $('nada').onclick = () => { sel.clear(); pinta(); }; $('todas').onclick = () => { visibles().forEach(i => sel.add(i.id)); pinta(); };
@@ -418,9 +424,13 @@ V.variante.onchange = () => { const v = vendeVar(); V.unidades.max = v ? Math.ma
 const vender = i => {
   vende = i.id; $('fv').reset(); const O = (i.variantes || []).map((v, k) => [v, k]).filter(([v]) => Tipos.libres(v) > 0), hay = !!i.variantes?.length; $('ve-var').hidden = !hay; V.variante.required = hay; V.variante.disabled = !hay;
   V.variante.replaceChildren(...(O.length === 1 ? [] : [new Option('Elige', '')]), ...O.map(([v, k]) => new Option(`${[v.t, v.c].filter(Boolean).join(', ')} (${Tipos.libres(v) === 1 ? 'queda 1' : 'quedan ' + Tipos.libres(v)})`, k))); $('ve-n').textContent = hay ? titulo(i) + (i.marca && i.prenda ? ', ' + i.prenda : '') : completo(i) + (i.cantidad > 1 || i.apartado ? `. Quedan ${i.cantidad - i.apartado}${i.apartado ? ' sin apartar' : ''}.` : ''); V.precio.value = i.precio ?? ''; V.unidades.value = 1; V.unidades.max = Math.max(1, i.cantidad - (i.apartado || 0)); V.clienta.value = i.separado?.clienta || ''; V.telefono.value = i.separado?.telefono || ''; const ad = i.separado?.adelanto; V.anotado.value = ad && movs?.some(m => m.tipo === 'ingreso' && m.categoria === 'Adelanto' && +m.monto === +ad && Date.parse(m.creado) >= i.creado) ? ad : ''; V.nota.value = i.separado?.adelanto ? `Dejó adelanto de ${valor(i.separado.adelanto)}` : ''; if (hay) V.variante.onchange(); $('ve').showModal(); };
+// La venta va primero; si la deuda no llega a guardarse, se avisa para anotarla a mano
+const quedaDebiendo = async (monto, nombre, telefono, concepto) => { if (!monto) return true; try { await Nana.deuda('nueva', { id: crypto.randomUUID(), m: monto, nombre, telefono, concepto }); return true; } catch { confirma('Falta anotar la deuda', `La venta se guardó, pero la deuda de ${nombre} por ${valor(monto)} no.`, 'Anotar deuda', async () => { const f = $('nd-f').elements; $('nd-f').reset(); f.nombre.value = nombre; f.monto.value = monto; f.telefono.value = telefono || ''; f.concepto.value = concepto; setTimeout(() => $('nd').showModal()); }); return false; } };
 $('fv').onsubmit = async e => {
-  e.preventDefault(); const p = num(V.precio.value), w = vendeVar(); if (p == null) return toast('Escribe el precio'); e.submitter.disabled = true;
-  try { await Nana.hace({ a: 'vende', id: vende, datos: { ...(w ? { talla: w.t, color: w.c } : {}), precio: p, unidades: +V.unidades.value, clienta: V.clienta.value, telefono: V.telefono.value, pago: V.pago.value, nota: V.nota.value, anotado: num(V.anotado.value) || 0 } }); $('ve').close(); toast('Venta registrada'); } catch (x) { mal(x); } e.submitter.disabled = false;
+  e.preventDefault(); const p = num(V.precio.value), w = vendeVar(), debe = plata(num(V.debe.value) || 0), n = V.clienta.value.trim(), it = items.find(x => x.id === vende), u = +V.unidades.value; if (p == null) return toast('Escribe el precio');
+  if (debe && !n) { V.clienta.focus(); return toast('Escribe quién quedó debiendo'); } if (debe > plata(p * u)) return toast('Debe más que el total de la venta');
+  const b = e.submitter; b.disabled = true;
+  try { await Nana.hace({ a: 'vende', id: vende, datos: { ...(w ? { talla: w.t, color: w.c } : {}), precio: p, unidades: u, clienta: n, telefono: V.telefono.value, pago: V.pago.value, nota: V.nota.value, anotado: num(V.anotado.value) || 0 } }); $('ve').close(); if (await quedaDebiendo(debe, n, V.telefono.value, [it?.marca, it?.prenda].filter(Boolean).join(', '))) toast(debe ? 'Venta y deuda anotadas' : 'Venta registrada'); } catch (x) { mal(x); } b.disabled = false;
 };
 const CATM = { gasto: ['Mercadería', 'Envíos', 'Aduana e impuestos', 'Movilidad', 'Publicidad', 'Empaques', 'Otros'], ingreso: ['Adelanto', 'Envío cobrado', 'Capital', 'Otros'] }; let movT = 'gasto', movC = '';
 const M = $('fm').elements, pintaCat = () => $('m-cat').innerHTML = CATM[movT].map(c => `<button type="button" data-c="${c}" aria-pressed="${c === movC}">${c}</button>`).join('');
@@ -447,9 +457,51 @@ $('pedidos').onclick = async e => {
   else if (b.dataset.pe === 'cancela') confirma('Cancelar pedido', p.estado === 'confirmado' ? 'Los productos vuelven a estar disponibles en el catálogo.' : `El pedido de ${p.nombre} pasa a Cancelados.`, 'Cancelar pedido', async () => { await haz('cancela'); toast('Pedido cancelado'); });
   else confirma('Borrar pedido', 'Se borra para siempre, con los datos de la clienta.', 'Borrar', async () => { await haz('borra'); toast('Borrado'); });
 };
-$('pn-f').onsubmit = async e => { e.preventDefault(); const b = e.submitter, f = $('pn-f').elements; b.disabled = true; try { await Nana.hace({ a: 'pedido', id: entrego, que: 'entrega', pago: f.pago.value, anotado: num(f.anotado.value) || 0 }); $('pn').close(); toast('Entregado y registrado en Dinero'); } catch (x) { mal(x); } b.disabled = false; };
+$('pn-f').onsubmit = async e => { e.preventDefault(); const b = e.submitter, f = $('pn-f').elements, pd = pedidos.find(x => x.id === entrego), debe = plata(num(f.debe.value) || 0); if (debe > +pd?.total) return toast('Debe más que el total del pedido'); b.disabled = true; try { await Nana.hace({ a: 'pedido', id: entrego, que: 'entrega', pago: f.pago.value, anotado: num(f.anotado.value) || 0 }); $('pn').close(); if (await quedaDebiendo(debe, pd.nombre, pd.telefono, 'Pedido ' + pd.codigo)) toast(debe ? 'Entregado y deuda anotada' : 'Entregado y registrado en Dinero'); } catch (x) { mal(x); } b.disabled = false; };
+// ---------- clientas y deudas ----------
+const plata = n => Math.round(n * 100) / 100, fono = t => String(t || '').replace(/\D/g, '').replace(/^51(?=9\d{8}$)/, ''), llana = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+// Se juntan por número; quien no lo dejó se une a la única clienta con su mismo nombre
+const clientas = () => {
+  const R = [...(ventas || []).filter(v => v.clienta || v.telefono).map(v => ({ n: v.clienta, t: v.telefono, f: v.fecha, compra: v.precio * v.unidades })), ...(pedidos || []).filter(p => p.estado === 'nuevo' || p.estado === 'confirmado').map(p => ({ n: p.nombre, t: p.telefono, f: p.creado, pedido: 1 })), ...(deudas || []).map(d => ({ n: d.nombre, t: d.telefono, f: d.creado, d }))];
+  const por = {}, M = new Map(); for (const x of R) if (fono(x.t)) (por[llana(x.n)] ||= new Set()).add(fono(x.t));
+  for (const x of R) {
+    const s = por[llana(x.n)], k = fono(x.t) || (s?.size === 1 ? [...s][0] : 'n:' + llana(x.n)), c = M.get(k) || { k, nombre: '', telefono: '', compras: 0, total: 0, pedidos: 0, debe: 0, deudas: [], ultima: '' };
+    if (x.f > c.ultima) { c.ultima = x.f; if (x.n) c.nombre = x.n; } c.nombre ||= x.n || ''; c.telefono ||= x.t || ''; if (x.compra != null) { c.compras++; c.total += x.compra; } c.pedidos += x.pedido || 0; if (x.d) { c.deudas.push(x.d); c.debe = plata(c.debe + x.d.total - x.d.pagado); } M.set(k, c);
+  }
+  return [...M.values()].sort((a, b) => (b.debe > 0) - (a.debe > 0) || b.ultima.localeCompare(a.ultima));
+};
+const comoPagar = () => (cfg.pagos || []).map(p => `${p.t}: ${p.n}${p.q ? ` (${p.q})` : ''}`).join('\n');
+const recuerda = c => `Hola ${c.nombre}, te escribo de Nana Import. Tienes un saldo pendiente de ${valor(c.debe)}.${cfg.pagos?.length ? `\n\nPuedes pagar por:\n${comoPagar()}` : ''}\n\n¡Gracias!`;
+let cbK = null, clQ = '';
+const listaClientas = () => {
+  const q = llana(clQ), L = clientas().filter(c => !q || llana(c.nombre).includes(q) || (fono(clQ) && fono(c.telefono).includes(fono(clQ))));
+  $('cl-l').innerHTML = L.slice(0, 200).map(c => `<li><div><b>${esc(c.nombre || lindo(numero(c.telefono)) || c.telefono)}</b>${c.debe > 0 ? `<p class="debe">Debe ${esc(valor(c.debe))}</p>` : ''}<p class="m">${esc([c.compras && `${c.compras} ${c.compras === 1 ? 'compra' : 'compras'}, ${valor(plata(c.total))}`, c.pedidos && `${c.pedidos} ${c.pedidos === 1 ? 'pedido' : 'pedidos'} por atender`, `Última vez: ${cuando(c.ultima)}`].filter(Boolean).join('. '))}</p></div><div class="fila">${c.deudas.length ? `<button class="${c.debe > 0 ? 'p' : ''}" data-cb="${esc(c.k)}">${c.debe > 0 ? 'Cobrar' : 'Pagos'}</button>` : ''}${numero(c.telefono) ? `<a class="b" target="_blank" rel="noopener" href="${esc(wa(numero(c.telefono), c.debe > 0 ? recuerda(c) : `Hola ${c.nombre}, te escribo de Nana Import.`))}">${c.debe > 0 ? 'Recordar' : 'WhatsApp'}</a>` : ''}</div></li>`).join('') || `<li><div>${q ? 'Nadie con ese nombre o número.' : 'Aquí aparecen solas las personas que te compran o hacen pedidos, si anotas su nombre.'}</div></li>`;
+};
+const pintaClientas = () => {
+  const C = clientas(), D = C.filter(c => c.debe > 0);
+  if (!$('cl-l')) { $('clientas').innerHTML = '<div class="caja"><div class="nums"><div><b id="cl-d"></b><span id="cl-n"></span></div><div><b id="cl-c"></b><span>clientas</span></div></div><div class="fila"><button class="p" id="cl-nd">Anotar deuda</button></div></div><input id="cl-q" type="search" placeholder="Buscar nombre o número" aria-label="Buscar clienta"><ul class="li" id="cl-l"></ul>'; $('cl-q').oninput = e => { clQ = e.target.value; listaClientas(); }; $('cl-nd').onclick = () => { $('nd-f').reset(); $('nd').showModal(); }; }
+  $('cl-d').textContent = grande(D.reduce((a, c) => a + c.debe, 0)); $('cl-n').textContent = D.length ? `${D.length === 1 ? 'te debe' : 'te deben'} ${D.length} ${D.length === 1 ? 'clienta' : 'clientas'}` : 'nadie te debe'; $('cl-c').textContent = C.length; $('l-clientas').replaceChildren(...C.filter(c => c.nombre).map(c => new Option(c.nombre)));
+  listaClientas(); if ($('cb').open) pintaCobro();
+};
+const pintaCobro = () => {
+  const c = clientas().find(x => x.k === cbK); if (!c?.deudas.length) { if ($('cb').open) $('cb').close(); return; }
+  $('cb-t').textContent = c.nombre; const L = [...c.deudas].sort((a, b) => (b.total > b.pagado) - (a.total > a.pagado) || a.creado.localeCompare(b.creado));
+  $('cb-l').innerHTML = L.map(d => `<div><div class="cab"><div><b>${esc(d.concepto || 'Deuda')}</b><p class="${d.total > d.pagado ? 'debe' : 'm'}">${d.total > d.pagado ? `Falta ${esc(valor(plata(d.total - d.pagado)))} de ${esc(valor(d.total))}` : `Pagado, ${esc(valor(d.total))}`}</p></div><button type="button" data-bd="${d.id}">Borrar</button></div><p class="m">${cuando(d.creado)}, anotó ${esc(d.quien)}</p>${d.pagos.map(p => `<p class="m">Pagó ${esc(valor(p.m))} por ${esc(p.p || 'otro medio')}, ${cuando(p.f)}</p>`).join('')}</div>`).join('');
+  $('cb-p').hidden = $('cb-n').hidden = $('cb-ok').hidden = c.debe <= 0; $('cb-f').elements.monto.placeholder = String(c.debe);
+};
+$('clientas').addEventListener('click', e => { const b = e.target.closest('[data-cb]'); if (!b) return; cbK = b.dataset.cb; $('cb-f').reset(); pintaCobro(); $('cb').showModal(); });
+$('cb-l').onclick = e => { const b = e.target.closest('[data-bd]'), d = b && deudas.find(x => x.id === b.dataset.bd); if (d) confirma('Borrar deuda', `Se borra la deuda de ${d.nombre}${d.concepto ? ' por ' + d.concepto : ''} con sus pagos. No se puede recuperar.`, 'Borrar', async () => { await Nana.deuda('borra', { id: d.id }); toast('Deuda borrada'); }); };
+// Un pago cubre primero la deuda más antigua
+$('cb-f').onsubmit = async e => {
+  e.preventDefault(); const f = $('cb-f').elements, c = clientas().find(x => x.k === cbK), m = plata(num(f.monto.value) || 0), b = $('cb-ok'); if (!c || c.debe <= 0) return; if (!m) return toast('Escribe cuánto pagó'); if (m > c.debe) return toast(`Solo debe ${valor(c.debe)}`);
+  b.disabled = true; let q = m, ya = 0; const medio = f.pago.value;
+  try { for (const d of [...c.deudas].sort((a, b) => a.creado.localeCompare(b.creado))) { const x = plata(Math.min(q, d.total - d.pagado)); if (x <= 0) continue; await Nana.deuda('paga', { id: d.id, m: x, p: medio }); q = plata(q - x); ya = plata(ya + x); if (!q) break; } $('cb').close(); toast(m === c.debe ? 'Pagó todo' : `Pago anotado. Falta ${valor(plata(c.debe - m))}`); }
+  catch (x) { if (ya) toast(`Se anotaron ${valor(ya)} de ${valor(m)}. Falta el resto.`); else mal(x); f.monto.value = ya ? plata(m - ya) : m; } b.disabled = false;
+};
+$('nd-f').elements.nombre.onchange = e => { const c = clientas().find(x => llana(x.nombre) === llana(e.target.value)), t = $('nd-f').elements.telefono; if (c?.telefono && !t.value) t.value = c.telefono; };
+$('nd-f').onsubmit = async e => { e.preventDefault(); const f = $('nd-f').elements, m = plata(num(f.monto.value) || 0), b = e.submitter; if (!f.nombre.value.trim()) return f.nombre.focus(); if (!m) return toast('Escribe cuánto debe'); if (b) b.disabled = true; try { await Nana.deuda('nueva', { id: crypto.randomUUID(), m, nombre: f.nombre.value.trim(), telefono: f.telefono.value.trim(), concepto: f.concepto.value.trim() }); $('nd').close(); toast('Deuda anotada'); } catch (x) { mal(x); } if (b) b.disabled = false; };
 const pintaVentas = () => {
-  if (!cargado) return; const S = $('dinero'); $('vtab').hidden = !ventas; $('pedidos').hidden = !ventas || ves !== 'pedidos'; S.hidden = !!ventas && ves !== 'dinero'; if (ventas) pintaPedidos(); if (!ventas) { S.innerHTML = '<p>La persona principal no te dio acceso a ventas, ingresos y gastos.</p>'; return; }
+  if (!cargado) return; const S = $('dinero'); $('vtab').hidden = !ventas; $('pedidos').hidden = !ventas || ves !== 'pedidos'; S.hidden = !!ventas && ves !== 'dinero'; $('clientas').hidden = !ventas || ves !== 'clientas'; if (ventas) { pintaPedidos(); pintaClientas(); } if (!ventas) { S.innerHTML = '<p>La persona principal no te dio acceso a ventas, ingresos y gastos.</p>'; return; }
   const k = caja(mes), c = puede('costos'), O = [...Array(12)].map((_, n) => { const h = new Date(), d = new Date(h.getFullYear(), h.getMonth() - n, 1); return `<option value="${n}" ${n === mes ? 'selected' : ''}>${d.toLocaleDateString('es-PE', { month: 'long', year: 'numeric' })}</option>`; });
   const L = [...k.v.map(v => ({ v, d: dia(v.fecha), t: v.fecha })), ...k.m.map(m => ({ m, d: m.fecha, t: m.creado }))].sort((a, b) => b.d.localeCompare(a.d) || b.t.localeCompare(a.t)), G = {}; for (const m of k.m) if (m.tipo === 'gasto') G[m.categoria || 'Otros'] = (G[m.categoria || 'Otros'] || 0) + m.monto;
   S.innerHTML = `<div class="fila" style="margin-bottom:12px"><select id="mes" aria-label="Mes" style="width:auto;flex:1">${O.join('')}</select><button id="csvv" ${L.length ? '' : 'disabled'}>Excel</button></div>
@@ -472,6 +524,7 @@ const pintaEquipo = () => {
   $('pest').hidden = !jefa(); for (const b of $('pest').children) { b.setAttribute('aria-pressed', b.dataset.p === pes); if (b.dataset.p === 'equipo') b.textContent = n ? `Equipo (${n})` : 'Equipo'; }
   $('m-perfil').hidden = pes !== 'perfil'; $('equipo').hidden = pes !== 'equipo'; $('ajustes').hidden = pes !== 'tienda';
   const P = Object.keys(PERM).filter(puede).map(k => PERM[k].toLowerCase()); $('puedo').textContent = jefa() ? '' : P.length ? `Puedes subir y editar productos, y usar: ${P.join(', ')}.` : 'Puedes subir y editar productos.';
+  $('mipa').hidden = !puede('ventas'); $('mipa').lastElementChild.textContent = cfg.pagos?.length ? `Cómo te pagan: ${cfg.pagos.map(p => p.t).join(', ')}` : 'Agregar Yape, Plin o cuentas';
   $('miwa').hidden = !puede('ventas'); $('miwa').lastElementChild.textContent = numeros().length > 1 ? `WhatsApp de la tienda: ${numeros().length} números` : cfg.whatsapp ? `WhatsApp de la tienda: ${lindo(cfg.whatsapp)}` : 'Agregar WhatsApp de la tienda';
   $('papelera').hidden = !papelera; $('papelera').lastElementChild.textContent = papelera?.length ? `Papelera (${papelera.length})` : 'Papelera'; if ($('pa').open) pintaPa();
   if (!equipo) return;
@@ -492,6 +545,20 @@ $('fp').onsubmit = async e => {
   catch (x) { if (id) Nana.pide({ a: 'borrafoto', id }).catch(() => {}); mal(x); }
   b.disabled = false;
 };
+// Yape, Plin y cuentas que la clienta ve al terminar su pedido
+const filaPg = (x = { t: '', n: '', q: '' }) => { const li = document.createElement('li'); li.innerHTML = `<div class="campos"><label>Medio<input data-w="t" list="l-pago" maxlength="30" placeholder="Yape" value="${esc(x.t)}"></label><label>Número o cuenta<input data-w="n" inputmode="tel" maxlength="40" placeholder="987 654 321" value="${esc(x.n)}"></label><label class="t">A nombre de<input data-w="q" maxlength="60" value="${esc(x.q)}"></label></div><p class="falta" role="alert"></p><div class="fila"><button type="button" data-w="quita">Quitar</button></div>`; $('pg-l').append(li); $('pg-m').hidden = $('pg-l').children.length > 7; };
+document.addEventListener('click', e => { if (!e.target.closest('[data-pagos]')) return; $('pg-l').replaceChildren(); (cfg.pagos?.length ? cfg.pagos : [{ t: 'Yape', n: '', q: '' }]).forEach(x => filaPg(x)); $('pg').showModal(); });
+$('pg-m').onclick = () => { filaPg(); $('pg-l').lastElementChild.querySelector('input').focus(); };
+$('pg-l').oninput = e => { e.target.closest('li').querySelector('.falta').textContent = ''; };
+$('pg-l').onclick = e => { if (e.target.closest('button')?.dataset.w !== 'quita') return; e.target.closest('li').remove(); if (!$('pg-l').children.length) filaPg(); $('pg-m').hidden = false; };
+$('pg-f').onsubmit = async e => {
+  e.preventDefault(); const L = [], b = $('pg-ok'); let malo = null;
+  for (const li of $('pg-l').children) { const [t, n, q] = ['t', 'n', 'q'].map(k => li.querySelector(`[data-w=${k}]`).value.trim()); if (!n && !q) continue; const m = !t ? 'Escribe el medio: Yape, Plin o el banco.' : !/^[0-9][0-9 -]{5,38}[0-9]$/.test(n) ? 'Revisa el número: solo números, espacios o guiones.' : /^(yape|plin)$/i.test(t) && !numero(n) ? 'Revisa el celular: son 9 dígitos y empieza con 9.' : ''; li.querySelector('.falta').textContent = m; if (m) malo ||= li; else L.push({ t, n, q }); }
+  if (malo) return malo.querySelector('[data-w=n]').focus();
+  b.disabled = true; try { await Nana.ponPagos(L); cfg.pagos = L; $('pg').close(); pinta(); toast(L.length ? 'Guardado, la clienta lo verá al pedir' : 'Ya no se muestran medios de pago'); } catch (x) { mal(x); } b.disabled = false;
+};
+$('miqr').onclick = () => { $('qr-i').src = '../qr.png'; $('qr').showModal(); };
+$('qr-b').onclick = async () => { try { await entrega([new File([await (await fetch('../qr.png')).blob()], 'qr-nana-import.png', { type: 'image/png' })]); } catch { toast('No se pudo abrir el código. Revisa tu conexión.'); } };
 // WhatsApp de la tienda: celular peruano de 9 dígitos, o de otro país con su código
 const numero = v => { let n = String(v).replace(/\D/g, '').replace(/^00/, ''); if (/^9\d{8}$/.test(n)) n = '51' + n; return n.startsWith('51') ? (/^519\d{8}$/.test(n) ? n : '') : /^\d{10,15}$/.test(n) ? n : ''; };
 const lindo = n => /^519\d{8}$/.test(n) ? n.slice(2).replace(/(...)(?=.)/g, '$1 ') : '+' + n;
@@ -545,7 +612,7 @@ $('fi').onsubmit = async e => { e.preventDefault(); const f = $('fi').elements, 
 let hechoAj = false;
 const pintaAjustes = () => {
   if (!cargado || !jefa() || hechoAj) return; hechoAj = true; const c = (k, t, x = '') => `<label>${t}<input name="${k}" ${x}></label>`;
-  $('ajustes').innerHTML = `<form id="fa"><button type="button" data-wa>Números de WhatsApp</button>${c('instagram', 'Instagram', 'placeholder="@nanaimport"')}<label>Cómo comprar (un paso por línea)<textarea name="pasos" rows="4"></textarea></label><label>Apariencia del catálogo<select name="tema"><option value="nana">Nana Import</option><option value="rojo">Rojo</option><option value="navidad">Navidad</option></select></label>${c('contacto', 'Contacto en el PDF y al pie de la web')}${c('extra', 'Línea final de cada texto (opcional)')}${c('extraNavidad', 'Línea extra, solo con la apariencia Navidad')}${c('moneda', 'Símbolo de precio')}<label class="ck"><input type="checkbox" name="desc">Incluir la descripción en los textos</label><button class="p">Guardar ajustes</button></form>`;
+  $('ajustes').innerHTML = `<form id="fa"><button type="button" data-wa>Números de WhatsApp</button><button type="button" data-pagos>Yape, Plin y cuentas</button>${c('instagram', 'Instagram', 'placeholder="@nanaimport"')}<label>Cómo comprar (un paso por línea)<textarea name="pasos" rows="4"></textarea></label><label>Apariencia del catálogo<select name="tema"><option value="nana">Nana Import</option><option value="rojo">Rojo</option><option value="navidad">Navidad</option></select></label>${c('contacto', 'Contacto en el PDF y al pie de la web')}${c('extra', 'Línea final de cada texto (opcional)')}${c('extraNavidad', 'Línea extra, solo con la apariencia Navidad')}${c('moneda', 'Símbolo de precio')}<label class="ck"><input type="checkbox" name="desc">Incluir la descripción en los textos</label><button class="p">Guardar ajustes</button></form>`;
   const f = $('fa').elements, K = ['instagram', 'pasos', 'tema', 'contacto', 'extra', 'extraNavidad', 'moneda']; for (const k of K) f[k].value = cfg[k]; f.desc.checked = cfg.desc;
   $('fa').onsubmit = async e => {
     e.preventDefault(); const d = { ...cfg }; for (const k of K) d[k] = f[k].value.trim(); d.desc = f.desc.checked;
@@ -619,8 +686,10 @@ const primera = () => {
   $('tema').value = cfg.tema; const h = location.hash; if (h === '#compartido') abreBuzon().catch(() => {}); if (h === '#subir') { history.replaceState(null, '', location.pathname); abreSubir(); } if (h === '#ventas') ir('ventas');
 };
 ir('inicio');
+// Las vistas se piden aparte y cada 5 minutos: así una clienta mirando no obliga a bajar todo de nuevo
+let vistoA = 0; const traeVistas = () => { if (Date.now() - vistoA < 3e5) return; vistoA = Date.now(); Nana.vistas().then(v => { if (v && JSON.stringify(v) !== JSON.stringify(vistas)) { vistas = v; if (!document.querySelector('dialog[open]')) pinta(); } }).catch(() => { vistoA = 0; }); };
 Nana.empieza(d => {
-  yo = d.yo; items = Tipos.completa(d.prendas); ventas = d.ventas; movs = d.movimientos; sabeLeer = Nana.sabeLeer(); equipo = d.equipo; actividad = d.actividad; papelera = d.papelera || null; llegaron(d.pedidos || null); cfg = { ...BASE, ...d.ajustes }; if (!Hojas.T[cfg.tema]) cfg.tema = 'nana'; Hojas.usa(cfg);
+  yo = d.yo; items = Tipos.completa(d.prendas); ventas = d.ventas; movs = d.movimientos; sabeLeer = Nana.sabeLeer(); equipo = d.equipo; actividad = d.actividad; papelera = d.papelera || null; deudas = d.deudas || null; traeVistas(); llegaron(d.pedidos || null); cfg = { ...BASE, ...d.ajustes }; if (!Hojas.T[cfg.tema]) cfg.tema = 'nana'; Hojas.usa(cfg);
   const ids = new Set(items.map(i => i.id)); for (const k of sel) if (!ids.has(k)) sel.delete(k);
   for (const k of ['marca', 'categoria']) $('l-' + k).replaceChildren(...[...new Set(items.map(i => i[k]).filter(Boolean))].sort().map(v => new Option(v, v)));
   const p = !cargado; cargado = true; pintaEquipo(); pinta(); if (p) primera(); Avisos.pinta(); Avisos.revisa();
