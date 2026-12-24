@@ -1,6 +1,6 @@
 // FOCO: opens without internet and never leaves anyone stuck on an old version.
 // Data sync (JSONBin) always goes straight to the network.
-const CACHE = "foco-v34";
+const CACHE = "foco-v35";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-maskable-192.png", "icon-96.png", "apple-touch-icon.png", "favicon-48.png", "favicon-32.png", "icon.svg"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); });
 self.addEventListener("activate", (e) => {

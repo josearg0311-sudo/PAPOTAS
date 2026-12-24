@@ -886,6 +886,75 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
 @keyframes splashTxt { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes splashOut { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .splash { animation-duration: .01s; animation-delay: .6s; } .splash img, .splash b, .splash small { animation: none; } }
+
+/* ===== v35: pulido de diseño (tema Agenda) ===== */
+.bento-grid .diasc { grid-column: 1 / -1; }
+.top3.empty .go { -webkit-background-clip: border-box !important; background-clip: border-box !important; background: rgb(var(--hl) / .1) !important; color: var(--accent-hi) !important; padding: 8px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(var(--hl) / .25); white-space: nowrap; }
+:root[data-theme="agenda"] .top3.empty .go { background: rgb(227 173 79 / .12) !important; color: #f0c574 !important; box-shadow: inset 0 0 0 1px rgb(227 173 79 / .45); }
+:root[data-theme="agenda"] .app[data-sec="hoy"], :root[data-theme="agenda"] .tab[data-sec="hoy"], :root[data-theme="agenda"] .sec-tile[data-sec="hoy"] { --sec: #e8b65a; --tc: #e8b65a; }
+:root[data-theme="agenda"] .app[data-sec="agenda"], :root[data-theme="agenda"] .tab[data-sec="agenda"], :root[data-theme="agenda"] .sec-tile[data-sec="agenda"] { --sec: #7fb0f0; --tc: #7fb0f0; }
+:root[data-theme="agenda"] .app[data-sec="listas"], :root[data-theme="agenda"] .tab[data-sec="listas"], :root[data-theme="agenda"] .sec-tile[data-sec="listas"] { --sec: #a9b4f5; --tc: #a9b4f5; }
+:root[data-theme="agenda"] .app[data-sec="habitos"], :root[data-theme="agenda"] .tab[data-sec="habitos"], :root[data-theme="agenda"] .sec-tile[data-sec="habitos"] { --sec: #79d2b4; --tc: #79d2b4; }
+:root[data-theme="agenda"] .app[data-sec="fechas"], :root[data-theme="agenda"] .tab[data-sec="fechas"], :root[data-theme="agenda"] .sec-tile[data-sec="fechas"] { --sec: #eda7b8; --tc: #eda7b8; }
+:root[data-theme="agenda"] .bento, :root[data-theme="agenda"] .card, :root[data-theme="agenda"] .lcard, :root[data-theme="agenda"] .top3, :root[data-theme="agenda"] .sec-tile, :root[data-theme="agenda"] .task, :root[data-theme="agenda"] .sch { border-color: rgb(170 200 245 / .1); }
+:root[data-theme="agenda"] .dayhead { box-shadow: inset 0 1px 0 rgb(227 173 79 / .25), 0 20px 40px -24px #000; }
+:root[data-theme="agenda"] .task .chk, :root[data-theme="agenda"] .chk { border-color: rgb(127 176 240 / .55); }
+:root[data-theme="agenda"] .hello b { letter-spacing: -.01em; }
+.view h2 { letter-spacing: -.015em; }
+.bento.diasc { min-height: 0 !important; }
+@media (max-width: 420px) { .sec-grid > .sec-tile:last-child:nth-child(odd) { grid-column: 1 / -1; grid-auto-flow: column; justify-content: start; align-items: center; column-gap: 10px; } .sec-grid > .sec-tile:last-child:nth-child(odd) .st-ic { grid-row: span 2; } }
+
+/* ===== v35b: rediseño "Agenda de cuero" — tarjetas con costura dorada, botones nuevos, barra flotante ===== */
+:root[data-theme="agenda"] { --stitch: rgb(227 173 79 / .55); --leather: linear-gradient(155deg, #1b3563 0%, #11244a 45%, #0a1731 100%); --navy-card: linear-gradient(170deg, #0f1e3a, #0a1529); }
+:root[data-theme="agenda"] .top { padding-top: 14px; }
+:root[data-theme="agenda"] .logo { width: 46px; height: 46px; }
+:root[data-theme="agenda"] .hello b { font-size: 20px; }
+:root[data-theme="agenda"] .icon-btn { background: linear-gradient(160deg, #13254a, #0b1730); border-color: rgb(227 173 79 / .35); color: #e9eefb; box-shadow: 0 8px 18px -12px #000; }
+/* tarjeta principal = la tapa de cuero con costura */
+:root[data-theme="agenda"] .dayhead, :root[data-theme="agenda"] .dayhead[data-tod] { background: var(--leather) !important; border-radius: 28px; padding: 20px 18px 18px; box-shadow: 0 26px 50px -28px #000, inset 0 1px 0 rgb(170 200 245 / .18) !important; }
+:root[data-theme="agenda"] .dayhead::after { background: radial-gradient(circle, rgb(127 176 240 / .25), transparent 70%) !important; }
+:root[data-theme="agenda"] .dayhead::before { content: "" !important; position: absolute; inset: 7px !important; top: 7px !important; bottom: 7px !important; left: 7px !important; right: 7px !important; width: auto !important; height: auto !important; background-image: none !important; border: 1.5px dashed var(--stitch); border-radius: 22px; pointer-events: none; background: none !important; }
+:root[data-theme="agenda"] .dayhead .date { color: #f0c574; text-transform: uppercase; letter-spacing: .12em; font-size: 11.5px; font-weight: 900; }
+:root[data-theme="agenda"] .dayhead .or-clock { font-size: 44px; letter-spacing: -.02em; }
+:root[data-theme="agenda"] .ring .trk { stroke: rgb(170 200 245 / .14); }
+:root[data-theme="agenda"] .ring .val { stroke: #e3ad4f !important; filter: drop-shadow(0 0 6px rgb(227 173 79 / .5)); }
+:root[data-theme="agenda"] .ring .pct { color: #fff; }
+:root[data-theme="agenda"] .pill { background: rgb(5 12 28 / .45) !important; border: 1px solid rgb(170 200 245 / .18) !important; }
+:root[data-theme="agenda"] .rib-wrap { background: rgb(4 10 24 / .45) !important; border: 0 !important; border-radius: 18px; }
+:root[data-theme="agenda"] .gaps { display: flex !important; flex-wrap: wrap; gap: 6px; align-items: center; }
+:root[data-theme="agenda"] .gaps small { width: 100%; }
+:root[data-theme="agenda"] .gap { border: 1px solid rgb(127 176 240 / .35) !important; background: rgb(60 110 200 / .14) !important; border-radius: 999px !important; padding: 5px 10px !important; font-size: 12px !important; }
+/* tarjetas y tareas */
+:root[data-theme="agenda"] .bento, :root[data-theme="agenda"] .card, :root[data-theme="agenda"] .lcard, :root[data-theme="agenda"] .top3, :root[data-theme="agenda"] .sec-tile, :root[data-theme="agenda"] .smart, :root[data-theme="agenda"] .mood, :root[data-theme="agenda"] .focus-card, :root[data-theme="agenda"] .rib-wrap ~ * { }
+:root[data-theme="agenda"] .bento, :root[data-theme="agenda"] .card, :root[data-theme="agenda"] .lcard, :root[data-theme="agenda"] .top3, :root[data-theme="agenda"] .smart, :root[data-theme="agenda"] .mood, :root[data-theme="agenda"] .focus-card { background: var(--navy-card) !important; border: 1px solid rgb(170 200 245 / .1) !important; box-shadow: 0 16px 34px -26px #000, inset 0 1px 0 rgb(170 200 245 / .07) !important; }
+:root[data-theme="agenda"] .task { background: linear-gradient(170deg, #0f1e3a, #0b1730) !important; border: 1px solid rgb(170 200 245 / .1) !important; border-radius: 18px !important; }
+:root[data-theme="agenda"] .task.prio { box-shadow: inset 3px 0 0 #e3ad4f !important; }
+:root[data-theme="agenda"] .task .check { border-radius: 9px !important; border: 2px solid rgb(127 176 240 / .6) !important; background: rgb(127 176 240 / .06) !important; }
+:root[data-theme="agenda"] .task.done .check { background: linear-gradient(160deg, #9cc4f6, #5f93dc) !important; border-color: transparent !important; color: #061227 !important; }
+:root[data-theme="agenda"] .sch { border-left-color: #e3ad4f !important; }
+:root[data-theme="agenda"] .sec-ic { background: linear-gradient(160deg, #172c55, #0c1832) !important; box-shadow: inset 0 0 0 1px rgb(227 173 79 / .4) !important; color: var(--sec) !important; border-radius: 14px; }
+/* botones */
+:root[data-theme="agenda"] .btn { border-radius: 999px !important; background: linear-gradient(170deg, #13254a, #0c1832) !important; border: 1px solid rgb(170 200 245 / .2) !important; color: #e9eefb !important; font-weight: 800; }
+:root[data-theme="agenda"] .btn.primary { background: linear-gradient(160deg, #a7cbf8, #5f93dc) !important; color: #061227 !important; border: 0 !important; box-shadow: inset 0 0 0 1px rgb(227 173 79 / .5), 0 12px 24px -14px rgb(60 120 220 / .9) !important; }
+:root[data-theme="agenda"] .btn.danger { color: #ff9aa4 !important; border-color: rgb(255 123 134 / .35) !important; }
+:root[data-theme="agenda"] .seg { background: rgb(4 10 24 / .55) !important; border: 1px solid rgb(170 200 245 / .12) !important; border-radius: 999px !important; }
+:root[data-theme="agenda"] .seg button { border-radius: 999px !important; }
+:root[data-theme="agenda"] .gl { background: rgb(15 30 58 / .9) !important; border: 1px solid rgb(170 200 245 / .14) !important; border-radius: 999px !important; }
+/* barra para escribir y menú inferior flotante */
+:root[data-theme="agenda"] .qa form { background: linear-gradient(170deg, #0f1e3a, #0a1529) !important; border: 1px solid rgb(170 200 245 / .16) !important; border-radius: 999px !important; box-shadow: 0 14px 30px -18px #000 !important; }
+:root[data-theme="agenda"] .qa form:focus-within { border-color: rgb(227 173 79 / .6) !important; box-shadow: 0 0 0 3px rgb(227 173 79 / .14), 0 14px 30px -18px #000 !important; }
+:root[data-theme="agenda"] .qa-go { background: linear-gradient(160deg, #a7cbf8, #5f93dc) !important; color: #061227 !important; }
+@media (max-width: 959px) {
+  :root[data-theme="agenda"] .tabs { background: rgb(8 18 38 / .88) !important; backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); border: 1px solid rgb(170 200 245 / .14) !important; border-radius: 26px !important; margin: 0 10px 8px !important; box-shadow: 0 18px 40px -16px #000 !important; }
+  :root[data-theme="agenda"] .tab[aria-current="page"], :root[data-theme="agenda"] .tab.t-more.on { background: none !important; color: #fff !important; position: relative; }
+  :root[data-theme="agenda"] .tab[aria-current="page"]::after, :root[data-theme="agenda"] .tab.t-more.on::after { content: ""; position: absolute; top: 2px; bottom: auto; left: 50%; width: 22px; height: 3px; margin-left: -11px; border-radius: 3px; background: #e3ad4f; box-shadow: 0 0 8px rgb(227 173 79 / .7); }
+  :root[data-theme="agenda"] .tab[aria-current="page"] svg, :root[data-theme="agenda"] .tab.t-more.on svg { color: var(--tc, #7fb0f0); }
+}
+:root[data-theme="agenda"] .dock-plus { background: linear-gradient(160deg, #a7cbf8, #5f93dc) !important; color: #061227 !important; box-shadow: 0 0 0 3px #0a1529, 0 0 0 4.5px rgb(227 173 79 / .7), 0 14px 28px -10px rgb(60 120 220 / .8) !important; }
+/* hojas (ventanas) */
+:root[data-theme="agenda"] .sheet { background: linear-gradient(180deg, #0f1e3a, #071226) !important; border-top: 1px solid rgb(227 173 79 / .35) !important; }
+:root[data-theme="agenda"] .in, :root[data-theme="agenda"] select.in, :root[data-theme="agenda"] textarea.in { background: rgb(4 10 24 / .6) !important; border-color: rgb(170 200 245 / .18) !important; border-radius: 14px !important; }
+:root[data-theme="agenda"] .in:focus { border-color: rgb(227 173 79 / .6) !important; outline: none; }
 </style>
 </head>
 <body>
@@ -1155,7 +1224,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   }
   // a payment (has an amount) or an event (dated, with start and end) lives in Pagos / Agenda only:
   // it never shows up in the lists, in "Sin lista", or in the task counts
-  const isPago = (x) => !!x.monto || x.kind === "pago";
+  const isPago = (x) => false; // sección Pagos eliminada: los pagos guardados se muestran como tareas normales
   const isEvento = (x) => !isPago(x) && !!x.due && !!x.time && (x.kind === "evento" || (!x.kind && !x.list && !!x.end));
   const isTodo = (x) => !isPago(x) && !isEvento(x);
   function todayStats() {
@@ -1230,7 +1299,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     if (hp) out.push(`<button type="button" class="gl" data-jump="habits">● <b>${hp}</b> hábito${hp === 1 ? "" : "s"} por hacer</button>`);
     const wk = ymd(addDays(new Date(), 7)), pay = tasks.filter((x) => x.monto && !x.done && x.due && x.due <= wk), sum = {};
     for (const x of pay) sum[x.moneda] = (sum[x.moneda] || 0) + x.monto;
-    if (pay.length) out.push(`<button type="button" class="gl money" data-pagos="1">💰 <b>${pay.length}</b> pago${pay.length === 1 ? "" : "s"} en 7 días</button>`);
+    if (false && pay.length) out.push(`<button type="button" class="gl money" data-pagos="1">💰 <b>${pay.length}</b> pago${pay.length === 1 ? "" : "s"} en 7 días</button>`);
     const d1 = upcomingDias(2, 1); for (const x of d1) out.push(`<button type="button" class="gl" data-dia="${esc(x.id)}">${KIND[x.kind] ? KIND[x.kind][0] : "⭐"} ${daysTo(x.on) ? "Mañana" : "Hoy"}: <b>${esc(x.title)}</b></button>`);
     const f = focusLog[t] || 0; if (f) out.push(`<button type="button" class="gl" data-focus="1">🎯 <b>${durTxt(f)}</b> de foco</button>`);
     return out.length ? `<div class="glance" role="list" aria-label="Hoy de un vistazo">${out.join("")}</div>` : "";
@@ -1256,7 +1325,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       ${taskBlock("Atrasadas", late, "late").replace('<section class="tasks">', '<section class="tasks" id="secLate">')}
       ${todays.length ? todayBlock(todays) : (!late.length ? `<section class="card empty">No tienes tareas para hoy.<br>Escribe abajo, por ejemplo <b>“comprar pan mañana 8am #compras”</b>.</section>` : "")}
       ${todaySchedule()}
-      <div class="bento-grid">${nextUpCard()}${diasCard()}${pagosCard()}</div>
+      <div class="bento-grid">${nextUpCard()}${diasCard()}</div>
       ${habits.length ? `<section style="display:grid;gap:10px" id="secHabits"><h3>Hábitos de hoy</h3>${S.hs.length ? `<div class="hab-strip">${S.hs.map(habitBubble).join("")}</div>` : `<p class="muted" style="margin:0;font-size:13.5px">Hoy no toca ningún hábito. Descansa 😌</p>`}</section>`
         : `<section class="card"><h3>Empieza un hábito</h3><p class="muted" style="margin:8px 0 10px;font-size:14px">Toca uno para agregarlo, o crea el tuyo.</p><div class="seg">${[["💧", "Tomar agua"], ["📖", "Leer 20 min"], ["🏃", "Ejercicio"], ["🧘", "Meditar"], ["📵", "Sin celular antes de dormir"]].map(([e, n]) => `<button type="button" data-quickhab="${esc(e)}|${esc(n)}">${e} ${esc(n)}</button>`).join("")}<button type="button" data-newhab="1">+ Otro</button></div></section>`}
       ${moodRow()}
@@ -1283,7 +1352,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
         ${done.length ? `<button class="done-toggle" type="button" data-showdone="${esc(L.id)}">${sd ? "▾" : "▸"} Hechas (${done.length})</button>${sd ? `<section class="tasks">${done.map(taskRow).join("")}</section><button class="done-toggle" type="button" data-cleardone="${esc(L.id)}" style="color:var(--red)">Borrar las hechas</button>` : ""}` : ""}
       </div>`;
     }
-    return `<div class="view"><div class="sec-head"><span class="sec-ic">${svgI("listas")}</span><div><h2>Listas</h2><small>Cada lista por separado. Tus pagos y eventos no aparecen aquí.</small></div></div>
+    return `<div class="view"><div class="sec-head"><span class="sec-ic">${svgI("listas")}</span><div><h2>Listas</h2><small>Cada lista por separado. Tus eventos no aparecen aquí.</small></div></div>
       <h3>Tus listas</h3><div class="list-grid">${lists.map((L) => {
       const mine = tasks.filter((x) => x.list === L.id && isTodo(x)), done = mine.filter((x) => x.done).length, pend = mine.length - done;
       return `<button class="lcard" type="button" data-openlist="${esc(L.id)}" style="--lc:${L.color}"><span class="e">${esc(L.emoji)}</span><span><b>${esc(L.name)}</b><br><small>${pend ? `${pend} pendiente${pend === 1 ? "" : "s"}` : mine.length ? "Todo hecho ✓" : "Vacía"}</small></span><span class="lbar"><i style="width:${mine.length ? Math.round((done / mine.length) * 100) : 0}%"></i></span></button>`;
@@ -1299,7 +1368,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     }).join("")}</div>`;
   }
   function viewHabitos() {
-    if (!habits.length) return `<div class="view"><h2>Hábitos</h2><section class="card empty">Los hábitos se construyen día a día. Crea el primero y marca cada vez que lo cumplas: verás tu racha 🔥 crecer.<div class="seg" style="justify-content:center;margin-top:14px">${[["💧", "Tomar agua"], ["📖", "Leer 20 min"], ["🏃", "Ejercicio"], ["🧘", "Meditar"]].map(([e, n]) => `<button type="button" data-quickhab="${esc(e)}|${esc(n)}">${e} ${esc(n)}</button>`).join("")}<button type="button" data-newhab="1">+ Crear</button></div></section></div>`;
+    if (!habits.length) return `<div class="view"><div class="sec-head"><span class="sec-ic">${svgI("habitos")}</span><div><h2>Hábitos</h2><small>Pequeñas acciones de cada día. Marca y mira crecer tu racha 🔥</small></div></div><section class="card empty">Los hábitos se construyen día a día. Crea el primero y marca cada vez que lo cumplas: verás tu racha 🔥 crecer.<div class="seg" style="justify-content:center;margin-top:14px">${[["💧", "Tomar agua"], ["📖", "Leer 20 min"], ["🏃", "Ejercicio"], ["🧘", "Meditar"]].map(([e, n]) => `<button type="button" data-quickhab="${esc(e)}|${esc(n)}">${e} ${esc(n)}</button>`).join("")}<button type="button" data-newhab="1">+ Crear</button></div></section></div>`;
     return `<div class="view"><div class="lhead"><h2>Hábitos</h2><button class="icon-btn more" type="button" data-newhab="1" aria-label="Nuevo hábito" style="font-size:22px;font-weight:900">+</button></div>
       <div class="hab-list">${habits.map((h) => {
         const s = streak(h), freq = !h.days || h.days.length === 7 || !h.days.length ? "Todos los días" : WEEK_ORDER.filter((d) => h.days.includes(d)).map((d) => DAY1[d]).join(" · ");
@@ -1357,7 +1426,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   }
   setInterval(() => { const c = document.getElementById("orClock"); if (c) c.textContent = clockTxt(); }, 10000);
   // ======================= secciones, navegación y paleta =======================
-  const SECTIONS = [["hoy", "Hoy"], ["agenda", "Agenda"], ["listas", "Listas"], ["habitos", "Hábitos"], ["pagos", "Pagos"], ["fechas", "Fechas"]];
+  const SECTIONS = [["hoy", "Hoy"], ["agenda", "Agenda"], ["listas", "Listas"], ["habitos", "Hábitos"], ["fechas", "Fechas"]];
   const SEC_KEYS = SECTIONS.map((x) => x[0]);
   function secPreview(k) {
     const t = today(), nowM = new Date().getHours() * 60 + new Date().getMinutes();
@@ -1407,8 +1476,8 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   }
   // ---------- command palette (Ctrl/⌘+K or the center button) ----------
   function paletteSheet() {
-    const ACTS = [["Nuevo evento", "📅", () => eventSheet({ due: calSel || today() })], ["Escribir mi semana", "✍️", bulkSheet], ["Nuevo día importante", "⭐", () => diaSheet(null)], ["Nueva lista", "🗂", () => listSheet(null)], ["Nuevo hábito", "🔥", () => habitSheet(null)], ["Modo foco", "⏱", focusSheet], ["Mi horario", "🗓", horarioSheet], ["Nuevo pago", "💰", pagoSheet], ["Pagos y vencimientos", "💳", () => go("pagos")], ["Tu semana", "📊", weekSheet], ["Apariencia", "🎨", themeSheet], ["Respaldo", "💾", backupSheet], ["Sincronizar", "🔄", syncSheet]];
-    openSheet("¿Qué quieres agregar?", `<div class="pal"><div class="pal-quick"><button type="button" data-pq="ev"><span>📅</span>Evento</button><button type="button" data-pq="pago"><span>💰</span>Pago</button><button type="button" data-pq="dia"><span>⭐</span>Fecha</button><button type="button" data-pq="bulk"><span>✍️</span>Mi semana</button></div><div class="srch">${svgI("search")}<input class="in" id="palIn" placeholder="Escribe una tarea o busca…" autocomplete="off"></div><div class="pal-res" id="palRes"></div><p class="muted pal-tip">Ej: “llamar a Ana mañana 5pm”, “pagar luz 120 soles el 15”. Entiendo fechas, horas y montos.</p></div>`, () => {
+    const ACTS = [["Nuevo evento", "📅", () => eventSheet({ due: calSel || today() })], ["Escribir mi semana", "✍️", bulkSheet], ["Nuevo día importante", "⭐", () => diaSheet(null)], ["Nueva lista", "🗂", () => listSheet(null)], ["Nuevo hábito", "🔥", () => habitSheet(null)], ["Modo foco", "⏱", focusSheet], ["Mi horario", "🗓", horarioSheet], ["Tu semana", "📊", weekSheet], ["Apariencia", "🎨", themeSheet], ["Respaldo", "💾", backupSheet], ["Sincronizar", "🔄", syncSheet]];
+    openSheet("¿Qué quieres agregar?", `<div class="pal"><div class="pal-quick"><button type="button" data-pq="ev"><span>📅</span>Evento</button><button type="button" data-pq="dia"><span>⭐</span>Fecha</button><button type="button" data-pq="bulk"><span>✍️</span>Mi semana</button></div><div class="srch">${svgI("search")}<input class="in" id="palIn" placeholder="Escribe una tarea o busca…" autocomplete="off"></div><div class="pal-res" id="palRes"></div><p class="muted pal-tip">Ej: “llamar a Ana mañana 5pm”, “pagar luz el 15 8am”. Entiendo fechas y horas.</p></div>`, () => {
       let res = [];
       const run = () => {
         const raw = $("palIn").value.trim(), q = norm(raw); res = [];
@@ -1875,7 +1944,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
       <div class="sc-row">${best && best[1] ? `<span>🔥 ${best[1]} · ${esc(best[0].name)}</span>` : `<span>🔥 Sin racha aún</span>`}</div>
       <button class="lvl" type="button" data-progress="1"><span class="lv-b">Nv ${L.lvl}</span><span class="lv-bar"><i style="width:${L.pct}%"></i></span></button>
       <button class="btn primary sc-focus" type="button" data-focus="1">⏱ Modo foco</button>
-      <p class="sc-keys">Atajos: <kbd>N</kbd> nueva · <kbd>/</kbd> buscar · <kbd>Ctrl K</kbd> todo · <kbd>1</kbd>–<kbd>6</kbd> secciones</p>
+      <p class="sc-keys">Atajos: <kbd>N</kbd> nueva · <kbd>/</kbd> buscar · <kbd>Ctrl K</kbd> todo · <kbd>1</kbd>–<kbd>5</kbd> secciones</p>
     </div>`;
   }
   function renderTabs() {
@@ -1883,13 +1952,13 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const tab = ([k, n]) => `<button class="tab t-${k}" type="button" data-view="${k}" data-sec="${k}"${view === k ? ' aria-current="page"' : ""}>${svgI(k, 1.9)}<span class="tl">${n}</span><span class="tab-sub">${store ? esc(secPreview(k)) : ""}</span>${k === "hoy" && late ? `<span class="badge">${late}</span>` : ""}</button>`;
     $("tabs").innerHTML = `<button class="pal-btn" type="button" data-palette="1">${svgI("search")}<span>Buscar o crear…</span><kbd>Ctrl K</kbd></button>` +
       SECTIONS.slice(0, 2).map(tab).join("") + `<button class="tab dock-plus" type="button" data-palette="1" aria-label="Buscar o crear">${svgI("plus", 2.6)}</button>` + SECTIONS.slice(2).map(tab).join("") +
-      `<button class="tab t-more${["habitos", "pagos", "fechas"].includes(view) ? " on" : ""}" type="button" data-sections="1">${svgI("grid", 1.9)}<span class="tl">Más</span></button>` + (store ? sideCard() : "");
+      `<button class="tab t-more${["habitos", "fechas"].includes(view) ? " on" : ""}" type="button" data-sections="1">${svgI("grid", 1.9)}<span class="tl">Más</span></button>` + (store ? sideCard() : "");
   }
   function render(keep) {
     const main = $("main"), top = main.scrollTop;
     if (!keep) { lastPct = 0; lastLv = 0; }
     document.getElementById("app").dataset.sec = view;
-    main.innerHTML = view === "hoy" ? viewHoy() : view === "listas" ? viewListas() : view === "habitos" ? viewHabitos() : view === "pagos" ? viewPagos() : view === "fechas" ? viewFechas() : viewAgenda();
+    main.innerHTML = view === "hoy" ? viewHoy() : view === "listas" ? viewListas() : view === "habitos" ? viewHabitos() : view === "fechas" ? viewFechas() : viewAgenda();
     if (keep) { main.scrollTop = top; main.querySelector(".view").style.animation = "none"; }
     renderTabs(); preview();
     if (view === "hoy") animHero();
@@ -1899,7 +1968,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const nm = (ls.get("foco-name", "") || userName).trim();
     const nice2 = nm ? nm.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (a, b, c) => b + c.toUpperCase()) : "";
     $("hello").textContent = (h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches") + (nice2 ? ", " + nice2 : "");
-    $("qaIn").placeholder = view === "fechas" ? "Fecha: “cumpleaños de Ana el 20/12”" : view === "pagos" ? "Pago: “luz 120 soles el 15”" : view === "listas" && openList && listOf(openList) ? `Agregar a ${listOf(openList).name}…` : view === "agenda" ? `Agregar para el ${parseYmd(calSel).getDate()}…` : "Nueva tarea: “pagar luz mañana 6pm #casa !”";
+    $("qaIn").placeholder = view === "fechas" ? "Fecha: “cumpleaños de Ana el 20/12”" : view === "listas" && openList && listOf(openList) ? `Agregar a ${listOf(openList).name}…` : view === "agenda" ? `Agregar para el ${parseYmd(calSel).getDate()}…` : "Nueva tarea: “pagar luz mañana 6pm #casa !”";
   }
 
   // ---------- quick add ----------
@@ -1943,7 +2012,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     const D = diaFromText(text, p);
     if (D && D.err) { $("qaIn").value = text; preview(); buzz([30, 40, 30]); return toast(`⚠ ${D.err}`); }
     if (D) { await store.setDias([...dias, D.item]); buzz(10); if (view === "fechas") render(true); return toast(`${KIND[D.item.kind][0]} ${D.item.title} · ${nice(D.item.date).toLowerCase()} · guardado en Fechas ✓`); }
-    if (view === "pagos" && !p.monto) { $("qaIn").value = text; preview(); buzz([30, 40, 30]); return toast("⚠ Pon el monto, por ejemplo: “luz 120 soles el 15”"); }
+    if (false) { $("qaIn").value = text; preview(); buzz([30, 40, 30]); return toast("⚠ Pon el monto, por ejemplo: “luz 120 soles el 15”"); }
     if (!p.title) return toast("Escribe qué tienes que hacer.");
     let list = p.list || (view === "listas" && openList && !String(openList).startsWith("@") ? openList : null);
     if (!p.due && view === "listas" && openList === "@hoy") p.due = today();
@@ -2342,7 +2411,6 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
     openSheet("Más", `${inst}
       <button class="more-row" type="button" data-bulk="1"><span class="mi">✍️</span><span><b>Escribir mi semana</b><small>Agrega muchos horarios de una vez</small></span></button>
       <button class="more-row" type="button" data-dias="1"><span class="mi">⭐</span><span><b>Días importantes</b><small>Cumpleaños, entregas, feriados con cuenta regresiva</small></span></button>
-      <button class="more-row" type="button" data-pagos="1"><span class="mi">💰</span><span><b>Pagos y vencimientos</b><small>Lo que debes pagar este mes</small></span></button>
       <button class="more-row" type="button" data-more="horario"><span class="mi">🗓</span><span><b>Mi horario</b><small>Clases, trabajo y actividades fijas de la semana</small></span></button>
       <button class="more-row" type="button" data-more="search"><span class="mi">${svgI("search")}</span><span><b>Buscar</b><small>Encuentra cualquier tarea, nota o hábito</small></span></button>
       <button class="more-row" type="button" data-more="notif"><span class="mi">${svgI("bell")}</span><span><b>Recordatorios ${notifOn ? "· activados" : ""}</b><small>${notifOn ? (notifPerm() === "granted" ? "Con notificaciones · toca para apagarlos" : notifPerm() === "denied" ? "Notificaciones bloqueadas: solo avisos dentro de FOCO" : "Solo avisos dentro de FOCO") : "Aviso antes y a la hora de tus tareas (con FOCO abierta)"}</small></span></button>
@@ -3059,7 +3127,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   $("sync").addEventListener("click", syncSheet);
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || !$("sheet").hidden) return;
-    const v = { 1: "hoy", 2: "agenda", 3: "listas", 4: "habitos", 5: "pagos", 6: "fechas" }[e.key]; if (v) { e.preventDefault(); return go(v); }
+    const v = { 1: "hoy", 2: "agenda", 3: "listas", 4: "habitos", 5: "fechas" }[e.key]; if (v) { e.preventDefault(); return go(v); }
     if (e.key === "f" || e.key === "F") { e.preventDefault(); focusSheet(); }
   });
   let dragId = null;
@@ -3095,7 +3163,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   $("main").addEventListener("click", (e) => { if (swiped) { e.stopPropagation(); e.preventDefault(); } }, true);
   let rzT = null, lastW = innerWidth;
   window.addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { if (((lastW >= 960) !== (innerWidth >= 960) || (view === "hoy" && Math.abs(lastW - innerWidth) > 60)) && $("sheet").hidden) render(true); lastW = innerWidth; }, 250); });
-  $("main").addEventListener("click", (e) => { if (e.target.closest("button")) return; const sec = e.target.closest(".bento[data-pagos], .bento[data-ev], .bento[data-blk]"); if (!sec) return; if (sec.dataset.pagos) return pagosSheet(); if (sec.dataset.ev) return editTask(sec.dataset.ev); if (sec.dataset.blk) return blockSheet(sec.dataset.blk); });
+  $("main").addEventListener("click", (e) => { if (e.target.closest("button")) return; const sec = e.target.closest(".bento[data-pagos], .bento[data-ev], .bento[data-blk]"); if (!sec) return; if (sec.dataset.ev) return editTask(sec.dataset.ev); if (sec.dataset.blk) return blockSheet(sec.dataset.blk); });
   let cardDrag = null;
   $("main").addEventListener("dragstart", (e) => { const c = e.target.closest && e.target.closest("[data-card]"); if (!c) return; cardDrag = c.dataset.card; c.classList.add("dragging"); try { e.dataTransfer.setData("text/plain", cardDrag); } catch (er) {} });
   $("main").addEventListener("dragover", (e) => { const col = e.target.closest(".bcol"); if (!col || !cardDrag) return; e.preventDefault(); document.querySelectorAll(".bcol.drop").forEach((x) => x !== col && x.classList.remove("drop")); col.classList.add("drop"); });
@@ -3158,7 +3226,7 @@ h3 { font-size: 15px; letter-spacing: -.01em; }
   $("main").addEventListener("pointerleave", () => document.querySelectorAll(".dayhead").forEach((x) => (x.style.transform = "")));
   $("scrim").addEventListener("click", closeSheet);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (ctxEl) return closeCtx(); closeSheet(); } });
-  function go(v) { agSlot = null; view = v; if (v !== "listas") openList = null; try { history.replaceState(null, "", "#" + v); } catch (e) {} render(); $("main").scrollTop = 0; }
+  function go(v) { if (v === "pagos") v = "hoy"; agSlot = null; view = v; if (v !== "listas") openList = null; try { history.replaceState(null, "", "#" + v); } catch (e) {} render(); $("main").scrollTop = 0; }
   window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (SEC_KEYS.includes(h) && h !== view) go(h); });
   document.addEventListener("click", async (e) => {
     const t = e.target.closest("button"); if (!t || !$("app").contains(t) || !store) return;
