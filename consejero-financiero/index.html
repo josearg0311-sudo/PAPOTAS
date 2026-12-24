@@ -34,6 +34,11 @@
   <div id="k-todo">
   <section id="k-gasto"><div class="w"><div class="conse"><h2>¿Cuánto gastas al mes en vivir?</h2><p id="k-supone"></p><label class="campo">Comida, casa, pasajes, luz…<input class="in der" id="k-viv" inputmode="decimal" autocomplete="off" placeholder="0"></label><div class="op"><button class="bt p" data-a="gastovivir">Corregir</button></div></div></div></section>
   <section><div class="w"><h2>Qué hacer con cada deuda</h2><ul class="kd" id="k-cada"></ul></div></section>
+  <section><div class="w"><h2>Pregúntame</h2><div class="dud">
+    <details><summary>Me cayó un dinero extra, ¿a dónde va?</summary><div><label class="campo">¿Cuánto te cayó?<input class="in der" id="x-ex" inputmode="decimal" autocomplete="off" placeholder="0"></label><div id="x-exr" aria-live="polite"></div></div></details>
+    <details><summary>Este mes no llego, ¿a quién le pago?</summary><div><label class="campo">¿Cuánto tienes para pagar deudas este mes?<input class="in der" id="x-po" inputmode="decimal" autocomplete="off" placeholder="0"></label><div id="x-por" aria-live="polite"></div></div></details>
+    <details><summary>¿Junto mis deudas en un préstamo?</summary><div><label class="campo">¿Cuánto te prestan?<input class="in der" id="x-pr" inputmode="decimal" autocomplete="off" placeholder="0"></label><label class="campo">¿Cuánto pagarías al mes?<input class="in der" id="x-cu" inputmode="decimal" autocomplete="off" placeholder="0"></label><label class="campo">¿Cuántos meses?<input class="in der" id="x-nu" inputmode="decimal" autocomplete="off" placeholder="0"></label><div id="x-prr" aria-live="polite"></div></div></details>
+  </div></div></section>
   <section class="gris"><div class="w dos"><div><h2>Así repartiría tu sueldo</h2><p class="soft" id="k-reps"></p><ul class="kr" id="k-rep"></ul></div><div><h2>Para salir más rápido</h2><ul class="saca" id="k-mas"></ul></div></div>
     <div class="w"><p class="soft" style="margin-top:18px">Son cálculos con lo que anotaste. Si cambian tus números, cambia el consejo.</p></div></section>
   </div>
@@ -44,6 +49,7 @@
     <div class="orden"><p class="sobre" id="y-sobre"></p><h1 id="y-tit"></h1><p class="baj" id="y-baj"></p><div class="op" id="y-bot"></div></div>
   </div><div class="w" id="y-ficha" aria-live="polite"></div><div class="w" id="s-llego"></div><div class="w" id="y-cob"></div></div>
   <section id="y-conse"><div class="w"><div class="conse"><p class="sobre">Mi consejo</p><h2 id="y-ctit"></h2><ol id="y-cons"></ol><a class="bt p" href="#consejo">Cómo asumir mis deudas</a></div></div></section>
+  <section id="y-ava" hidden><div class="w"><h2 id="y-avt"></h2><div id="y-avb"></div></div></section>
   <section id="y-dia"><div class="w dos">
     <div><h2>Para gastar hoy</h2><p class="enorme" id="y-lim"></p><p id="y-limt" class="soft"></p><div class="op" style="margin-top:18px"><button class="bt p" data-a="mov" data-t="gasto">Anotar un gasto</button><button class="bt" data-a="mov" data-t="ingreso">Me entró dinero</button></div></div>
     <div><h2>Los próximos 7 días</h2><ol class="pasos" id="y-sem"></ol><div class="op"><a class="bt" href="#plan">Ver todo el plan</a><button class="bt" data-a="avabre" id="y-avisa">Avisarme antes de que venza</button></div></div>
@@ -169,7 +175,7 @@
   <section><div class="w"><h2>Preguntas, con tus números</h2><div id="preg" style="margin-top:14px"></div></div></section>
 </div>
 </main>
-<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 29</b></footer>
+<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 30</b></footer>
 <div id="toast" role="status" hidden><p></p><button data-a="deshacer">Deshacer</button></div>
 
 <dialog id="dlg-borra" data-c="cobre"><h2 id="bo-tit"></h2><div id="bo-cuerpo"></div><p class="soft" style="margin-top:12px">Si te equivocas, toca «Deshacer» apenas lo hagas.</p>

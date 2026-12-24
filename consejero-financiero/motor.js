@@ -511,10 +511,10 @@
   function asumir(e, hoy, op) {
     op = op || {};
     const firme = op.firme || (() => false), ingreso = suma(e.ingresos, 'monto') + (op.extra || 0), fijo = suma(e.cuentas.filter((c) => c.repite === 'mes'), 'monto'), anotado = suma(e.gastos, 'monto');
-    const estimado = !(anotado > 0), vivir = (estimado ? Math.max(0, suma(e.ingresos, 'monto') / 2 - fijo) : anotado - (op.recorta || 0)) + fijo, margen = ingreso - vivir;
+    const estimado = !(anotado > 0), vivir = (estimado ? Math.max(0, suma(e.ingresos, 'monto') / 2 - fijo) : anotado - (op.recorta || 0)) + fijo, margen = op.para == null ? ingreso - vivir : op.para;
     const D = e.deudas.filter((d) => d.saldo > NADA).map((d) => ({ d, id: d.id, saldo: d.saldo, i: mensual(d.tasa), firme: d.clase === 'corta' || d.tasa >= 40 || !!firme(d), plazo: d.forma === 'fecha' && d.fecha ? Math.max(1, Math.ceil(dias(hoy, d.fecha) / 30.4)) : 1, fin: null, empieza: null }));
     const pide = (x, m) => x.d.forma === 'cuotas' && x.d.cuota ? Math.min(x.d.cuota, x.saldo) : x.d.forma === 'fecha' ? x.saldo / Math.max(1, x.plazo - m + 1) : 0;
-    const piden = D.reduce((t, x) => t + pide(x, 1), 0), aparta = Math.max(0, Math.min(ingreso * .05, margen * .1)), cabe = margen > 0 && piden <= margen + NADA, para = Math.max(0, cabe ? Math.max(piden, margen - aparta) : margen - aparta);
+    const piden = D.reduce((t, x) => t + pide(x, 1), 0), aparta = op.para == null ? Math.max(0, Math.min(ingreso * .05, margen * .1)) : 0, cabe = margen > 0 && piden <= margen + NADA, para = Math.max(0, cabe ? Math.max(piden, margen - aparta) : margen - aparta);
     const reparte1 = (m) => {
       const V = D.filter((x) => x.saldo > NADA), da = new Map(V.map((x) => [x, 0])); let queda = para;
       for (const g of [V.filter((x) => x.firme), V.filter((x) => !x.firme)]) { const t = g.reduce((a, x) => a + pide(x, m), 0), k = t > 0 ? Math.min(1, queda / t) : 0; g.forEach((x) => da.set(x, pide(x, m) * k)); queda = Math.max(0, queda - t * k); }
