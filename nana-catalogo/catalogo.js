@@ -201,5 +201,5 @@ const FILTROS = ['q', 'marca', 'talla', 'categoria', 'orden', 'tramo'], limpia =
 Atras.capa(() => !!cat || FILTROS.some(k => $(k).value), () => { if (cat) $('hist').firstElementChild.click(); limpia(); scrollTo(0, 0); });
 try { const g = JSON.parse(localStorage.getItem(GUARDA)); if (g?.a) { antes = g.s; crudo = JSON.stringify(g.a); pone(g.a, g.b); } } catch {}
 for (const o of porEnviar()) envia(o);
-trae(); setInterval(() => { if (!document.hidden) trae(); }, 20000); addEventListener('visibilitychange', () => { if (!document.hidden) trae(); });
+trae(); setInterval(() => { if (!document.hidden) trae(); }, 8000); addEventListener('visibilitychange', () => { if (!document.hidden) trae(); });
 }

@@ -170,7 +170,7 @@ const pintaProductos = () => {
     if (g.children[n] !== c.el) g.insertBefore(c.el, g.children[n] || null);
   });
   $('vacio').hidden = ver.length > 0 || !cargado; $('vacio').innerHTML = items.length ? '<h2>Nada por aquí</h2><p>Cambia el filtro o la búsqueda.</p>' : '<h2>Aún no hay productos</h2><p>Toca Subir y elige las fotos que te llegaron.</p>';
-  $('todo').disabled = !items.some(i => i.estado === 'disponible'); $('nsel').textContent = sel.size === 1 ? '1 elegido' : `${sel.size} elegidos`;
+  $('todo').disabled = !items.some(i => i.estado === 'disponible'); $('nsel').textContent = sel.size === 1 ? '1 elegido' : `${sel.size} elegidos`; $('borrar').textContent = sel.size > 1 ? `Eliminar ${sel.size}` : 'Eliminar';
 };
 $('filtros').onclick = e => { const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; tope = 60; pinta(); } };
 $('resumen').addEventListener('click', e => { const h = e.target.closest('[data-h]')?.dataset.h; if (h === 'subir') abreSubir(); if (h === 'llena') completa(items.filter(FILTROS.falta[1]).slice(0, 60)); });
@@ -217,7 +217,7 @@ $('borrar').onclick = () => {
       try { await Nana.pide({ a: 'borra', id: i.id }); } catch (e) { mala = e; return; }
       sel.delete(i.id); $('co-si').textContent = `Eliminando ${++k} de ${n}`;
     });
-    await Nana.trae(); pinta(); if (mala) aviso(`Se eliminaron ${k} de ${n}. Los demás siguen elegidos para que lo intentes otra vez.`); else toast(`${k} ${k === 1 ? 'producto eliminado' : 'productos eliminados'}`);
+    await Nana.trae(); pinta(); if (mala) aviso(`Se eliminaron ${k} de ${n}. Los demás siguen elegidos para que lo intentes otra vez.`); else toast(`${k} ${k === 1 ? 'producto eliminado' : 'productos eliminados'}, también del catálogo`);
   });
 };
 $('fl').elements.tipo.append(...Object.entries(Tipos.T).map(([k, t]) => new Option(t.n, k)));
@@ -414,7 +414,7 @@ $('e-vende').onclick = async () => { try { const i = await guardaEd(); $('ed').c
 $('e-manda').onclick = () => manda([{ ...items.find(x => x.id === abierto), ...leeForm() }], true); $('e-copia').onclick = () => copia(texto(leeForm()));
 $('e-agota').onclick = () => { if (E.estado.value === 'agotado' && leeVar().length && !leeForm().cantidad) { $('e-var').scrollIntoView({ block: 'center' }); return toast('Pon cuántas hay de cada una y toca Guardar'); } E.estado.value = E.estado.value === 'agotado' ? 'disponible' : 'agotado'; previa(); $('fe').requestSubmit(); };
 $('e-dup').onclick = async () => { try { const d = await Nana.hace({ a: 'crea', id: crypto.randomUUID(), datos: { ...leeForm(), talla: '', ...(leeVar().length ? { color: '' } : {}), variantes: [], cantidad: 1, estado: 'disponible', separado: null, destacado: false, creado: Date.now() } }); const n = items.find(x => x.id === d.id); if (n) { abre(n); toast('Copia creada. Cambia lo que sea distinto.'); } } catch (x) { mal(x); } };
-const borraUno = i => confirma('Eliminar producto', `${completo(i)} pasa a la papelera, en Perfil. Ahí lo puedes recuperar por 30 días.`, 'Eliminar', async () => { await Nana.hace({ a: 'borra', id: i.id }); sel.delete(i.id); if ($('ed').open) $('ed').close(); toast('Está en la papelera'); });
+const borraUno = i => confirma('Eliminar producto', `${completo(i)} pasa a la papelera, en Perfil. Ahí lo puedes recuperar por 30 días.`, 'Eliminar', async () => { await Nana.hace({ a: 'borra', id: i.id }); sel.delete(i.id); if ($('ed').open) $('ed').close(); toast('Eliminado, también del catálogo'); });
 $('e-borra').onclick = () => { const i = items.find(x => x.id === abierto); if (i) borraUno(i); };
 
 // ---------- ventas ----------
