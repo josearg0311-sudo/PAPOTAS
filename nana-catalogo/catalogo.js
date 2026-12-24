@@ -114,7 +114,7 @@ const pintaPedido = () => {
   $('pe-l').replaceChildren(...P.map(({ k: clave, i, v, quedan }) => {
     const n = pedido.get(clave), li = el('li'), t = el('div'), c = el('span', 'can'), m = el('button'), s = el('button'), k = (b, h, d, l) => { b.type = 'button'; b.innerHTML = h; b.setAttribute('aria-label', [l, nombre(i), ...(v ? cual(i, v) : [])].filter(Boolean).join(' ')); b.onclick = () => { const x = pedido.get(clave) + d; x > 0 ? pedido.set(clave, x) : pedido.delete(clave); recuerda(); pinta(); }; };
     k(m, MENOS, -1, 'Quitar uno de'); k(s, MAS, 1, 'Agregar uno de'); s.disabled = n >= quedan;
-    t.append(el('b', '', nombre(i)), el('p', 'm', [i.marca && i.prenda, ...(v ? cual(i, v) : [datos(i)])].filter(Boolean).join(', ')), el('p', 'v', valor(i.precio * n))); if (n >= quedan) t.append(el('p', 'm', quedan === 1 ? 'Queda 1' : `Quedan ${quedan}`));
+    t.append(el('b', '', nombre(i)), el('p', 'm', [i.marca && i.prenda, ...(v ? cual(i, v) : [datos(i)])].filter(Boolean).join(', ').replace(/(talla) /i, '$1\u00a0')), el('p', 'v', valor(i.precio * n))); if (n >= quedan) t.append(el('p', 'm', quedan === 1 ? 'Queda 1' : `Quedan ${quedan}`));
     c.append(m, el('b', '', n), s); li.append(img(i.foto, true), t, c); return li;
   })); $('pe-t').textContent = valor(total);
 };
