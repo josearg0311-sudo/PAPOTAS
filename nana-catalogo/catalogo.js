@@ -107,19 +107,24 @@ $('fpe').onsubmit = e => {
   e.preventDefault(); const { P, total } = cuenta(); if (!P.length) return; const d = {}; for (const k of ['nombre', 'telefono', 'distrito', 'nota']) d[k] = F[k].value.trim();
   if (!d.nombre) { F.nombre.value = ''; return F.nombre.reportValidity(); }
   const o = { a: 'pide', id: crypto.randomUUID(), ...d, items: P.map(i => ({ id: i.id, n: pedido.get(i.id) })) }, cod = o.id.slice(0, 5).toUpperCase();
-  const url = `https://wa.me/${String(aj.whatsapp).replace(/\D/g, '').replace(/^9\d{8}$/, '51$&')}?text=` + encodeURIComponent([`Hola, quiero hacer el pedido ${cod}:`, ...P.map(i => `• ${pedido.get(i.id)} x ${[i.marca, i.prenda, i.color, i.talla && 'talla ' + i.talla].filter(Boolean).join(', ')}: ${valor(i.precio * pedido.get(i.id))}`), 'Total: ' + valor(total), '', 'Nombre: ' + d.nombre, 'Celular: ' + d.telefono, 'Distrito: ' + d.distrito, d.nota && 'Nota: ' + d.nota].filter((x, n) => x || n === P.length + 2).join('\n'));
+  const url = chat([`Hola, quiero hacer el pedido ${cod}:`, ...P.map(i => `• ${pedido.get(i.id)} x ${[i.marca, i.prenda, i.color, i.talla && 'talla ' + i.talla].filter(Boolean).join(', ')}: ${valor(i.precio * pedido.get(i.id))}`), 'Total: ' + valor(total), '', 'Nombre: ' + d.nombre, 'Celular: ' + d.telefono, 'Distrito: ' + d.distrito, d.nota && 'Nota: ' + d.nota].filter((x, n) => x || n === P.length + 2).join('\n'));
   // Todo en el mismo toque: así el celular deja abrir WhatsApp
   ponPend([...porEnviar(), o]); envia(o); window.open(url, '_blank', 'noopener');
   try { localStorage.setItem(YO, JSON.stringify({ nombre: d.nombre, telefono: d.telefono, distrito: d.distrito })); } catch {}
   $('pe-c').textContent = cod; $('pe-w').href = url; $('fpe').hidden = true; $('pe-ok').hidden = false; F.nota.value = ''; pedido.clear(); recuerda(); pinta(); $('pe').scrollTop = 0;
 };
 $('pe-x').onclick = $('pe-y').onclick = () => $('pe').close(); $('pe').onclick = e => { if (e.target === $('pe')) $('pe').close(); };
+const chat = m => `https://wa.me/${String(aj.whatsapp).replace(/\D/g, '').replace(/^9\d{8}$/, '51$&')}?text=${encodeURIComponent(m)}`;
+const PREG = { agotado: '¿Cuándo vuelve a haber?', separado: '¿Todavía está separado?' };
 const abre = i => {
   const nuevo = viendo !== i.id; viendo = i.id; const F = [i.foto, ...(i.fotos || [])];
   if (nuevo || $('dg').children.length !== F.length) { $('dg').replaceChildren(...F.map(f => { const m = new Image(); m.alt = nombre(i); m.style.backgroundImage = `url(${foto(f, true)})`; m.src = foto(f); return m; })); $('dg').scrollLeft = 0; }
   $('df').textContent = F.length > 1 ? `${F.length} fotos: desliza para verlas` : '';
   $('dn').textContent = nombre(i); $('dp').textContent = i.marca ? i.prenda : ''; $('dc').textContent = [Tipos.nombre(i.tipo), i.categoria].filter(Boolean).join(', '); $('dl').replaceChildren(...Tipos.lista(i).flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])); $('dv').textContent = valor(i.precio); $('da').textContent = rebaja(i) ? valor(i.antes) : ''; $('dd').textContent = i.descripcion;
   boton($('db'), i); $('db').onclick = () => { alterna(i); boton($('db'), i); };
+  // Directo al WhatsApp de la tienda, con el producto y su enlace ya escritos
+  $('dw').hidden = !aj.whatsapp; $('dw').classList.toggle('solo', i.estado !== 'disponible');
+  if (aj.whatsapp) $('dw').href = chat(`Hola, vi este producto en el catálogo. ${PREG[i.estado] || 'Quiero más información.'}\n${[i.marca, i.prenda, i.color, i.talla && 'talla ' + i.talla, valor(i.precio)].filter(Boolean).join(', ')}\n${location.href.split('#')[0]}#p-${i.id}`);
   $('ds').textContent = 'Compartir'; $('ds').onclick = async () => {
     const url = location.href.split('#')[0] + '#p-' + i.id;
     try { if (navigator.share) return await navigator.share({ title: `${nombre(i)} en Nana Import`, url }); } catch (e) { if (e.name === 'AbortError') return; }

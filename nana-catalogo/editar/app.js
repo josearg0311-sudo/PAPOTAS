@@ -109,7 +109,7 @@ const pintaInicio = () => {
   for (const s of equipo?.solicitudes || []) P.push([`${s.nombre} creó su perfil`, 'Quiere entrar a tu equipo.', '<button data-ir="mas" data-p="equipo">Revisar</button>']);
   if (yo.rescate === false) P.push(['Guarda tu código de recuperación', 'Es la forma de volver a entrar si olvidas tu clave.', '<button data-rescate>Crear</button>']);
   if (!items.length) P.push(['Sube tus primeras fotos', 'Puedes elegir varias a la vez.', '']);
-  if (jefa() && !cfg.whatsapp) P.push(['Falta tu WhatsApp', 'Sin él las clientas no pueden enviarte pedidos.', '<button data-ir="mas" data-p="tienda">Agregar</button>']);
+  if (jefa() && !cfg.whatsapp) P.unshift(['Agrega tu WhatsApp', 'Ahí te llegarán las preguntas y los pedidos del catálogo.', '<button class="p" data-wa>Agregar</button>']);
   for (const i of S.filter(i => i.separado?.hasta).sort((a, b) => a.separado.hasta.localeCompare(b.separado.hasta)).slice(0, 5)) P.push([completo(i), `${esc(i.separado.clienta || 'Separado')}${i.separado.hasta < hoy ? ', venció el ' : ', hasta el '}${fecha(i.separado.hasta)}`, `<button data-abre="${i.id}">Ver</button>`]);
   const viejos = A.filter(i => i.estado === 'disponible' && Date.now() - i.creado > 45 * 864e5).length; if (viejos) P.push([`${viejos} con más de 45 días sin venderse`, 'Quizás les ayude una rebaja.', '<button data-ir="productos" data-f="viejo">Ver</button>']);
   if (ventas && tactil && ['falta', 'instala'].includes(Avisos.estado())) P.push(['Activa los avisos de pedidos', 'Tu celular te avisa cuando llega uno, aunque la app esté cerrada.', '<button data-avisar>Activar</button>']);
@@ -405,6 +405,7 @@ const pintaEquipo = () => {
   $('pest').hidden = !jefa(); for (const b of $('pest').children) { b.setAttribute('aria-pressed', b.dataset.p === pes); if (b.dataset.p === 'equipo') b.textContent = n ? `Equipo (${n})` : 'Equipo'; }
   $('m-perfil').hidden = pes !== 'perfil'; $('equipo').hidden = pes !== 'equipo'; $('ajustes').hidden = pes !== 'tienda';
   const P = Object.keys(PERM).filter(puede).map(k => PERM[k].toLowerCase()); $('puedo').textContent = jefa() ? '' : P.length ? `Puedes subir y editar productos, y usar: ${P.join(', ')}.` : 'Puedes subir y editar productos.';
+  $('miwa').hidden = !jefa(); $('miwa').lastElementChild.textContent = cfg.whatsapp ? `WhatsApp de la tienda: ${lindo(cfg.whatsapp)}` : 'Agregar WhatsApp de la tienda';
   $('papelera').hidden = !papelera; $('papelera').lastElementChild.textContent = papelera?.length ? `Papelera (${papelera.length})` : 'Papelera'; if ($('pa').open) pintaPa();
   if (!equipo) return;
   const ab = new Set(todos('#equipo details[open]').map(d => d.dataset.id));
@@ -423,6 +424,17 @@ $('fp').onsubmit = async e => {
   try { if (pfNueva) id = await Nana.sube(pfNueva.b); await Nana.hace({ a: 'perfil', nombre: $('fp').elements.nombre.value, foto: id || pfFoto }); $('pf').close(); toast('Perfil guardado'); }
   catch (x) { if (id) Nana.pide({ a: 'borrafoto', id }).catch(() => {}); mal(x); }
   b.disabled = false;
+};
+// WhatsApp de la tienda: celular peruano de 9 dígitos, o de otro país con su código
+const numero = v => { let n = String(v).replace(/\D/g, '').replace(/^00/, ''); if (/^9\d{8}$/.test(n)) n = '51' + n; return n.startsWith('51') ? (/^519\d{8}$/.test(n) ? n : '') : /^\d{10,15}$/.test(n) ? n : ''; };
+const lindo = n => /^519\d{8}$/.test(n) ? n.slice(2).replace(/(...)(?=.)/g, '$1 ') : '+' + n;
+const pasoWa = listo => { $('wn-1').hidden = listo; $('wn-2').hidden = !listo; $('wn-e').textContent = ''; if (listo) { $('wn-n').textContent = lindo(cfg.whatsapp); $('wn-a').href = wa(cfg.whatsapp, 'Hola, esta es una prueba del catálogo de Nana Import.'); } };
+document.addEventListener('click', e => { if (!e.target.closest('[data-wa]')) return; $('wn-f').elements.numero.value = cfg.whatsapp ? lindo(cfg.whatsapp) : ''; pasoWa(!!cfg.whatsapp); $('wn').showModal(); });
+$('wn-f').oninput = () => { $('wn-e').textContent = ''; };
+$('wn-c').onclick = () => { pasoWa(false); $('wn-f').elements.numero.focus(); };
+$('wn-f').onsubmit = async e => {
+  e.preventDefault(); if ($('wn-1').hidden) return; const n = numero($('wn-f').elements.numero.value), b = e.submitter; if (!n) { $('wn-e').textContent = 'Revisa el número: son 9 dígitos y empieza con 9. Si es de otro país, escribe también su código.'; return; }
+  if (b) b.disabled = true; try { await Nana.hace({ a: 'ajustes', datos: { ...cfg, whatsapp: n } }); cfg.whatsapp = n; pasoWa(true); toast('Guardado, ya está en el catálogo'); } catch (x) { mal(x); } if (b) b.disabled = false;
 };
 // papelera
 const pintaPa = () => {
@@ -461,7 +473,7 @@ const pintaAjustes = () => {
   $('ajustes').innerHTML = `<form id="fa">${c('whatsapp', 'WhatsApp para recibir pedidos', 'inputmode="tel" placeholder="987654321"')}${c('instagram', 'Instagram', 'placeholder="@nanaimport"')}<label>Cómo comprar (un paso por línea)<textarea name="pasos" rows="4"></textarea></label><label>Apariencia del catálogo<select name="tema"><option value="nana">Nana Import</option><option value="rojo">Rojo</option><option value="navidad">Navidad</option></select></label>${c('contacto', 'Contacto en el PDF y al pie de la web')}${c('extra', 'Línea final de cada texto (opcional)')}${c('extraNavidad', 'Línea extra, solo con la apariencia Navidad')}${c('moneda', 'Símbolo de precio')}<label class="ck"><input type="checkbox" name="desc">Incluir la descripción en los textos</label><button class="p">Guardar ajustes</button></form>`;
   const f = $('fa').elements, K = ['whatsapp', 'instagram', 'pasos', 'tema', 'contacto', 'extra', 'extraNavidad', 'moneda']; for (const k of K) f[k].value = cfg[k]; f.desc.checked = cfg.desc;
   $('fa').onsubmit = async e => {
-    e.preventDefault(); const d = { ...cfg }; for (const k of K) d[k] = f[k].value.trim(); d.desc = f.desc.checked; d.whatsapp = d.whatsapp.replace(/\D/g, ''); if (/^9\d{8}$/.test(d.whatsapp)) d.whatsapp = '51' + d.whatsapp;
+    e.preventDefault(); const d = { ...cfg }; for (const k of K) d[k] = f[k].value.trim(); d.desc = f.desc.checked; if (d.whatsapp && !numero(d.whatsapp)) return toast('Revisa el número de WhatsApp: son 9 dígitos y empieza con 9.'); d.whatsapp = numero(d.whatsapp);
     e.submitter.disabled = true; try { await Nana.hace({ a: 'ajustes', datos: d }); toast('Ajustes guardados'); } catch (x) { mal(x); } e.submitter.disabled = false;
   };
 };
