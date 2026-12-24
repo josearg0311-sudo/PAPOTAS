@@ -349,7 +349,7 @@ const Pilas = (() => {
   function pon(lista, elegido) {
     sombra = getComputedStyle(document.documentElement).getPropertyValue('--sombra').trim(); C = C || $('lienzo'); X = X || C.getContext('2d'); sel = elegido; L = lista;
     W = C.clientWidth; H = C.clientHeight; if (!W) return 0;
-    const z = Math.min(2, devicePixelRatio || 1); C.width = W * z; C.height = H * z; X.setTransform(z, 0, 0, z, 0, 0);
+    const z = Math.min(2, devicePixelRatio || 1); if (C.width !== Math.round(W * z) || C.height !== Math.round(H * z)) { C.width = Math.round(W * z); C.height = Math.round(H * z); } X.setTransform(z, 0, 0, z, 0, 0);
     const cabe = L.slice(0, Math.max(4, Math.min(12, Math.floor(W / 46)))), col = Math.min(132, W / Math.max(cabe.length, 1)), x0 = (W - col * cabe.length) / 2, max = Math.max(1, ...cabe.map((x) => x.monto));
     const r = Math.min(38, col * .41, H * .16), pie = H < 230 ? 26 : 44, base = H - pie - r * .4, libre = base - r * .34 - 30, ancho = col >= 74, antes = new Map(R.map((p) => [p.id, p])), t = performance.now();
     R = cabe.map((x, i) => {
@@ -362,7 +362,7 @@ const Pilas = (() => {
     /* Una palabra que no cabe se abrevia con punto, no se corta a la mitad. */
     X.font = `${ancho ? 16 : 13}px Alegreya`; const breve = (t) => t.split(/\s+/).map((w) => { if (X.measureText(w).width <= col - 4) return w; let k = w.length - 1; while (k > 2 && X.measureText(w.slice(0, k) + '.').width > col - 4) k--; return w.slice(0, k) + '.'; }).join(' ');
     $('manos').innerHTML = cabe.map((x, i) => `<button data-pila="${x.id}" aria-pressed="${x.id === sel}" style="left:${x0 + col * i}px;width:${col}px" aria-label="${esc(x.nombre)}: ${esc(din(x.monto))}"><b class="${ancho ? '' : 'c'}" style="top:${Math.max(0, base - R[i].meta - r * .34 - 28)}px">${esc(ancho ? din(x.monto) : Math.round(x.monto).toLocaleString('en-US'))}</b><span class="${ancho ? '' : 'c'}" style="top:${H - pie + 4}px;-webkit-line-clamp:${H < 230 ? 1 : 2}">${esc(breve(x.nombre))}</span></button>`).join('');
-    anda(); return cabe.length;
+    pinta(t); anda(); return cabe.length; // se pinta ya: agrandar el lienzo lo deja en blanco un instante
   }
   addEventListener('load', () => {
     const T = $('pilas');
@@ -432,18 +432,10 @@ let grupoD = '';
 const ini = (id, nombre, chica) => `<i class="ini${chica ? ' s' : ''}" style="--k:${COLORES[tinte(id)][1]}" aria-hidden="true">${esc(([...nombre.trim()][0] || '?').toUpperCase())}</i>`;
 /* Una tarjeta por deuda o por persona que te debe. Cerrada dice lo justo; abierta, su lista. */
 function tarjeta({ id, abierta, nombre, estado, mal, monto, hechas: a = 0, de = 0, cuerpo }) {
-  const dif = cambio(id, monto);
-  return `<details class="tj" data-id="${id}"${abierta ? ' open' : ''} style="--k:${COLORES[tinte(id)][1]}"><summary>${ini(id, nombre)}<span><b>${esc(nombre)}</b><small${mal ? ' class="mal"' : ''}>${esc(estado)}</small></span><strong class="num"${dif ? ` data-cambio="${esc(dif)}"` : ''}>${esc(din(monto))}</strong>${de ? `<span class="av"><i class="bar"><i style="width:${a / de * 100}%"></i></i><small>${a} de ${de} cuotas</small></span>` : ''}</summary><div>${cuerpo}</div></details>`;
+  return `<details class="tj" data-id="${id}"${abierta ? ' open' : ''} style="--k:${COLORES[tinte(id)][1]}"><summary>${ini(id, nombre)}<span><b>${esc(nombre)}</b><small${mal ? ' class="mal"' : ''}>${esc(estado)}</small></span><strong class="num">${esc(din(monto))}</strong>${de ? `<span class="av"><i class="bar"><i style="width:${a / de * 100}%"></i></i><small>${a} de ${de} cuotas</small></span>` : ''}</summary><div>${cuerpo}</div></details>`;
 }
 const avance = (d) => { if (d.forma !== 'cuotas' || !d.cuota) return {}; const c = cuotasDe(d), a = hechas(d); return c.acaba ? { hechas: a, de: a + c.lista.length } : {}; };
-/* Lo que acaba de bajar o subir una cifra, para mostrarlo un momento junto a ella. */
-const visto = {};
-function cambio(k, v) {
-  const x = visto[k], t = Date.now(); if (!x) { visto[k] = { v, t: 0, d: '' }; return ''; }
-  if (Math.abs(x.v - v) >= .01) visto[k] = { v, t, d: (v < x.v ? '−' : '+') + din2(Math.abs(x.v - v)) };
-  return t - visto[k].t < 1800 ? visto[k].d : '';
-}
-const cifra2 = (e, v) => { const t = din(v), d = cambio(e.id, v); e.textContent = t; e.style.setProperty('--n', t.length); if (d) e.parentNode.dataset.cambio = d; else delete e.parentNode.dataset.cambio; };
+const cifra2 = (e, v) => { const t = din(v); e.textContent = t; e.style.setProperty('--n', t.length); };
 const alDia = (d, P) => { const L = P.filter((x) => x.dias < 0); return d.forma === 'cuotas' && L.length > 1 ? `<div class="ojo"><p><b>${L.length} cuotas atrasadas: ${esc(din(L.reduce((a, x) => a + x.falta, 0)))}</b><small>¿No es así? Haz que las cuotas cuenten desde hoy.</small></p><button class="bt" data-a="aldia" data-d="${d.id}">Contar desde hoy</button></div>` : ''; };
 const acciones = (id, edita) => `<div class="op acc"><button class="bt" data-a="${edita}" data-d="${id}">Editar</button><button class="bt borra" data-a="elimina" data-d="${id}">Eliminar</button></div>`;
 /* Eliminar: una con sus opciones, o varias de una vez. Todo se puede deshacer. */
@@ -1031,7 +1023,33 @@ function notaDeuda() {
 /* --- Navegación y pintado --- */
 const VISTAS = { hoy: vHoy, debo: vDebo, medeben: vDebo, tengo: vNumeros, plan: vPlan, pagos: vPagos, ruta: vRuta, metas: vMetas, futuro: vFuturo, consultas: vConsultas };
 const actual = () => { const h = location.hash.slice(1); return VISTAS[h] ? h : 'hoy'; };
-function pintar() { $('ejemplo').hidden = !E.ejemplo; vCta(); VISTAS[actual()](); fechas(); }
+/* Cambia solo lo que cambió. Borrar una lista y dibujarla entera en cada toque hace parpadear la pantalla. */
+function iguala(a, b) {
+  let x = a.firstChild;
+  for (const y of [...b.childNodes]) {
+    const k = y.nodeType === 1 && y.dataset.id;
+    if (k) { const m = [...a.children].find((c) => c.dataset.id === k); if (!m) { a.insertBefore(y, x); continue; } if (m !== x) { a.insertBefore(m, x); x = m; } }
+    if (!x) { a.append(y); continue; }
+    const sig = x.nextSibling;
+    if (x.nodeName !== y.nodeName || x.nodeType === 1 && !k && x.dataset.id) { a.insertBefore(y, x); if (!(x.nodeType === 1 && x.dataset.id)) { x.remove(); x = sig; } continue; }
+    if (x.nodeType !== 1) { if (x.data !== y.data) x.data = y.data; } else {
+      if (!x.isEqualNode(y)) {
+        for (const t of [...x.attributes]) if (!y.hasAttribute(t.name)) x.removeAttribute(t.name);
+        for (const t of y.attributes) if (x.getAttribute(t.name) !== t.value) x.setAttribute(t.name, t.value);
+        iguala(x, y);
+      }
+      if (x.nodeName === 'INPUT') x.checked = y.defaultChecked;
+    }
+    x = sig;
+  }
+  while (x) { const q = x.nextSibling; x.remove(); x = q; }
+}
+const HTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+['y-cob', 'y-ficha', 'y-bot', 'y-sem', 'manos', 'd-filtro', 'd-lista', 'c-lista', 's-ops', 's-lista', 's-saca', 'q-cal', 'q-dia', 'q-lista', 'reparto', 'palancas', 'senales', 'consejos', 'lins', 'mapa'].forEach((i) => {
+  Object.defineProperty($(i), 'innerHTML', { get() { return HTML.get.call(this); }, set(h) { const t = document.createElement('template'); t.innerHTML = h; iguala(this, t.content); } });
+});
+let diaVisto = '';
+function pintar() { $('ejemplo').hidden = !E.ejemplo; vCta(); VISTAS[actual()](); fechas(); mide(); diaVisto = hoyT(); }
 function ver(sube) {
   const v = actual(), cara = v === 'medeben' ? 'debo' : v;
   document.querySelectorAll('[data-v]').forEach((d) => { d.hidden = d.dataset.v !== cara; });
@@ -1296,7 +1314,7 @@ $('f-deuda').addEventListener('submit', (ev) => {
   const antes = E.ejemplo ? VACIO() : E, nid = uid();
   cambiar({ ...antes, deudas: (antes.deudas || []).concat({ ...d, id: nid, base: d.saldo, desde: h }) }, d.forma === 'cuotas' ? `Agregaste «${d.nombre}». Marca aquí cada cuota que pagues.` : `Agregaste «${d.nombre}».`); if (d.forma === 'cuotas') muestraCuotas(nid);
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('dialog[open]') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) pintar(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && diaVisto !== hoyT() && !document.querySelector('dialog[open]') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) pintar(); });
 addEventListener('hashchange', () => ver(true));
 
 listas(); ver(); Nube.inicia({
