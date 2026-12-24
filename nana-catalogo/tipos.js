@@ -3,7 +3,7 @@ const Tipos = (() => {
 const COL = ['color', ['Negro', 'Blanco', 'Gris', 'Beige', 'Azul', 'Rojo', 'Rosado', 'Verde']], GAR = ['Garantía', ['Sin garantía', '3 meses', '6 meses', '1 año']], EST = ['Condición', ['Nuevo sellado', 'Nuevo sin caja', 'Seminuevo']];
 // «color» y «talla» son datos propios del producto; lo demás se guarda como [nombre, valor]
 const T = {
-  ropa: { n: 'Ropa', re: /polo|camis|blusa|pantal|jean|short|vestido|casaca|chompa|polera|falda|buzo|legging|chaqueta|abrigo|ropa|medias|pijama/, c: [['talla', ['XS', 'S', 'M', 'L', 'XL', 'XXL']], COL, ['Para', ['Mujer', 'Hombre', 'Unisex', 'Niños']], ['Material']] },
+  ropa: { n: 'Ropa', re: /polo|camis|blusa|pantal|jean|short|vestido|casaca|chompa|polera|falda|buzo|legging|chaqueta|abrigo|ropa|medias|pijama|\btops?\b|bividi|sudadera|hoodie|enterizo|bikini|sweater|su[eé]ter|cardigan|conjunto|leggin/, c: [['talla', ['XS', 'S', 'M', 'L', 'XL', 'XXL']], COL, ['Para', ['Mujer', 'Hombre', 'Unisex', 'Niños']], ['Material']] },
   calzado: { n: 'Zapatillas', re: /zapat|sandalia|bota|calzado|tacos|sneaker|croc/, c: [['talla', ['36', '37', '38', '39', '40', '41', '42']], COL, ['Para', ['Mujer', 'Hombre', 'Unisex', 'Niños']], ['Talla US']] },
   tecnologia: { n: 'Tecnología', re: /celular|iphone|samsung galaxy|laptop|tablet|ipad|aud[ií]fono|airpods|parlante|smartwatch|reloj inteligente|cargador|consola|c[aá]mara|mouse|teclado|xiaomi|memoria|usb/, c: [['Modelo'], ['Capacidad', ['64 GB', '128 GB', '256 GB', '512 GB']], COL, EST, GAR, ['Batería'], ['Compatible con']] },
   artefactos: { n: 'Artefactos', re: /licuadora|freidora|plancha|cafetera|olla|microondas|aspiradora|ventilador|batidora|hervidor|horno|tostadora|extractor|refriger|lavadora|televisor|\btv\b|secadora|artefacto/, c: [['Modelo'], ['Voltaje', ['110 V', '220 V', 'Bivolt']], ['Capacidad'], ['Potencia'], COL, ['Medidas'], EST, GAR] },
@@ -13,6 +13,8 @@ const T = {
   otros: { n: 'Otros', re: /(?!)/, c: [['Modelo'], COL, ['Medidas']] }
 };
 const adivina = t => { t = String(t).toLowerCase(); return Object.keys(T).find(k => T[k].re.test(t)) || ''; };
+// Si nadie eligió el tipo, vale el que dice el nombre: «Camisa» es ropa y «Laptop» es tecnología
+const completa = L => L.map(i => i.tipo ? i : { ...i, tipo: adivina(`${i.prenda} ${i.marca}`) });
 const conTalla = t => t === 'ropa' || t === 'calzado';
 // Todas las especificaciones de un producto, en orden, como [nombre, valor]
 // Un producto con varias tallas o colores trae «variantes»: [{ t: talla, c: color, n: unidades, a: apartadas }]
@@ -25,5 +27,5 @@ const opciones = (i, k) => { const V = i.variantes || [], L = V.filter(v => libr
 const uno = (i, k, a, b) => { const L = opciones(i, k); return L.length && [L.length > 1 ? b : a, L.join(', ')]; };
 const lista = i => [uno(i, 'c', 'Color', 'Colores'), uno(i, 't', 'Talla', 'Tallas'), ...(Array.isArray(i.specs) ? i.specs : [])].filter(Boolean);
 const corta = i => [opciones(i, 'c').join(', '), (x => x && x.join(' '))(uno(i, 't', 'Talla', 'Tallas')), ...(i.specs || []).filter(s => !['Garantía', 'Para', 'Material'].includes(s[0])).map(s => s[1])].filter(Boolean).slice(0, 3).join(', ');
-return { parte, cruza, libres, opciones, T, adivina, conTalla, lista, corta, nombre: t => T[t]?.n || '' };
+return { parte, cruza, libres, opciones, T, adivina, completa, conTalla, lista, corta, nombre: t => T[t]?.n || '' };
 })();

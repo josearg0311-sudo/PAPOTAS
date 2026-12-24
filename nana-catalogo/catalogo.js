@@ -23,13 +23,13 @@ const lee = async q => { const u = `${SB}/rest/v1/${q}&apikey=${K}`, P = window.
 const GUARDA = 'nana-visto-1';
 const pone = (a, b) => {
   // Lo que ya está apartado para otros pedidos no se ofrece
-  items = a.map(i => ({ ...i, quedan: i.cantidad - i.apartado, estado: i.estado === 'disponible' && i.cantidad <= i.apartado ? 'separado' : i.estado })); aj = b[0]?.datos || {};
+  items = Tipos.completa(a).map(i => ({ ...i, quedan: i.cantidad - i.apartado, estado: i.estado === 'disponible' && i.cantidad <= i.apartado ? 'separado' : i.estado })); aj = b[0]?.datos || {};
   for (const [k, n] of pedido) { const l = linea(k); if (!l) pedido.delete(k); else if (n > l.quedan) pedido.set(k, l.quedan); } recuerda();
   document.body.dataset.tema = aj.tema || 'nana'; $('con').textContent = aj.contacto || '';
   const ig = (aj.instagram || '').replace(/^.*instagram\.com\//, '').replace(/[^\w.]/g, ''); $('ig').hidden = !ig; $('ig').href = 'https://instagram.com/' + ig; $('ig').textContent = 'Instagram @' + ig;
   const L = (aj.pasos || '').split('\n').map(x => x.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean);
-  $('pasos').hidden = !L.length; $('lp').replaceChildren(...L.map(x => el('li', '', x)));
-  opciones('marca', 'Todas las marcas'); opciones('categoria', 'Todas las categorías'); opciones('talla', 'Todas las tallas'); categorias(); portada(); pinta();
+  if (!L.length && aj.whatsapp) L.push('Elige tus productos y agrégalos a tu pedido', 'Envía tu pedido por WhatsApp', 'Te confirmamos el stock y coordinamos la entrega'); $('pasos').hidden = !L.length; $('lp').replaceChildren(...L.map(x => el('li', '', x)));
+  opciones('marca', 'Todas las marcas'); opciones('categoria', 'Todas las categorías'); opciones('talla', 'Todas las tallas'); categorias(); portada(); pinta(); pintaVistos();
   if (enlace) { const i = items.find(x => x.id === enlace); if (i) { enlace = null; history.replaceState(null, '', location.pathname); abre(i); } }
   else if (viendo) { const i = items.find(x => x.id === viendo); i ? abre(i) : $('de').close(); }
 };
@@ -47,19 +47,30 @@ const trae = async () => {
 };
 const lista = k => [...new Set(items.flatMap(i => k === 'talla' ? Tipos.opciones(i, 't') : i[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
 const opciones = (k, todas) => { const s = $(k), v = s.value, L = lista(k); s.replaceChildren(new Option(todas, ''), ...L.map(x => new Option(x, x))); s.value = L.includes(v) ? v : ''; s.parentElement.hidden = L.length < 2; };
-const OFERTA = '\u0000oferta';
+const OFERTA = '\u0000oferta', FAV = '\u0000fav', trazo = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, CORAZON = 'M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z';
+// Cada categoría con su color y su dibujo
+const CARA = { '': ['#fdeef1', 'M4 4h6.500v6.500H4zM13.500 4H20v6.500h-6.500zM4 13.500h6.500V20H4zM13.500 13.500H20V20h-6.500z'], ropa: ['#ffd0da', 'M8.500 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5.500-3a3.500 3.500 0 0 1-7 0z'], calzado: ['#ffe0b0', 'M3 18V9.500l3.500.8L11 14l7 1.500c2 .5 3 1 3 2.500zM9.500 12.800l1.500-1.600M12.300 14.300l1.200-1.500'], tecnologia: ['#cfe2ff', 'M7 3h10v18H7zM10.800 18h2.400'], artefactos: ['#ccefdc', 'M6 5h10v7a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4zM16 7h3.500v5H16M5 20h12'], accesorios: ['#e5d8ff', 'M5 9h14l1 11H4zM8.500 9V7a3.500 3.500 0 0 1 7 0v2'], belleza: ['#ffcdeb', 'M7 11h10v10H7zM10 11V7.500h4V11M12 7.500V4h4'], hogar: ['#fff0ab', 'M4 11 12 4l8 7v9H4zM10 20v-6h4v6'], otros: ['#ebe6e8', 'm4 8 8-4 8 4v8.500l-8 4-8-4zM4 8l8 4 8-4M12 12v8.500'], [OFERTA]: ['#ffc2b0', 'M3 12V4h8l10 10-8 8zM7.500 8.500h.01'], [FAV]: ['#ffb3c4', CORAZON] };
+// Favoritos y lo último visto: se guardan solo en el celular de la clienta
+const memoria = k => { try { const L = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(L) ? L : []; } catch { return []; } }, anota = (k, L) => { try { localStorage.setItem(k, JSON.stringify(L)); } catch {} };
+let favs = new Set(memoria('nana-favs')), vistos = memoria('nana-vistos');
+const gusta = i => { favs.has(i.id) ? favs.delete(i.id) : favs.add(i.id); anota('nana-favs', [...favs]); categorias(); pinta(); };
+const corazon = (b, i) => { const si = favs.has(i.id); b.classList.toggle('on', si); b.setAttribute('aria-pressed', si); b.setAttribute('aria-label', 'Guardar en favoritos ' + nombre(i)); };
+const deCat = v => i => v === OFERTA ? rebaja(i) : v === FAV ? favs.has(i.id) : !v || i.tipo === v;
 const categorias = () => {
-  const L = [['', 'Todo', items[0]], ...Object.keys(Tipos.T).map(k => [k, Tipos.nombre(k), items.find(i => i.tipo === k)]).filter(l => l[2])], o = items.find(rebaja); if (o) L.push([OFERTA, 'Ofertas', o]);
-  if (!items.length) { cat = ''; $('hist').hidden = true; return $('hist').replaceChildren(); } // sin productos no hay foto que mostrar
-  if (!L.some(l => l[0] === cat)) cat = ''; $('hist').hidden = L.length < 2;
-  $('hist').replaceChildren(...L.map(([v, t, i]) => { const b = el('button'), r = el('i'); r.append(img(i.foto, true)); b.append(r, el('span', '', t)); b.setAttribute('aria-pressed', v === cat); b.onclick = () => { cat = v; $('tt').textContent = t; for (const x of $('hist').children) x.setAttribute('aria-pressed', x === b); desdeCero(); }; return b; }));
+  const L = [['', 'Todo'], [FAV, 'Favoritos'], [OFERTA, 'Ofertas'], ...Object.keys(Tipos.T).map(k => [k, Tipos.nombre(k)])].map(l => [...l, items.filter(deCat(l[0])).length]).filter(l => l[2]);
+  if (!L.some(l => l[0] === cat)) { cat = ''; $('tt').textContent = 'Todo'; } $('hist').hidden = L.length < 2; const x0 = $('hist').scrollLeft;
+  $('hist').replaceChildren(...L.map(([v, t, n]) => { const b = el('button'); b.style.setProperty('--c', CARA[v][0]); b.innerHTML = trazo(CARA[v][1]); b.append(el('span', '', t), el('small', '', n)); b.setAttribute('aria-pressed', v === cat); b.onclick = () => { cat = v; $('tt').textContent = t; for (const x of $('hist').children) x.setAttribute('aria-pressed', x === b); desdeCero(); }; return b; })); $('hist').scrollLeft = x0;
 };
 const rebaja = i => i.antes > i.precio;
-let hayPortada = false;
+// La portada: tres fotos en abanico, primero las que Nana destacó
 const portada = () => {
-  const D = items.filter(x => x.estado === 'disponible'), d = D.filter(x => x.destacado), L = [...d, ...D.filter(x => !x.destacado)].slice(0, 8); hayPortada = L.length > 2;
-  $('carr').replaceChildren(...L.map((i, n) => { const b = el('button'), t = el('span', 't'), m = img(i.foto, true); if (n) m.loading = 'lazy'; else m.fetchPriority = 'high'; t.append(el('span', '', nombre(i)), el('span', 'v', valor(i.precio))); b.append(m, t); b.onclick = () => abre(i); return b; }));
+  const D = items.filter(x => x.estado === 'disponible'), L = [...D.filter(x => x.destacado), ...D.filter(x => !x.destacado)].slice(0, 3), P = L.length > 2 ? [['0%', '-2deg', 3], ['-62%', '-11deg', 1], ['62%', '9deg', 2]] : L.length > 1 ? [['-32%', '-7deg', 2], ['32%', '7deg', 1]] : [['0%', '-3deg', 1]];
+  $('carr').replaceChildren(...L.map((i, n) => { const b = el('button'), m = img(i.foto, true); if (!n) m.fetchPriority = 'high'; b.style.cssText = `--x:${P[n][0]};--g:${P[n][1]};z-index:${P[n][2]}`; b.setAttribute('aria-label', `Ver ${nombre(i)}, ${valor(i.precio)}`); b.append(m, el('span', 't', valor(i.precio))); b.onclick = () => abre(i); return b; }));
+  for (const a of document.querySelectorAll('[data-chat]')) { a.hidden = !aj.whatsapp; if (aj.whatsapp) a.href = chat('Hola, vi el catálogo de Nana Import y quiero hacer una consulta.'); }
 };
+const tira = L => L.map(i => { const b = el('button'), m = img(i.foto, true); m.loading = 'lazy'; b.append(m, el('span', '', valor(i.precio))); b.setAttribute('aria-label', `Ver ${nombre(i)}, ${valor(i.precio)}`); b.onclick = () => abre(i); return b; });
+const pintaVistos = () => { const L = vistos.map(id => items.find(i => i.id === id)).filter(Boolean); $('vistos').hidden = L.length < 2; $('vl').replaceChildren(...tira(L)); };
+$('hn').onclick = () => document.querySelector('.tit').scrollIntoView({ behavior: 'smooth' });
 const MAS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', SI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const redondo = (b, i) => { const si = enPedido(i); b.hidden = !aj.whatsapp || i.estado !== 'disponible'; b.innerHTML = si ? SI : MAS; b.classList.toggle('on', si); b.setAttribute('aria-label', (varias(i) ? 'Elegir talla o color de ' : si ? 'Quitar del pedido ' : 'Agregar al pedido ') + nombre(i)); };
 const boton = (b, i) => { const v = varias(i) && elegida(i), si = varias(i) ? !!v && pedido.has(llave(i, v)) : pedido.has(i.id), sep = i.estado !== 'disponible'; b.hidden = !aj.whatsapp; b.disabled = sep; b.textContent = i.estado === 'agotado' ? 'Agotado' : sep ? 'Separado' : si ? 'En tu pedido' : 'Agregar al pedido'; b.classList.toggle('on', si); };
@@ -79,28 +90,30 @@ const pintaElige = i => {
     })); g.append(el('b', '', elige[k] ? `${n}: ${elige[k]}` : n), o); return g;
   }), Object.assign(el('p', 'fal'), { id: 'dtf' })); $('dtf').setAttribute('role', 'alert'); if (foco) [...D.querySelectorAll('button')].find(b => b.dataset.v === foco)?.focus();
 };
+// «Nuevo» solo dice algo si no lo es casi todo
+const reciente = i => Date.now() - i.creado < 5 * 864e5, esNuevo = i => reciente(i) && items.filter(reciente).length * 2 <= items.length;
 // Se pintan de 60 en 60 mientras se baja
 let tope = 60, hay = 0; const desdeCero = () => { tope = 60; pinta(); };
 const pinta = () => {
   if (!items) return; if (!$('fi').open) Atras.sync();
   const q = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), m = $('marca').value, t = $('talla').value, o = +$('orden').value;
-  const nf = ['marca', 'talla', 'categoria'].filter(k => $(k).value).length; $('nf').hidden = !nf; $('nf').textContent = nf; $('nuevo').hidden = !hayPortada || !!(q.length || cat || nf || o);
+  const nf = ['marca', 'talla', 'categoria', 'tramo'].filter(k => $(k).value).length, [de, a] = ($('tramo').value || '0-1e9').split('-').map(Number); $('nf').hidden = !nf; $('nf').textContent = nf; $('nuevo').hidden = !!(q.length || cat || nf); $('vistos').classList.toggle('no', !!(q.length || cat || nf));
   for (const x of [...$('grid').children]) if (x.className === 'esq') x.remove();
-  let L = items.filter(i => (!m || i.marca === m) && (!t || Tipos.opciones(i, 't').includes(t)) && (!cat || (cat === OFERTA ? rebaja(i) : i.tipo === cat)) && (!$('categoria').value || i.categoria === $('categoria').value) && q.every(p => `${i.marca} ${i.prenda} ${i.categoria} ${Tipos.nombre(i.tipo)} ${Tipos.lista(i).flat().join(' ')}`.toLowerCase().includes(p)));
+  let L = items.filter(i => (!m || i.marca === m) && (!t || Tipos.opciones(i, 't').includes(t)) && deCat(cat)(i) && i.precio >= de && i.precio <= a && (!$('categoria').value || i.categoria === $('categoria').value) && q.every(p => `${i.marca} ${i.prenda} ${i.categoria} ${Tipos.nombre(i.tipo)} ${Tipos.lista(i).flat().join(' ')}`.toLowerCase().includes(p)));
   L = [...L].sort((a, b) => (a.estado === 'agotado') - (b.estado === 'agotado') || o * (a.precio - b.precio)); // lo agotado va al final
   hay = L.length; L = L.slice(0, tope); const usados = new Set(L.map(i => i.id)); for (const [id, c] of cards) if (!usados.has(id)) { c.e.remove(); cards.delete(id); }
   L.forEach((i, n) => {
-    const s = JSON.stringify([i, aj.moneda]); let c = cards.get(i.id);
+    const s = JSON.stringify([i, aj.moneda, esNuevo(i)]); let c = cards.get(i.id);
     if (!c || c.s !== s) {
-      const e = el('article'), f = el('div', 'f'), fb = el('button'), im = img(i.foto, true), b = el('button', 'mas');
+      const e = el('article'), f = el('div', 'f'), fb = el('button'), im = img(i.foto, true), b = el('button', 'mas'), h = el('button', 'cor');
       im.loading = 'lazy'; fb.append(im); fb.setAttribute('aria-label', 'Ver ' + nombre(i)); fb.onclick = () => abre(i);
-      f.append(fb, b);
-      e.classList.toggle('ago', i.estado === 'agotado'); const marca = i.estado === 'agotado' ? 'Agotado' : i.estado === 'separado' ? 'Separado' : rebaja(i) ? `${Math.round((1 - i.precio / i.antes) * 100)}% menos` : Date.now() - i.creado < 5 * 864e5 ? 'Nuevo' : ''; if (marca) f.append(el('span', 'e', marca));
+      h.innerHTML = trazo(CORAZON); h.onclick = () => gusta(i); f.append(fb, b, h);
+      e.classList.toggle('ago', i.estado === 'agotado'); const marca = i.estado === 'agotado' ? 'Agotado' : i.estado === 'separado' ? 'Separado' : rebaja(i) ? `${Math.round((1 - i.precio / i.antes) * 100)}% menos` : esNuevo(i) ? 'Nuevo' : ''; if (marca) f.append(el('span', 'e', marca));
       b.onclick = () => varias(i) ? abre(i) : alterna(i); e.append(f, el('h3', '', nombre(i))); if (i.marca && i.prenda) e.append(el('p', 'm', i.prenda));
       const d = el('p'); d.append(el('span', 'v', valor(i.precio))); if (rebaja(i)) d.append(el('s', '', valor(i.antes))); e.append(el('p', 'm', datos(i)), d);
-      c?.e.remove(); c = { e, b, s }; cards.set(i.id, c);
+      c?.e.remove(); c = { e, b, h, s }; cards.set(i.id, c);
     }
-    redondo(c.b, i); if ($('grid').children[n] !== c.e) $('grid').insertBefore(c.e, $('grid').children[n] || null);
+    corazon(c.h, i); redondo(c.b, i); if ($('grid').children[n] !== c.e) $('grid').insertBefore(c.e, $('grid').children[n] || null);
   });
   $('fv').textContent = hay ? `Ver ${hay} ${hay === 1 ? 'producto' : 'productos'}` : 'No hay productos así'; $('cuantos').textContent = hay ? `${hay} ${hay === 1 ? 'producto' : 'productos'}` : '';
   $('vacio').hidden = L.length > 0; $('vacio').textContent = items.length ? 'No encontramos productos con esa búsqueda.' : 'Pronto habrá novedades. Vuelve en unos días.';
@@ -143,9 +156,15 @@ const abre = i => {
   const nuevo = viendo !== i.id; viendo = i.id; if (nuevo) elige = { t: '', c: '' };
   // Lo que tiene una sola opción ya va elegido; lo que se acabó mientras miraba se suelta
   if (varias(i)) { for (const k of ['t', 'c']) { const L = valores(i, k); if (L.length === 1) elige[k] = L[0]; else if (!L.includes(elige[k])) elige[k] = ''; } if (!hayDe(i, elige.t, elige.c)) for (const k of ['t', 'c']) if (valores(i, k).length > 1) elige[k] = ''; } pintaElige(i); const F = [i.foto, ...(i.fotos || [])];
-  if (nuevo || $('dg').children.length !== F.length) { $('dg').replaceChildren(...F.map(f => { const m = new Image(); m.alt = nombre(i); m.style.backgroundImage = `url(${foto(f, true)})`; m.src = foto(f); return m; })); $('dg').scrollLeft = 0; }
+  if (nuevo || $('dg').children.length !== F.length) { $('dg').replaceChildren(...F.map(f => { const m = new Image(); m.alt = nombre(i); m.style.backgroundImage = `url(${foto(f, true)})`; m.onload = () => m.style.backgroundImage = 'none'; m.src = foto(f); return m; })); $('dg').scrollLeft = 0; }
   $('df').textContent = F.length > 1 ? `${F.length} fotos: desliza para verlas` : '';
   $('dn').textContent = nombre(i); $('dp').textContent = i.marca ? i.prenda : ''; $('dc').textContent = [Tipos.nombre(i.tipo), i.categoria].filter(Boolean).join(', '); $('dl').replaceChildren(...Tipos.lista(i).filter(x => !varias(i) || !/^(Color|Talla)/.test(x[0])).flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])); $('dv').textContent = valor(i.precio); $('da').textContent = rebaja(i) ? valor(i.antes) : ''; $('dd').textContent = i.descripcion;
+  if (nuevo) { // parecidos primero, y lo que miró queda anotado
+    const O = items.filter(x => x.id !== i.id && x.estado === 'disponible'), R = [...O.filter(x => x.tipo === i.tipo), ...O.filter(x => x.tipo !== i.tipo)].slice(0, 8); $('rel').hidden = !R.length; $('rl').replaceChildren(...tira(R)); $('rl').scrollLeft = 0; $('de').scrollTop = 0;
+    vistos = [i.id, ...vistos.filter(x => x !== i.id)].slice(0, 12); anota('nana-vistos', vistos); pintaVistos();
+  }
+  corazon($('dfa'), i); $('dfa').onclick = () => { gusta(i); corazon($('dfa'), i); };
+  if (!varias(i) && i.estado === 'disponible' && i.quedan === 1) $('df').textContent = ['Queda 1 unidad', $('df').textContent].filter(Boolean).join('. ');
   boton($('db'), i); $('db').onclick = () => {
     const f = varias(i) ? faltaElegir(i) : []; if (f.length) { $('dtf').textContent = 'Elige ' + f.join(' y '); return $('dt').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     alterna(i, varias(i) ? elegida(i) : null); boton($('db'), i); };
@@ -161,8 +180,8 @@ const abre = i => {
 };
 $('de').onclose = () => { viendo = null; }; $('dx').onclick = () => $('de').close(); $('de').onclick = e => { if (e.target === $('de')) $('de').close(); };
 addEventListener('hashchange', () => { const i = items?.find(x => '#p-' + x.id === location.hash); if (i) { history.replaceState(null, '', location.pathname); abre(i); } });
-$('q').oninput = $('marca').onchange = $('categoria').onchange = $('talla').onchange = $('orden').onchange = desdeCero; new IntersectionObserver(e => { if (e[0].isIntersecting && tope < hay) { tope += 60; pinta(); } }, { rootMargin: '900px' }).observe($('fin')); $('bf').onclick = () => $('fi').showModal(); $('fi').onclick = e => { if (e.target === $('fi')) $('fi').close(); }; $('fq').onclick = () => { limpia(); $('fi').close(); }; $('quita').onclick = () => { pedido.clear(); recuerda(); pinta(); };
-const FILTROS = ['q', 'marca', 'talla', 'categoria', 'orden'], limpia = () => { for (const k of FILTROS) $(k).value = ''; desdeCero(); };
+$('q').oninput = $('marca').onchange = $('categoria').onchange = $('talla').onchange = $('tramo').onchange = $('orden').onchange = desdeCero; new IntersectionObserver(e => { if (e[0].isIntersecting && tope < hay) { tope += 60; pinta(); } }, { rootMargin: '900px' }).observe($('fin')); $('bf').onclick = () => $('fi').showModal(); $('fi').onclick = e => { if (e.target === $('fi')) $('fi').close(); }; $('fq').onclick = () => { limpia(); $('fi').close(); }; $('quita').onclick = () => { pedido.clear(); recuerda(); pinta(); };
+const FILTROS = ['q', 'marca', 'talla', 'categoria', 'orden', 'tramo'], limpia = () => { for (const k of FILTROS) $(k).value = ''; desdeCero(); };
 Atras.capa(() => !!cat || FILTROS.some(k => $(k).value), () => { if (cat) $('hist').firstElementChild.click(); limpia(); scrollTo(0, 0); });
 try { const g = JSON.parse(localStorage.getItem(GUARDA)); if (g?.a) { antes = g.s; crudo = JSON.stringify(g.a); pone(g.a, g.b); } } catch {}
 for (const o of porEnviar()) envia(o);

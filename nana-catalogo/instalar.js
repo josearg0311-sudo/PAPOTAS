@@ -58,3 +58,11 @@ const Atras = (() => {
   };
   return { sync, cierra, capa: (activa, cierra) => capas.push({ activa, cierra }) };
 })();
+
+// Las fotos se ven enteras: si el marco cortaría más de la séptima parte, la foto entra completa sobre su propia imagen difuminada.
+document.addEventListener('load', e => { // en «document»: a «window» no le llega la carga de una foto
+  const m = e.target; if (m.tagName !== 'IMG' || m.classList.contains('fondo') || !m.closest('.f, #carr')) return;
+  const a = m.naturalWidth / m.naturalHeight, b = m.clientWidth / m.clientHeight, corta = b > 0 && Math.min(a / b, b / a) < .86, f = m.parentElement.querySelector('.fondo');
+  f?.remove(); m.classList.toggle('entera', corta); if (!corta) return;
+  const c = new Image(); c.crossOrigin = m.crossOrigin; c.alt = ''; c.className = 'fondo'; c.setAttribute('aria-hidden', 'true'); c.src = m.src; m.after(c);
+}, true);
