@@ -17,7 +17,8 @@ const cual = (i, v) => v ? [v.c, v.t && 'talla ' + v.t] : [i.color, i.talla && '
 const cards = new Map();
 const el = (t, c, s) => { const e = document.createElement(t); if (c) e.className = c; if (s != null) e.textContent = s; return e; };
 const img = (id, chica) => { const m = new Image(); m.crossOrigin = 'anonymous'; m.decoding = 'async'; m.alt = ''; m.src = foto(id, chica); return m; };
-const lee = async q => { const r = await fetch(`${SB}/rest/v1/${q}`, { headers: { apikey: K } }); if (!r.ok) throw r.status; return r.json(); };
+// La página ya pidió lo primero apenas empezó a abrir (window.leePronto); la clave va en la dirección para ahorrar un viaje
+const lee = async q => { const u = `${SB}/rest/v1/${q}&apikey=${K}`, P = window.leePronto || {}, p = P[u]; delete P[u]; const r = p && await p.catch(() => null) || await fetch(u); if (!r.ok) throw r.status; return r.json(); };
 // Lo último que se vio queda en el celular: la próxima vez aparece al instante y solo se baja si algo cambió
 const GUARDA = 'nana-visto-1';
 const pone = (a, b) => {

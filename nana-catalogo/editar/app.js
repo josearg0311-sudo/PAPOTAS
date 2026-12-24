@@ -581,7 +581,7 @@ const primera = () => {
 };
 ir('inicio');
 Nana.empieza(d => {
-  yo = d.yo; items = d.prendas; ventas = d.ventas; movs = d.movimientos; sabeLeer = d.lee === true; equipo = d.equipo; actividad = d.actividad; papelera = d.papelera || null; llegaron(d.pedidos || null); cfg = { ...BASE, ...d.ajustes }; if (!Hojas.T[cfg.tema]) cfg.tema = 'nana'; Hojas.usa(cfg);
+  yo = d.yo; items = d.prendas; ventas = d.ventas; movs = d.movimientos; sabeLeer = Nana.sabeLeer(); equipo = d.equipo; actividad = d.actividad; papelera = d.papelera || null; llegaron(d.pedidos || null); cfg = { ...BASE, ...d.ajustes }; if (!Hojas.T[cfg.tema]) cfg.tema = 'nana'; Hojas.usa(cfg);
   const ids = new Set(items.map(i => i.id)); for (const k of sel) if (!ids.has(k)) sel.delete(k);
   for (const k of ['marca', 'categoria']) $('l-' + k).replaceChildren(...[...new Set(items.map(i => i[k]).filter(Boolean))].sort().map(v => new Option(v, v)));
   const p = !cargado; cargado = true; pintaEquipo(); pinta(); if (p) primera(); Avisos.pinta(); Avisos.revisa();

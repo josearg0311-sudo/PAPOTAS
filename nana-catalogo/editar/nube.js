@@ -1,6 +1,6 @@
 // Habla con la base de Nana Import: acceso, productos, ventas, equipo y fotos.
 const Nana = (() => {
-const SB = 'https://ipezqafjtlpvperazrex.supabase.co', FN = SB + '/functions/v1/nana', LLAVE = 'nana-sesion', GUARDA = 'nana-datos-1';
+const SB = 'https://ipezqafjtlpvperazrex.supabase.co', FN = SB + '/functions/v1/nana?forceFunctionRegion=sa-east-1', K = 'sb_publishable_Fihjr1sqj6X8iYzrIQxAxw_SIlB7WWc', LLAVE = 'nana-sesion', GUARDA = 'nana-datos-1';
 const $ = id => document.getElementById(id);
 let ultimo = null, antes = '', token = ''; try { token = localStorage.getItem(LLAVE) || ''; } catch {}
 const olvida = () => { ultimo = null; antes = ''; try { localStorage.removeItem(GUARDA); } catch {} };
@@ -44,9 +44,18 @@ const sale = async () => { await pide({ a: 'sale' }).catch(() => {}); ponToken('
 let viaje = 0, oye = () => {}, falla = () => {};
 // Lo último visto se guarda en este equipo para abrir al instante; se borra al cerrar sesión
 const guarda = () => { try { localStorage.setItem(GUARDA, JSON.stringify(ultimo)); } catch { try { localStorage.removeItem(GUARDA); } catch {} } };
+// La lectura va directo a la base, en un solo viaje: la función a veces está dormida y tarda en despertar.
+// La primera ya la pidió la página apenas empezó a abrir (window.leePronto).
+const lee = async () => {
+  let r; try { const q = JSON.stringify({ t: token, v: antes }), l = window.leePronto; window.leePronto = null; r = l?.q === q && await l.r.catch(() => null) || await fetch(SB + '/rest/v1/rpc/nana_lee?apikey=' + K, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: q }); } catch { throw { code: 'red' }; }
+  if (!r.ok) throw { code: 'servidor' }; const d = await r.json(); if (!d) { ponToken(''); puerta(); throw { code: 'sesion' }; } return d;
+};
+// Una vez por hora y sin hacer esperar: despierta la función, que además hace la copia del día y limpia la papelera
+let cuido = 0; const cuida = () => { if (Date.now() - cuido < 36e5) return; cuido = Date.now(); pide({ a: 'lista', v: '' }).then(d => { if (d.lee) { sabe = true; if (ultimo) oye(ultimo); } }).catch(() => { cuido = 0; }); };
+let sabe = false;
 const trae = async () => {
   if (!token) return; const v = ++viaje;
-  try { const d = await pide({ a: 'lista', v: antes }); if (v !== viaje) return; falla(''); if (!d.igual) { antes = d.v || ''; ultimo = d; oye(d); guarda(); } }
+  try { const d = await lee(); if (v !== viaje) return; falla(''); setTimeout(cuida, 300); if (!d.igual) { antes = d.v || ''; ultimo = d; oye(d); guarda(); } }
   catch (e) { if (v === viaje && e.code !== 'sesion') falla('Sin conexión con tu catálogo. Se volverá a intentar en un momento.'); }
 };
 // Los cambios de un producto se ven de inmediato; lo demás espera la lectura completa
@@ -62,18 +71,18 @@ const hace = async c => {
 let marca = '';
 const mira = async () => {
   if (document.hidden || !token || !ultimo) return;
-  try { const r = await fetch(SB + '/rest/v1/nana_ajustes?select=version', { headers: { apikey: 'sb_publishable_Fihjr1sqj6X8iYzrIQxAxw_SIlB7WWc' } }), v = (await r.json())[0]?.version; if (v && v !== marca) { marca = v; await trae(); } } catch {}
+  try { const r = await fetch(SB + '/rest/v1/nana_ajustes?select=version&apikey=' + K), v = (await r.json())[0]?.version; if (v && v !== marca) { marca = v; await trae(); } } catch {}
 };
 setInterval(mira, 8000); setInterval(() => { if (!document.hidden) trae(); }, 45000);
 addEventListener('visibilitychange', () => { if (!document.hidden) trae(); }); addEventListener('online', trae);
 const chica = async b => {
-  const i = await createImageBitmap(b), k = Math.min(1, 800 / Math.max(i.width, i.height)), c = document.createElement('canvas');
+  const i = await createImageBitmap(b), k = Math.min(1, 640 / Math.max(i.width, i.height)), c = document.createElement('canvas');
   c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
-  return new Promise(r => c.toBlob(r, 'image/jpeg', .8));
+  return new Promise(r => c.toBlob(r, 'image/jpeg', .78));
 };
 const sube = async b => { const f = new FormData(); f.append('grande', b, 'g.jpg'); f.append('chica', await chica(b), 'c.jpg'); return (await pide(f)).id; };
 return {
-  pide, hace, sube, sale, trae, foto: (id, ch) => `${SB}/storage/v1/object/public/nana/${id}${ch ? '-m' : ''}.jpg`,
+  sabeLeer: () => sabe, pide, hace, sube, sale, trae, foto: (id, ch) => `${SB}/storage/v1/object/public/nana/${id}${ch ? '-m' : ''}.jpg`,
   publico: new URL('../', location.href).href.split(/[#?]/)[0], tieneSesion: () => !!token,
   empieza: (f, g) => { oye = f; falla = g; if (token && !codigo()[2]) { try { const d = JSON.parse(localStorage.getItem(GUARDA)); if (d?.prendas && d.yo) { ultimo = d; antes = d.v || ''; oye(d); } } catch {} pasa(); } else puerta(); }, reabre: () => { if (codigo()[2]) puerta(); }
 };
