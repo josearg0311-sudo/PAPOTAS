@@ -466,6 +466,8 @@ const negocia = (id, monto, falta, fecha, c, tasa) => `<button class="bt ${c || 
 function cuotasDe(d) { const c = M.cronograma(d, d.conf ? E.recibos : E.pagos, hoyT()), t = c.lista.reduce((a, x) => a + x.falta, 0), u = c.lista[c.lista.length - 1]; return { ...c, total: t, interes: Math.max(0, t - d.saldo), fin: u && u.fecha }; }
 const CADA = { mes: 'cada mes', quincena: 'cada quincena', semana: 'cada semana', dia: 'cada día' };
 const tasaTxt = (t) => t > 5e5 ? `${(+((Math.pow(1 + t / 100, 1 / 365) - 1) * 100).toFixed(1)).toLocaleString('en-US')}\u00a0% al día` : t > 300 ? `${(+(M.mensual(t) * 100).toFixed(1)).toLocaleString('en-US')}\u00a0% al mes` : `${(+t.toFixed(1)).toLocaleString('en-US')}\u00a0% al año`;
+/* Si cambiaste desde cuándo cuentan las cuotas, la fecha de las que ya pagaste no se muestra. */
+const deOtroCalendario = (p) => { const d = E.deudas.find((x) => x.id === p.deuda); return !!d && d.forma === 'cuotas' && p.mes < (d.cada === 'mes' ? d.alta.slice(0, 7) : d.ancla); };
 const nomCuota = (k) => k.length > 7 ? local(k).getDate() + ' ' + nomMes(k) : nomMes(k);
 /* Las cuotas ya pagadas enteras. Si la cuota cambió, vale la menor de las dos. */
 function pagadas(d) {
@@ -496,8 +498,9 @@ function listaCuotas(d, c) {
   const T = P.map((x) => ({ ...x, si: true })).concat(L).sort((a, b) => a.mes.localeCompare(b.mes));
   const F = T.map((x, i) => x.si ? fila(true, i + 1, `Pagada ${fCorta(x.dia)}`, x.t, x.mes, false, x.dia) : fila(false, i + 1, `${x.dias < 0 ? 'Venció' : 'Vence'} ${fCorta(x.fecha)}${x.parcial ? ', lo que falta' : ''}`, x.falta, x.mes, x.dias < 0, x.fecha));
   const i0 = ab ? 0 : Math.max(0, T.findIndex((x) => !x.si) - 1), ini = ab || F.length <= TOPE ? 0 : i0, fin = ab || F.length <= TOPE ? F.length : i0 + TOPE,
-    grupo = (x) => mensual ? x.mes.slice(0, 4) : nomMes(x.mes.slice(0, 7)), pg = P.reduce((a, x) => a + x.t, 0);
-  return `<div class="marcas"><p class="lleva"><b>${P.length}${de} ${P.length === 1 && !de ? 'cuota pagada' : 'cuotas pagadas'}</b><span>${P.length ? `${d.conf ? 'Te pagó' : 'Pagaste'} ${esc(din2(pg))}. ` : ''}${d.conf ? 'Te debe' : 'Te falta'} ${esc(din2(d.saldo))}</span></p><div class="bar"><i style="width:${n ? P.length / n * 100 : 0}%"></i></div><h4>Cada cuota es de ${esc(din2(v))}. Toca la que ${d.conf ? 'te paguen' : 'pagues'}.</h4><div class="rejilla">${F.slice(ini, fin).map((x, i) => (i && grupo(T[ini + i]) === grupo(T[ini + i - 1]) ? '' : `<h5>${grupo(T[ini + i])}</h5>`) + x).join('')}</div>${F.length > TOPE ? `<button type="button" class="bt" data-a="todas" data-d="${d.id}">${ab ? 'Ver menos' : `Ver las ${F.length} cuotas`}</button>` : ''}</div>`;
+    // Las pagadas del comienzo van juntas: su fecha de vencimiento ya no dice nada, y puede ser de un calendario anterior.
+    lib = T.findIndex((x) => !x.si), grupo = (i) => lib < 0 || i < lib ? 'Ya pagadas' : mensual ? T[i].mes.slice(0, 4) : nomMes(T[i].mes.slice(0, 7)), pg = P.reduce((a, x) => a + x.t, 0);
+  return `<div class="marcas"><p class="lleva"><b>${P.length}${de} ${P.length === 1 && !de ? 'cuota pagada' : 'cuotas pagadas'}</b><span>${P.length ? `${d.conf ? 'Te pagó' : 'Pagaste'} ${esc(din2(pg))}. ` : ''}${d.conf ? 'Te debe' : 'Te falta'} ${esc(din2(d.saldo))}</span></p><div class="bar"><i style="width:${n ? P.length / n * 100 : 0}%"></i></div><h4>Cada cuota es de ${esc(din2(v))}. Toca la que ${d.conf ? 'te paguen' : 'pagues'}.</h4><div class="rejilla">${F.slice(ini, fin).map((x, i) => (i && grupo(ini + i) === grupo(ini + i - 1) ? '' : `<h5>${grupo(ini + i)}</h5>`) + x).join('')}</div>${F.length > TOPE ? `<button type="button" class="bt" data-a="todas" data-d="${d.id}">${ab ? 'Ver menos' : `Ver las ${F.length} cuotas`}</button>` : ''}</div>`;
 }
 function ficha(d) {
   const cu = d.forma === 'cuotas' && d.cuota, c = cu && cuotasDe(d), i = d.saldo * M.mensual(d.tasa);
@@ -776,7 +779,7 @@ function vPagos() {
   $('q-filtro').innerHTML = '<option value="">Todas las deudas</option>' + ids.map(([i, nn]) => `<option value="${esc(i)}"${i === filtro ? ' selected' : ''}>${esc(nn)}</option>`).join('');
   $('q-lista').innerHTML = E.pagos.filter((p) => !filtro || p.deuda === filtro).sort((x, y) => y.fecha.localeCompare(x.fecha)).slice(0, 300).map((p) => {
     const q = t[p.id];
-    return `<div class="pg"><b>${ini(p.deuda, p.nombre || '?', 1)} ${esc(p.nombre || 'Sin nombre')}</b><b class="num">${esc(din(p.monto))}</b><small>${diaLargo(p.fecha)}. ${p.cuenta ? 'Cuenta por pagar' : p.mes ? (p.mes.length > 7 ? 'Cuota del ' : 'Cuota de ') + nomCuota(p.mes) : p.solo ? 'Solo interés' : 'Pago a la deuda'}${p.cuenta ? '' : q.interes == null ? ', anterior al saldo anotado' : `. ${esc(din(q.capital))} a la deuda, ${esc(din(q.interes))} de interés`}.</small><button class="x" data-a="borrapago" data-p="${p.id}" aria-label="Borrar pago de ${esc(din(p.monto))}">${X}</button></div>`;
+    return `<div class="pg"><b>${ini(p.deuda, p.nombre || '?', 1)} ${esc(p.nombre || 'Sin nombre')}</b><b class="num">${esc(din(p.monto))}</b><small>${diaLargo(p.fecha)}. ${p.cuenta ? 'Cuenta por pagar' : p.mes ? deOtroCalendario(p) ? 'Cuota' : (p.mes.length > 7 ? 'Cuota del ' : 'Cuota de ') + nomCuota(p.mes) : p.solo ? 'Solo interés' : 'Pago a la deuda'}${p.cuenta ? '' : q.interes == null ? ', anterior al saldo anotado' : `. ${esc(din(q.capital))} a la deuda, ${esc(din(q.interes))} de interés`}.</small><button class="x" data-a="borrapago" data-p="${p.id}" aria-label="Borrar pago de ${esc(din(p.monto))}">${X}</button></div>`;
   }).join('') || '<p class="vacio">Aquí verás cada pago que anotes.</p>';
 }
 /* Un archivo de calendario: el celular avisa aunque la app esté cerrada. */
