@@ -152,7 +152,7 @@
   <section><div class="w"><h2>Preguntas, con tus números</h2><div id="preg" style="margin-top:14px"></div></div></section>
 </div>
 </main>
-<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 21</b></footer>
+<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 22</b></footer>
 <div id="toast" role="status" hidden><p></p><button data-a="deshacer">Deshacer</button></div>
 
 <dialog id="dlg-mas" data-c="verde"><h2>¿Qué quieres anotar?</h2><div class="elige">
@@ -178,7 +178,7 @@
   <p class="campo">¿Qué pagaste?</p>
   <div class="op cuatro" role="radiogroup" aria-label="Qué pagaste"><label id="pg-ocu"><input type="radio" name="pgtipo" value="cuota"><span>Mi cuota<small id="pg-vcu"></small></span></label><label><input type="radio" name="pgtipo" value="interes"><span>Solo el interés<small id="pg-vin"></small></span></label><label><input type="radio" name="pgtipo" value="otro"><span>Otro monto<small>Tú pones cuánto</small></span></label><label><input type="radio" name="pgtipo" value="todo"><span>Toda la deuda<small id="pg-vto"></small></span></label></div>
   <div class="cuantas" id="pg-nc"><span>¿Cuántas cuotas?</span><button type="button" class="bt" id="pg-menos" data-a="pgn" data-n="-1" aria-label="Una menos">−</button><b id="pg-n" aria-live="polite">1</b><button type="button" class="bt" id="pg-mas" data-a="pgn" data-n="1" aria-label="Una más">+</button></div>
-  <button type="button" class="enl" id="pg-edita" data-a="editar">¿No es tu cuota? Cámbiala aquí</button>
+  <div class="enls"><button type="button" class="enl" id="pg-lista" data-a="lista">Marcar en mi lista</button><button type="button" class="enl" id="pg-edita" data-a="editar">Cambiar mi cuota</button></div>
   <div class="campos"><label class="campo">Cuánto<input class="in der" id="pg-monto" inputmode="decimal" autocomplete="off" required></label>
     <label class="campo">Cuándo<input class="in" id="pg-fecha" type="date" required></label></div>
   <label class="check" id="pg-cuc" hidden><input type="checkbox" id="pg-cu" checked> Cuenta para mi cuota</label>
@@ -190,11 +190,11 @@
   <h2 id="nd-tit">Agregar una deuda</h2>
   <label class="campo">¿Qué clase de deuda es?<select class="in" id="nd-tipo"></select></label>
   <label class="campo">Nombre o a quién le debes<input class="in" id="nd-nombre" maxlength="60" autocomplete="off" required></label>
-  <label class="campo">Cuánto debes hoy<input class="in der" id="nd-saldo" inputmode="decimal" autocomplete="off" required></label>
   <p class="campo">¿Cómo la pagas?</p>
   <div class="op" role="radiogroup" aria-label="Cómo la pagas"><label><input type="radio" name="ndforma" value="cuotas"><span>En cuotas</span></label><label><input type="radio" name="ndforma" value="fecha"><span>Todo en una fecha</span></label><label><input type="radio" name="ndforma" value="libre"><span>Sin fecha fija</span></label></div>
-  <div class="campos" id="nd-cc"><label class="campo">¿Cuántas cuotas faltan?<input class="in der" id="nd-n" inputmode="numeric" autocomplete="off"></label><label class="campo">Monto de cada una<input class="in der" id="nd-cuota" inputmode="decimal" autocomplete="off"></label>
-    <label class="campo">Se paga<select class="in" id="nd-cada"><option value="mes">Cada mes</option><option value="quincena">Cada quincena</option><option value="semana">Cada semana</option><option value="dia">Cada día</option></select></label>
+  <div class="campos" id="nd-cq"><label class="campo">¿Cuántas cuotas faltan?<input class="in der" id="nd-n" inputmode="numeric" autocomplete="off"></label><label class="campo">Monto de cada una<input class="in der" id="nd-cuota" inputmode="decimal" autocomplete="off"></label></div>
+  <label class="campo">Cuánto debes en total<input class="in der" id="nd-saldo" inputmode="decimal" autocomplete="off"></label>
+  <div class="campos" id="nd-cc"><label class="campo">Se paga<select class="in" id="nd-cada"><option value="mes">Cada mes</option><option value="quincena">Cada quincena</option><option value="semana">Cada semana</option><option value="dia">Cada día</option></select></label>
     <label class="campo">Día del mes que vence<input class="in der" id="nd-dia" inputmode="numeric" autocomplete="off" placeholder="Fin de mes"></label>
     <label class="campo" hidden>Próximo pago<input class="in" id="nd-prox" type="date"></label>
     <label class="campo" id="nd-atrc">Cuotas atrasadas<input class="in der" id="nd-atr" inputmode="numeric" autocomplete="off" placeholder="0"></label></div>

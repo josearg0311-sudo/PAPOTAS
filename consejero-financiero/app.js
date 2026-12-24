@@ -379,7 +379,7 @@ function todo() {
     .sort((a, b) => (a.fecha || '9') < (b.fecha || '9') ? -1 : (a.fecha || '9') > (b.fecha || '9') ? 1 : b.monto - a.monto);
 }
 const plazo = (f) => { const n = M.dias(hoyT(), f); return cuando({ dias: n, fecha: f }); };
-const botonPagar = (x, c) => x.c ? `<button class="bt ${c}" data-a="pagacuenta" data-d="${x.id}">Ya la pagué</button>` : x.toca ? `<button class="bt ${c}" data-a="pague" data-d="${x.id}">Ya pagué ${esc(din(x.toca))}</button><button class="bt" data-a="pago" data-d="${x.id}">Otro monto</button>` : `<button class="bt ${c}" data-a="pago" data-d="${x.id}">Anotar un pago</button>`;
+const botonPagar = (x, c) => x.c ? `<button class="bt ${c}" data-a="pagacuenta" data-d="${x.id}">Ya la pagué</button>` : x.toca ? `<button class="bt ${c}" data-a="pague" data-d="${x.id}">Ya pagué ${esc(din(x.toca))}</button><button class="bt" data-a="pago" data-d="${x.id}">Otro monto</button>${x.d && x.d.forma === 'cuotas' ? `<button class="bt" data-a="lista" data-d="${x.id}">Marcar cuotas</button>` : ''}` : `<button class="bt ${c}" data-a="pago" data-d="${x.id}">Anotar un pago</button>`;
 
 /* --- Hoy --- */
 let tocada = '';
@@ -455,17 +455,22 @@ function resumeCuotas(d, c) {
   const n = c.lista.length, u = c.lista[n - 1], v = M.porVez(d), f = `el ${diaLargo(u.fecha)}`;
   return (n === 1 ? `Queda 1 cuota de ${din2(u.falta)}, ${f}.` : `Quedan ${n} cuotas de ${din2(v)}, ${CADA[d.cada || 'mes']}${Math.abs(u.falta - v) >= 1 ? `; la última, de ${din(u.falta)},` : '. La última es'} ${f}.`) + ` En total ${d.conf ? 'te paga' : 'pagas'} ${din(c.total)}${c.interes >= 1 ? `, de eso ${din(c.interes)} es interés` : ''}.`;
 }
-const todas = new Set();
+const todas = new Set(), TOPE = 60, fCorta = (t) => { const f = local(t); return f.getDate() + ' ' + f.toLocaleDateString('es', { month: 'short' }).replace('.', '') + ' ' + f.getFullYear(); };
+/* Lleva a la lista de cuotas de una deuda, ya abierta. */
+function muestraCuotas(id) {
+  grupoD = ''; if (actual() !== 'debo') location.hash = 'debo'; ver();
+  const e = document.querySelector(`#d-lista details[data-id="${id}"]`); if (e) { e.open = true; setTimeout(() => e.scrollIntoView({ block: 'start' }), 80); }
+}
 const CASILLA = '<i class="cas" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
 /* La lista para marcar: toca una cuota cuando la pagues; tócala otra vez para quitarla. */
 function listaCuotas(d, c) {
   const P = pagadas(d), L = c.acaba ? c.lista : c.lista.slice(0, 12), n = P.length + L.length, ab = todas.has(d.id), de = c.acaba ? ` de ${n}` : '';
-  const fila = (si, k, sub, m, mes, mal) => `<button type="button" role="checkbox" aria-checked="${si}" data-a="marca" data-d="${d.id}" data-k="${mes}" data-m="${m}">${CASILLA}<span>Cuota ${k}${de}<small${mal ? ' class="mal"' : ''}>${sub}</small></span><b class="num">${esc(din2(m))}</b></button>`;
+  const fila = (si, k, sub, m, mes, mal) => `<button type="button" role="checkbox" aria-checked="${si}" data-a="marca" data-d="${d.id}" data-k="${mes}" data-m="${m}" aria-label="Cuota ${k}${de}, ${esc(din2(m))}, ${sub}">${CASILLA}<span>Cuota ${k}<b class="num">${esc(din2(m))}</b><small${mal ? ' class="mal"' : ''}>${sub}</small></span></button>`;
   // En orden de fecha: marcar la 3 antes que la 2 no cambia los números.
   const T = P.map((x) => ({ ...x, si: true })).concat(L).sort((a, b) => a.mes.localeCompare(b.mes));
-  const F = T.map((x, i) => x.si ? fila(true, i + 1, `Pagada el ${diaLargo(x.dia)}`, x.t, x.mes) : fila(false, i + 1, `${x.dias < 0 ? 'Venció el' : 'Vence el'} ${diaLargo(x.fecha)}${x.parcial ? '. Es lo que falta' : ''}`, x.falta, x.mes, x.dias < 0));
-  const i0 = ab ? 0 : Math.max(0, T.findIndex((x) => !x.si) - 1), V = ab ? F : F.slice(i0, i0 + 5);
-  return `<div class="marcas"><h4>Marca las que pagues</h4>${V.join('')}${F.length > V.length || ab && F.length > 5 ? `<button type="button" class="bt" data-a="todas" data-d="${d.id}">${ab ? 'Ver menos' : `Ver las ${F.length} cuotas`}</button>` : ''}</div>`;
+  const F = T.map((x, i) => x.si ? fila(true, i + 1, `Pagada ${fCorta(x.dia)}`, x.t, x.mes) : fila(false, i + 1, `${x.dias < 0 ? 'Venció' : 'Vence'} ${fCorta(x.fecha)}${x.parcial ? ', lo que falta' : ''}`, x.falta, x.mes, x.dias < 0));
+  const i0 = ab ? 0 : Math.max(0, T.findIndex((x) => !x.si) - 1), V = ab || F.length <= TOPE ? F : F.slice(i0, i0 + TOPE), pg = P.reduce((a, x) => a + x.t, 0);
+  return `<div class="marcas"><p class="lleva"><b>${P.length}${de} ${P.length === 1 && !de ? 'cuota pagada' : 'cuotas pagadas'}</b><span>${P.length ? `Pagaste ${esc(din2(pg))}. ` : ''}Te falta ${esc(din2(d.saldo))}</span></p><div class="bar"><i style="width:${n ? P.length / n * 100 : 0}%"></i></div><h4>Toca cada cuota cuando la pagues</h4><div class="rejilla">${V.join('')}</div>${F.length > TOPE ? `<button type="button" class="bt" data-a="todas" data-d="${d.id}">${ab ? 'Ver menos' : `Ver las ${F.length} cuotas`}</button>` : ''}</div>`;
 }
 function ficha(d) {
   const cu = d.forma === 'cuotas' && d.cuota, c = cu && cuotasDe(d), i = d.saldo * M.mensual(d.tasa);
@@ -852,7 +857,7 @@ const cuotasPg = (d) => d.forma === 'cuotas' ? M.cronograma(d, E.pagos, hoyT()).
 function interesPg(d) { const l = M.libro(d, E.pagos); return Math.max(d.saldo - l.saldo, l.saldo * M.mensual(d.tasa)); }
 function sugiere() {
   const d = deudaPg(), L = cuotasPg(d); pgN = 1; $('pg-cu').checked = true;
-  $('pg-ocu').hidden = !L.length; $('pg-vcu').textContent = L.length ? (L[0].parcial ? 'Falta ' : '') + din2(L[0].falta) : ''; $('pg-edita').dataset.d = d.id; $('pg-edita').hidden = d.forma !== 'cuotas'; $('pg-vin').textContent = d.tasa ? din2(interesPg(d)) : 'Tú pones cuánto'; $('pg-vto').textContent = din2(d.saldo);
+  $('pg-ocu').hidden = !L.length; $('pg-vcu').textContent = L.length ? (L[0].parcial ? 'Falta ' : '') + din2(L[0].falta) : ''; $('pg-edita').dataset.d = d.id; $('pg-edita').hidden = d.forma !== 'cuotas'; $('pg-lista').dataset.d = d.id; $('pg-lista').hidden = !L.length; $('pg-vin').textContent = d.tasa ? din2(interesPg(d)) : 'Tú pones cuánto'; $('pg-vto').textContent = din2(d.saldo);
   marca('pgtipo', L.length ? 'cuota' : d.forma === 'fecha' ? 'todo' : 'otro'); montoPago();
 }
 function montoPago(toca) {
@@ -871,14 +876,14 @@ function cubre(d, m) {
   const r = M.reparte(d, E.pagos, hoyT(), m), u = r[r.length - 1], ok = r.filter((x) => x.monto >= x.falta - .5), nom = (x) => nomCuota(x.mes);
   return (ok.length ? `Cubre ${ok.length === 1 ? 'la cuota de ' + nom(ok[0]) : `${ok.length} cuotas: ${ok.slice(0, 4).map(nom).join(', ')}${ok.length > 4 ? '…' : ''}`}. ` : '') + (ok.length < r.length ? `De ${nom(u)} te faltarían ${din(u.falta - u.monto)}.` : u.monto - u.falta >= 1 ? `Los ${din(u.monto - u.falta)} que sobran bajan tu deuda.` : '');
 }
-let editando = '', tasaPuesta = '', escrito = new Set();
+let editando = '', tasaPuesta = '', saldoPuesto = '', escrito = new Set();
 const marca = (n, v) => { document.querySelector(`[name=${n}][value=${v}]`).checked = true; }, cual = (n) => document.querySelector(`[name=${n}]:checked`).value;
 function abreDeuda(id) {
   const d = E.deudas.find((x) => x.id === id); editando = d ? id : ''; $('f-deuda').reset();
   $('nd-tit').textContent = d ? 'Editar deuda' : 'Agregar una deuda';
   $('nd-tipo').innerHTML = GRUPOS.map(([g, t]) => `<optgroup label="${t}">${TIPOS.filter((x) => x[2] === g).map((x) => `<option value="${x[0]}">${x[1]}</option>`).join('')}</optgroup>`).join('');
   $('nd-clase').innerHTML = CLASES.map(([a, b]) => `<option value="${a}">${b}</option>`).join('');
-  $('nd-tipo').value = d ? tipoDe(d)[0] : 'banco'; tasaPuesta = ''; escrito = new Set();
+  $('nd-tipo').value = d ? tipoDe(d)[0] : 'banco'; tasaPuesta = ''; saldoPuesto = d ? d.saldo : ''; escrito = new Set();
   if (d) {
     const pen = d.forma === 'cuotas' ? M.pendientes(d, E.pagos, hoyT()) : [], prox = d.cada === 'mes' ? '' : (pen.find((p) => p.dias >= 0) || {}).fecha;
     for (const [i, v] of [['nombre', d.nombre], ['saldo', d.saldo], ['cuota', M.porVez(d)], ['n', d.forma === 'cuotas' && cuotasDe(d).acaba ? cuotasDe(d).lista.length : ''], ['cada', d.cada], ['dia', d.dia], ['atr', pen.filter((p) => p.dias < 0).length], ['prox', prox], ['fecha', d.fecha], ['tasa', +d.tasa.toFixed(2)], ['nota2', d.nota]]) $('nd-' + i).value = v || '';
@@ -891,9 +896,11 @@ function leeDeuda() {
   const f = cual('ndforma'), cu = f === 'cuotas', q0 = cual('ndint'), num = (i, t) => M.leerNumero($(i).value, t), h = hoyT(), x = E.deudas.find((y) => y.id === editando);
   const cada = cu ? $('nd-cada').value : 'mes', n = Math.min(2000, Math.round(num('nd-n'))), t = num('nd-tasa', true), atr = cu ? Math.min(400, Math.round(num('nd-atr'))) : 0;
   // Cuántas cuotas y de cuánto: con una sale la otra. Si pones las dos, sale el interés.
-  const dos = cu && n && num('nd-cuota') && (escrito.has('n') || !x), q = dos && q0 === 'no' ? 'n' : q0, auto = cu && n && !num('nd-cuota');
+  const dos = cu && n && num('nd-cuota') && (escrito.has('n') || !x), q = dos && (q0 === 'no' || !num('nd-saldo')) ? 'n' : q0, auto = cu && n && !num('nd-cuota');
+  // Sin total: 40 cuotas de 40 son 1600, con el interés ya dentro.
+  const suma = cu && n && num('nd-cuota') && !num('nd-saldo') ? Math.round(n * num('nd-cuota') * 100) / 100 : 0;
   const v0 = auto ? Math.max(.01, num('nd-saldo') / n) : num('nd-cuota');
-  const d = { nombre: $('nd-nombre').value.trim(), tipo: $('nd-tipo').value, forma: f, clase: $('nd-clase').value, nota: $('nd-nota2').value.trim(), saldo: num('nd-saldo'), dia: Math.min(31, Math.round(num('nd-dia'))), fecha: f === 'fecha' ? $('nd-fecha').value : '',
+  const d = { nombre: $('nd-nombre').value.trim(), tipo: $('nd-tipo').value, forma: f, clase: $('nd-clase').value, nota: $('nd-nota2').value.trim(), saldo: suma || num('nd-saldo'), dia: Math.min(31, Math.round(num('nd-dia'))), fecha: f === 'fecha' ? $('nd-fecha').value : '',
     ...ritmo({ cada, cuota: cu && cada === 'mes' ? v0 : 0, pago: cu ? v0 : 0, ancla: $('nd-prox').value }, M.periodo({ cada, ancla: h, alta: h }, 1).fecha) };
   // Si no tocas cuándo pagas, las cuotas siguen contando igual.
   const pen = x && x.forma === 'cuotas' ? M.pendientes(x, E.pagos, h) : [], prox = (pen.find((p) => p.dias >= 0) || {}).fecha;
@@ -905,17 +912,19 @@ function leeDeuda() {
 }
 /* Lo que escribes manda: si cambias cuántas son, el monto viejo se borra y se calcula, y al revés. */
 function tecleaDeuda(k) {
-  if (!['n', 'cuota', 'tasa'].includes(k)) return; $('nd-' + k).value ? escrito.add(k) : escrito.delete(k);
+  if (!['n', 'cuota', 'tasa', 'saldo'].includes(k)) return; $('nd-' + k).value ? escrito.add(k) : escrito.delete(k);
   if (k === 'n' && !escrito.has('cuota')) $('nd-cuota').value = ''; if (k === 'cuota' && !escrito.has('n')) $('nd-n').value = '';
+  if (['n', 'cuota'].includes(k) && escrito.has('n') && escrito.has('cuota') && !escrito.has('saldo')) $('nd-saldo').value = '';
+  else if (k !== 'saldo' && !escrito.has('saldo') && !$('nd-saldo').value && saldoPuesto) $('nd-saldo').value = saldoPuesto; // vuelve el de antes
   if (k !== 'tasa' && escrito.has('n') && escrito.has('cuota') && !escrito.has('tasa')) marca('ndint', 'no');
 }
 function notaDeuda() {
-  const { d, q, n } = leeDeuda(), cu = d.forma === 'cuotas', mes = d.cada === 'mes'; $('nd-cc').hidden = !cu; $('nd-cf').hidden = d.forma !== 'fecha'; $('nd-c1').hidden = q !== 'tasa';
+  const { d, q, n } = leeDeuda(), cu = d.forma === 'cuotas', mes = d.cada === 'mes'; $('nd-cc').hidden = $('nd-cq').hidden = !cu; $('nd-saldo').placeholder = !$('nd-saldo').value && d.saldo ? d.saldo.toLocaleString('en-US') : cu ? 'Se calcula solo' : ''; $('nd-cf').hidden = d.forma !== 'fecha'; $('nd-c1').hidden = q !== 'tasa';
   $('nd-dia').closest('label').hidden = !mes; $('nd-prox').closest('label').hidden = mes;
   const c = cu && d.saldo && d.cuota ? cuotasDe(d) : null, i = d.saldo * M.mensual(d.tasa), v = M.porVez(d);
   $('nd-n').placeholder = c && c.acaba ? c.lista.length : 'Ej. 12'; $('nd-cuota').placeholder = c ? v.toLocaleString('en-US') : 'Ej. 150';
   $('nd-nota').textContent = !cu ? (d.tasa && d.saldo ? `Crece ${din(i)} al mes. ` : '') + (d.forma === 'libre' ? 'La pago con lo que sobre, después de lo que sí tiene fecha.' : d.fecha ? 'Voy apartando para llegar a esa fecha.' : 'Pon la fecha que acordaron.')
-    : !c ? 'Pon cuánto debes y cuántas cuotas son, o de cuánto es cada una.' : q === 'n' && v * n < d.saldo * .999 ? `${n} cuotas de ${din2(v)} suman ${din(v * n)} y debes ${din(d.saldo)}. Revisa los números.`
+    : !c ? 'Pon cuántas cuotas son y de cuánto es cada una. El total sale solo.' : q === 'n' && v * n < d.saldo * .999 ? `${n} cuotas de ${din2(v)} suman ${din(v * n)} y debes ${din(d.saldo)}. Revisa los números.`
       : !c.acaba ? `Ojo: el interés es de ${din(i)} al mes y esa cuota casi no baja la deuda. Si no te cobran eso, elige «No, o no sé».`
         : q === 'n' && v * n > d.saldo * 2 ? `Revisa: ${n} cuotas de ${din2(v)} suman ${din(v * n)}, y debes ${din(d.saldo)}. Si es así, te cobran ${tasaTxt(d.tasa)}.` : (q === 'n' && d.tasa ? `Te cobran ${tasaTxt(d.tasa)}. ` : '') + resumeCuotas(d, c);
 }
@@ -987,6 +996,7 @@ document.addEventListener('click', async (ev) => {
   if (a === 'propio') { cambiar(VACIO(), 'Listo, agrega tu primera deuda.'); tocada = ''; location.hash = 'hoy'; abreDeuda(); }
   if (a === 'nueva') abreDeuda();
   if (a === 'pago') abrePago(b.dataset.d, b.dataset.f, b.dataset.t);
+  if (a === 'lista') { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); muestraCuotas(b.dataset.d); }
   if (a === 'todas') { const k = b.dataset.d; todas.has(k) ? todas.delete(k) : todas.add(k); vDebo(); }
   if (a === 'marca') marcaCuota(b.dataset.d, b.dataset.k, +b.dataset.m, b.getAttribute('aria-checked') === 'true');
   if (a === 'pague') { const d = E.deudas.find((x) => x.id === b.dataset.d), p = M.pendientes(d, E.pagos, hoyT())[0]; if (p) anotar(d.id, Math.round(p.falta * 100) / 100, hoyT(), 'cuota'); }
@@ -1170,10 +1180,10 @@ $('f-deuda').addEventListener('submit', (ev) => {
     const copia = JSON.stringify(E); mio(); const x = E.deudas.find((y) => y.id === editando), { saldo, id, ...resto } = d;
     if (Math.abs(saldo - x.saldo) > .005 || Math.abs(resto.tasa - x.tasa) > .01) fijar(x, saldo);
     Object.assign(x, resto); E.pagos.forEach((p) => { if (p.deuda === x.id) p.nombre = d.nombre; });
-    cambiar(E, 'Cambios guardados.'); previo = copia; return;
+    cambiar(E, 'Cambios guardados.'); previo = copia; if (d.forma === 'cuotas') muestraCuotas(id); return;
   }
-  const antes = E.ejemplo ? VACIO() : E;
-  cambiar({ ...antes, deudas: (antes.deudas || []).concat({ ...d, id: uid(), base: d.saldo, desde: h }) }, `Agregaste «${d.nombre}».`);
+  const antes = E.ejemplo ? VACIO() : E, nid = uid();
+  cambiar({ ...antes, deudas: (antes.deudas || []).concat({ ...d, id: nid, base: d.saldo, desde: h }) }, d.forma === 'cuotas' ? `Agregaste «${d.nombre}». Marca aquí cada cuota que pagues.` : `Agregaste «${d.nombre}».`); if (d.forma === 'cuotas') muestraCuotas(nid);
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.querySelector('dialog[open]') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) pintar(); });
 addEventListener('hashchange', () => ver(true));

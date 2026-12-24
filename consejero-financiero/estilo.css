@@ -385,8 +385,12 @@ dialog{scroll-padding:84px 0 90px}
 /* Cuotas y pagos para marcar */
 .marcas{margin-top:14px;display:grid;gap:6px;max-width:620px}.marcas h4{margin:0;font-size:15px;color:var(--soft)}
 .marcas [role=checkbox]{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:7px 12px;border:1px solid var(--gris);border-radius:10px;background:none;text-align:left;line-height:1.25}
-.marcas span{flex:1;font-weight:700}.marcas small{display:block;font-weight:400;font-size:13.5px;color:var(--soft)}.marcas small.mal{color:var(--mal)}
+.marcas button span{flex:1;font-weight:700}.marcas small{display:block;font-weight:400;font-size:13.5px;color:var(--soft)}.marcas small.mal{color:var(--mal)}
 .cas{flex:none;width:26px;height:26px;border:2px solid var(--gris);border-radius:7px;display:grid;place-items:center;color:transparent}.cas svg{width:18px;height:18px}
 .marcas [aria-checked=true]{background:var(--panel);border-color:transparent}.marcas [aria-checked=true] .cas{background:var(--l2);border-color:var(--l2);color:var(--sobre)}
 .enl{border:0;background:none;padding:10px 0;min-height:44px;color:var(--tf);font-weight:700;text-decoration:underline;font-size:15px}
 #dlg-pago .campos{margin-top:4px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:6px}.rejilla [role=checkbox]{gap:9px;padding:7px 9px;height:100%}.rejilla b{float:right;margin-left:6px}.rejilla small{clear:both}
+.lleva{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline}.lleva b{font-size:17px}.lleva span{color:var(--soft)}.marcas .bar{margin:0 0 4px;height:9px;border-radius:5px;overflow:hidden}.marcas .bar i{background:var(--l2);border-radius:5px}
+.enls{display:flex;flex-wrap:wrap;gap:0 20px}#d-lista details{scroll-margin-top:70px}
+@media(max-width:600px){.marcas{margin-left:-34px}.marcas .bar{height:9px}}
