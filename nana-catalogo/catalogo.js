@@ -43,13 +43,14 @@ const trae = async () => {
     if (!primera) { antes = s; try { localStorage.setItem(GUARDA, JSON.stringify({ a, b, s })); } catch { try { localStorage.removeItem(GUARDA); } catch {} } }
     if (primera || JSON.stringify(a) !== crudo || JSON.stringify(b[0]?.datos) !== JSON.stringify(aj)) { crudo = JSON.stringify(a); pone(a, b); }
     enlace = null;
-  } catch { if (!items) { $('grid').replaceChildren(); $('vacio').hidden = false; $('vacio').textContent = 'No se pudo cargar el catálogo. Revisa tu conexión; lo intentaremos otra vez en un momento.'; } }
+  } catch (e) { console.error(e); if (!items) { $('grid').replaceChildren(); $('vacio').hidden = false; $('vacio').textContent = 'No se pudo cargar el catálogo. Revisa tu conexión; lo intentaremos otra vez en un momento.'; } }
 };
 const lista = k => [...new Set(items.flatMap(i => k === 'talla' ? Tipos.opciones(i, 't') : i[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
 const opciones = (k, todas) => { const s = $(k), v = s.value, L = lista(k); s.replaceChildren(new Option(todas, ''), ...L.map(x => new Option(x, x))); s.value = L.includes(v) ? v : ''; s.parentElement.hidden = L.length < 2; };
 const OFERTA = '\u0000oferta';
 const categorias = () => {
   const L = [['', 'Todo', items[0]], ...Object.keys(Tipos.T).map(k => [k, Tipos.nombre(k), items.find(i => i.tipo === k)]).filter(l => l[2])], o = items.find(rebaja); if (o) L.push([OFERTA, 'Ofertas', o]);
+  if (!items.length) { cat = ''; $('hist').hidden = true; return $('hist').replaceChildren(); } // sin productos no hay foto que mostrar
   if (!L.some(l => l[0] === cat)) cat = ''; $('hist').hidden = L.length < 2;
   $('hist').replaceChildren(...L.map(([v, t, i]) => { const b = el('button'), r = el('i'); r.append(img(i.foto, true)); b.append(r, el('span', '', t)); b.setAttribute('aria-pressed', v === cat); b.onclick = () => { cat = v; $('tt').textContent = t; for (const x of $('hist').children) x.setAttribute('aria-pressed', x === b); desdeCero(); }; return b; }));
 };
