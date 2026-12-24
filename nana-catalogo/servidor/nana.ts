@@ -8,7 +8,7 @@ const UUID = /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/, DIA = /^\d{4}-\d\d-\
 // deno-lint-ignore no-explicit-any
 type D = Record<string, any>;
 type Yo = { id: string; usuario: string; nombre: string; rol: string; permisos: Record<string, boolean>; foto: string | null };
-const LARGO: Record<string, number> = { marca: 80, prenda: 120, categoria: 40, color: 80, talla: 60, tipo: 20, descripcion: 1000 };
+const LARGO: Record<string, number> = { marca: 80, prenda: 120, categoria: 40, color: 300, talla: 300, tipo: 20, descripcion: 1000 };
 const AJUSTES: Record<string, number> = { extra: 300, extraNavidad: 300, moneda: 8, contacto: 120, pasos: 2000, tema: 20, whatsapp: 20, instagram: 60 };
 const PERMISOS = ["costos", "ventas", "borrar"];
 const texto = (v: unknown, n: number) => typeof v === "string" ? v.trim().slice(0, n) : "";
@@ -26,6 +26,11 @@ function limpia(d: D, yo: Yo) {
   if (Array.isArray(d.fotos)) o.fotos = d.fotos.filter((f: unknown) => typeof f === "string" && UUID.test(f)).slice(0, 5);
   // Especificaciones: lista de [nombre, valor]
   if (Array.isArray(d.specs)) o.specs = d.specs.filter((x: unknown) => Array.isArray(x)).map((x: unknown[]) => [texto(x[0], 40), texto(x[1], 160)]).filter((x: string[]) => x[0] && x[1]).slice(0, 15);
+  // Tallas y colores, cada uno con su stock. Lo apartado lo pone la base, nunca el celular.
+  if (Array.isArray(d.variantes)) {
+    const ya = new Set(), L = d.variantes.map((x: D) => ({ t: texto(x?.t, 20), c: texto(x?.c, 40), n: x?.n, ...(Number.isInteger(x?.de) ? { de: x.de } : {}) })).filter((x: D) => { const k = JSON.stringify([x.t, x.c]); return Number.isInteger(x.n) && x.n >= 0 && x.n <= 9999 && !ya.has(k) && ya.add(k); });
+    if (L.length === d.variantes.length && L.length <= 60) o.variantes = L;
+  }
   if (Number.isSafeInteger(d.creado)) o.creado = d.creado;
   if (Number.isInteger(d.cantidad) && d.cantidad >= 0 && d.cantidad <= 9999) o.cantidad = d.cantidad;
   for (const k of ["oculto", "destacado"]) if (typeof d[k] === "boolean") o[k] = d[k];
@@ -186,7 +191,7 @@ Deno.serve(async (req) => {
       const L = Array.isArray(p.items) ? p.items.slice(0, 60) : [], nombre = texto(p.nombre, 80);
       if (!UUID.test(String(p.id)) || !nombre || !L.length || !L.every((x: D) => UUID.test(String(x?.id)) && Number.isInteger(x.n) && x.n > 0 && x.n < 1000)) return mal("datos");
       const origen = await huella("nana" + (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0] ?? ""));
-      const r = ok(await db.rpc("nana_pide", { p_id: p.id, p_nombre: nombre, p_telefono: texto(p.telefono, 20), p_distrito: texto(p.distrito, 80), p_nota: texto(p.nota, 300), p_items: L.map((x: D) => ({ id: x.id, n: x.n })), p_origen: origen }));
+      const r = ok(await db.rpc("nana_pide", { p_id: p.id, p_nombre: nombre, p_telefono: texto(p.telefono, 20), p_distrito: texto(p.distrito, 80), p_nota: texto(p.nota, 300), p_items: L.map((x: D) => ({ id: x.id, n: x.n, t: texto(x.t, 400), c: texto(x.c, 400) })), p_origen: origen }));
       // deno-lint-ignore no-explicit-any
       if (r === "nuevo") (globalThis as any).EdgeRuntime?.waitUntil(avisaPedido(p.id).catch((e) => console.error("aviso", e)));
       return r === "ok" || r === "nuevo" ? di({}) : mal(r, r === "espera" ? 429 : 409);
@@ -296,7 +301,7 @@ Deno.serve(async (req) => {
     if (p.a === "varios") {
       const ids = Array.isArray(p.ids) ? p.ids.filter((x: unknown) => typeof x === "string" && UUID.test(x)).slice(0, 300) : [];
       if (!ids.length) return mal("id");
-      const o = limpia(p.datos ?? {}, yo); for (const k of ["foto", "fotos", "creado"]) delete o[k];
+      const o = limpia(p.datos ?? {}, yo); for (const k of ["foto", "fotos", "creado", "variantes"]) delete o[k];
       if (typeof p.pct === "number" && p.pct >= -90 && p.pct <= 300 && p.pct !== 0) {
         const L = ok(await db.from("nana_prendas").select("id, precio, antes").in("id", ids))!;
         for (const x of L) if (x.precio != null) {
@@ -330,7 +335,14 @@ Deno.serve(async (req) => {
     if (p.a === "crea" || p.a === "cambia") {
       const o = limpia(p.datos ?? {}, yo);
       if (p.a === "crea" ? !o.foto : !Object.keys(o).length) return mal("datos");
-      const data = ok(await (p.a === "crea" ? db.from("nana_prendas").insert({ ...o, id: p.id }) : db.from("nana_prendas").update(o).eq("id", p.id).is("borrado", null)).select().maybeSingle());
+      if (Array.isArray(p.datos?.variantes) && !o.variantes) return mal("datos");
+      if (p.a === "crea") o.variantes = (o.variantes ?? []).map((x: D) => ({ t: x.t, c: x.c, n: x.n, a: 0 }));
+      else if (o.variantes) {
+        const r = ok(await db.rpc("nana_variantes", { p_id: p.id, p: o.variantes })); if (r !== "ok") return mal(r, r === "apartado" ? 409 : 404);
+        delete o.variantes;
+      }
+      const T = db.from("nana_prendas");
+      const data = ok(await (p.a === "crea" ? T.insert({ ...o, id: p.id }).select() : Object.keys(o).length ? T.update(o).eq("id", p.id).is("borrado", null).select() : T.select().eq("id", p.id).is("borrado", null)).maybeSingle());
       if (!data) return mal("no existe", 404);
       await anota(`${p.a === "crea" ? "subió" : "editó"} ${nombre(data)}`);
       return di(sin(data));
@@ -340,7 +352,7 @@ Deno.serve(async (req) => {
       const d = p.datos ?? {}, precio = dinero(d.precio);
       const anotado = d.anotado == null ? 0 : dinero(d.anotado);
       if (precio == null || anotado == null || !Number.isInteger(d.unidades)) return mal("datos");
-      const r = ok(await db.rpc("nana_vende", { p_id: p.id, p_unidades: d.unidades, p_precio: precio, p_clienta: texto(d.clienta, 80), p_telefono: texto(d.telefono, 20), p_pago: texto(d.pago, 30), p_nota: texto(d.nota, 300), p_quien: yo.nombre, p_anotado: anotado }));
+      const r = ok(await db.rpc("nana_vende", { p_id: p.id, p_unidades: d.unidades, p_precio: precio, p_clienta: texto(d.clienta, 80), p_telefono: texto(d.telefono, 20), p_pago: texto(d.pago, 30), p_nota: texto(d.nota, 300), p_quien: yo.nombre, p_anotado: anotado, p_talla: texto(d.talla, 400), p_color: texto(d.color, 400) }));
       if (r !== "ok") return mal(r, 409);
       await anota("registró una venta");
       return di({});

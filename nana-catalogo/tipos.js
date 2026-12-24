@@ -1,6 +1,6 @@
 // Tipos de producto y las especificaciones que se piden en cada uno. Lo usan el catálogo y la administración.
 const Tipos = (() => {
-const COL = ['color'], GAR = ['Garantía', ['Sin garantía', '3 meses', '6 meses', '1 año']], EST = ['Condición', ['Nuevo sellado', 'Nuevo sin caja', 'Seminuevo']];
+const COL = ['color', ['Negro', 'Blanco', 'Gris', 'Beige', 'Azul', 'Rojo', 'Rosado', 'Verde']], GAR = ['Garantía', ['Sin garantía', '3 meses', '6 meses', '1 año']], EST = ['Condición', ['Nuevo sellado', 'Nuevo sin caja', 'Seminuevo']];
 // «color» y «talla» son datos propios del producto; lo demás se guarda como [nombre, valor]
 const T = {
   ropa: { n: 'Ropa', re: /polo|camis|blusa|pantal|jean|short|vestido|casaca|chompa|polera|falda|buzo|legging|chaqueta|abrigo|ropa|medias|pijama/, c: [['talla', ['XS', 'S', 'M', 'L', 'XL', 'XXL']], COL, ['Para', ['Mujer', 'Hombre', 'Unisex', 'Niños']], ['Material']] },
@@ -15,7 +15,15 @@ const T = {
 const adivina = t => { t = String(t).toLowerCase(); return Object.keys(T).find(k => T[k].re.test(t)) || ''; };
 const conTalla = t => t === 'ropa' || t === 'calzado';
 // Todas las especificaciones de un producto, en orden, como [nombre, valor]
-const lista = i => [i.color && ['Color', i.color], i.talla && ['Talla', i.talla], ...(Array.isArray(i.specs) ? i.specs : [])].filter(Boolean);
-const corta = i => [i.color, i.talla && 'Talla ' + i.talla, ...(i.specs || []).filter(s => !['Garantía', 'Para', 'Material'].includes(s[0])).map(s => s[1])].filter(Boolean).slice(0, 3).join(', ');
-return { T, adivina, conTalla, lista, corta, nombre: t => T[t]?.n || '' };
+// Un producto con varias tallas o colores trae «variantes»: [{ t: talla, c: color, n: unidades, a: apartadas }]
+const parte = s => { const ya = new Set(); return String(s ?? '').split(/[,;\n]/).map(x => x.trim()).filter(x => x && !ya.has(x.toLowerCase()) && ya.add(x.toLowerCase())); };
+// Cruza tallas con colores. Con una sola talla y un solo color no hace falta: devuelve vacío.
+const cruza = (T, C, cuantas) => T.length < 2 && C.length < 2 ? [] : (C.length ? C : ['']).flatMap(c => (T.length ? T : ['']).map(t => ({ t: t.slice(0, 20).trim(), c: c.slice(0, 40).trim() }))).map(v => ({ ...v, n: cuantas(v) }));
+const libres = v => Math.max(0, v.n - (v.a || 0));
+// Lo que se ofrece: las tallas o colores que todavía quedan (si no queda ninguno, todos)
+const opciones = (i, k) => { const V = i.variantes || [], L = V.filter(v => libres(v) > 0), u = k === 't' ? i.talla : i.color; return V.length ? [...new Set((L.length ? L : V).map(v => v[k]).filter(Boolean))] : u ? [u] : []; };
+const uno = (i, k, a, b) => { const L = opciones(i, k); return L.length && [L.length > 1 ? b : a, L.join(', ')]; };
+const lista = i => [uno(i, 'c', 'Color', 'Colores'), uno(i, 't', 'Talla', 'Tallas'), ...(Array.isArray(i.specs) ? i.specs : [])].filter(Boolean);
+const corta = i => [opciones(i, 'c').join(', '), (x => x && x.join(' '))(uno(i, 't', 'Talla', 'Tallas')), ...(i.specs || []).filter(s => !['Garantía', 'Para', 'Material'].includes(s[0])).map(s => s[1])].filter(Boolean).slice(0, 3).join(', ');
+return { parte, cruza, libres, opciones, T, adivina, conTalla, lista, corta, nombre: t => T[t]?.n || '' };
 })();

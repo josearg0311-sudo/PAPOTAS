@@ -45,13 +45,13 @@
 <div class="t"><b class="et">¿Qué es?</b><div class="op" id="e-tipos" role="group" aria-label="Tipo de producto"></div></div>
 <label>Marca<input name="marca" list="l-marca" maxlength="80"></label><label>Precio de venta<input name="precio" inputmode="decimal" placeholder="89"></label>
 <label class="t">Nombre del producto<input name="prenda" maxlength="120" placeholder="Polo oversize, freidora de aire, audífonos"></label>
-<div class="t campos" id="specs"></div><button type="button" class="t" id="e-mas">Agregar otra especificación</button>
+<div class="t campos" id="specs"></div><div class="t" id="e-var" hidden><div class="cab"><b class="et">¿Cuántas hay de cada una?</b><span class="m" id="e-vart" role="status"></span></div><div id="e-varl"></div></div><button type="button" class="t" id="e-mas">Agregar otra especificación</button>
 <label class="t">Descripción (opcional)<textarea name="descripcion" rows="2" maxlength="1000"></textarea></label>
 <details class="t" id="e-det"><summary>Unidades, costo, rebaja y estado</summary><div class="campos">
-<label>Unidades<input name="cantidad" type="number" min="0" max="9999" step="1" required></label><label>Precio anterior<input name="antes" inputmode="decimal"></label>
+<label id="l-cant">Unidades<input name="cantidad" type="number" min="0" max="9999" step="1" required></label><label>Precio anterior<input name="antes" inputmode="decimal"></label>
 <label data-costo>Lo que costó (no lo ven las clientas)<input name="costo" inputmode="decimal"></label><p data-costo id="margen" class="m"></p>
 <label>Categoría propia<input name="categoria" list="l-categoria" maxlength="40" placeholder="Verano"></label><label>Estado<select name="estado"><option value="disponible">Disponible</option><option value="separado">Separado</option><option value="agotado">Agotado</option><option value="vendido">Vendido</option></select></label>
-<fieldset class="t campos" id="fsep"><legend>Quién lo separó</legend><label>Nombre<input name="s_clienta" maxlength="80"></label><label>WhatsApp<input name="s_telefono" inputmode="tel" maxlength="20"></label><label>Adelanto<input name="s_adelanto" inputmode="decimal"></label><label>Separado hasta<input name="s_hasta" type="date"></label></fieldset>
+<fieldset class="t campos" id="fsep"><legend>Quién lo separó</legend><p class="t m">Se separa el producto completo, con todas sus tallas y colores.</p><label>Nombre<input name="s_clienta" maxlength="80"></label><label>WhatsApp<input name="s_telefono" inputmode="tel" maxlength="20"></label><label>Adelanto<input name="s_adelanto" inputmode="decimal"></label><label>Separado hasta<input name="s_hasta" type="date"></label></fieldset>
 <label class="ck t"><input type="checkbox" name="destacado">Destacar en la portada</label><label class="ck t"><input type="checkbox" name="oculto">Ocultar a las clientas</label></div></details>
 <div class="fila t" id="e-acc"><button type="button" id="e-vende">Registrar venta</button><button type="button" id="e-agota"></button><button type="button" id="e-manda">Compartir</button><button type="button" id="e-copia">Copiar texto</button><button type="button" id="e-dup">Duplicar</button><button type="button" id="e-borra">Eliminar</button></div>
 </div></div>
@@ -62,7 +62,7 @@
 <div class="guarda"><button class="p gde" id="ra-ok">Guardar todos</button></div></form></dialog>
 
 <dialog id="ve" aria-labelledby="vet"><form class="d" id="fv"><div class="cab"><h2 id="vet">Registrar venta</h2><button type="button" data-cierra>Cerrar</button></div><p id="ve-n"></p>
-<div class="campos"><label>Precio por unidad<input name="precio" inputmode="decimal" required></label><label>Unidades<input name="unidades" type="number" min="1" step="1" required></label>
+<div class="campos"><label class="t" id="ve-var" hidden>Talla o color<select name="variante"></select></label><label>Precio por unidad<input name="precio" inputmode="decimal" required></label><label>Unidades<input name="unidades" type="number" min="1" step="1" required></label>
 <label>Clienta (opcional)<input name="clienta" maxlength="80"></label><label>WhatsApp (opcional)<input name="telefono" inputmode="tel" maxlength="20"></label>
 <label class="t">Cómo pagó<select name="pago"><option>Yape</option><option>Plin</option><option>Transferencia</option><option>Efectivo</option><option>Tarjeta</option><option>Otro</option></select></label><label class="t">Adelanto que ya anotaste en Dinero (opcional)<input name="anotado" inputmode="decimal"></label><p class="t m">Se resta de los ingresos para no contarlo dos veces.</p><label class="t">Nota (opcional)<input name="nota" maxlength="300"></label></div>
 <button class="p">Guardar venta</button></form></dialog>
