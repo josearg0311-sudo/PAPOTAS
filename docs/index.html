@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b141a">
+<meta name="theme-color" content="#04130b">
 <meta name="description" content="CAJA: tus finanzas en soles y dólares, en un chat.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=50">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=50">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=50">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=50">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=75">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=75">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=75">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=75">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1919,15 +1919,44 @@ html, body { overflow-x: hidden; }
 
 .q-row > span { display: grid !important; min-width: 0; overflow-wrap: anywhere; }
 .q-row > span small { display: block; }
+
+/* ===== v66: colores del logo (verde esmeralda + oro) ===== */
+:root:not([data-tono="azul"]) {
+  --bg: #04130b; --wall: #04130b; --surface: #0a2015; --raise: #10301f; --raise-2: #173f29; --line: #163a26; --line-2: #24563a;
+  --ink: #eef7f1; --muted: #b6cfbf; --faint: #88a893; --bubble: #0d2619; --day-bg: #10301f;
+  --k1: #8fe35a; --k2: #22a04b; --k-rgb: 47 186 90; --k-ink: #03140a; --k-card: #0c3a1f; --k-soft-l: #e2f5e3;
+  --gold: #2fba5a; --gold-soft: rgb(47 186 90 / .15); --accent: #2fba5a; --accent-2: #1e9446; --accent-ink: #ffffff; --me: #12683a;
+  --green: #7ee35f; --red: #ff7d72; --oro: #e3c27e; }
+:root[data-theme="light"]:not([data-tono="azul"]) {
+  --bg: #eef5ef; --wall: #e5eee6; --surface: #ffffff; --raise: #f0f6f1; --raise-2: #e1ebe3; --line: #d6e3d9; --line-2: #bfd2c4;
+  --ink: #0c1f13; --muted: #3c5546; --faint: #64806d; --bubble: #ffffff; --day-bg: #ffffff;
+  --gold: #17803b; --accent: #17803b; --accent-2: #116a30; --me: #d3f3d2; --green: #12813d; --red: #c83a32; }
+:root:not([data-tono="azul"]):not([data-theme="light"]) .msg.me { background: linear-gradient(165deg, #187a43 0%, #10603a 80%) !important; border: 0 !important; color: #fff !important; }
+:root:not([data-tono="azul"]) .summary .sum-main { background: radial-gradient(110% 80% at 100% 0%, rgb(143 227 90 / .16), transparent 55%), linear-gradient(160deg, #0f4a27 0%, #0a2c18 55%, #071d10 100%) !important; border: 1px solid rgb(227 194 126 / .45) !important; }
+:root:not([data-tono="azul"]) .summary .sum-main .daily .d { border-color: rgb(227 194 126 / .22) !important; background: rgb(0 0 0 / .22) !important; }
+:root:not([data-tono="azul"]) .tb-plus, :root:not([data-tono="azul"]) #form .send { background: linear-gradient(160deg, #3fcf6a, #1a8f42) !important; color: #fff !important; box-shadow: 0 10px 24px -12px rgb(47 186 90 / .8), 0 0 0 1px rgb(227 194 126 / .35) inset !important; }
+:root:not([data-tono="azul"]) .acard[aria-pressed="true"] { border-color: var(--oro) !important; box-shadow: 0 0 0 1px var(--oro) inset, 0 14px 28px -20px rgb(227 194 126 / .5) !important; background: linear-gradient(160deg, #123d24, var(--surface)) !important; }
+:root[data-theme="light"]:not([data-tono="azul"]) .acard[aria-pressed="true"] { background: linear-gradient(160deg, #e7f6e6, #fff) !important; }
+:root:not([data-tono="azul"]) .bar-logo { border-radius: 10px; box-shadow: 0 0 0 1px rgb(227 194 126 / .35), 0 6px 16px -8px rgb(47 186 90 / .7) !important; }
+/* pantalla de inicio con el logo */
+.splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; justify-items: center; gap: 6px;
+  background: radial-gradient(70% 50% at 50% 42%, #0f4a27 0%, #04130b 70%); color: #eef7f1; animation: splashOut .45s ease 1s forwards; pointer-events: none; }
+.splash img { width: 148px; height: 148px; filter: drop-shadow(0 18px 34px rgb(0 0 0 / .6)); animation: splashIn .6s cubic-bezier(.2,.9,.3,1.2) both; }
+.splash b { font: 700 30px/1.1 "DM Sans", system-ui, sans-serif; letter-spacing: .22em; margin-top: 14px; padding-left: .22em; animation: splashTxt .5s .15s ease both; }
+.splash small { font: 500 13px "DM Sans", system-ui, sans-serif; letter-spacing: .08em; color: #e3c27e; animation: splashTxt .5s .25s ease both; }
+@keyframes splashIn { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes splashTxt { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes splashOut { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .splash { animation-duration: .01s; animation-delay: .6s; } .splash img, .splash b, .splash small { animation: none; } }
 </style>
 </head>
 <body>
-
+<div class="splash" id="splash" aria-hidden="true"><img src="icon-512.png?v=75" alt="" width="148" height="148"><b>CAJA</b><small>tus finanzas</small></div>
 
 
 <div class="app" id="app">
   <header class="bar">
-    <img class="bar-logo" src="icon-192.png?v=50" alt="" width="34" height="34">
+    <img class="bar-logo" src="icon-192.png?v=75" alt="" width="34" height="34">
     <button class="book" id="bookPill" type="button" aria-label="Cambiar de recuento"><span class="book-t"><b id="bookName">CAJA</b><span class="sync" id="sync">Conectando…</span></span></button>
     <div class="bar-acts">
       <button class="icon-btn" id="searchBtn" type="button" data-action="buscar" aria-label="Buscar"></button>
@@ -2031,7 +2060,7 @@ html, body { overflow-x: hidden; }
     if (tono === "azul") r.dataset.tono = "azul"; else delete r.dataset.tono;
     if (tema === "claro") r.dataset.theme = "light"; else if (tema === "oscuro") r.dataset.theme = "dark"; else delete r.dataset.theme;
     const light = tema === "claro" || (tema === "auto" && matchMedia("(prefers-color-scheme: light)").matches);
-    const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = light ? (tono === "azul" ? "#f1f4f9" : "#f0f2f5") : (tono === "azul" ? "#0a1018" : "#0b141a");
+    const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = light ? (tono === "azul" ? "#f1f4f9" : "#eef5ef") : (tono === "azul" ? "#0a1018" : "#04130b");
   }
   applyTema();
   setTimeout(() => document.documentElement.classList.add("caja-ready"), 1500);
