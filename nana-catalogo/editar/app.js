@@ -114,7 +114,8 @@ const pintaInicio = () => {
   for (const i of S.filter(i => i.separado?.hasta).sort((a, b) => a.separado.hasta.localeCompare(b.separado.hasta)).slice(0, 5)) P.push([completo(i), `${esc(i.separado.clienta || 'Separado')}${i.separado.hasta < hoy ? ', venció el ' : ', hasta el '}${fecha(i.separado.hasta)}`, `<button data-abre="${i.id}">Ver</button>`]);
   const viejos = A.filter(i => i.estado === 'disponible' && Date.now() - i.creado > 45 * 864e5).length; if (viejos) P.push([`${viejos} con más de 45 días sin venderse`, 'Quizás les ayude una rebaja.', '<button data-ir="productos" data-f="viejo">Ver</button>']);
   if (ventas && tactil && ['falta', 'instala'].includes(Avisos.estado())) P.push(['Activa los avisos de pedidos', 'Tu celular te avisa cuando llega uno, aunque la app esté cerrada.', '<button data-avisar>Activar</button>']);
-  $('resumen').innerHTML = `<div class="sube"><button class="p" data-h="subir"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir productos</button>${F.length ? `<button data-h="llena">Completar especificaciones de ${F.length}</button>` : ''}</div><div class="hist">${historias(() => false)}</div>${N.length ? `<div class="caja"><div class="nums">${N.map(([a, b]) => `<div><b>${esc(a)}</b><span>${b}</span></div>`).join('')}</div><div class="fila"><button data-mov="gasto">Anotar gasto</button><button data-mov="ingreso">Anotar ingreso</button></div></div>` : ''}<div class="par"><div><h2>Pendientes</h2>${P.length ? `<ul class="li">${P.map(([a, b, c]) => `<li><div><b>${esc(a)}</b><p class="m">${b}</p></div>${c}</li>`).join('')}</ul>` : '<p class="m">Todo al día.</p>'}${actividad?.length ? `<details><summary>Lo último que hizo tu equipo</summary><ul class="li">${actividad.slice(0, 20).map(a => `<li><div>${esc(a.quien)} ${esc(a.que)}<p class="m">${cuando(a.cuando)}</p></div></li>`).join('')}</ul></details>` : ''}</div><div>${ventas ? '<h2>Ventas de los últimos 14 días</h2><div id="graf"></div>' : ''}</div></div>`;
+  const T = (c, at, d, n, k) => `<button ${at} style="--c:${c}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}${k ? `<b class="nb">${k}</b>` : ''}</button>`;
+  $('resumen').innerHTML = `<div class="sube"><button data-h="subir"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Subir productos</button>${F.length ? `<button data-h="llena">Completar ${F.length === 1 ? '1 producto' : F.length + ' productos'}</button>` : ''}</div>${ventas ? `<div class="acc">${T('#ccefdc', 'data-ir="productos" data-f="disponible"', 'M3 12V4h8l10 10-8 8zM7.500 8.500h.01', 'Vender')}${T('#cfe2ff', 'data-ir="ventas" data-v="pedidos"', 'M5 9h14l1 11H4zM8.500 9V7a3.500 3.500 0 0 1 7 0v2', 'Pedidos', nue.length)}${T('#ffd0da', 'data-mov="gasto"', 'M12 4v14M6 12l6 6 6-6', 'Gasto')}${T('#e5d8ff', 'data-mov="ingreso"', 'M12 20V6M6 12l6-6 6 6', 'Ingreso')}</div>` : ''}${N.length ? `<div class="caja"><div class="nums">${N.map(([a, b]) => `<div><b>${esc(a)}</b><span>${b}</span></div>`).join('')}</div></div>` : ''}<div class="par"><div><h2>Pendientes</h2>${P.length ? `<ul class="li">${P.map(([a, b, c]) => `<li><div><b>${esc(a)}</b><p class="m">${b}</p></div>${c}</li>`).join('')}</ul>` : '<p class="m">Todo al día.</p>'}${actividad?.length ? `<details><summary>Lo último que hizo tu equipo</summary><ul class="li">${actividad.slice(0, 20).map(a => `<li><div>${esc(a.quien)} ${esc(a.que)}<p class="m">${cuando(a.cuando)}</p></div></li>`).join('')}</ul></details>` : ''}</div><div>${ventas ? '<h2>Ventas de los últimos 14 días</h2><div id="graf"></div>' : ''}</div></div>`;
   if (ventas) grafico();
 };
 const grafico = () => {
@@ -135,10 +136,10 @@ const visibles = () => {
   const L = items.filter(i => FILTROS[filtro][1](i) && q.every(p => [i.marca, i.prenda, i.categoria, Tipos.nombre(i.tipo), Tipos.lista(i).flat().join(' '), i.descripcion, i.separado?.clienta].join(' ').toLowerCase().includes(p)));
   return L.sort({ nuevo: (a, b) => b.creado - a.creado, viejo: (a, b) => a.creado - b.creado, menor: (a, b) => (a.precio ?? 1e9) - (b.precio ?? 1e9), mayor: (a, b) => (b.precio ?? -1) - (a.precio ?? -1) }[o]);
 };
-// Cada círculo con una foto distinta, si alcanza
-const suFoto = (L, ya) => { const i = L.find(i => !ya.has(i.foto)) || L[0]; ya.add(i.foto); return i.foto; };
-const historias = (es, ya = new Set()) => items.length ? Object.entries(FILTROS).map(([k, [t, f]]) => [k, t, items.filter(f)]).filter(([k, , L]) => L.length || es(k)).map(([k, t, L]) => `<button data-filtro="${k}" aria-pressed="${es(k)}"><i>${L[0] ? `<img src="${Nana.foto(suFoto(L, ya), true)}" crossorigin alt="">` : ''}<b>${L.length}</b></i>${t}</button>`).join('') : '';
+const TONO = { activo: '#fdeef1', disponible: '#ccefdc', falta: '#fff0ab', separado: '#e5d8ff', agotado: '#ffc2b0', oculto: '#ebe6e8', viejo: '#ffe0b0', vendido: '#cfe2ff' };
+const historias = es => items.length ? Object.entries(FILTROS).map(([k, [n, f]]) => [k, n, items.filter(f).length]).filter(([k, , c]) => c || es(k)).map(([k, n, c]) => `<button data-filtro="${k}" aria-pressed="${es(k)}" style="--c:${TONO[k]}">${n}<b>${c}</b></button>`).join('') : '';
 // Se pintan de 60 en 60 mientras se baja, para que el celular no se ponga lento
+const LAPIZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>';
 let tope = 60; const desdeCero = () => { tope = 60; pintaProductos(); };
 new IntersectionObserver(e => { if (e[0].isIntersecting && tope < visibles().length) { tope += 60; pintaProductos(); } }, { rootMargin: '900px' }).observe($('fin'));
 const pintaProductos = () => {
@@ -154,8 +155,8 @@ const pintaProductos = () => {
     if (c.clave !== clave) {
       c.clave = clave; const x = falta(i), q = s => c.el.querySelector(s);
       c.el.className = `c ${(seVe(i) && i.estado !== 'agotado') || falta(i).length && activo(i) && !i.oculto ? '' : 'gris'} ${sel.has(i.id) ? 'sel' : ''}`;
-      q('.info').innerHTML = `<h3>${esc(titulo(i))}</h3>${i.marca && i.prenda ? `<p>${esc(i.prenda)}</p>` : ''}<p class="m">${esc([Tipos.corta(i), i.cantidad > 1 && i.cantidad + ' unidades', i.apartado && `${i.apartado} en pedidos`].filter(Boolean).join(', '))}</p>` + (i.precio != null ? `<p class="v">${esc(valor(i.precio))}</p>` : '') + (x.length && activo(i) ? `<p class="falta">Falta ${x.join(', ')}</p>` : '');
-      const b = x.length && activo(i) ? '<button class="p" data-a="llena">Completar</button>' : i.estado === 'agotado' ? '<button data-a="vuelve">Ya hay stock</button>' : activo(i) ? (puede('ventas') ? '<button data-a="vende">Vender</button><button class="r" data-a="manda" aria-label="Compartir"><svg viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg></button>' : '<button data-a="manda">Compartir</button>') : '<button data-a="vuelve">Volver a ofrecer</button>';
+      q('.info').innerHTML = `<h3>${esc(titulo(i))}</h3>${i.marca && i.prenda ? `<p>${esc(i.prenda)}</p>` : ''}<p class="m">${esc([Tipos.corta(i), i.cantidad > 1 && i.cantidad + ' unidades', i.apartado && `${i.apartado} en pedidos`].filter(Boolean).join(', '))}</p>` + (i.precio != null ? `<button class="v" data-a="rapido" aria-label="Cambiar precio de ${esc(completo(i))}, ${esc(valor(i.precio))}">${esc(valor(i.precio))}${LAPIZ}</button>` : '') + (x.length && activo(i) ? `<p class="falta">Falta ${x.join(', ')}</p>` : '');
+      const b = (x.length && activo(i) ? '<button class="p" data-a="llena">Completar</button>' : i.estado === 'agotado' ? '<button data-a="vuelve">Ya hay stock</button>' : !activo(i) ? '<button data-a="vuelve">Volver a ofrecer</button>' : puede('ventas') ? '<button data-a="vende">Vender</button>' : '<button data-a="manda">Compartir</button>') + '<button class="r" data-a="rapido" aria-label="Más opciones"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/></svg></button>';
       if (c.b !== b) { c.b = b; q('.ac').innerHTML = b; }
       if (c.foto !== i.foto) { c.foto = i.foto; q('img').src = Nana.foto(i.foto, true); }
       q('.f button').setAttribute('aria-label', 'Abrir ' + completo(i)); const ck = q('.f input'); ck.checked = sel.has(i.id); ck.setAttribute('aria-label', 'Elegir ' + completo(i));
@@ -167,7 +168,7 @@ const pintaProductos = () => {
   $('todo').disabled = !items.some(i => i.estado === 'disponible'); $('nsel').textContent = sel.size === 1 ? '1 elegido' : `${sel.size} elegidos`;
 };
 $('filtros').onclick = e => { const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; tope = 60; pinta(); } };
-$('resumen').addEventListener('click', e => { const h = e.target.closest('[data-h]')?.dataset.h; if (h === 'subir') abreSubir(); if (h === 'llena') completa(items.filter(FILTROS.falta[1]).slice(0, 60)); const b = e.target.closest('[data-filtro]'); if (b) { filtro = b.dataset.filtro; ir('productos'); } });
+$('resumen').addEventListener('click', e => { const h = e.target.closest('[data-h]')?.dataset.h; if (h === 'subir') abreSubir(); if (h === 'llena') completa(items.filter(FILTROS.falta[1]).slice(0, 60)); });
 $('grid').onclick = async e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const i = items.find(x => x.id === b.closest('article').dataset.id), a = b.dataset.a; if (!i) return;
@@ -176,9 +177,28 @@ $('grid').onclick = async e => {
   if (a === 'llena') completa([i]);
   if (a === 'vende') vender(i);
   if (a === 'manda') manda([i], true);
+  if (a === 'rapido') rapido(i);
   if (a === 'vuelve' && i.variantes?.length && !i.cantidad) { abre(i); $('e-var').scrollIntoView({ block: 'center' }); toast('Pon cuántas hay de cada una y toca Guardar'); }
   else if (a === 'vuelve') try { await Nana.hace({ a: 'cambia', id: i.id, datos: { estado: 'disponible', separado: null, cantidad: Math.max(1, i.cantidad) } }); toast('Otra vez disponible'); } catch (x) { mal(x); }
 };
+// Lo de todos los días sin abrir la ficha: precio, agotado, portada, ocultar
+let qkI = null;
+const rapido = i => {
+  qkI = i.id; $('qk-f').src = Nana.foto(i.foto, true); $('qk-t').textContent = completo(i); $('qk-p').value = i.precio ?? ''; const v = activo(i);
+  $('qk-ag').hidden = !v; $('qk-ag').lastChild.textContent = i.estado === 'agotado' ? 'Ya hay stock' : 'Marcar agotado'; $('qk-de').lastChild.textContent = i.destacado ? 'Quitar de la portada' : 'Poner en la portada'; $('qk-oc').lastChild.textContent = i.oculto ? 'Mostrar en el catálogo' : 'Ocultar del catálogo';
+  $('qk-de').hidden = $('qk-oc').hidden = !v; $('qk-bo').hidden = !puede('borrar'); $('qk').showModal();
+};
+const qkHace = async (datos, msj) => { const B = todos('#qk button'); B.forEach(b => b.disabled = true); try { await Nana.hace({ a: 'cambia', id: qkI, datos }); $('qk').close(); toast(msj); } catch (e) { mal(e); } B.forEach(b => b.disabled = false); };
+$('qk-fo').onsubmit = e => { e.preventDefault(); const p = num($('qk-p').value); if (p == null) return toast('Escribe el precio'); qkHace({ precio: p }, 'Precio cambiado'); };
+$('qk').addEventListener('click', e => {
+  const b = e.target.closest('[data-q]'), i = items.find(x => x.id === qkI), q = b?.dataset.q; if (!q || !i) return;
+  if (q === 'agotado' && i.estado !== 'agotado') { const ya = () => qkHace({ estado: 'agotado', separado: null }, 'Marcado como agotado'); return i.estado === 'separado' ? confirma('Marcar agotado', `Está separado${i.separado?.clienta ? ' para ' + i.separado.clienta : ''}. Si lo marcas agotado se borra esa separación.`, 'Marcar agotado', ya) : ya(); }
+  if (q === 'portada') return qkHace({ destacado: !i.destacado }, i.destacado ? 'Ya no está en la portada' : 'Está en la portada');
+  if (q === 'oculta') return qkHace({ oculto: !i.oculto }, i.oculto ? 'Las clientas ya lo ven' : 'Oculto para las clientas');
+  $('qk').close();
+  if (q === 'agotado') document.querySelector(`#grid article[data-id="${i.id}"] [data-a=vuelve]`)?.click();
+  if (q === 'comparte') manda([i], true); if (q === 'edita') abre(i); if (q === 'borra') borraUno(i);
+});
 $('busca').oninput = $('orden').onchange = desdeCero;
 $('nada').onclick = () => { sel.clear(); pinta(); }; $('todas').onclick = () => { visibles().forEach(i => sel.add(i.id)); pinta(); };
 const elegidos = () => items.filter(i => sel.has(i.id)).sort((a, b) => a.creado - b.creado);
@@ -389,7 +409,8 @@ $('e-vende').onclick = async () => { try { const i = await guardaEd(); $('ed').c
 $('e-manda').onclick = () => manda([{ ...items.find(x => x.id === abierto), ...leeForm() }], true); $('e-copia').onclick = () => copia(texto(leeForm()));
 $('e-agota').onclick = () => { if (E.estado.value === 'agotado' && leeVar().length && !leeForm().cantidad) { $('e-var').scrollIntoView({ block: 'center' }); return toast('Pon cuántas hay de cada una y toca Guardar'); } E.estado.value = E.estado.value === 'agotado' ? 'disponible' : 'agotado'; previa(); $('fe').requestSubmit(); };
 $('e-dup').onclick = async () => { try { const d = await Nana.hace({ a: 'crea', id: crypto.randomUUID(), datos: { ...leeForm(), talla: '', ...(leeVar().length ? { color: '' } : {}), variantes: [], cantidad: 1, estado: 'disponible', separado: null, destacado: false, creado: Date.now() } }); const n = items.find(x => x.id === d.id); if (n) { abre(n); toast('Copia creada. Cambia lo que sea distinto.'); } } catch (x) { mal(x); } };
-$('e-borra').onclick = () => { const i = items.find(x => x.id === abierto); if (i) confirma('Eliminar producto', `${completo(i)} pasa a la papelera, en Perfil. Ahí lo puedes recuperar por 30 días.`, 'Eliminar', async () => { await Nana.hace({ a: 'borra', id: i.id }); sel.delete(i.id); $('ed').close(); toast('Está en la papelera'); }); };
+const borraUno = i => confirma('Eliminar producto', `${completo(i)} pasa a la papelera, en Perfil. Ahí lo puedes recuperar por 30 días.`, 'Eliminar', async () => { await Nana.hace({ a: 'borra', id: i.id }); sel.delete(i.id); if ($('ed').open) $('ed').close(); toast('Está en la papelera'); });
+$('e-borra').onclick = () => { const i = items.find(x => x.id === abierto); if (i) borraUno(i); };
 
 // ---------- ventas ----------
 let vende = null, mes = 0; const V = $('fv').elements;

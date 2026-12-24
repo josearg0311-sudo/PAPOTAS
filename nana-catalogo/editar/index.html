@@ -21,7 +21,7 @@
 <div id="aviso" role="status" hidden></div>
 <section id="s-inicio"><div class="cab"><img class="lg" src="../logo.webp" alt="Nana Import" width="64" height="64"><h1 id="hola">Hola</h1><button class="yo" data-ir="mas" data-p="perfil" aria-label="Mi perfil"></button><div class="fila"><button class="ins" data-instala hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Instalar la app</button><button id="enlace">Compartir catálogo</button><a class="b" id="ver" target="_blank" rel="noopener">Ver como clienta</a></div></div><div id="resumen"><p>Cargando</p></div></section>
 <section id="s-productos" hidden><div class="cab"><h1>Productos</h1><button id="exporta">PDF o Excel</button></div>
-<div class="barra"><input id="busca" type="search" placeholder="Buscar marca, color, talla" aria-label="Buscar"><select id="orden" aria-label="Ordenar"><option value="nuevo">Más nuevos</option><option value="viejo">Más antiguos</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option></select></div>
+<div class="barra"><input id="busca" type="search" placeholder="Buscar" aria-label="Buscar"><select id="orden" aria-label="Ordenar"><option value="nuevo">Más nuevos</option><option value="viejo">Más antiguos</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option></select></div>
 <div class="hist" id="filtros" role="group" aria-label="Mostrar"></div>
 <div id="vacio" hidden></div><div id="grid"></div><i id="fin"></i></section>
 <section id="s-ventas" hidden><div class="cab"><h1>Ventas</h1></div><div class="pest" id="vtab" role="group" aria-label="Ver"><button data-v="pedidos">Pedidos</button><button data-v="dinero">Dinero</button></div><div id="pedidos"></div><div id="dinero"></div></section>
@@ -40,12 +40,17 @@
 <label class="ck"><input type="checkbox" id="junto">Todas las fotos son del mismo producto</label>
 <details><summary>Llenar datos desde un mensaje de WhatsApp</summary><label>Pega aquí el mensaje antes de elegir las fotos<textarea id="nota" rows="4" placeholder="Adidas, talla S, S/.89"></textarea></label></details></div></dialog>
 
+<dialog id="qk" aria-labelledby="qk-t"><div class="d"><div class="cab"><img id="qk-f" alt=""><b id="qk-t"></b><button data-cierra>Cerrar</button></div>
+<form id="qk-fo"><label>Precio<input id="qk-p" inputmode="decimal"></label><button class="p">Guardar precio</button></form>
+<div class="menu"><button data-q="agotado" id=qk-ag><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg><span></span></button><button data-q="portada" id=qk-de><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.500 5.200 5.500.7-4 3.900 1 5.600-5-2.800-5 2.800 1-5.600-4-3.900 5.500-.7z"/></svg><span></span></button><button data-q="oculta" id=qk-oc><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM5 5l14 14"/></svg><span></span></button><button data-q="comparte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg><span>Compartir</span></button><button data-q="edita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg><span>Editar todo</span></button><button data-q="borra" id=qk-bo><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><span>Eliminar</span></button></div></div></dialog>
+
 <dialog id="ed" aria-labelledby="edt"><form class="d" id="fe"><div class="cab"><h2 id="edt">Producto</h2><button type="button" data-cierra>Cerrar</button></div>
 <div class="dos"><div><img id="edf" alt="Foto del producto"><div id="minis"></div></div><div class="campos">
 <div class="t" id="e-lee" hidden><button type="button" id="e-leer">Llenar con la foto</button><p id="e-lmsg" role="status" class="m"></p></div>
-<div class="t"><b class="et">¿Qué es?</b><div class="op" id="e-tipos" role="group" aria-label="Tipo de producto"></div></div>
-<label>Marca<input name="marca" list="l-marca" maxlength="80"></label><label>Precio de venta<input name="precio" inputmode="decimal" placeholder="89"></label>
 <label class="t">Nombre del producto<input name="prenda" maxlength="120" placeholder="Polo oversize, freidora de aire, audífonos"></label>
+<label>Precio de venta<input name="precio" inputmode="decimal" placeholder="89"></label><label>Marca<input name="marca" list="l-marca" maxlength="80"></label>
+<div class="t"><b class="et">¿Qué es?</b><div class="op" id="e-tipos" role="group" aria-label="Tipo de producto"></div></div>
+
 <div class="t campos" id="specs"></div><div class="t" id="e-var" hidden><div class="cab"><b class="et">¿Cuántas hay de cada una?</b><span class="m" id="e-vart" role="status"></span></div><div id="e-varl"></div></div><button type="button" class="t" id="e-mas">Agregar otra especificación</button>
 <label class="t">Descripción (opcional)<textarea name="descripcion" rows="2" maxlength="1000"></textarea></label>
 <details class="t" id="e-det"><summary>Unidades, costo, rebaja y estado</summary><div class="campos">
