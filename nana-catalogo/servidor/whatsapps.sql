@@ -1,5 +1,5 @@
 -- Varios WhatsApp en la tienda. Se guardan en ajustes: «whatsapps» es la lista [{n: número, q: quién atiende}] y «whatsapp» el primero.
--- Solo la principal los cambia. Recibe {"t": sesión, "l": [{"n", "q"}]}
+-- Los cambia la principal o quien tiene permiso de ventas. Recibe {"t": sesión, "l": [{"n", "q"}]}
 create function public.nana_pon_whatsapp(text) returns text language plpgsql security definer set search_path to '' as $$
 declare q jsonb; yo jsonb; x jsonb; l jsonb := '[]'; n text; ya text[] := '{}';
 begin
@@ -7,7 +7,7 @@ begin
   begin q := $1::jsonb; exception when others then return 'datos'; end;
   if coalesce(q->>'t', '') !~ '^[0-9a-f]{64}$' then return 'sesion'; end if;
   yo := public.nana_quien(q->>'t'); if yo is null then return 'sesion'; end if;
-  if yo->>'rol' is distinct from 'principal' then return 'permiso'; end if;
+  if yo->>'rol' is distinct from 'principal' and not coalesce((yo->'permisos'->>'ventas')::boolean, false) then return 'permiso'; end if;
   if jsonb_typeof(q->'l') is distinct from 'array' then return 'datos'; end if;
   if jsonb_array_length(q->'l') > 5 then return 'datos'; end if;
   for x in select e from jsonb_array_elements(q->'l') e loop
