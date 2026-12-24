@@ -79,7 +79,7 @@ function limpiar(o) {
     avisos: { on: a.on === true, hora: HORAS.some(([k]) => k === +a.hora) ? +a.hora : 9, monto: a.monto !== false },
     pagos: (Array.isArray(o.pagos) ? o.pagos : []).filter((p) => p && typeof p === 'object' && n(p.monto) > 0 && fecha(p.fecha, '')).slice(-5000)
       .map((p) => ({ id: ident(p.id), deuda: /^[a-z0-9]{3,16}$/.test(p.deuda) ? p.deuda : '', nombre: s(p.nombre), fecha: p.fecha, monto: n(p.monto), cuota: n(p.cuota), mes: /^\d{4}-(0[1-9]|1[0-2])(-\d\d)?$/.test(p.mes) ? p.mes : '', cerrado: p.cerrado === true, solo: p.solo === true, resta: n(p.resta), cuenta: p.cuenta === true, interes: cifra(p.interes), capital: cifra(p.capital) })),
-    recibos: l('recibos', (x) => ({ deuda: /^[a-z0-9]{3,16}$/.test(x.deuda) ? x.deuda : '', fecha: fecha(x.fecha, h0), monto: n(x.monto), cuota: n(x.cuota), mes: /^\d{4}-(0[1-9]|1[0-2])(-\d\d)?$/.test(x.mes) ? x.mes : '', cerrado: x.cerrado === true })).filter((x) => x.monto > 0),
+    recibos: l('recibos', (x) => ({ deuda: /^[a-z0-9]{3,16}$/.test(x.deuda) ? x.deuda : '', fecha: fecha(x.fecha, h0), monto: n(x.monto), cuota: n(x.cuota), mes: /^\d{4}-(0[1-9]|1[0-2])(-\d\d)?$/.test(x.mes) ? x.mes : '', cerrado: x.cerrado === true, solo: x.solo === true, suma: n(x.suma) })).filter((x) => x.monto > 0),
     movs: l('movs', (x) => ({ monto: n(x.monto), fecha: fecha(x.fecha, h0), tipo: x.tipo === 'ingreso' ? 'ingreso' : 'gasto' })),
     metas: l('metas', (x) => ({ total: n(x.total), guardado: n(x.guardado), fecha: /^\d{4}-\d\d-\d\d$/.test(x.fecha) ? x.fecha : '' })),
     historial: (Array.isArray(o.historial) ? o.historial : []).filter((h) => h && /^\d{4}-(0[1-9]|1[0-2])$/.test(h.mes) && isFinite(h.neto) && isFinite(h.nota))
@@ -447,7 +447,7 @@ const tasaTxt = (t) => t > 5e5 ? `${(+((Math.pow(1 + t / 100, 1 / 365) - 1) * 10
 const nomCuota = (k) => k.length > 7 ? local(k).getDate() + ' ' + nomMes(k) : nomMes(k);
 /* Las cuotas ya pagadas enteras. Si la cuota cambió, vale la menor de las dos. */
 function pagadas(d) {
-  const s = {}, v = M.porVez(d); E.pagos.forEach((p) => { if (p.deuda === d.id && p.mes) { const x = s[p.mes] = s[p.mes] || { mes: p.mes, t: 0, c: Math.min(p.cuota || v, v || p.cuota), dia: p.fecha }; x.t += p.monto; x.dia = p.fecha; } });
+  const s = {}, v = M.porVez(d); (d.conf ? E.recibos : E.pagos).forEach((p) => { if (p.deuda === d.id && p.mes) { const x = s[p.mes] = s[p.mes] || { mes: p.mes, t: 0, c: Math.min(p.cuota || v, v || p.cuota), dia: p.fecha }; x.t += p.monto; x.dia = p.fecha; } });
   return Object.values(s).filter((x) => x.t >= x.c - .5).sort((a, b) => a.mes.localeCompare(b.mes));
 }
 const hechas = (d) => pagadas(d).length;
@@ -457,9 +457,12 @@ function resumeCuotas(d, c) {
 }
 const todas = new Set(), TOPE = 60, fCorta = (t) => { const f = local(t); return f.getDate() + ' ' + f.toLocaleDateString('es', { month: 'short' }).replace('.', '') + ' ' + f.getFullYear(); };
 /* Lleva a la lista de cuotas de una deuda, ya abierta. */
+let destino = '';
+const bajaA = () => { const e = destino && document.querySelector(`#d-lista details[data-id="${destino}"], #c-lista details[data-id="${destino}"]`); if (e) { e.open = true; e.scrollIntoView({ block: 'start' }); } };
 function muestraCuotas(id) {
-  grupoD = ''; if (actual() !== 'debo') location.hash = 'debo'; ver();
-  const e = document.querySelector(`#d-lista details[data-id="${id}"]`); if (e) { e.open = true; setTimeout(() => e.scrollIntoView({ block: 'start' }), 80); }
+  const mia = E.deudas.some((x) => x.id === id), t = mia ? 'debo' : 'tengo'; destino = id;
+  if (mia) grupoD = ''; if (actual() !== t) location.hash = t; ver(); bajaA();
+  setTimeout(() => { bajaA(); destino = ''; }, 250); // el cambio de sección sube la página; aquí vuelve a la lista
 }
 const CASILLA = '<i class="cas" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>';
 /* La lista para marcar: toca una cuota cuando la pagues; tócala otra vez para quitarla. */
@@ -470,7 +473,7 @@ function listaCuotas(d, c) {
   const T = P.map((x) => ({ ...x, si: true })).concat(L).sort((a, b) => a.mes.localeCompare(b.mes));
   const F = T.map((x, i) => x.si ? fila(true, i + 1, `Pagada ${fCorta(x.dia)}`, x.t, x.mes) : fila(false, i + 1, `${x.dias < 0 ? 'Venció' : 'Vence'} ${fCorta(x.fecha)}${x.parcial ? ', lo que falta' : ''}`, x.falta, x.mes, x.dias < 0));
   const i0 = ab ? 0 : Math.max(0, T.findIndex((x) => !x.si) - 1), V = ab || F.length <= TOPE ? F : F.slice(i0, i0 + TOPE), pg = P.reduce((a, x) => a + x.t, 0);
-  return `<div class="marcas"><p class="lleva"><b>${P.length}${de} ${P.length === 1 && !de ? 'cuota pagada' : 'cuotas pagadas'}</b><span>${P.length ? `Pagaste ${esc(din2(pg))}. ` : ''}Te falta ${esc(din2(d.saldo))}</span></p><div class="bar"><i style="width:${n ? P.length / n * 100 : 0}%"></i></div><h4>Toca cada cuota cuando la pagues</h4><div class="rejilla">${V.join('')}</div>${F.length > TOPE ? `<button type="button" class="bt" data-a="todas" data-d="${d.id}">${ab ? 'Ver menos' : `Ver las ${F.length} cuotas`}</button>` : ''}</div>`;
+  return `<div class="marcas"><p class="lleva"><b>${P.length}${de} ${P.length === 1 && !de ? 'cuota pagada' : 'cuotas pagadas'}</b><span>${P.length ? `${d.conf ? 'Te pagó' : 'Pagaste'} ${esc(din2(pg))}. ` : ''}${d.conf ? 'Te debe' : 'Te falta'} ${esc(din2(d.saldo))}</span></p><div class="bar"><i style="width:${n ? P.length / n * 100 : 0}%"></i></div><h4>Toca cada cuota cuando ${d.conf ? 'te la paguen' : 'la pagues'}</h4><div class="rejilla">${V.join('')}</div>${F.length > TOPE ? `<button type="button" class="bt" data-a="todas" data-d="${d.id}">${ab ? 'Ver menos' : `Ver las ${F.length} cuotas`}</button>` : ''}</div>`;
 }
 function ficha(d) {
   const cu = d.forma === 'cuotas' && d.cuota, c = cu && cuotasDe(d), i = d.saldo * M.mensual(d.tasa);
@@ -668,6 +671,8 @@ let recien = '';
 const qued = (d) => { const c = d.forma === 'cuotas' && d.cuota ? cuotasDe(d) : null; return c && c.acaba ? ` y ${c.lista.length === 1 ? 'te queda 1 cuota' : `te quedan ${c.lista.length} cuotas`}` : ''; };
 /* Marcar y desmarcar una cuota de la lista. */
 function marcaCuota(id, mes, monto, ya) {
+  const c = E.cobros.find((x) => x.id === id);
+  if (c) return ya ? quitaRecibos((p) => p.deuda === id && p.mes === mes, 'Cuota desmarcada.') : cobrar(id, Math.min(Math.round(monto * 100) / 100, c.saldo), hoyT(), true, { mes });
   if (!ya) return anotar(id, Math.min(Math.round(monto * 100) / 100, E.deudas.find((x) => x.id === id).saldo), hoyT(), 'cuota', true, mes);
   quitaPagos((p) => p.deuda === id && p.mes === mes, 'Cuota desmarcada.');
 }
@@ -764,7 +769,9 @@ const nomC = (c) => c.nombre || 'Sin nombre';
 const tocaC = (c) => M.pendientes(c, E.recibos, hoyT());
 const plazoC = (p) => p.dias < 0 ? `debió pagarte ${p.dias === -1 ? 'ayer' : `hace ${-p.dias} días`}` : p.dias === 0 ? 'te paga hoy' : p.dias === 1 ? 'te paga mañana' : p.dias <= 14 ? `te paga en ${p.dias} días` : `te paga el ${diaLargo(p.fecha)}`;
 const cobrosDudosos = () => E.cobros.filter((c) => c.saldo > 0 && c.conf === 'probable').flatMap((c) => tocaC(c).filter((p) => p.dias > 0).map((p) => ({ cobro: true, nombre: 'Cobrarle a ' + nomC(c), monto: p.falta, fecha: p.fecha })));
-const botonCobro = (c, p) => (p ? `<button class="bt p" data-a="mepago" data-d="${c.id}">Ya me pagó ${esc(din(p.falta))}</button><button class="bt" data-a="recibo" data-d="${c.id}">Otro monto</button>` : `<button class="bt p" data-a="recibo" data-d="${c.id}">Me pagó algo</button>`) + `<button class="bt" data-a="cobrale" data-d="${c.id}">Mensaje para cobrarle</button>`;
+const botonCobro = (c, p, dentro) => (c.forma === 'cuotas' && dentro ? `<button class="bt p" data-a="recibo" data-t="interes" data-d="${c.id}">Me pagó interés</button><button class="bt p" data-a="recibo" data-t="otro" data-d="${c.id}">Me pagó otro monto</button>`
+  : p ? `<button class="bt p" data-a="mepago" data-d="${c.id}">Ya me pagó ${esc(din(p.falta))}</button><button class="bt" data-a="recibo" data-d="${c.id}">Otro monto</button>${c.forma === 'cuotas' ? `<button class="bt" data-a="lista" data-d="${c.id}">Marcar cuotas</button>` : ''}`
+    : `<button class="bt p" data-a="recibo" data-d="${c.id}">Me pagó algo</button>`) + `<button class="bt" data-a="cobrale" data-d="${c.id}">Mensaje para cobrarle</button>`;
 function cobrosHoy() {
   const L = E.cobros.filter((c) => c.saldo > 0).map((c) => [c, tocaC(c)[0]]).filter(([, p]) => p && p.dias <= 1).sort((a, b) => a[1].dias - b[1].dias);
   return L.slice(0, 3).map(([c, p]) => `<div class="fi"><p><b>${esc(nomC(c))}: ${esc(din(p.falta))}</b><small>${plazoC(p)[0].toUpperCase() + esc(plazoC(p).slice(1))}.</small></p><div class="op">${botonCobro(c, p)}</div></div>`).join('') + (L.length > 3 ? `<p class="baj">Y ${L.length - 3} más en Tengo.</p>` : '');
@@ -776,35 +783,60 @@ function vCobros() {
   $('c-baj').textContent = V.length ? 'Lo seguro ya cuenta en tu plan, en su fecha. Lo que no es seguro, no.' : 'Si prestaste dinero o te deben un trabajo, anótalo. Te aviso cuándo toca cobrar y te doy el mensaje listo.';
   $('c-lista').innerHTML = V.map(([c, P]) => {
     const p = P[0], atr = P.filter((x) => x.dias < 0), ya = E.recibos.filter((x) => x.deuda === c.id), q = c.forma === 'cuotas' ? cuotasDe(c) : null;
-    return `<details data-id="${c.id}"${ab.has(c.id) ? ' open' : ''} style="--k:${TINTES.casa[1]}"><summary><span><b>${esc(nomC(c))}</b><small${atr.length ? ' class="mal"' : ''}>${esc(!p ? 'Cuando pueda' : (p.falta < c.saldo - .5 ? `Cuota de ${din(p.falta)}, ` : '') + (atr.length > 1 ? `${atr.length} atrasadas: ${din(atr.reduce((a, x) => a + x.falta, 0))}` : plazoC(p)))}</small></span><strong class="num">${esc(din(c.saldo))}</strong></summary><div><p class="soft">${c.conf === 'seguro' ? 'Pago seguro' : 'No es seguro que pague'}${c.tasa ? `. Le cobras ${tasaTxt(c.tasa)}` : ''}. ${ya.length ? `Ya te pagó ${esc(din(ya.reduce((a, x) => a + x.monto, 0)))}.` : 'Todavía no te paga nada.'}</p>${q && q.acaba ? `<p>${esc(resumeCuotas(c, q))}</p>` : ''}${c.nota ? `<p>Acuerdo: ${esc(c.nota)}</p>` : ''}${ya.length ? `<table class="hist num">${ya.slice(-5).reverse().map((x) => `<tr><td>${diaLargo(x.fecha)}</td><td>${din(x.monto)}</td><td style="padding:0;width:44px"><button class="x" data-a="borrarecibo" data-p="${x.id}" aria-label="Borrar cobro de ${esc(din(x.monto))}">${X}</button></td></tr>`).join('')}</table>` : ''}<div class="op">${botonCobro(c, p)}<button class="bt" data-a="editacobro" data-d="${c.id}">Editar</button><button class="bt" data-a="quitar" data-l="cobros" data-i="${E.cobros.indexOf(c)}">Quitar</button></div></div></details>`;
+    return `<details data-id="${c.id}"${ab.has(c.id) ? ' open' : ''} style="--k:${TINTES.casa[1]}"><summary><span><b>${esc(nomC(c))}</b><small${atr.length ? ' class="mal"' : ''}>${esc(!p ? 'Cuando pueda' : (p.falta < c.saldo - .5 ? `Cuota de ${din(p.falta)}, ` : '') + (atr.length > 1 ? `${atr.length} atrasadas: ${din(atr.reduce((a, x) => a + x.falta, 0))}` : plazoC(p)))}</small></span><strong class="num">${esc(din(c.saldo))}</strong></summary><div><p class="soft">${c.conf === 'seguro' ? 'Pago seguro' : 'No es seguro que pague'}${c.tasa ? `. Le cobras ${tasaTxt(c.tasa)}` : ''}. ${ya.length ? `Ya te pagó ${esc(din(ya.reduce((a, x) => a + x.monto, 0)))}.` : 'Todavía no te paga nada.'}</p>${q && q.acaba ? `<p>${esc(resumeCuotas(c, q))}</p>` : ''}${c.nota ? `<p>Acuerdo: ${esc(c.nota)}</p>` : ''}${q && c.cuota ? listaCuotas(c, q) : ''}${otrosCobros(c, ya)}<div class="op">${botonCobro(c, p, true)}<button class="bt" data-a="editacobro" data-d="${c.id}">Editar</button><button class="bt" data-a="quitar" data-l="cobros" data-i="${E.cobros.indexOf(c)}">Quitar</button></div></div></details>`;
   }).join('') + F.map((c) => `<div class="dd"><b>${esc(nomC(c))}: ya te pagó todo</b><button class="bt" data-a="quitar" data-l="cobros" data-i="${E.cobros.indexOf(c)}">Quitar de la lista</button></div>`).join('');
 }
-function cobrar(id, monto, fecha, suma) {
+function cobrar(id, monto, fecha, suma, { mes = '', solo = false } = {}) {
   const c = E.cobros.find((x) => x.id === id), base = { deuda: id, nombre: c.nombre, fecha, cuota: M.porVez(c) }, viejo = fecha < c.desde;
-  const R = viejo ? [{ monto, mes: '', cerrado: true }] : c.forma === 'libre' ? [{ monto, mes: '' }] : M.reparte(c, E.recibos, hoyT(), monto);
-  cambiar({ ...E, fondo: suma ? E.fondo + monto : E.fondo, recibos: E.recibos.concat(R.map((x) => ({ ...base, id: uid(), monto: x.monto, mes: x.mes, cerrado: !!x.cerrado }))) }, '');
-  const y = E.cobros.find((x) => x.id === id);
-  avisa(viejo ? 'Guardado. No baja lo que te debe, porque es anterior a la cifra que anotaste.' : y.saldo ? `Cobraste ${din(monto)}. ${nomC(y)} te debe ${din(y.saldo)}.` : `¡${nomC(y)} ya te pagó todo!`, true);
+  const R = viejo ? [{ monto, mes: '', cerrado: true }] : solo ? [{ monto, mes: '', solo }] : mes ? [{ monto, mes }] : c.forma === 'libre' ? [{ monto, mes: '' }] : M.reparte(c, E.recibos, hoyT(), monto);
+  cambiar({ ...E, fondo: suma ? E.fondo + monto : E.fondo, recibos: E.recibos.concat(R.map((x) => ({ ...base, id: uid(), monto: x.monto, mes: x.mes, cerrado: !!x.cerrado, solo: !!x.solo, suma: suma ? x.monto : 0 }))) }, '');
+  const y = E.cobros.find((x) => x.id === id), k = y.forma === 'cuotas' && y.saldo ? cuotasDe(y) : null, q = k && k.acaba ? k.lista.length : 0;
+  avisa(viejo ? 'Guardado. No baja lo que te debe, porque es anterior a la cifra que anotaste.' : y.saldo ? `Cobraste ${din(monto)}${solo ? ' de interés' : ''}. ${nomC(y)} te debe ${din(y.saldo)}${q ? ` en ${q} ${q === 1 ? 'cuota' : 'cuotas'}` : ''}.` : `¡${nomC(y)} ya te pagó todo!`, true);
 }
-let editaP = '', cobrando = '';
+function quitaRecibos(f, texto) {
+  const v = E.recibos.filter(f).reduce((a, p) => a + (p.suma || 0), 0);
+  cambiar({ ...E, fondo: Math.max(0, E.fondo - v), recibos: E.recibos.filter((p) => !f(p)) }, `${texto} ${v ? `${din(v)} salen de tu dinero.` : 'Tu dinero no cambia: corrígelo en Tengo si hace falta.'}`);
+}
+/* Los cobros que no son una cuota entera: interés, montos sueltos o media cuota. */
+function otrosCobros(c, ya) {
+  const P = new Set(c.forma === 'cuotas' ? pagadas(c).map((x) => x.mes) : []), O = ya.filter((p) => !P.has(p.mes)).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  return O.length ? `<div class="marcas"><h4>${c.forma === 'cuotas' ? 'Interés y otros pagos' : 'Lo que te pagó'}</h4>${O.slice(0, 12).map((p) => `<button type="button" role="checkbox" aria-checked="true" data-a="borrarecibo" data-p="${p.id}">${CASILLA}<span>${p.solo ? 'Interés' : p.mes && c.forma === 'cuotas' ? 'Parte de una cuota' : 'Pago'}<small>${diaLargo(p.fecha)}</small></span><b class="num">${esc(din2(p.monto))}</b></button>`).join('')}</div>` : '';
+}
+let editaP = '', cobrando = '', cobraSolo = false, tocado = new Set();
 function abreCobro(id) {
-  const c = E.cobros.find((x) => x.id === id); editaP = c ? id : ''; $('f-cobro').reset(); $('co-tit').textContent = c ? 'Editar lo que te deben' : '¿Quién te debe?'; $('co-sale').closest('label').hidden = !!c;
+  const c = E.cobros.find((x) => x.id === id); editaP = c ? id : ''; tocado = new Set(); $('f-cobro').reset(); $('co-tit').textContent = c ? 'Editar lo que te deben' : '¿Quién te debe?'; $('co-sale').closest('label').hidden = !!c;
   if (c) { const p = c.forma === 'cuotas' && tocaC(c)[0]; for (const [i, v] of [['nombre', c.nombre], ['saldo', c.saldo], ['fecha', p ? p.fecha : c.fecha], ['cuota', M.porVez(c)], ['cada', c.cada], ['tasa', c.tasa ? +(M.mensual(c.tasa) * 100).toFixed(2) : ''], ['nota', c.nota]]) $('co-' + i).value = v || ''; }
   marca('coforma', c ? c.forma : 'fecha'); marca('coconf', c ? c.conf : 'probable'); notaCobro(); $('dlg-cobro').showModal(); if (!c) $('co-nombre').focus();
 }
+/* Igual que en tus deudas: con el número y el monto sale el total; con el total, lo que falte. */
 function leeCobro() {
   const f = cual('coforma'), cu = f === 'cuotas', num = (i, t) => M.leerNumero($('co-' + i).value, t), h = hoyT(), x = E.cobros.find((y) => y.id === editaP), cada = cu ? $('co-cada').value : 'mes', fe = f === 'libre' ? '' : $('co-fecha').value, t = num('tasa', true);
-  const d = { id: editaP, nombre: $('co-nombre').value.trim(), forma: f, conf: cual('coconf'), nota: $('co-nota').value.trim(), saldo: num('saldo'), fecha: f === 'fecha' ? fe : '', dia: cu && fe ? +fe.slice(8) : 0, alta: cu && fe ? fe : h,
-    ...ritmo({ cada, cuota: cu && cada === 'mes' ? num('cuota') : 0, pago: cu ? num('cuota') : 0, ancla: fe }, h), tasa: t ? Math.round((Math.pow(1 + Math.min(100, t) / 100, 12) - 1) * 1e6) / 1e4 : 0 };
+  const n = cu ? Math.min(2000, Math.round(num('n'))) : 0, v = cu ? num('cuota') : 0, s0 = num('saldo'), suma = n && v && !s0 ? Math.round(n * v * 100) / 100 : 0, auto = n && !v, v0 = auto ? Math.max(.01, s0 / n) : v;
+  const d = { id: editaP, nombre: $('co-nombre').value.trim(), forma: f, conf: cual('coconf'), nota: $('co-nota').value.trim(), saldo: suma || s0, fecha: f === 'fecha' ? fe : '', dia: cu && fe ? +fe.slice(8) : 0, alta: cu && fe ? fe : h,
+    ...ritmo({ cada, cuota: cu && cada === 'mes' ? v0 : 0, pago: cu ? v0 : 0, ancla: fe }, h), tasa: suma ? 0 : t ? Math.round((Math.pow(1 + Math.min(100, t) / 100, 12) - 1) * 1e6) / 1e4 : 0 };
   if (x && cu && x.forma === f && x.cada === cada) { const p = tocaC(x)[0]; if (p && p.fecha === fe) Object.assign(d, { alta: x.alta, ancla: x.ancla, dia: x.dia }); }
-  return { d, fe };
+  const dos = n && v && s0; if (dos && !t && v * n > s0 * 1.005) d.tasa = M.tasaDe(d, E.recibos, h, n);
+  if (auto && s0) { const c = M.cuotaPara(d, E.recibos, h, n), y = ritmo({ cada, cuota: c, pago: c, ancla: d.ancla }, h); d.cuota = y.cuota; d.pago = y.pago; }
+  return { d, fe, n, dos };
+}
+function tecleaCobro(k) {
+  if (!['n', 'cuota', 'tasa', 'saldo'].includes(k)) return; const x = E.cobros.find((y) => y.id === editaP), T = tocado; $('co-' + k).value ? T.add(k) : T.delete(k);
+  if (k === 'n' && !T.has('cuota')) $('co-cuota').value = ''; if (k === 'cuota' && !T.has('n')) $('co-n').value = '';
+  if (['n', 'cuota'].includes(k) && T.has('n') && T.has('cuota')) { if (!T.has('saldo')) $('co-saldo').value = ''; if (!T.has('tasa')) $('co-tasa').value = ''; }
+  else if (k !== 'saldo' && x && !T.has('saldo') && !$('co-saldo').value) $('co-saldo').value = x.saldo;
 }
 function notaCobro() {
-  const { d, fe } = leeCobro(), cu = d.forma === 'cuotas'; $('co-cc').hidden = !cu; $('co-fecha').closest('label').hidden = d.forma === 'libre'; $('co-fet').textContent = cu ? 'Próximo pago' : 'Fecha acordada';
-  const c = cu && d.saldo && d.cuota && fe ? cuotasDe(d) : null;
-  $('co-nota2').textContent = d.forma === 'libre' ? 'Sin fecha no lo cuento en tu plan. Mejor acuerden una, aunque sea lejana.' : c ? c.acaba ? resumeCuotas(d, c) : 'Con esa cuota nunca termina de pagarte.' : d.conf === 'seguro' ? 'Lo cuento en tu plan desde su fecha.' : 'No lo cuento en tu plan hasta que te pague.';
+  const { d, fe, n, dos } = leeCobro(), cu = d.forma === 'cuotas', v = M.porVez(d); $('co-cc').hidden = $('co-cada').closest('label').hidden = !cu; $('co-fecha').closest('label').hidden = d.forma === 'libre'; $('co-fet').textContent = cu ? 'Próximo pago' : 'Fecha acordada';
+  $('co-saldo').placeholder = !$('co-saldo').value && d.saldo ? d.saldo.toLocaleString('en-US') : cu ? 'Se calcula solo' : '';
+  const c = cu && d.saldo && d.cuota ? cuotasDe(d) : null; $('co-n').placeholder = c && c.acaba ? c.lista.length : 'Ej. 12'; $('co-cuota').placeholder = c ? v.toLocaleString('en-US') : 'Ej. 150';
+  $('co-nota2').textContent = d.forma === 'libre' ? 'Sin fecha no lo cuento en tu plan. Mejor acuerden una, aunque sea lejana.' : cu && !c ? 'Pon cuántas cuotas son y de cuánto es cada una. El total sale solo.' : c && dos && v * n < d.saldo * .999 ? `${n} cuotas de ${din2(v)} suman ${din(v * n)} y te debe ${din(d.saldo)}. Revisa los números.`
+    : c && !fe ? `Son ${din(d.saldo)} en total. Pon la fecha del próximo pago.` : c ? c.acaba ? (dos && d.tasa ? `Le cobras ${tasaTxt(d.tasa)}. ` : '') + resumeCuotas(d, c) : 'Con esa cuota nunca termina de pagarte.' : d.conf === 'seguro' ? 'Lo cuento en tu plan desde su fecha.' : 'No lo cuento en tu plan hasta que te pague.';
 }
-function abreRecibo(id) { const c = E.cobros.find((x) => x.id === id), p = tocaC(c)[0]; cobrando = id; $('f-recibo').reset(); $('re-tit').textContent = `¿Cuánto te pagó ${nomC(c)}?`; $('re-monto').value = p ? Math.round(p.falta * 100) / 100 : ''; $('re-fecha').max = $('re-fecha').value = hoyT(); $('re-suma').checked = true; $('re-nota').textContent = `Te debe ${din(c.saldo)}.`; $('dlg-recibo').showModal(); $('re-monto').select(); }
+function abreRecibo(id, tipo) {
+  const c = E.cobros.find((x) => x.id === id), p = tocaC(c)[0], i = tipo === 'interes', v = i ? c.saldo * M.mensual(c.tasa) : tipo === 'otro' ? 0 : p ? p.falta : 0; cobrando = id; cobraSolo = i; $('f-recibo').reset();
+  $('re-tit').textContent = i ? `¿Cuánto interés te pagó ${nomC(c)}?` : `¿Cuánto te pagó ${nomC(c)}?`; $('re-monto').value = v ? Math.round(v * 100) / 100 : ''; $('re-fecha').max = $('re-fecha').value = hoyT(); $('re-suma').checked = true;
+  $('re-nota').textContent = i ? `Es solo interés: te sigue debiendo ${din(c.saldo)}.` : `Te debe ${din(c.saldo)}.`; $('dlg-recibo').showModal(); $('re-monto').select();
+}
 function mensajeCobro(c) {
   const P = tocaC(c), p = P[0], atr = P.filter((x) => x.dias < 0), m = din(atr.length ? atr.reduce((a, x) => a + x.falta, 0) : p ? p.falta : c.saldo), n = c.nombre.split(' ')[0] || '';
   if (!p) return `Hola${n ? ' ' + n : ''}, ¿cómo estás? Te escribo por los ${m} que te presté. ¿Para cuándo crees que puedas? Si prefieres, me lo vas dando por partes. Dime una fecha y la dejamos así.`;
@@ -938,7 +970,7 @@ function ver(sube) {
   document.querySelectorAll('[data-v]').forEach((d) => { d.hidden = d.dataset.v !== v; });
   const util = !['hoy', 'debo', 'tengo', 'plan'].includes(v); $('sub').hidden = !util;
   document.querySelectorAll('nav a').forEach((a) => a.hash === '#' + (util ? 'plan' : v) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  pintar(); if (sube) scrollTo(0, 0);
+  pintar(); if (sube) { scrollTo(0, 0); bajaA(); }
 }
 function avisa(t, deshace) {
   const c = $('toast'); c.querySelector('p').textContent = t; c.querySelector('button').hidden = !deshace; c.hidden = false;
@@ -997,7 +1029,7 @@ document.addEventListener('click', async (ev) => {
   if (a === 'nueva') abreDeuda();
   if (a === 'pago') abrePago(b.dataset.d, b.dataset.f, b.dataset.t);
   if (a === 'lista') { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); muestraCuotas(b.dataset.d); }
-  if (a === 'todas') { const k = b.dataset.d; todas.has(k) ? todas.delete(k) : todas.add(k); vDebo(); }
+  if (a === 'todas') { const k = b.dataset.d; todas.has(k) ? todas.delete(k) : todas.add(k); vDebo(); vCobros(); }
   if (a === 'marca') marcaCuota(b.dataset.d, b.dataset.k, +b.dataset.m, b.getAttribute('aria-checked') === 'true');
   if (a === 'pague') { const d = E.deudas.find((x) => x.id === b.dataset.d), p = M.pendientes(d, E.pagos, hoyT())[0]; if (p) anotar(d.id, Math.round(p.falta * 100) / 100, hoyT(), 'cuota'); }
   if (a === 'editar') { if ($('dlg-pago').open) $('dlg-pago').close(); abreDeuda(b.dataset.d); }
@@ -1012,10 +1044,10 @@ document.addEventListener('click', async (ev) => {
   if (a === 'negociar') { const D = b.dataset, d = E.deudas.find((x) => x.id === D.d); abreMensaje('Mensaje para negociar', consejoTrato(d) + ' Cambia lo que está entre corchetes.', mensaje(D.d, +D.m, +D.t, D.f)); }
   if (a === 'cobro') abreCobro();
   if (a === 'editacobro') abreCobro(b.dataset.d);
-  if (a === 'recibo') abreRecibo(b.dataset.d);
+  if (a === 'recibo') abreRecibo(b.dataset.d, b.dataset.t);
   if (a === 'mepago') { const p = tocaC(E.cobros.find((x) => x.id === b.dataset.d))[0]; if (p) cobrar(b.dataset.d, Math.round(p.falta * 100) / 100, hoyT(), true); }
   if (a === 'cobrale') abreMensaje('Mensaje para cobrar', 'Cámbialo a tu manera. En WhatsApp eliges a quién se lo mandas.', mensajeCobro(E.cobros.find((x) => x.id === b.dataset.d)));
-  if (a === 'borrarecibo') cambiar({ ...E, recibos: E.recibos.filter((x) => x.id !== b.dataset.p) }, 'Cobro borrado. Tu dinero no cambia: corrígelo en Tengo si hace falta.');
+  if (a === 'borrarecibo') { const k = b.dataset.p; quitaRecibos((x) => x.id === k, 'Cobro borrado.'); }
   if (a === 'whats') window.open('https://wa.me/?text=' + encodeURIComponent($('mj-txt').value), '_blank', 'noopener');
   if (a === 'avabre') { vAvisos(); $('dlg-avisos').showModal(); }
   if (a === 'avsi') await prueba(b, 'av-nota', async () => { await Nube.avisar(); E.avisos.on = true; guardar(); await Nube.subeAvisos(true); vAvisos('Listo. Manda uno de prueba para ver cómo llega.'); pintar(); });
@@ -1096,7 +1128,7 @@ if (innerWidth >= 820) document.querySelectorAll('.bloque').forEach((d) => { d.o
 $('dlg-mas').addEventListener('click', (ev) => { if (ev.target === $('dlg-mas')) $('dlg-mas').close(); });
 document.addEventListener('input', (ev) => {
   const t = ev.target, { l, i, k } = t.dataset, v = t.value;
-  if (t.closest('dialog')) { if (t.name === 'ctmodo') modoCta(); else if (t.id === 'ct-ver') $('ct-clave').type = t.checked ? 'text' : 'password'; else if (t.id === 'pg-deuda') sugiere(); else if (t.closest('#dlg-cobro')) notaCobro(); else if (t.id === 'av-hora' || t.id === 'av-monto') { E.avisos.hora = +$('av-hora').value; E.avisos.monto = $('av-monto').checked; guardar(); Nube.subeAvisos().then(() => vAvisos('Guardado.'), () => vAvisos('Guardado aquí. Se sube cuando haya conexión.')); } else if (t.closest('#dlg-mov')) notaMov(); else if (t.name === 'pgtipo') { pgN = 1; montoPago(true); } else if (t.closest('#dlg-pago')) { if (t.id === 'pg-monto' && ['cuota', 'todo'].includes(tipoPago())) marca('pgtipo', 'otro'); notaPago(); } else if (t.closest('#dlg-deuda')) { if (t.id === 'nd-tipo') porTipo(); tecleaDeuda(t.id.slice(3)); notaDeuda(); } return; }
+  if (t.closest('dialog')) { if (t.name === 'ctmodo') modoCta(); else if (t.id === 'ct-ver') $('ct-clave').type = t.checked ? 'text' : 'password'; else if (t.id === 'pg-deuda') sugiere(); else if (t.closest('#dlg-cobro')) { tecleaCobro(t.id.slice(3)); notaCobro(); } else if (t.id === 'av-hora' || t.id === 'av-monto') { E.avisos.hora = +$('av-hora').value; E.avisos.monto = $('av-monto').checked; guardar(); Nube.subeAvisos().then(() => vAvisos('Guardado.'), () => vAvisos('Guardado aquí. Se sube cuando haya conexión.')); } else if (t.closest('#dlg-mov')) notaMov(); else if (t.name === 'pgtipo') { pgN = 1; montoPago(true); } else if (t.closest('#dlg-pago')) { if (t.id === 'pg-monto' && ['cuota', 'todo'].includes(tipoPago())) marca('pgtipo', 'otro'); notaPago(); } else if (t.closest('#dlg-deuda')) { if (t.id === 'nd-tipo') porTipo(); tecleaDeuda(t.id.slice(3)); notaDeuda(); } return; }
   if (t.id === 's-mas') { mas = M.leerNumero(v); return vPlan(); }
   if (t.name === 'grupo-d') { grupoD = v; vDebo(); document.querySelector('[name=grupo-d]:checked').focus(); return; }
   if (t.name === 'modo-s') { elegida = v; vPlan(); document.querySelector('[name=modo-s]:checked').focus(); return; }
@@ -1128,20 +1160,20 @@ $('f-pago').addEventListener('submit', (ev) => {
   const id = $('pg-deuda').value, t0 = tipoPago(), tipo = t0 === 'todo' || t0 === 'otro' && !$('pg-cu').checked ? 'extra' : t0 === 'interes' ? t0 : 'cuota'; $('dlg-pago').close(); anotar(id, m, f, tipo, $('pg-resta').checked);
 });
 $('f-cobro').addEventListener('submit', (ev) => {
-  ev.preventDefault(); const { d, fe } = leeCobro(), h = hoyT(), falta = !d.nombre ? 'quién te debe' : !d.saldo ? 'cuánto te debe' : d.forma === 'cuotas' && !d.cuota ? 'cuánto te paga cada vez' : d.forma !== 'libre' && !fe ? 'la fecha' : '';
+  ev.preventDefault(); const { d, fe } = leeCobro(), h = hoyT(), falta = !d.nombre ? 'quién te debe' : d.forma === 'cuotas' && !d.saldo && !d.cuota ? 'cuántas cuotas son y de cuánto es cada una' : !d.saldo ? 'cuánto te debe en total' : d.forma === 'cuotas' && !d.cuota ? 'cuántas cuotas son' : d.forma !== 'libre' && !fe ? d.forma === 'cuotas' ? 'la fecha del próximo pago' : 'la fecha' : '';
   if (falta) { $('co-nota2').textContent = `Falta ${falta}.`; return; }
   $('dlg-cobro').close();
   if (editaP) {
     const copia = JSON.stringify(E); mio(); const x = E.cobros.find((y) => y.id === editaP), { saldo, id, ...resto } = d; if (Math.abs(resto.tasa - x.tasa) < .02) resto.tasa = x.tasa;
     if (Math.abs(saldo - x.saldo) > .005 || resto.tasa !== x.tasa) fijar(x, saldo, E.recibos);
-    Object.assign(x, resto); cambiar(E, 'Cambios guardados.'); previo = copia; return;
+    Object.assign(x, resto); cambiar(E, 'Cambios guardados.'); previo = copia; if (d.forma === 'cuotas') muestraCuotas(x.id); return;
   }
-  const antes = E.ejemplo ? limpiar(VACIO()) : E, sale = $('co-sale').checked;
-  cambiar({ ...antes, fondo: sale ? Math.max(0, antes.fondo - d.saldo) : antes.fondo, cobros: antes.cobros.concat({ ...d, id: uid(), base: d.saldo, desde: h }) }, `Anotado: ${d.nombre} te debe ${din(d.saldo)}.`);
+  const antes = E.ejemplo ? limpiar(VACIO()) : E, nid = uid(), sale = $('co-sale').checked;
+  cambiar({ ...antes, fondo: sale ? Math.max(0, antes.fondo - d.saldo) : antes.fondo, cobros: antes.cobros.concat({ ...d, id: nid, base: d.saldo, desde: h }) }, `Anotado: ${d.nombre} te debe ${din(d.saldo)}.${d.forma === 'cuotas' ? ' Marca aquí cada cuota que te pague.' : ''}`); if (d.forma === 'cuotas') muestraCuotas(nid);
 });
 $('f-recibo').addEventListener('submit', (ev) => {
   ev.preventDefault(); const m = M.leerNumero($('re-monto').value), f = $('re-fecha').value; if (!m || !f || f > hoyT()) { $('re-nota').textContent = !m ? 'Pon cuánto te pagó.' : 'La fecha no puede ser futura.'; return; }
-  $('dlg-recibo').close(); cobrar(cobrando, m, f, $('re-suma').checked);
+  $('dlg-recibo').close(); cobrar(cobrando, m, f, $('re-suma').checked, { solo: cobraSolo });
 });
 $('f-cta').addEventListener('submit', (ev) => {
   ev.preventDefault(); const n = cual('ctmodo') === 'crear', c = $('ct-correo').value.trim(), k = $('ct-clave').value;

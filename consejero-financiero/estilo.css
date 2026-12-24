@@ -392,5 +392,5 @@ dialog{scroll-padding:84px 0 90px}
 #dlg-pago .campos{margin-top:4px}
 .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:6px}.rejilla [role=checkbox]{gap:9px;padding:7px 9px;height:100%}.rejilla b{float:right;margin-left:6px}.rejilla small{clear:both}
 .lleva{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline}.lleva b{font-size:17px}.lleva span{color:var(--soft)}.marcas .bar{margin:0 0 4px;height:9px;border-radius:5px;overflow:hidden}.marcas .bar i{background:var(--l2);border-radius:5px}
-.enls{display:flex;flex-wrap:wrap;gap:0 20px}#d-lista details{scroll-margin-top:70px}
+.enls{display:flex;flex-wrap:wrap;gap:0 20px}#d-lista details,#c-lista details{scroll-margin-top:70px}
 @media(max-width:600px){.marcas{margin-left:-34px}.marcas .bar{height:9px}}

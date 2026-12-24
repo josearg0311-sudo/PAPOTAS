@@ -152,7 +152,7 @@
   <section><div class="w"><h2>Preguntas, con tus números</h2><div id="preg" style="margin-top:14px"></div></div></section>
 </div>
 </main>
-<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 22</b></footer>
+<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 23</b></footer>
 <div id="toast" role="status" hidden><p></p><button data-a="deshacer">Deshacer</button></div>
 
 <dialog id="dlg-mas" data-c="verde"><h2>¿Qué quieres anotar?</h2><div class="elige">
@@ -209,11 +209,11 @@
 </form></dialog>
 <dialog id="dlg-cobro" data-c="mar"><form id="f-cobro"><h2 id="co-tit"></h2>
   <label class="campo">Quién te debe<input class="in" id="co-nombre" maxlength="60" autocomplete="off" required></label>
-  <label class="campo">Cuánto te debe hoy<input class="in der" id="co-saldo" inputmode="decimal" autocomplete="off" required></label>
   <p class="campo">¿Cómo te paga?</p>
   <div class="op" role="radiogroup" aria-label="Cómo te paga"><label><input type="radio" name="coforma" value="fecha"><span>Todo en una fecha</span></label><label><input type="radio" name="coforma" value="cuotas"><span>En cuotas</span></label><label><input type="radio" name="coforma" value="libre"><span>Sin fecha fija</span></label></div>
-  <div class="campos" id="co-cc" hidden><label class="campo">Cuánto te paga cada vez<input class="in der" id="co-cuota" inputmode="decimal" autocomplete="off"></label><label class="campo">Te paga<select class="in" id="co-cada"><option value="mes">Cada mes</option><option value="quincena">Cada quincena</option><option value="semana">Cada semana</option><option value="dia">Cada día</option></select></label></div>
-  <div class="campos"><label class="campo"><span id="co-fet">Fecha acordada</span><input class="in" id="co-fecha" type="date"></label><label class="campo">Interés al mes, si le cobras (%)<input class="in der" id="co-tasa" inputmode="decimal" autocomplete="off" placeholder="0"></label></div>
+  <div class="campos" id="co-cc" hidden><label class="campo">¿Cuántas cuotas faltan?<input class="in der" id="co-n" inputmode="numeric" autocomplete="off"></label><label class="campo">Monto de cada una<input class="in der" id="co-cuota" inputmode="decimal" autocomplete="off"></label></div>
+  <label class="campo">Cuánto te debe en total<input class="in der" id="co-saldo" inputmode="decimal" autocomplete="off"></label>
+  <div class="campos"><label class="campo">Te paga<select class="in" id="co-cada"><option value="mes">Cada mes</option><option value="quincena">Cada quincena</option><option value="semana">Cada semana</option><option value="dia">Cada día</option></select></label><label class="campo"><span id="co-fet">Fecha acordada</span><input class="in" id="co-fecha" type="date"></label><label class="campo">Interés al mes, si le cobras (%)<input class="in der" id="co-tasa" inputmode="decimal" autocomplete="off" placeholder="0"></label></div>
   <p class="campo">¿Es seguro que te paga?</p>
   <div class="op" role="radiogroup" aria-label="Es seguro"><label><input type="radio" name="coconf" value="seguro"><span>Sí, es seguro</span></label><label><input type="radio" name="coconf" value="probable"><span>No estoy seguro</span></label></div>
   <label class="campo" style="margin-top:14px">Qué acordaron (opcional)<input class="in" id="co-nota" maxlength="160" autocomplete="off" placeholder="Por qué te debe, con quién lo hablaron…"></label>
