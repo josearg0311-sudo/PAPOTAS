@@ -99,8 +99,23 @@ function guardar() { if (Nube.ajena()) return; try { localStorage.setItem(CLAVE,
 
 /* --- Textos --- */
 /* Con céntimos, solo donde importan. */
-const din2 = (n) => Math.abs(n - Math.round(n)) < .005 ? din(n) : E.moneda + '\u00a0' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const din = (n) => (n < 0 && Math.round(n) ? '−' : '') + E.moneda + '\u00a0' + Math.abs(Math.round(n)).toLocaleString('en-US');
+/* --- Monedas: todo se guarda en la tuya; las otras son para escribir y para mirar --- */
+const COD = { 'S/': 'pen', US$: 'usd', '€': 'eur', RD$: 'dop', MX$: 'mxn', COP$: 'cop', Q: 'gtq', L: 'hnl', C$: 'nio', Bs: 'bob', '₡': 'crc', '₲': 'pyg' };
+/* Cuánto de cada una da un sol. Este sirve sin internet; con internet se trae el del día. */
+let cambio = { fecha: '2026-12-24', r: { pen: 1, usd: .28694214, eur: .26848667, dop: 17.42381415, mxn: 5.71491431, cop: 983.39295746, gtq: 2.19631514, hnl: 7.71128188, nio: 10.55831764, bob: 3.35431535, crc: 127.12387912, pyg: 1774.76309181 } }, miCambio = {}, enM = '';
+const guardaM = (k, v) => { try { localStorage.setItem('consejero_' + k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { /* sin guardar */ } };
+const cambioVale = (c) => !!c && /^\d{4}-\d\d-\d\d$/.test(c.fecha) && !!c.r && Object.values(COD).every((k) => c.r[k] > 0 && isFinite(c.r[k]));
+try { const c = JSON.parse(localStorage.getItem('consejero_cambio')); if (cambioVale(c) && c.fecha >= cambio.fecha) cambio = c; miCambio = JSON.parse(localStorage.getItem('consejero_micambio')) || {}; enM = localStorage.getItem('consejero_ver') || ''; } catch (e) { /* se usa el de la app */ }
+/* Cuánto de tu moneda cuesta una unidad de «m». Sin dato, 0: no se ofrece. */
+const vale = (m) => !m || m === E.moneda ? 1 : miCambio.base === E.moneda && miCambio[m] > 0 ? miCambio[m] : COD[m] && COD[E.moneda] ? cambio.r[COD[E.moneda]] / cambio.r[COD[m]] : 0;
+const verM = () => vale(enM) ? enM || E.moneda : E.moneda;
+const opsM = () => COD[E.moneda] ? [...new Set([E.moneda, 'S/', 'US$', '€'])] : [E.moneda];
+const enBase = (f) => { const v = enM; enM = ''; try { return f(); } finally { enM = v; } };
+const cifra = (v, m, d) => (v < 0 && Math.abs(v) >= (d ? .005 : .5) ? '−' : '') + m + '\u00a0' + Math.abs(d ? v : Math.round(v)).toLocaleString('en-US', d ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : undefined);
+const entero = (v) => Math.abs(v - Math.round(v)) < .005;
+/* Con céntimos, solo donde importan: en otra moneda, los montos chicos. */
+const din2 = (n) => { const v = n / vale(verM()); return cifra(v, verM(), !entero(v)); };
+const din = (n) => { const m = verM(), v = n / vale(m); return cifra(v, m, m !== E.moneda && Math.abs(v) < 100 && !entero(v)); };
 const pct = (x) => Math.round(x * 100) + '\u00a0%';
 const fechaEn = (m) => { const f = hoy(), d = new Date(f.getFullYear(), f.getMonth() + m, 1); return d.toLocaleDateString('es', { month: 'long' }) + ' de ' + d.getFullYear(); };
 const corta = (m) => { const f = hoy(), d = new Date(f.getFullYear(), f.getMonth() + m, 1); return d.toLocaleDateString('es', { month: 'short' }).replace('.', '') + ' ' + d.getFullYear(); };
@@ -262,6 +277,53 @@ const FILA = {
   metas: (x, i) => `<div class="fila f4 fm">${inp('metas', i, 'nombre', x.nombre, 'Para qué', ' class="nom"')}${inp('metas', i, 'total', x.total, 'Cuesta')}${inp('metas', i, 'guardado', x.guardado, 'Ya tienes')}${inp('metas', i, 'fecha', x.fecha, 'Para cuándo', ' class="fe"')}${quitar('metas', i)}<div class="res" id="res-${x.id}"></div></div>`
 };
 const NADA = { ingresos: 'Todavía no hay ingresos.', gastos: 'Todavía no hay gastos.', posibles: 'Todavía no anotaste nada.', metas: 'Todavía no hay metas. Ponle nombre, precio y fecha a lo que quieres.' };
+/* Cada campo de monto lleva su moneda. Quien lo lee recibe siempre tu moneda, y quien lo escribe la da igual. */
+const VAL = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'), MONTOS = '#k-viv,#x-ex,#x-po,#x-pr,#x-cu,#s-fondo,#s-piso,#s-mas,#fondo,#g-ini,#g-mes,#c-precio,#mv-monto,#cu-monto,#pg-monto,#nd-cuota,#nd-saldo,#co-cuota,#co-saldo,#re-monto,#z-gasto-v,[data-k=monto],[data-k=total],[data-k=guardado]';
+const cent = (n) => Math.round(n * 100) / 100;
+function pintaM(c) {
+  const m = c.mon || E.moneda, b = c.parentNode.querySelector('.mon'), q = c.parentNode.querySelector('.eq'), n = m === E.moneda ? 0 : M.leerNumero(c.value), t = n ? `Son ${enBase(() => din2(n))}` : '';
+  b.hidden = opsM().length < 2; b.textContent = m; b.setAttribute('aria-label', `Moneda: ${NOMBRE_M[m]}. Cambiar`); c.parentNode.classList.toggle('sin', b.hidden); if (q.textContent !== t) q.textContent = t; q.hidden = !t;
+}
+function visteMontos(todos) {
+  document.querySelectorAll(MONTOS).forEach((c) => {
+    if (c.mon === undefined) {
+      const caja = document.createElement('span'), v0 = VAL.get.call(c); caja.className = 'mto'; c.before(caja); caja.append(c); caja.insertAdjacentHTML('beforeend', '<button type="button" class="mon"></button><small class="eq" aria-live="polite" hidden></small>'); c.mon = '';
+      Object.defineProperty(c, 'value', { configurable: true,
+        get() { const t = VAL.get.call(c), k = vale(c.mon); if (!c.mon || c.mon === E.moneda || !k) return t; if (c.puesto && c.puesto[0] === t) return c.puesto[1]; const n = M.leerNumero(t); return n ? String(cent(n * k)) : ''; },
+        set(v) { const k = vale(c.mon); c.tecleado = false; v = String(v == null ? '' : v); if (!c.mon || c.mon === E.moneda || !k) { c.puesto = null; VAL.set.call(c, v); } else { const n = M.leerNumero(v), t = n ? String(cent(n / k)) : ''; VAL.set.call(c, t); c.puesto = [t, v]; } pintaM(c); } });
+      if (enM && v0) { c.mon = verM(); c.value = v0; } else c.mon = verM() === E.moneda ? '' : verM();
+      c.addEventListener('input', () => { c.tecleado = true; pintaM(c); });
+    } else if (todos) { const v = c.value; c.mon = verM() === E.moneda ? '' : verM(); c.value = v; }
+    pintaM(c);
+  });
+  const h = $('b-mon'); h.hidden = opsM().length < 2; h.textContent = verM(); h.setAttribute('aria-label', `Ver todo en otra moneda. Ahora: ${NOMBRE_M[verM()]}`);
+}
+/* Si acabas de escribir el número, cambiar la moneda dice en qué está; si ya estaba, lo convierte. */
+function monedaCampo(c, m) {
+  if (m === E.moneda) m = ''; if (c.tecleado && VAL.get.call(c)) { c.mon = m; c.puesto = null; c.dispatchEvent(new Event('input', { bubbles: true })); }
+  else { const v = c.value; c.mon = m; c.value = v; } pintaM(c);
+}
+const enCampo = (i, n) => cent(n / (vale($(i).mon) || 1)).toLocaleString('en-US');
+let paraM = null;
+const precioM = (m) => vale(m).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+function abreMoneda(c) {
+  paraM = c; campo = null; const act = c ? c.mon || E.moneda : verM(), otras = opsM().filter((m) => m !== E.moneda), mio = miCambio.base === E.moneda && otras.some((m) => miCambio[m] > 0);
+  $('op-tit').textContent = c ? '¿En qué moneda está?' : 'Ver todo en';
+  $('op-cuerpo').innerHTML = `<div class="opc" role="radiogroup" aria-labelledby="op-tit">${opsM().map((m) => `<button type="button" role="radio" aria-checked="${m === act}" data-mon="${m}"><span>${m} · ${NOMBRE_M[m]}${m === E.moneda ? '' : ` <small>1 = ${E.moneda} ${precioM(m)}</small>`}</span>${m === act ? PALOMA : ''}</button>`).join('')}</div>` +
+    `<p class="soft" style="margin-top:12px">${mio ? 'Usas el tipo de cambio que pusiste tú.' : `Tipo de cambio del ${diaLargo(cambio.fecha)}, de referencia. En un banco o casa de cambio varía un poco.`}</p>` +
+    (c ? '' : `<details><summary>Poner mi tipo de cambio</summary><div>${otras.map((m) => `<label class="campo">1 ${m} en ${NOMBRE_M[E.moneda]}<input class="in der" data-tc="${m}" inputmode="decimal" autocomplete="off" value="${+vale(m).toFixed(3)}"></label>`).join('')}<div class="op"><button type="button" class="bt p" data-tcok>Guardar</button>${mio ? '<button type="button" class="bt" data-tcno>Usar el del día</button>' : ''}</div></div></details>`);
+  const o = c && c.closest('[data-c]'); $('dlg-op').dataset.c = o ? o.dataset.c : 'verde'; $('dlg-op').showModal(); $('op-cuerpo').querySelector('[aria-checked=true]').focus({ preventScroll: true });
+}
+function repintaM() { visteMontos(true); listas(); ver(); }
+/* Solo se pide la lista de precios del día: no se manda ningún dato tuyo. */
+async function traeCambio() {
+  if (cambio.fecha >= hoyT() || !window.fetch) return;
+  for (const u of ['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/pen.min.json', 'https://latest.currency-api.pages.dev/v1/currencies/pen.min.json']) try {
+    const x = await (await fetch(u, { credentials: 'omit', referrerPolicy: 'no-referrer' })).json(), c = { fecha: x.date, r: { ...x.pen, pen: 1 } };
+    if (cambioVale(c) && c.fecha >= cambio.fecha) { cambio = { fecha: c.fecha, r: Object.fromEntries(Object.values(COD).map((k) => [k, c.r[k]])) }; guardaM('cambio', cambio); if (enM && !document.querySelector('dialog[open]') && !document.activeElement.matches('input,textarea')) repintaM(); }
+    return;
+  } catch (e) { /* sin internet: queda el último */ }
+}
 function listas() {
   for (const l in FILA) $('l-' + l).innerHTML = E[l].map(FILA[l]).join('') || `<p class="vacio">${NADA[l]}</p>`;
   $('z-lista').innerHTML = GOLPES.map(([k, t, , , u]) => `<div><label class="check"><input type="checkbox" id="z-${k}" data-g="${k}"${E.golpes[k].on ? ' checked' : ''}> ${t}${u ? ` (${u})` : ''}</label><input class="in der" id="z-${k}-v" data-g="${k}" inputmode="decimal" autocomplete="off" aria-label="${t}: cantidad" value="${E.golpes[k].v || ''}"></div>`).join('');
@@ -270,12 +332,13 @@ function listas() {
   const c = E.compra, g = E.crecer;
   document.querySelectorAll('[name=modo]').forEach((x) => { x.checked = x.value === c.modo; });
   for (const [i, v] of [['c-precio', c.precio], ['c-n', c.n], ['c-tasa', c.tasa], ['g-ini', g.ini], ['g-mes', g.mes], ['g-tasa', g.tasa], ['g-anos', g.anos]]) $(i).value = v || '';
+  visteMontos();
 }
 
 /* --- Gráfico de dos líneas: gris de contexto y color para la que importa --- */
 const obs = new ResizeObserver((es) => es.forEach((e) => e.target.pinta && e.target.pinta()));
 function grafico(caja, A, B, nA, nB, titulo, op) {
-  op = op || {};
+  op = op || {}; const kM = vale(verM()); if (kM !== 1) { A = A && A.map((v) => v / kM); B = B.map((v) => v / kM); }
   caja.pinta = () => {
     const W = caja.clientWidth; if (!W) return;
     const H = 260, todo = A ? A.concat(B) : B, n = Math.max(A ? A.length : 0, B.length), max = Math.max(0, ...todo), min = Math.min(0, ...todo), rango = Math.max(max - min, 1);
@@ -293,7 +356,7 @@ function grafico(caja, A, B, nA, nB, titulo, op) {
     const svg = caja.querySelector('svg'), tip = caja.querySelector('.tip'), cruz = caja.querySelector('.cruz');
     svg.onpointermove = svg.onpointerdown = (ev) => {
       const i = Math.max(0, Math.min(n - 1, Math.round((ev.clientX - svg.getBoundingClientRect().left - x0) / (W - x0 - 10) * (n - 1))));
-      const val = (S) => din(i < S.length ? S[i] : S[S.length - 1]);
+      const val = (S) => din((i < S.length ? S[i] : S[S.length - 1]) * kM);
       tip.innerHTML = `<b>${op.tip ? op.tip(i) : i ? 'En ' + dura(i) : 'Hoy'}</b><br>${nB}: ${esc(val(B))}${A ? `<br>${nA}: ${esc(val(A))}` : ''}`; tip.hidden = false;
       cruz.setAttribute('x1', x(i)); cruz.setAttribute('x2', x(i)); cruz.setAttribute('visibility', 'visible');
       tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x(i) + (x(i) > W / 2 ? -tip.offsetWidth - 12 : 12))) + 'px';
@@ -361,7 +424,7 @@ const Pilas = (() => {
     if (!quieto.matches) antes.forEach((p) => { if (L.length && !L.some((x) => x.id === p.id) || !L.length) lanza(p, Math.min(12, cuantas(p))); });
     /* Una palabra que no cabe se abrevia con punto, no se corta a la mitad. */
     X.font = `${ancho ? 16 : 13}px Alegreya`; const breve = (t) => t.split(/\s+/).map((w) => { if (X.measureText(w).width <= col - 4) return w; let k = w.length - 1; while (k > 2 && X.measureText(w.slice(0, k) + '.').width > col - 4) k--; return w.slice(0, k) + '.'; }).join(' ');
-    $('manos').innerHTML = cabe.map((x, i) => `<button data-pila="${x.id}" aria-pressed="${x.id === sel}" style="left:${x0 + col * i}px;width:${col}px" aria-label="${esc(x.nombre)}: ${esc(din(x.monto))}"><b class="${ancho ? '' : 'c'}" style="top:${Math.max(0, base - R[i].meta - r * .34 - 28)}px">${esc(ancho ? din(x.monto) : Math.round(x.monto).toLocaleString('en-US'))}</b><span class="${ancho ? '' : 'c'}" style="top:${H - pie + 4}px;-webkit-line-clamp:${H < 230 ? 1 : 2}">${esc(breve(x.nombre))}</span></button>`).join('');
+    $('manos').innerHTML = cabe.map((x, i) => `<button data-pila="${x.id}" aria-pressed="${x.id === sel}" style="left:${x0 + col * i}px;width:${col}px" aria-label="${esc(x.nombre)}: ${esc(din(x.monto))}"><b class="${ancho ? '' : 'c'}" style="top:${Math.max(0, base - R[i].meta - r * .34 - 28)}px">${esc(ancho ? din(x.monto) : Math.round(x.monto / vale(verM())).toLocaleString('en-US'))}</b><span class="${ancho ? '' : 'c'}" style="top:${H - pie + 4}px;-webkit-line-clamp:${H < 230 ? 1 : 2}">${esc(breve(x.nombre))}</span></button>`).join('');
     pinta(t); anda(); return cabe.length; // se pinta ya: agrandar el lienzo lo deja en blanco un instante
   }
   addEventListener('load', () => {
@@ -407,7 +470,7 @@ function vHoy() {
   vAvance();
   const x = T.find((y) => y.id === tocada);
   $('y-ficha').innerHTML = x ? `<div class="fi"><p><b>${esc(x.nombre)}: ${esc(din(x.monto))}</b><small>${esc((x.fecha ? (x.d && x.toca < x.monto - .5 ? `${din(x.toca)}, ` : '') + plazo(x.fecha) : 'Sin fecha fija') + '. ' + (x.d ? tipoDe(x.d)[1] : 'Cuenta por pagar') + '.')}</small></p><div class="op">${botonPagar(x, 'p')}</div></div>`
-    : T.length ? `<p class="pista">Cada pila es algo que debes, en ${esc(E.moneda)}. Pagas y baja. Toca una para pagarla.${caben && caben < T.length ? ` Aquí ves ${caben} de ${T.length}; el resto está en Deudas.` : ''}</p>` : '';
+    : T.length ? `<p class="pista">Cada pila es algo que debes, en ${esc(verM())}. Pagas y baja. Toca una para pagarla.${caben && caben < T.length ? ` Aquí ves ${caben} de ${T.length}; el resto está en Deudas.` : ''}</p>` : '';
   if (!T.length) {
     const fin = E.deudas.length || E.pagos.length; $('y-sobre').textContent = '';
     $('y-tit').textContent = fin ? 'No debes nada' : 'Vamos a sacarte de deudas'; $('y-baj').textContent = fin ? 'Llegaste a cero. Lo que pagabas en cuotas ahora es tuyo.' : 'Anota lo que debes, a quien sea: banco, persona, casa. Luego me dices con cuánto cuentas y te digo qué pagar, cuándo y con qué.';
@@ -562,7 +625,7 @@ function plan() { const A = consejo = M.asesorar(E, hoyT(), opciones()), modo = 
 function vPlan() {
   const h = hoyT(), hay = E.deudas.some((d) => d.saldo > 0) || E.cuentas.some((c) => c.monto > 0), s = (t) => t.reduce((x, y) => x + y, 0);
   for (const [i, v] of [['s-fondo', E.fondo], ['s-piso', E.piso]]) if (document.activeElement !== $(i)) $(i).value = v || '';
-  $('s-prob').checked = E.probable; $('s-piso').placeholder = reserva(); $('s-planes').hidden = $('s-pasos').hidden = !(hay && conDinero()); $('s-din').hidden = !hay;
+  $('s-prob').checked = E.probable; $('s-piso').placeholder = Math.round(reserva() / (vale($('s-piso').mon) || 1)); $('s-planes').hidden = $('s-pasos').hidden = !(hay && conDinero()); $('s-din').hidden = !hay;
   if (!hay || !conDinero()) { $('s-sobre').textContent = ''; $('s-tit').textContent = hay ? 'Dime con cuánto cuentas' : 'Anota lo que debes y armo tu plan'; $('s-baj').textContent = hay ? 'Pon aquí lo que tienes hoy, y en Tengo lo que te entra cada mes.' : 'Usa el botón de anotar: sirve cualquier deuda o cuenta por pagar.'; return; }
   const { A, p } = plan(), F = A.falta, r = M.resumen(E), dd = (a) => a.dia <= 30, v = new Set();
   const vence = s(p.acciones.filter((a) => dd(a) && (a.tipo === 'pagar' || a.tipo === 'falta') && !v.has(a.id + a.vence) && v.add(a.id + a.vence)).map((a) => a.monto)), entra = s(p.acciones.filter((a) => dd(a) && a.tipo === 'entra').map((a) => a.monto));
@@ -637,7 +700,8 @@ function consejoTrato(d) {
   return { persona: d.tipo === 'junta' ? 'Avisa ya a quien organiza: pide cambiar tu turno o partir el aporte.' : d.tipo === 'prestamista' ? 'Ofrece una parte ahora y pide que el resto no siga sumando interés. Exige recibo de cada pago.' : 'Avísale antes de la fecha, dale una parte y propón un día exacto para el resto.',
     banco: 'Pide reprogramar o fraccionar antes de que venza. Pregunta cuánto terminarías pagando en total.', casa: 'Ofrece una parte ahora y el resto en fechas fijas. Pide que quede por escrito.', otro: 'Pregunta si puedes pagar en partes y qué recargo tiene.' }[tipoDe(d)[2]];
 }
-function mensaje(id, monto, tengo, fecha) {
+const mensaje = (...a) => enBase(() => mensaje0(...a)); // en tu moneda, no en la que estés mirando
+function mensaje0(id, monto, tengo, fecha) {
   const d = E.deudas.find((x) => x.id === id), c = E.cuentas.find((x) => x.id === id), n = (d || c || {}).nombre || '', g = d ? tipoDe(d)[2] : 'casa';
   const ya = fecha && fecha <= hoyT(), cuandoes = ya ? 'que ya me toca' : `que vence el ${fecha ? diaLargo(fecha) : ''}`;
   const parte = tengo > 0 ? `Puedo pagar ${din(tengo)} ${ya ? 'ahora' : 'en esa fecha'} y el resto el [día que puedas cumplir].` : 'Propongo pagarlo el [día que puedas cumplir].';
@@ -889,8 +953,8 @@ function tecleaCobro(k) {
 }
 function notaCobro() {
   const { d, fe, n, dos } = leeCobro(), cu = d.forma === 'cuotas', v = M.porVez(d); $('co-cc').hidden = $('co-cada').closest('label').hidden = !cu; $('co-fecha').closest('label').hidden = d.forma === 'libre'; $('co-fet').textContent = cu ? 'Próximo pago' : 'Fecha acordada';
-  $('co-saldo').placeholder = !$('co-saldo').value && d.saldo ? d.saldo.toLocaleString('en-US') : cu ? 'Se calcula solo' : '';
-  const c = cu && d.saldo && d.cuota ? cuotasDe(d) : null; $('co-n').placeholder = c && c.acaba ? c.lista.length : 'Ej. 12'; $('co-cuota').placeholder = c ? v.toLocaleString('en-US') : 'Ej. 150';
+  $('co-saldo').placeholder = !$('co-saldo').value && d.saldo ? enCampo('co-saldo', d.saldo) : cu ? 'Se calcula solo' : '';
+  const c = cu && d.saldo && d.cuota ? cuotasDe(d) : null; $('co-n').placeholder = c && c.acaba ? c.lista.length : 'Ej. 12'; $('co-cuota').placeholder = c ? enCampo('co-cuota', v) : 'Ej. 150';
   $('co-nota2').textContent = d.forma === 'libre' ? 'Sin fecha no lo cuento en tu plan. Mejor acuerden una, aunque sea lejana.' : cu && !c ? 'Pon cuántas cuotas son y de cuánto es cada una. El total sale solo.' : c && dos && v * n < d.saldo * .999 ? `${n} cuotas de ${din2(v)} suman ${din(v * n)} y te debe ${din(d.saldo)}. Revisa los números.`
     : c && !fe ? `Son ${din(d.saldo)} en total. Pon la fecha del próximo pago.` : c ? c.acaba ? (dos && d.tasa ? `Le cobras ${tasaTxt(d.tasa)}. ` : '') + resumeCuotas(d, c) : 'Con esa cuota nunca termina de pagarte.' : d.conf === 'seguro' ? 'Lo cuento en tu plan desde su fecha.' : 'No lo cuento en tu plan hasta que te pague.';
 }
@@ -899,7 +963,8 @@ function abreRecibo(id, tipo) {
   $('re-tit').textContent = i ? `¿Cuánto interés te pagó ${nomC(c)}?` : `¿Cuánto te pagó ${nomC(c)}?`; $('re-monto').value = v ? Math.round(v * 100) / 100 : ''; $('re-fecha').max = $('re-fecha').value = hoyT(); $('re-suma').checked = true;
   $('re-nota').textContent = i ? `Es solo interés: te sigue debiendo ${din(c.saldo)}.` : `Te debe ${din(c.saldo)}.`; $('dlg-recibo').showModal(); $('re-monto').select();
 }
-function mensajeCobro(c) {
+const mensajeCobro = (...a) => enBase(() => mensajeCobro0(...a)); // en tu moneda, no en la que estés mirando
+function mensajeCobro0(c) {
   const P = tocaC(c), p = P[0], atr = P.filter((x) => x.dias < 0), m = din(atr.length ? atr.reduce((a, x) => a + x.falta, 0) : p ? p.falta : c.saldo), n = c.nombre.split(' ')[0] || '';
   if (!p) return `Hola${n ? ' ' + n : ''}, ¿cómo estás? Te escribo por los ${m} que te presté. ¿Para cuándo crees que puedas? Si prefieres, me lo vas dando por partes. Dime una fecha y la dejamos así.`;
   if (p.dias >= 0) return `Hola${n ? ' ' + n : ''}, ¿cómo estás? Te recuerdo que ${p.dias === 0 ? 'hoy' : p.dias === 1 ? 'mañana' : `el ${diaLargo(p.fecha)}`} quedamos en que me pagabas ${m}. ¿Todo bien con esa fecha?`;
@@ -908,7 +973,8 @@ function mensajeCobro(c) {
 function abreMensaje(tit, tip, txt) { $('mj-tit').textContent = tit; $('mj-tip').textContent = tip; $('mj-txt').value = txt; $('dlg-msj').showModal(); }
 
 /* --- Avisos al celular --- */
-function avisosLista() {
+const avisosLista = (...a) => enBase(() => avisosLista0(...a)); // en tu moneda, no en la que estés mirando
+function avisosLista0() {
   const h = hoyT(), D = {}, max = new Date(Date.parse(h + 'T00:00:00Z') + 90 * 864e5).toISOString().slice(0, 10), mueve = (f, n) => new Date(Date.parse(f + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
   const pon = (f, x) => { if (f >= h && f <= max) (D[f] = D[f] || []).push(x); };
   const suma = (nombre, monto, f, cobro, diario) => { if (!diario) pon(mueve(f, -1), { c: 1, nombre, monto, cobro }); pon(f, { c: 0, nombre, monto, cobro }); if (!diario) pon(mueve(f, 1), { c: 2, nombre, monto, cobro }); };
@@ -1013,10 +1079,10 @@ function tecleaDeuda(k) {
   if (k !== 'tasa' && escrito.has('n') && escrito.has('cuota') && !escrito.has('tasa')) marca('ndint', 'no');
 }
 function notaDeuda() {
-  const { d, q, n } = leeDeuda(), cu = d.forma === 'cuotas', mes = d.cada === 'mes'; $('nd-cc').hidden = $('nd-cq').hidden = !cu; $('nd-saldo').placeholder = !$('nd-saldo').value && d.saldo ? d.saldo.toLocaleString('en-US') : cu ? 'Se calcula solo' : ''; $('nd-cf').hidden = d.forma !== 'fecha'; $('nd-c1').hidden = q !== 'tasa';
+  const { d, q, n } = leeDeuda(), cu = d.forma === 'cuotas', mes = d.cada === 'mes'; $('nd-cc').hidden = $('nd-cq').hidden = !cu; $('nd-saldo').placeholder = !$('nd-saldo').value && d.saldo ? enCampo('nd-saldo', d.saldo) : cu ? 'Se calcula solo' : ''; $('nd-cf').hidden = d.forma !== 'fecha'; $('nd-c1').hidden = q !== 'tasa';
   $('nd-dia').closest('label').hidden = !mes; $('nd-prox').closest('label').hidden = mes;
   const c = cu && d.saldo && d.cuota ? cuotasDe(d) : null, i = d.saldo * M.mensual(d.tasa), v = M.porVez(d);
-  $('nd-n').placeholder = c && c.acaba ? c.lista.length : 'Ej. 12'; $('nd-cuota').placeholder = c ? v.toLocaleString('en-US') : 'Ej. 150';
+  $('nd-n').placeholder = c && c.acaba ? c.lista.length : 'Ej. 12'; $('nd-cuota').placeholder = c ? enCampo('nd-cuota', v) : 'Ej. 150';
   $('nd-nota').textContent = !cu ? (d.tasa && d.saldo ? `Crece ${din(i)} al mes. ` : '') + (d.forma === 'libre' ? 'La pago con lo que sobre, después de lo que sí tiene fecha.' : d.fecha ? 'Voy apartando para llegar a esa fecha.' : 'Pon la fecha que acordaron.')
     : !c ? 'Pon cuántas cuotas son y de cuánto es cada una. El total sale solo.' : q === 'n' && v * n < d.saldo * .999 ? `${n} cuotas de ${din2(v)} suman ${din(v * n)} y debes ${din(d.saldo)}. Revisa los números.`
       : !c.acaba ? `Ojo: el interés es de ${din(i)} al mes y esa cuota casi no baja la deuda. Si no te cobran eso, elige «No, o no sé».`
@@ -1112,9 +1178,10 @@ function vConsejo() {
   $('k-reps').textContent = `De ${din(A.ingreso)} que te entran al mes.`;
   $('k-cada').innerHTML = A.partes.slice().sort((a, b) => b.corto - a.corto || b.meta - a.meta || b.da - a.da).map((p) => consejoDe(p, R.de(p), A)).join('');
   $('k-mas').innerHTML = masRapido(R).map(([t, x, b]) => `<li><b>${esc(t)}</b><br>${esc(x)}${b ? `<br>${b}` : ''}</li>`).join('');
-  if (!$('x-pr').value && document.activeElement.id !== 'x-pr') $('x-pr').placeholder = Math.round(E.deudas.reduce((t, d) => t + d.saldo, 0)); dudas();
+  if (!$('x-pr').value && document.activeElement.id !== 'x-pr') $('x-pr').placeholder = Math.round(E.deudas.reduce((t, d) => t + d.saldo, 0) / vale(verM())); dudas();
 }
-function mensajeProp(d, v, m) {
+const mensajeProp = (...a) => enBase(() => mensajeProp0(...a)); // en tu moneda, no en la que estés mirando
+function mensajeProp0(d, v, m) {
   const per = tipoDe(d)[2] === 'persona', cu = d.forma === 'cuotas', c = CADA_T[d.cada] || 'al mes', cierre = per ? '¿Te parece bien? Si quieres, lo dejamos por escrito.' : '¿Pueden aprobarlo? Indíquenme, por favor, si hay recargos y el total que pagaría, por escrito.', qu = per ? `lo que te debo, ${din(d.saldo)}` : `mi deuda de ${din(d.saldo)} («${nomD(d)}»)`;
   if (v && cu) return `Hola. Quiero pagar completo ${qu}. La cuota de ${din(d.pago || d.cuota)} ${c} no me está alcanzando y prefiero decirlo antes que fallar. Propongo ${din(v)} ${c}, fijo, empezando ya, hasta terminar.${atrasada(d) ? ' Lo atrasado lo pago al final.' : ''} ${cierre}`;
   if (v) return `Hola. Quiero pagar completo ${qu}. Este mes puedo dar ${din(v)} y el resto en partes, con fechas fijas. ${cierre}`;
@@ -1300,6 +1367,13 @@ function pintaMes() {
   $('op-cuerpo').innerHTML = cab + `<div class="cal">${['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'].map((x) => `<span>${x}</span>`).join('')}${'<div></div>'.repeat(va)}${Array.from({ length: n }, (_, i) => { const k = opMes + '-' + String(i + 1).padStart(2, '0'); return `<button type="button" data-op="${k}" aria-pressed="${k === v}" aria-label="${diaLargo(k)}"${k === h ? ' class="hoy"' : ''}${k > max ? ' disabled' : ''}>${i + 1}</button>`; }).join('')}</div>` +
     `<div class="op" style="margin-top:14px">${rap.map(([t, x]) => `<button type="button" class="bt" data-op="${mas(x)}">${t}</button>`).join('')}${v && !campo.required ? '<button type="button" class="bt" data-op="">Sin fecha</button>' : ''}</div>`;
 }
+document.addEventListener('click', (ev) => { const b = ev.target.closest('.mon,#b-mon'); if (b) { ev.preventDefault(); abreMoneda(b.id ? null : b.parentNode.querySelector('input')); } });
+document.querySelectorAll('dialog').forEach((d) => d.addEventListener('close', () => d.querySelectorAll('input').forEach((c) => { if (c.mon !== undefined) { const v = c.value; c.mon = verM() === E.moneda ? '' : verM(); c.value = v; } })));
+$('dlg-op').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.mon) { const c = paraM, m = b.dataset.mon; $('dlg-op').close(); if (c) monedaCampo(c, m); else { enM = m === E.moneda ? '' : m; guardaM('ver', enM); repintaM(); } }
+  else if ('tcok' in b.dataset || 'tcno' in b.dataset) { miCambio = { base: E.moneda }; if ('tcok' in b.dataset) $('op-cuerpo').querySelectorAll('[data-tc]').forEach((i) => { const v = M.leerNumero(i.value, true); if (v > 0) miCambio[i.dataset.tc] = v; }); guardaM('micambio', miCambio); $('dlg-op').close(); repintaM(); avisa('Tipo de cambio guardado.'); }
+});
 $('dlg-op').addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (ev.target === $('dlg-op')) return $('dlg-op').close(); if (!b) return; const D = b.dataset;
   if (D.paso) { if (opAnos) opMes = (+opMes.slice(0, 4) + +D.paso) + opMes.slice(4); else opMes = M.masMes(opMes, +D.paso); pintaMes(); $('op-cuerpo').querySelector(`[data-paso="${D.paso}"]`).focus(); }
@@ -1342,7 +1416,7 @@ document.addEventListener('input', (ev) => {
   else if (t.id === 's-prob') E.probable = t.checked;
   else if (t.id === 'extra') { extra = +v; hero(); mapa(); return; }
   else if (t.id === 'fondo' || t.id === 's-fondo') { mio(); E.fondo = M.leerNumero(v); E.fondoAl = hoyT(); }
-  else if (t.id === 'moneda') E.moneda = v;
+  else if (t.id === 'moneda') { E.moneda = v; enM = ''; guardaM('ver', ''); visteMontos(true); }
   else if (t.id === 'v-mes') { viajeMes = +v; vViaje(); return; }
   else if (t.name === 'anos') { viajeAnos = +v; viajeMes = viajeAnos * 12; vViaje(); return; }
   else if (t.dataset.g) { const g = E.golpes[t.dataset.g]; if (t.type === 'checkbox') g.on = t.checked; else { g.v = Math.min(GOLPES.find((x) => x[0] === t.dataset.g)[3], M.leerNumero(v, t.dataset.g !== 'gasto')); g.on = g.v > 0; $('z-' + t.dataset.g).checked = g.on; } }
@@ -1421,7 +1495,7 @@ $('f-deuda').addEventListener('submit', (ev) => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && diaVisto !== hoyT() && !document.querySelector('dialog[open]') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) pintar(); });
 addEventListener('hashchange', () => ver(true));
 
-listas(); ver(); Nube.inicia({
+listas(); ver(); traeCambio(); Nube.inicia({
   lee: () => E, limpia: limpiar, avisos: () => E.avisos.on && !E.ejemplo ? { lista: avisosLista(), hora: E.avisos.hora } : null, vacio: () => vacio(E), estado: vCta,
   ocupado: () => !!document.querySelector('dialog[open]:not(#dlg-cta)') || document.activeElement.matches('main select, main textarea, main input:not([type=radio],[type=checkbox],[type=range],[type=file])'),
   pon: (o) => { previo = null; $('toast').hidden = true; E = o; extra = 0; guardar(); listas(); ver(); },
