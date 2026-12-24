@@ -64,5 +64,5 @@ document.addEventListener('load', e => { // en «document»: a «window» no le 
   const m = e.target; if (m.tagName !== 'IMG' || m.classList.contains('fondo') || !m.closest('.f, #carr')) return;
   const a = m.naturalWidth / m.naturalHeight, b = m.clientWidth / m.clientHeight, corta = b > 0 && Math.min(a / b, b / a) < .86, f = m.parentElement.querySelector('.fondo');
   f?.remove(); m.classList.toggle('entera', corta); if (!corta) return;
-  const c = new Image(); c.crossOrigin = m.crossOrigin; c.alt = ''; c.className = 'fondo'; c.setAttribute('aria-hidden', 'true'); c.src = m.src; m.after(c);
+  const c = new Image(); c.crossOrigin = m.crossOrigin; c.alt = ''; c.className = 'fondo'; c.setAttribute('aria-hidden', 'true'); c.src = m.src; c.decode().then(() => { if (m.classList.contains('entera') && c.src === m.src && !m.parentElement?.querySelector('.fondo')) m.after(c); }).catch(() => {});
 }, true);
