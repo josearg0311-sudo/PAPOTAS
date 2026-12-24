@@ -40,8 +40,8 @@
     <div id="lado-d"><p id="d-baj" class="soft"></p>
     <div class="op" id="d-filtro" role="radiogroup" aria-label="Filtrar" style="margin-top:22px"></div>
     <div id="d-lista"></div>
-    <div class="op" style="margin-top:26px"><button class="bt p" data-a="nueva">Agregar deuda</button><button class="bt p" data-a="nuevacuenta">Agregar cuenta por pagar</button><a class="bt" href="#pagos">Calendario e historial</a></div></div>
-    <div id="lado-c" hidden><p class="soft" id="c-baj"></p><div id="c-lista"></div><div class="op" style="margin-top:26px"><button class="bt p" data-a="cobro">Anotar quién me debe</button></div></div></div></section>
+    <div class="op" style="margin-top:26px"><button class="bt p" data-a="nueva">Agregar deuda</button><button class="bt p" data-a="nuevacuenta">Agregar cuenta por pagar</button><a class="bt" href="#pagos">Calendario e historial</a><button class="bt borra" data-a="varias" id="d-varias">Eliminar varias</button></div></div>
+    <div id="lado-c" hidden><p class="soft" id="c-baj"></p><div id="c-lista"></div><div class="op" style="margin-top:26px"><button class="bt p" data-a="cobro">Anotar quién me debe</button><button class="bt borra" data-a="varias" data-t="cobros" id="c-varias">Eliminar varias</button></div></div></div></section>
 </div>
 
 <div data-v="plan" hidden>
@@ -154,9 +154,11 @@
   <section><div class="w"><h2>Preguntas, con tus números</h2><div id="preg" style="margin-top:14px"></div></div></section>
 </div>
 </main>
-<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 26</b></footer>
+<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 27</b></footer>
 <div id="toast" role="status" hidden><p></p><button data-a="deshacer">Deshacer</button></div>
 
+<dialog id="dlg-borra" data-c="cobre"><h2 id="bo-tit"></h2><div id="bo-cuerpo"></div><p class="soft" style="margin-top:12px">Si te equivocas, toca «Deshacer» apenas lo hagas.</p>
+  <div class="op fin"><button class="bt p" data-a="borravarias" id="bo-ok"></button><button class="bt" data-a="cerrar">Cancelar</button></div></dialog>
 <dialog id="dlg-mas" data-c="verde"><h2>¿Qué quieres anotar?</h2><div class="elige">
   <button data-c="verde" data-a="pago"><b>Pagué una deuda</b><small>Entera o una parte</small></button><button data-c="cobre" data-a="mov" data-t="gasto"><b>Gasté dinero</b><small>Comida, pasajes, lo que sea</small></button><button data-c="verde" data-a="mov" data-t="ingreso"><b>Me entró dinero</b><small>Sueldo, una venta, un regalo</small></button>
   <button data-c="oro" data-a="nueva"><b>Debo dinero</b><small>A un banco, a una persona, de la casa</small></button><button data-c="cobre" data-a="nuevacuenta"><b>Tengo una cuenta por pagar</b><small>Luz, alquiler, colegio, un encargo</small></button><button data-c="mar" data-a="cobro"><b>Me deben dinero</b><small>Le presté a alguien o me deben un trabajo</small></button></div>

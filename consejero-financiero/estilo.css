@@ -419,3 +419,6 @@ input[type=checkbox]{color-scheme:light}
 [data-cambio]::after{content:attr(data-cambio);position:absolute;right:0;top:-2px;padding:2px 9px;border-radius:99px;background:#1c1508;color:#ffdc8f;font-size:14px;font-weight:700;letter-spacing:0;white-space:nowrap;opacity:0;pointer-events:none;animation:cambio 1.8s ease-out}
 .par [data-cambio]::after{right:10px;top:10px}.tj>summary [data-cambio]::after{top:auto;bottom:-19px;font-size:13px;line-height:1.3}
 @keyframes cambio{0%{opacity:0;transform:translateY(8px)}15%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+.tj>div .acc{margin:0 0 12px}.bt.borra{color:var(--mal);border-color:var(--mal)}
+.varias{display:grid;gap:8px}.varias .check{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--tl);border-radius:12px;background:#fff}.varias .check span{flex:1;font-weight:700;overflow-wrap:anywhere}.varias .check:has(:checked){background:var(--t);color:var(--te)}#bo-ok:disabled{opacity:.6}
+#bo-cuerpo .elige{grid-template-columns:1fr}

@@ -445,9 +445,36 @@ function cambio(k, v) {
 }
 const cifra2 = (e, v) => { const t = din(v), d = cambio(e.id, v); e.textContent = t; e.style.setProperty('--n', t.length); if (d) e.parentNode.dataset.cambio = d; else delete e.parentNode.dataset.cambio; };
 const alDia = (d, P) => { const L = P.filter((x) => x.dias < 0); return d.forma === 'cuotas' && L.length > 1 ? `<div class="ojo"><p><b>${L.length} cuotas atrasadas: ${esc(din(L.reduce((a, x) => a + x.falta, 0)))}</b><small>¿No es así? Haz que las cuotas cuenten desde hoy.</small></p><button class="bt" data-a="aldia" data-d="${d.id}">Contar desde hoy</button></div>` : ''; };
+const acciones = (id, edita) => `<div class="op acc"><button class="bt" data-a="${edita}" data-d="${id}">Editar</button><button class="bt borra" data-a="elimina" data-d="${id}">Eliminar</button></div>`;
+/* Eliminar: una con sus opciones, o varias de una vez. Todo se puede deshacer. */
+const LISTAS_B = ['deudas', 'cuentas', 'cobros'];
+const buscaB = (id) => { const l = LISTAS_B.find((k) => E[k].some((x) => x.id === id)); return l ? { l, x: E[l].find((y) => y.id === id) } : null; };
+const suyos = (l, id) => (l === 'cobros' ? E.recibos : E.pagos).filter((p) => p.deuda === id);
+function abreElimina(id) {
+  const q = buscaB(id); if (!q) return; const { l, x } = q, m = l === 'cuentas' ? x.monto : x.saldo, P = suyos(l, id), co = l === 'cobros', v = P.reduce((a, p) => a + ((co ? p.suma : p.resta) || 0), 0), n = `${P.length} ${P.length === 1 ? 'pago' : 'pagos'}`;
+  const o = (c, a, t, sub) => `<button type="button" data-c="${c}" data-a="${a}" data-d="${id}"><b>${t}</b><small>${esc(sub)}</small></button>`;
+  $('bo-tit').textContent = `¿Qué hago con «${x.nombre || 'Sin nombre'}»?`;
+  $('bo-cuerpo').innerHTML = `<div class="elige">${m > 0 ? o('verde', 'saldada', co ? 'Ya me pagó todo' : 'Ya la pagué toda', co ? `Suma ${din(m)} a tu dinero y queda en cero.` : `Resta ${din(m)} de tu dinero y queda en cero.`) : ''}${P.length ? o('oro', 'borra1', 'Eliminar y guardar sus pagos', `Sale de la lista. ${co ? 'El dinero que ya cobraste no cambia.' : `${n === '1 pago' ? 'Su pago queda' : `Sus ${n} quedan`} en el historial.`}`) : ''}${o('cobre', 'borratodo', P.length ? 'Eliminar todo, con sus pagos' : 'Eliminar', P.length ? `Como si nunca la hubieras anotado. Borra ${n}${v ? ` y ${din(v)} ${co ? 'salen de' : 'vuelven a'} tu dinero` : ''}.` : 'La quita de la lista. Tu dinero no cambia.')}</div>`;
+  $('bo-ok').hidden = true; $('dlg-borra').showModal(); $('dlg-borra').scrollTop = 0;
+}
+function abreVarias(co) {
+  const L = co ? E.cobros : [...E.deudas, ...E.cuentas]; $('bo-tit').textContent = '¿Cuáles elimino?';
+  $('bo-cuerpo').innerHTML = `<div class="varias">${L.map((x) => `<label class="check"><input type="checkbox" value="${x.id}">${ini(x.id, x.nombre || '?', 1)}<span>${esc(x.nombre || 'Sin nombre')}</span><b class="num">${esc(din(x.saldo ?? x.monto))}</b></label>`).join('')}</div><label class="check" style="margin-top:12px"><input type="checkbox" id="bo-pagos"> <span>Borrar también sus pagos y devolver ese dinero a como estaba</span></label>`;
+  $('bo-ok').hidden = false; cuentaVarias(); $('dlg-borra').showModal(); $('dlg-borra').scrollTop = 0;
+}
+const marcadas = () => [...document.querySelectorAll('.varias :checked')].map((x) => x.value);
+function cuentaVarias() { const n = marcadas().length; $('bo-ok').disabled = !n; $('bo-ok').textContent = n ? `Eliminar ${n}` : 'Elige cuáles'; }
+function elimina(ids, conPagos) {
+  const S = new Set(ids), N = ids.map(buscaB).filter(Boolean), de = (p) => S.has(p.deuda), t = (L, k) => L.filter(de).reduce((a, p) => a + (p[k] || 0), 0), v = conPagos ? t(E.pagos, 'resta') - t(E.recibos, 'suma') : 0;
+  $('dlg-borra').close(); if (!N.length) return;
+  const e = { ...E, fondo: Math.max(0, E.fondo + v) }; LISTAS_B.forEach((k) => { e[k] = E[k].filter((x) => !S.has(x.id)); });
+  if (conPagos) { e.pagos = E.pagos.filter((p) => !de(p)); e.recibos = E.recibos.filter((p) => !de(p)); }
+  cambiar(e, `${N.length === 1 ? `Eliminaste «${N[0].x.nombre || 'Sin nombre'}»` : `Eliminaste ${N.length}`}.${v ? ` ${din(Math.abs(v))} ${v > 0 ? 'vuelven a' : 'salen de'} tu dinero.` : ''}`);
+}
 function vDebo() {
   const yo = actual() !== 'medeben'; $('lado-d').hidden = !yo; $('lado-c').hidden = yo;
   document.querySelectorAll('.par a').forEach((a) => (a.hash === '#medeben') === !yo ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('d-varias').hidden = E.deudas.length + E.cuentas.length < 2; $('c-varias').hidden = E.cobros.length < 2;
   vCobros();
   const T = todo(), t = T.reduce((a, x) => a + x.monto, 0), h = hoyT(), hay = Object.keys(G5).filter((k) => T.some((x) => x.k === k)); if (!hay.includes(grupoD)) grupoD = '';
   cifra2($('d-tot'), t); const cu = M.resumen(E).cuotas;
@@ -455,7 +482,7 @@ function vDebo() {
   $('d-filtro').innerHTML = hay.length < 2 ? '' : [['', 'Todo'], ...hay.map((k) => [k, G5[k][0]])].map(([k, n]) => `<label><input type="radio" name="grupo-d" value="${k}"${k === grupoD ? ' checked' : ''}><span>${n}</span></label>`).join('');
   const abiertas = new Set([...document.querySelectorAll('#d-lista details[open]')].map((e) => e.dataset.id)), V = T.filter((x) => !grupoD || x.k === grupoD);
   const estado = (x) => x.fecha ? (x.d && x.toca < x.monto - .5 ? `Cuota de ${din(x.toca)}, ` : '') + (x.atr > 1 ? `${x.atr} atrasadas` : plazo(x.fecha)) : x.d && x.d.forma === 'cuotas' && !x.d.cuota ? 'Falta la cuota' : x.c ? 'Falta la fecha' : 'Cuando puedas';
-  const fila = (x) => tarjeta({ id: x.id, abierta: abiertas.has(x.id), nombre: x.nombre, estado: estado(x).replace(/^./, (q) => q.toUpperCase()), mal: x.atr, monto: x.monto, ...(x.d ? avance(x.d) : {}), cuerpo: `${x.d ? ficha(x.d) : `<p class="soft">Cuenta por pagar${x.c.repite === 'mes' ? ', cada mes' : ''}. Si no pagas: ${CLASES.find((c) => c[0] === x.c.clase)[1].toLowerCase()}.</p>${dobleCuenta(x.c)}`}<div class="op">${x.d ? `<button class="bt p" data-a="pago" data-d="${x.id}" data-t="interes">Pagué interés</button><button class="bt p" data-a="pago" data-d="${x.id}" data-t="otro">Pagué otro monto</button>` : botonPagar(x, 'p')}<button class="bt" data-a="${x.d ? 'editar' : 'editacuenta'}" data-d="${x.id}">Editar</button>${negocia(x.id, x.toca, x.toca, x.fecha || h, '', !x.fecha)}<button class="bt" data-a="quitar" data-l="${x.d ? 'deudas' : 'cuentas'}" data-i="${E[x.d ? 'deudas' : 'cuentas'].indexOf(x.d || x.c)}">Quitar</button></div>` });
+  const fila = (x) => tarjeta({ id: x.id, abierta: abiertas.has(x.id), nombre: x.nombre, estado: estado(x).replace(/^./, (q) => q.toUpperCase()), mal: x.atr, monto: x.monto, ...(x.d ? avance(x.d) : {}), cuerpo: `${acciones(x.id, x.d ? 'editar' : 'editacuenta')}${x.d ? ficha(x.d) : `<p class="soft">Cuenta por pagar${x.c.repite === 'mes' ? ', cada mes' : ''}. Si no pagas: ${CLASES.find((c) => c[0] === x.c.clase)[1].toLowerCase()}.</p>${dobleCuenta(x.c)}`}<div class="op">${x.d ? `<button class="bt p" data-a="pago" data-d="${x.id}" data-t="interes">Pagué interés</button><button class="bt p" data-a="pago" data-d="${x.id}" data-t="otro">Pagué otro monto</button>` : botonPagar(x, 'p')}${negocia(x.id, x.toca, x.toca, x.fecha || h, '', !x.fecha)}</div>` });
   const fin = E.deudas.filter((d) => !d.saldo);
   $('d-lista').innerHTML = V.map(fila).join('') +
     (fin.length && !grupoD ? `<div class="dg"><h3>Terminadas</h3>${fin.map((d) => `<div class="dd"><b>${esc(nomD(d))}</b><button class="bt" data-a="quitar" data-l="deudas" data-i="${E.deudas.indexOf(d)}">Quitar de la lista</button></div>`).join('')}</div>` : '');
@@ -823,7 +850,7 @@ function vCobros() {
   $('c-lista').innerHTML = V.map(([c, P]) => {
     const p = P[0], atr = P.filter((x) => x.dias < 0), ya = E.recibos.filter((x) => x.deuda === c.id), q = c.forma === 'cuotas' ? cuotasDe(c) : null;
     const estado = !p ? 'Cuando pueda' : (p.falta < c.saldo - .5 ? `Cuota de ${din(p.falta)}, ` : '') + (atr.length > 1 ? `${atr.length} atrasadas` : plazoC(p));
-    return tarjeta({ id: c.id, abierta: ab.has(c.id), nombre: nomC(c), estado: estado[0].toUpperCase() + estado.slice(1), mal: atr.length, monto: c.saldo, ...avance(c), cuerpo: `<p class="soft">${c.conf === 'seguro' ? 'Pago seguro' : 'No es seguro que pague'}${c.tasa ? `. Le cobras ${tasaTxt(c.tasa)}` : ''}. ${ya.length ? `Ya te pagó ${esc(din(ya.reduce((a, x) => a + x.monto, 0)))}.` : 'Todavía no te paga nada.'}</p>${alDia(c, P)}${q && q.acaba ? `<p>${esc(resumeCuotas(c, q))}</p>` : ''}${c.nota ? `<p>Acuerdo: ${esc(c.nota)}</p>` : ''}${q && c.cuota ? listaCuotas(c, q) : ''}${otrosCobros(c, ya)}<div class="op">${botonCobro(c, p, true)}<button class="bt" data-a="editacobro" data-d="${c.id}">Editar</button><button class="bt" data-a="quitar" data-l="cobros" data-i="${E.cobros.indexOf(c)}">Quitar</button></div>` });
+    return tarjeta({ id: c.id, abierta: ab.has(c.id), nombre: nomC(c), estado: estado[0].toUpperCase() + estado.slice(1), mal: atr.length, monto: c.saldo, ...avance(c), cuerpo: `${acciones(c.id, 'editacobro')}<p class="soft">${c.conf === 'seguro' ? 'Pago seguro' : 'No es seguro que pague'}${c.tasa ? `. Le cobras ${tasaTxt(c.tasa)}` : ''}. ${ya.length ? `Ya te pagó ${esc(din(ya.reduce((a, x) => a + x.monto, 0)))}.` : 'Todavía no te paga nada.'}</p>${alDia(c, P)}${q && q.acaba ? `<p>${esc(resumeCuotas(c, q))}</p>` : ''}${c.nota ? `<p>Acuerdo: ${esc(c.nota)}</p>` : ''}${q && c.cuota ? listaCuotas(c, q) : ''}${otrosCobros(c, ya)}<div class="op">${botonCobro(c, p, true)}</div>` });
   }).join('') + F.map((c) => `<div class="dd"><b>${esc(nomC(c))}: ya te pagó todo</b><button class="bt" data-a="quitar" data-l="cobros" data-i="${E.cobros.indexOf(c)}">Quitar de la lista</button></div>`).join('');
 }
 function cobrar(id, monto, fecha, suma, { mes = '', solo = false } = {}) {
@@ -1054,7 +1081,7 @@ function cargar(txt) {
     const d = M.desdeCuentas(movs, hoy());
     if (!d.meses.length) return avisa('El respaldo no tiene movimientos que pueda usar.');
     const base = E.ejemplo ? { moneda: E.moneda, compra: E.compra, crecer: E.crecer } : E;
-    cambiar({ ...base, ejemplo: false, ingresos: d.ingresos, gastos: d.gastos }, `Listo: media de ${d.meses.length} ${d.meses.length === 1 ? 'mes' : 'meses'}. Quita de los gastos lo que anotes en Debo.`);
+    cambiar({ ...base, ejemplo: false, ingresos: d.ingresos, gastos: d.gastos }, `Listo: media de ${d.meses.length} ${d.meses.length === 1 ? 'mes' : 'meses'}. Quita de los gastos lo que anotes en Deudas.`);
   } else if (o && Array.isArray(o.ingresos) && Array.isArray(o.gastos)) cambiar(o, 'Copia cargada.');
   else avisa('No reconozco ese respaldo.');
 }
@@ -1071,6 +1098,11 @@ document.addEventListener('click', async (ev) => {
   if (a === 'mas') { const x = { id: uid(), nombre: '', monto: 0, dia: 0, clase: 'mora', repite: 'no', tipo: l === 'posibles' ? 'probable' : 'necesario', saldo: 0, tasa: 0, cuota: 0, total: 0, guardado: 0, fecha: '' }; E[l].push(x); guardar(); listas(); pintar(); $(`${l}-${x.id}-nombre`).focus(); }
   if (a === 'quitar') { const n = E[l][i].nombre; cambiar({ ...E, [l]: E[l].filter((_, j) => j !== +i) }, n ? `Quitaste «${n}».` : 'Fila quitada.'); }
   if (a === 'propio') { cambiar(VACIO(), 'Listo, agrega tu primera deuda.'); tocada = ''; location.hash = 'hoy'; abreDeuda(); }
+  if (a === 'elimina') abreElimina(b.dataset.d);
+  if (a === 'varias') abreVarias(b.dataset.t === 'cobros');
+  if (a === 'borra1' || a === 'borratodo') elimina([b.dataset.d], a === 'borratodo');
+  if (a === 'borravarias') elimina(marcadas(), $('bo-pagos').checked);
+  if (a === 'saldada') { const q = buscaB(b.dataset.d); $('dlg-borra').close(); if (q) q.l === 'cuentas' ? pagaCuenta(q.x.id) : q.l === 'cobros' ? cobrar(q.x.id, q.x.saldo, hoyT(), true) : anotar(q.x.id, q.x.saldo, hoyT(), 'extra'); }
   if (a === 'nueva') abreDeuda();
   if (a === 'pago') abrePago(b.dataset.d, b.dataset.f, b.dataset.t);
   if (a === 'lista') { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); muestraCuotas(b.dataset.d); }
@@ -1175,7 +1207,7 @@ if (innerWidth >= 820) document.querySelectorAll('.bloque').forEach((d) => { d.o
 $('dlg-mas').addEventListener('click', (ev) => { if (ev.target === $('dlg-mas')) $('dlg-mas').close(); });
 document.addEventListener('input', (ev) => {
   const t = ev.target, { l, i, k } = t.dataset, v = t.value;
-  if (t.closest('dialog')) { if (t.name === 'ctmodo') modoCta(); else if (t.id === 'ct-ver') $('ct-clave').type = t.checked ? 'text' : 'password'; else if (t.id === 'pg-deuda') sugiere(); else if (t.closest('#dlg-cobro')) { tecleaCobro(t.id.slice(3)); notaCobro(); } else if (t.id === 'av-hora' || t.id === 'av-monto') { E.avisos.hora = +$('av-hora').value; E.avisos.monto = $('av-monto').checked; guardar(); Nube.subeAvisos().then(() => vAvisos('Guardado.'), () => vAvisos('Guardado aquí. Se sube cuando haya conexión.')); } else if (t.closest('#dlg-mov')) notaMov(); else if (t.name === 'pgtipo') { pgN = 1; montoPago(true); } else if (t.closest('#dlg-pago')) { if (t.id === 'pg-monto' && ['cuota', 'todo'].includes(tipoPago())) marca('pgtipo', 'otro'); notaPago(); } else if (t.closest('#dlg-deuda')) { if (t.id === 'nd-tipo') porTipo(); tecleaDeuda(t.id.slice(3)); notaDeuda(); } return; }
+  if (t.closest('dialog')) { if (t.closest('#dlg-borra')) cuentaVarias(); else if (t.name === 'ctmodo') modoCta(); else if (t.id === 'ct-ver') $('ct-clave').type = t.checked ? 'text' : 'password'; else if (t.id === 'pg-deuda') sugiere(); else if (t.closest('#dlg-cobro')) { tecleaCobro(t.id.slice(3)); notaCobro(); } else if (t.id === 'av-hora' || t.id === 'av-monto') { E.avisos.hora = +$('av-hora').value; E.avisos.monto = $('av-monto').checked; guardar(); Nube.subeAvisos().then(() => vAvisos('Guardado.'), () => vAvisos('Guardado aquí. Se sube cuando haya conexión.')); } else if (t.closest('#dlg-mov')) notaMov(); else if (t.name === 'pgtipo') { pgN = 1; montoPago(true); } else if (t.closest('#dlg-pago')) { if (t.id === 'pg-monto' && ['cuota', 'todo'].includes(tipoPago())) marca('pgtipo', 'otro'); notaPago(); } else if (t.closest('#dlg-deuda')) { if (t.id === 'nd-tipo') porTipo(); tecleaDeuda(t.id.slice(3)); notaDeuda(); } return; }
   if (t.id === 's-mas') { mas = M.leerNumero(v); return vPlan(); }
   if (t.name === 'grupo-d') { grupoD = v; vDebo(); document.querySelector('[name=grupo-d]:checked').focus(); return; }
   if (t.name === 'modo-s') { elegida = v; vPlan(); document.querySelector('[name=modo-s]:checked').focus(); return; }
