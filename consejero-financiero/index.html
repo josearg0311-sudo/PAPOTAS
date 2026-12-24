@@ -152,7 +152,7 @@
   <section><div class="w"><h2>Preguntas, con tus números</h2><div id="preg" style="margin-top:14px"></div></div></section>
 </div>
 </main>
-<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 20</b></footer>
+<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 21</b></footer>
 <div id="toast" role="status" hidden><p></p><button data-a="deshacer">Deshacer</button></div>
 
 <dialog id="dlg-mas" data-c="verde"><h2>¿Qué quieres anotar?</h2><div class="elige">
@@ -178,6 +178,7 @@
   <p class="campo">¿Qué pagaste?</p>
   <div class="op cuatro" role="radiogroup" aria-label="Qué pagaste"><label id="pg-ocu"><input type="radio" name="pgtipo" value="cuota"><span>Mi cuota<small id="pg-vcu"></small></span></label><label><input type="radio" name="pgtipo" value="interes"><span>Solo el interés<small id="pg-vin"></small></span></label><label><input type="radio" name="pgtipo" value="otro"><span>Otro monto<small>Tú pones cuánto</small></span></label><label><input type="radio" name="pgtipo" value="todo"><span>Toda la deuda<small id="pg-vto"></small></span></label></div>
   <div class="cuantas" id="pg-nc"><span>¿Cuántas cuotas?</span><button type="button" class="bt" id="pg-menos" data-a="pgn" data-n="-1" aria-label="Una menos">−</button><b id="pg-n" aria-live="polite">1</b><button type="button" class="bt" id="pg-mas" data-a="pgn" data-n="1" aria-label="Una más">+</button></div>
+  <button type="button" class="enl" id="pg-edita" data-a="editar">¿No es tu cuota? Cámbiala aquí</button>
   <div class="campos"><label class="campo">Cuánto<input class="in der" id="pg-monto" inputmode="decimal" autocomplete="off" required></label>
     <label class="campo">Cuándo<input class="in" id="pg-fecha" type="date" required></label></div>
   <label class="check" id="pg-cuc" hidden><input type="checkbox" id="pg-cu" checked> Cuenta para mi cuota</label>
@@ -192,16 +193,15 @@
   <label class="campo">Cuánto debes hoy<input class="in der" id="nd-saldo" inputmode="decimal" autocomplete="off" required></label>
   <p class="campo">¿Cómo la pagas?</p>
   <div class="op" role="radiogroup" aria-label="Cómo la pagas"><label><input type="radio" name="ndforma" value="cuotas"><span>En cuotas</span></label><label><input type="radio" name="ndforma" value="fecha"><span>Todo en una fecha</span></label><label><input type="radio" name="ndforma" value="libre"><span>Sin fecha fija</span></label></div>
-  <div class="campos" id="nd-cc"><label class="campo">Cuánto pagas cada vez<input class="in der" id="nd-cuota" inputmode="decimal" autocomplete="off"></label>
+  <div class="campos" id="nd-cc"><label class="campo">¿Cuántas cuotas faltan?<input class="in der" id="nd-n" inputmode="numeric" autocomplete="off"></label><label class="campo">Monto de cada una<input class="in der" id="nd-cuota" inputmode="decimal" autocomplete="off"></label>
     <label class="campo">Se paga<select class="in" id="nd-cada"><option value="mes">Cada mes</option><option value="quincena">Cada quincena</option><option value="semana">Cada semana</option><option value="dia">Cada día</option></select></label>
     <label class="campo">Día del mes que vence<input class="in der" id="nd-dia" inputmode="numeric" autocomplete="off" placeholder="Fin de mes"></label>
     <label class="campo" hidden>Próximo pago<input class="in" id="nd-prox" type="date"></label>
     <label class="campo" id="nd-atrc">Cuotas atrasadas<input class="in der" id="nd-atr" inputmode="numeric" autocomplete="off" placeholder="0"></label></div>
   <div class="campos" id="nd-cf" hidden><label class="campo">Fecha acordada<input class="in" id="nd-fecha" type="date"></label></div>
   <p class="campo">¿Te cobra interés?</p>
-  <div class="op" role="radiogroup" aria-label="Interés"><label><input type="radio" name="ndint" value="no"><span>No, o no sé</span></label><label><input type="radio" name="ndint" value="tasa"><span>Sí, sé cuánto</span></label><label id="nd-opn"><input type="radio" name="ndint" value="n"><span>Sé cuántas cuotas faltan</span></label></div>
+  <div class="op" role="radiogroup" aria-label="Interés"><label><input type="radio" name="ndint" value="no"><span>No, o no sé</span></label><label><input type="radio" name="ndint" value="tasa"><span>Sí, sé cuánto</span></label></div>
   <div class="campos" id="nd-c1"><label class="campo">Interés (%)<input class="in der" id="nd-tasa" inputmode="decimal" autocomplete="off"></label><label class="campo">Es<select class="in" id="nd-per"><option value="ano">Al año (TEA)</option><option value="mes">Al mes</option></select></label></div>
-  <div class="campos" id="nd-c2" hidden><label class="campo">Cuotas que faltan<input class="in der" id="nd-n" inputmode="numeric" autocomplete="off"></label></div>
   <label class="campo" style="margin-top:14px">Si no pago…<select class="in" id="nd-clase"></select></label>
   <label class="campo">Qué acordaron (opcional)<input class="in" id="nd-nota2" maxlength="160" autocomplete="off" placeholder="Sin papel, garantía, quién fue testigo…"></label>
   <p class="soft" id="nd-nota" aria-live="polite" style="margin-top:14px;min-height:52px"></p>

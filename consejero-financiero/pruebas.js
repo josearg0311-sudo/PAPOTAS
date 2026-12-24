@@ -195,4 +195,8 @@ a.deepStrictEqual(entra1(co({ forma: 'cuotas', cada: 'semana', pago: 150, cuota:
 // --- Pagar solo el interés no baja la deuda, pero deja el interés al día.
 { const d = { id: 'aaa', base: 1000, desde: '2026-01-01', tasa: 60 }, p = (monto) => M.libro(d, [{ id: 'p1', deuda: 'aaa', fecha: '2026-02-01', monto, solo: true }]);
   a.equal(p(40).saldo, 1000); a.equal(p(40).al, '2026-02-01'); a.equal(p(40).detalle.p1.capital, 0); a.ok(p(10).saldo > 1000); a.equal(p(300).saldo, 1000); }
+// --- Dices cuántas cuotas son y sale el monto; el cronograma da justo ese número.
+for (const cada of ['mes', 'quincena', 'semana', 'dia']) for (const n of [1, 2, 7, 12, 49]) for (const tasa of [0, 24, 161]) {
+  const d = { id: 'a', saldo: 2120, base: 2120, desde: '2026-12-23', alta: '2026-12-01', ancla: '2026-12-28', dia: 16, cada, tasa, forma: 'cuotas' }, v = M.cuotaPara(d, [], '2026-12-23', n), c = M.cronograma({ ...d, cuota: v, pago: v }, [], '2026-12-23');
+  a.ok(c.acaba && c.lista.length === n, [cada, n, tasa, v, c.lista.length].join()); }
 console.log('Todas las pruebas pasan');

@@ -278,6 +278,13 @@
   }
 
   /* La tasa anual con la que n cuotas, en sus fechas, pagan justo el saldo. */
+  /* De cuánto sale cada cuota si dices cuántas son. */
+  function cuotaPara(d, pagos, hoy, n) {
+    if (!(d.saldo > 0 && n >= 1)) return 0;
+    let v = d.saldo / n;
+    if (d.tasa) { const x = { ...d, cuota: v, pago: v }, lee = lector(x, pagos), g = Math.log(1 + d.tasa / 100) / 365; let s = 0, i = 0; for (let k = 0; i < n && k < 8000; k++) { const y = lee(k); if (y.falta > Math.min(0.5, v / 2)) { s += Math.exp(-g * Math.max(0, dias(hoy, y.fecha))); i++; } } if (s) v = d.saldo / s; }
+    return Math.ceil(v * 100 - 1e-6) / 100;
+  }
   function tasaDe(d, pagos, hoy, n) {
     const c = porVez(d); if (!(d.saldo > 0 && c > 0 && n >= 1) || c * n <= d.saldo * 1.0001) return 0;
     const lee = lector(d, pagos), f = []; for (let k = 0; f.length < n && k < 8000; k++) { const x = lee(k); if (x.falta > 0.5) f.push([Math.max(0, dias(hoy, x.fecha)), x.falta]); }
@@ -496,6 +503,6 @@
       gastos: lista(g.Gasto).map((x) => ({ ...x, tipo: gusto.test(x.nombre) ? 'gusto' : 'necesario' })) };
   }
 
-  const M = { estrategia, conseguir, asesorar, libro, porVez, periodo, cronograma, reparte, inicio, pendientes, vence, masMes, dias, tasaDe, abono, TASA_CARA, RINDE, viaje, simulacro, palancas, leerNumero, resumen, ruta, pagar, noBaja, cuotaDe, crecer, salud, compra, mesesHasta, desdeCuentas, mensual };
+  const M = { estrategia, conseguir, asesorar, libro, porVez, periodo, cronograma, cuotaPara, reparte, inicio, pendientes, vence, masMes, dias, tasaDe, abono, TASA_CARA, RINDE, viaje, simulacro, palancas, leerNumero, resumen, ruta, pagar, noBaja, cuotaDe, crecer, salud, compra, mesesHasta, desdeCuentas, mensual };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else raiz.Motor = M;
 })(typeof self !== 'undefined' ? self : this);
