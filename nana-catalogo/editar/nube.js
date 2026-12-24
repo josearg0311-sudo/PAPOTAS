@@ -16,26 +16,29 @@ const pide = async cuerpo => {
 };
 // ---------- entrar ----------
 const codigo = () => location.hash.match(/^#(invita|clave)-([\w-]+)$/) || [];
-let modo = 'entra'; // entra, crea u olvido
+let modo = 'entra', espera = false; // entra, crea u olvido. «espera»: el perfil existe y le falta la clave del equipo
+const directo = async (f, q) => { let r; try { r = await fetch(`${SB}/rest/v1/rpc/${f}?apikey=${K}`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(q) }); } catch { throw { code: 'red' }; } if (!r.ok) throw { code: 'servidor' }; return r.json(); };
+const ponEquipo = async clave => { const d = await directo('nana_pon_equipo', { t: token, clave }); if (d !== 'ok') throw { code: d }; trae(); };
 const puerta = (nota = '') => {
   const [, q, c] = codigo(), cl = q === 'clave', nuevo = modo === 'crea' && !c, olvido = modo === 'olvido' && !c, f = !!c || nuevo || olvido;
-  $('entrar').hidden = false; document.body.classList.add('fuera'); $('en-lu').hidden = cl; $('en-usuario').required = !cl; $('en-ln').hidden = !nuevo; $('en-nombre').required = nuevo; $('en-e').textContent = '';
+  $('entrar').hidden = false; document.body.classList.add('fuera'); $('en-lu').hidden = cl; $('en-usuario').required = !cl; $('en-ln').hidden = !nuevo; const eq = nuevo || (espera && modo === 'entra' && !c); $('en-lq').hidden = !eq; $('en-equipo').required = eq; $('en-nombre').required = nuevo; $('en-e').textContent = '';
   $('en-lk').hidden = $('en-o').hidden = true; if (!c) { $('en-lk').hidden = !olvido; $('en-o').hidden = modo !== 'entra'; } $('en-codigo').required = olvido; $('en-kt').textContent = f || cl ? 'Clave nueva' : 'Clave';
   $('en-t').textContent = cl || olvido ? 'Nueva clave' : f ? 'Crea tu perfil' : 'Bienvenida';
-  $('en-p').textContent = nota || (olvido ? 'Escribe tu código de recuperación y elige una clave nueva. Si no guardaste el código, pídele un enlace a la persona principal.' : cl ? 'Escribe una clave de 8 letras o números como mínimo.' : c ? 'Elige un usuario y una clave de 8 letras o números como mínimo. Con ellos entrarás desde cualquier celular o computadora.' : nuevo ? 'Es para quienes trabajan en Nana Import. Podrás entrar cuando la persona principal lo apruebe.' : 'Escribe tu usuario y tu clave.');
-  $('en-b').textContent = cl || olvido ? 'Guardar y entrar' : c ? 'Crear y entrar' : nuevo ? 'Crear mi perfil' : 'Entrar'; $('en-c').hidden = !!c; $('en-c').textContent = nuevo ? 'Ya tengo perfil' : olvido ? 'Volver' : 'Crear mi perfil'; $('en-clave').autocomplete = f ? 'new-password' : 'current-password';
+  $('en-p').textContent = nota || (olvido ? 'Escribe tu código de recuperación y elige una clave nueva. Si no guardaste el código, pídele un enlace a la persona principal.' : cl ? 'Escribe una clave de 8 letras o números como mínimo.' : c ? 'Elige un usuario y una clave de 8 letras o números como mínimo. Con ellos entrarás desde cualquier celular o computadora.' : nuevo ? 'Escribe la clave del equipo y elige tu propio usuario y tu clave. Entras de inmediato.' : espera ? 'Tu perfil ya está creado. Escribe la clave del equipo para entrar.' : 'Escribe tu usuario y tu clave.');
+  $('en-b').textContent = cl || olvido ? 'Guardar y entrar' : c ? 'Crear y entrar' : nuevo ? 'Crear y entrar' : 'Entrar'; $('en-c').hidden = !!c; $('en-c').textContent = nuevo ? 'Ya tengo perfil' : olvido ? 'Volver' : 'Crear mi perfil'; $('en-clave').autocomplete = f ? 'new-password' : 'current-password';
 };
 const pasa = () => { $('entrar').hidden = true; document.body.classList.remove('fuera'); trae(); };
-$('en-c').onclick = () => { modo = modo === 'entra' ? 'crea' : 'entra'; puerta(); }; $('en-o').onclick = () => { modo = 'olvido'; puerta(); }; $('en-v').onchange = e => $('en-clave').type = e.target.checked ? 'text' : 'password';
+$('en-c').onclick = () => { espera = false; modo = modo === 'entra' ? 'crea' : 'entra'; puerta(); }; $('en-o').onclick = () => { espera = false; modo = 'olvido'; puerta(); }; $('en-v').onchange = e => $('en-clave').type = e.target.checked ? 'text' : 'password';
 $('fen').onsubmit = async e => {
   e.preventDefault(); const [, q, c] = codigo(), b = $('en-b'), nuevo = modo === 'crea' && !c, olvido = modo === 'olvido' && !c; b.disabled = true; $('en-e').textContent = '';
   try {
-    const d = await pide({ a: c ? 'registra' : nuevo ? 'solicita' : olvido ? 'rescata' : 'entra', codigo: olvido ? $('en-codigo').value : c, nombre: $('en-nombre').value, usuario: q === 'clave' ? '-' : $('en-usuario').value, clave: $('en-clave').value });
-    $('en-clave').value = '';
-    if (nuevo) { modo = 'entra'; puerta('Tu perfil está creado. Falta que la persona principal lo apruebe; después entras aquí con tu usuario y tu clave.'); }
-    else { modo = 'entra'; $('en-codigo').value = ''; ponToken(d.token); if (c) history.replaceState(null, '', location.pathname); pasa(); }
+    const une = !c && !olvido && !$('en-lq').hidden, d = une ? await directo('nana_une', { equipo: $('en-equipo').value, nombre: nuevo ? $('en-nombre').value : '', usuario: $('en-usuario').value, clave: $('en-clave').value }) : await pide({ a: c ? 'registra' : olvido ? 'rescata' : 'entra', codigo: olvido ? $('en-codigo').value : c, nombre: $('en-nombre').value, usuario: q === 'clave' ? '-' : $('en-usuario').value, clave: $('en-clave').value });
+    if (d.error) throw { code: d.error };
+    $('en-clave').value = $('en-equipo').value = ''; espera = false;
+    modo = 'entra'; $('en-codigo').value = ''; ponToken(d.token); if (c) history.replaceState(null, '', location.pathname); pasa();
   } catch (x) {
-    $('en-e').textContent = { clave: 'El usuario o la clave no coinciden.', rescate: 'El usuario o el código no coinciden, o el código ya se usó.', codigo: 'Este enlace ya se usó o venció. Pide uno nuevo.', ocupado: 'Ese usuario ya existe. Elige otro.', corta: 'La clave necesita 8 letras o números como mínimo.', espera: 'Demasiados intentos. Espera 15 minutos.', pendiente: 'Tu perfil todavía espera aprobación de la persona principal.', solicitudes: 'Hay muchos perfiles por aprobar. Avísale a la persona principal.', red: 'No hay conexión. Intenta otra vez.' }[x.code] || (nuevo ? 'No se pudo crear el perfil. Intenta otra vez.' : 'No se pudo entrar. Intenta otra vez.');
+    if (x.code === 'pendiente') { espera = true; puerta(); $('en-equipo').focus(); }
+    else $('en-e').textContent = { clave: 'El usuario o la clave no coinciden.', rescate: 'El usuario o el código no coinciden, o el código ya se usó.', codigo: 'Este enlace ya se usó o venció. Pide uno nuevo.', ocupado: 'Ese usuario ya existe. Elige otro.', corta: 'La clave necesita 8 letras o números como mínimo.', espera: 'Demasiados intentos. Espera 15 minutos.', equipo: 'La clave del equipo no es correcta. Pídela a la persona principal.', lleno: 'El equipo ya está completo. Avísale a la persona principal.', red: 'No hay conexión. Intenta otra vez.' }[x.code] || (nuevo ? 'No se pudo crear el perfil. Intenta otra vez.' : 'No se pudo entrar. Intenta otra vez.');
   }
   b.disabled = false;
 };
@@ -82,7 +85,7 @@ const chica = async b => {
 };
 const sube = async b => { const f = new FormData(); f.append('grande', b, 'g.jpg'); f.append('chica', await chica(b), 'c.jpg'); return (await pide(f)).id; };
 return {
-  sabeLeer: () => sabe, pide, hace, sube, sale, trae, foto: (id, ch) => `${SB}/storage/v1/object/public/nana/${id}${ch ? '-m' : ''}.jpg`,
+  ponEquipo, sabeLeer: () => sabe, pide, hace, sube, sale, trae, foto: (id, ch) => `${SB}/storage/v1/object/public/nana/${id}${ch ? '-m' : ''}.jpg`,
   publico: new URL('../', location.href).href.split(/[#?]/)[0], tieneSesion: () => !!token,
   empieza: (f, g) => { oye = f; falla = g; if (token && !codigo()[2]) { try { const d = JSON.parse(localStorage.getItem(GUARDA)); if (d?.prendas && d.yo) { ultimo = d; antes = d.v || ''; oye(d); } } catch {} pasa(); } else puerta(); }, reabre: () => { if (codigo()[2]) puerta(); }
 };

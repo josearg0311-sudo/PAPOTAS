@@ -1,6 +1,6 @@
 // Hace instalables el catálogo y la administración, y los abre al instante.
 // F: huella de cada archivo de la app. Se escribe con «python3 servidor/sella.py» antes de publicar; así cada versión se guarda completa y nunca mezclada.
-const F = {"./": "ec51b12549", "editar/": "2d79e9cb71", "tipos.js": "e7eee41458", "instalar.js": "dbb2387a35", "catalogo.js": "63b11a42de", "logo.webp": "b43e8621ce", "letra/figtree.woff2": "4ba7d3d096", "letra/playball.woff2": "4211c69e4c", "editar/estilo.css": "e732cae973", "editar/nube.js": "ca9b9d22e4", "editar/hojas.js": "657fe3bdc2", "editar/app.js": "23b47e9695"};
+const F = {"./": "ec51b12549", "editar/": "a3cd4382bf", "tipos.js": "e7eee41458", "instalar.js": "dbb2387a35", "catalogo.js": "63b11a42de", "logo.webp": "b43e8621ce", "letra/figtree.woff2": "4ba7d3d096", "letra/playball.woff2": "4211c69e4c", "editar/estilo.css": "e732cae973", "editar/nube.js": "3a9ee00cd8", "editar/hojas.js": "657fe3bdc2", "editar/app.js": "16315db212"};
 const V = 'nana-app-' + Object.values(F).join('').replace(/(..)......../g, '$1'), FOTOS = 'nana-fotos', BUZON = 'nana-buzon', DATOS = 'nana-lectura';
 const huella = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 10);
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => Promise.allSettled(Object.entries(F).map(async ([u, h]) => {

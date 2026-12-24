@@ -91,6 +91,10 @@
 <label>Clave actual<input name="actual" type="password" autocomplete="current-password" required maxlength="72"></label><label>Clave nueva, de 8 letras o números como mínimo<input name="nueva" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
 <p class="m">Se cerrará tu sesión en los demás equipos.</p><button class="p gde">Guardar</button></form></dialog>
 
+<dialog id="qe" aria-labelledby="qet"><form class="d" id="fqe"><div class="cab"><h2 id="qet">Clave del equipo</h2><button type="button" data-cierra>Cerrar</button></div>
+<p>Quien tenga esta clave puede crear su perfil y entrar de inmediato. Pásala solo a personas de confianza.</p><label>Clave nueva, de 8 letras o números como mínimo<input name="clave" autocomplete="off" autocapitalize="none" spellcheck="false" required minlength="8" maxlength="60"></label>
+<p class="m">La anterior deja de servir. Los perfiles que ya existen siguen igual.</p><button class="p gde">Guardar</button></form></dialog>
+
 <dialog id="wn" aria-labelledby="wn-t"><form class="d" id="wn-f"><div class="cab"><h2 id="wn-t">WhatsApp de la tienda</h2><button type="button" data-cierra>Cerrar</button></div>
 <div id="wn-1" class="d1"><p>A este número llegan las preguntas y los pedidos del catálogo. Las clientas podrán verlo.</p><label>Número de celular<input name="numero" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="987 654 321"></label><p id="wn-e" class="falta" role="alert"></p><button class="p gde">Guardar número</button></div>
 <div id="wn-2" class="d1" hidden><p>Guardado: <b id="wn-n"></b>. Toca para comprobar que se abre tu chat.</p><a class="b p gde" id="wn-a" target="_blank" rel="noopener">Probar en WhatsApp</a><button type="button" id="wn-c">Cambiar número</button></div></form></dialog>
@@ -118,6 +122,7 @@
 <div id="toast" role="status" hidden></div>
 <div id="entrar" hidden><form id="fen"><img src="../logo.webp" alt="Nana Import"><h1 id="en-t">Entra</h1><p id="en-p"></p>
 <label id="en-ln" hidden>Tu nombre<input id="en-nombre" autocomplete="name" maxlength="60"></label>
+<label id="en-lq" hidden>Clave del equipo<input id="en-equipo" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60"></label>
 <label id="en-lu">Usuario<input id="en-usuario" autocomplete="username" autocapitalize="none" required maxlength="60"></label>
 <label id="en-lk" hidden>Código de recuperación<input id="en-codigo" autocomplete="off" autocapitalize="characters" maxlength="40" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
 <label><span id="en-kt">Clave</span><input id="en-clave" type="password" required maxlength="72"></label>
