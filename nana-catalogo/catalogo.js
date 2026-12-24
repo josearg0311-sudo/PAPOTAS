@@ -145,12 +145,20 @@ $('fpe').onsubmit = e => {
   const o = { a: 'pide', id: crypto.randomUUID(), ...d, items: P.map(l => ({ id: l.i.id, n: pedido.get(l.k), t: l.v ? l.v.t : l.i.talla, c: l.v ? l.v.c : l.i.color })) }, cod = o.id.slice(0, 5).toUpperCase();
   const url = chat([`Hola, quiero hacer el pedido ${cod}:`, ...P.map(({ k, i, v }) => `• ${pedido.get(k)} x ${[i.marca, i.prenda, ...cual(i, v)].filter(Boolean).join(', ')}: ${valor(i.precio * pedido.get(k))}`), 'Total: ' + valor(total), '', 'Nombre: ' + d.nombre, 'Celular: ' + d.telefono, 'Distrito: ' + d.distrito, d.nota && 'Nota: ' + d.nota].filter((x, n) => x || n === P.length + 2).join('\n'));
   // Todo en el mismo toque: así el celular deja abrir WhatsApp
-  ponPend([...porEnviar(), o]); envia(o); window.open(url, '_blank', 'noopener');
+  ponPend([...porEnviar(), o]); envia(o); if (numeros().length > 1) aQuien(url); else window.open(url, '_blank', 'noopener');
   try { localStorage.setItem(YO, JSON.stringify({ nombre: d.nombre, telefono: d.telefono, distrito: d.distrito })); } catch {}
   $('pe-c').textContent = cod; $('pe-w').href = url; $('fpe').hidden = true; $('pe-ok').hidden = false; F.nota.value = ''; pedido.clear(); recuerda(); pinta(); $('pe').scrollTop = 0;
 };
 $('pe-x').onclick = $('pe-y').onclick = () => $('pe').close(); $('pe').onclick = e => { if (e.target === $('pe')) $('pe').close(); };
 const chat = m => `https://wa.me/${String(aj.whatsapp).replace(/\D/g, '').replace(/^9\d{8}$/, '51$&')}?text=${encodeURIComponent(m)}`;
+// Con varios números, la clienta elige a quién escribir; el mensaje va igual a cualquiera
+const numeros = () => Array.isArray(aj.whatsapps) ? aj.whatsapps : [];
+const aQuien = url => {
+  const m = url.slice(url.indexOf('?'));
+  $('qwl').replaceChildren(...numeros().map((x, n) => { const a = el('a', n ? 'b' : 'b p'), t = el('span'); a.href = 'https://wa.me/' + x.n + m; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 18.900z"/><path d="M9.300 8.500c-.6 3.200 2.800 6.800 6.200 6.200l.5-1.700-2-1-1 .9a4.500 4.500 0 0 1-1.900-1.900l.9-1-1-2z"/></svg>'; t.append(el('b', '', x.q || (n ? 'Otro número' : 'Nana Import')), el('small', '', x.n.replace(/^51(9\d\d)(\d{3})(\d{3})$/, '$1 $2 $3'))); a.append(t); a.onclick = () => setTimeout(() => $('qw').close(), 300); return a; })); $('qw').showModal();
+};
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="https://wa.me/"]'); if (a && !a.closest('#qw') && numeros().length > 1) { e.preventDefault(); aQuien(a.href); } });
+$('qwx').onclick = () => $('qw').close(); $('qw').addEventListener('click', e => { if (e.target === $('qw')) $('qw').close(); });
 const PREG = { agotado: '¿Cuándo vuelve a haber?', separado: '¿Todavía está separado?' };
 const abre = i => {
   const nuevo = viendo !== i.id; viendo = i.id; if (nuevo) elige = { t: '', c: '' };

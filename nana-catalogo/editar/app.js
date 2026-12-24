@@ -82,8 +82,8 @@ Atras.capa(() => donde !== 'inicio', () => ir('inicio'));
 todos('dialog').forEach(d => d.addEventListener('mousedown', e => { if (e.target === d && !d.querySelector('form')) d.close(); }));
 
 // Si hay algo escrito sin guardar, se pregunta antes de cerrar
-const comoEsta = d => d.id === 'ed' ? JSON.stringify(leeForm()) : JSON.stringify([...new FormData(d.querySelector('form'))].filter(x => typeof x[1] === 'string')) + (d.id === 'mo' ? movC : d.id === 'pf' ? pfNueva?.u || pfFoto : '');
-for (const k of ['ed', 've', 'pn', 'mo', 'pf', 'fl']) {
+const comoEsta = d => d.id === 'wn' ? JSON.stringify(leeWa().map(x => [x.v, x.q])) : d.id === 'ed' ? JSON.stringify(leeForm()) : JSON.stringify([...new FormData(d.querySelector('form'))].filter(x => typeof x[1] === 'string')) + (d.id === 'mo' ? movC : d.id === 'pf' ? pfNueva?.u || pfFoto : '');
+for (const k of ['ed', 've', 'pn', 'mo', 'pf', 'fl', 'wn']) {
   const d = $(k); d.addEventListener('abierto', () => d.base = comoEsta(d));
   d.addEventListener('cancel', e => {
     if (e.target !== d || comoEsta(d) === d.base) return; e.preventDefault();
@@ -473,7 +473,7 @@ const pintaEquipo = () => {
   $('pest').hidden = !jefa(); for (const b of $('pest').children) { b.setAttribute('aria-pressed', b.dataset.p === pes); if (b.dataset.p === 'equipo') b.textContent = n ? `Equipo (${n})` : 'Equipo'; }
   $('m-perfil').hidden = pes !== 'perfil'; $('equipo').hidden = pes !== 'equipo'; $('ajustes').hidden = pes !== 'tienda';
   const P = Object.keys(PERM).filter(puede).map(k => PERM[k].toLowerCase()); $('puedo').textContent = jefa() ? '' : P.length ? `Puedes subir y editar productos, y usar: ${P.join(', ')}.` : 'Puedes subir y editar productos.';
-  $('miwa').hidden = !jefa(); $('miwa').lastElementChild.textContent = cfg.whatsapp ? `WhatsApp de la tienda: ${lindo(cfg.whatsapp)}` : 'Agregar WhatsApp de la tienda';
+  $('miwa').hidden = !jefa(); $('miwa').lastElementChild.textContent = numeros().length > 1 ? `WhatsApp de la tienda: ${numeros().length} números` : cfg.whatsapp ? `WhatsApp de la tienda: ${lindo(cfg.whatsapp)}` : 'Agregar WhatsApp de la tienda';
   $('papelera').hidden = !papelera; $('papelera').lastElementChild.textContent = papelera?.length ? `Papelera (${papelera.length})` : 'Papelera'; if ($('pa').open) pintaPa();
   if (!equipo) return;
   const ab = new Set(todos('#equipo details[open]').map(d => d.dataset.id));
@@ -496,13 +496,20 @@ $('fp').onsubmit = async e => {
 // WhatsApp de la tienda: celular peruano de 9 dígitos, o de otro país con su código
 const numero = v => { let n = String(v).replace(/\D/g, '').replace(/^00/, ''); if (/^9\d{8}$/.test(n)) n = '51' + n; return n.startsWith('51') ? (/^519\d{8}$/.test(n) ? n : '') : /^\d{10,15}$/.test(n) ? n : ''; };
 const lindo = n => /^519\d{8}$/.test(n) ? n.slice(2).replace(/(...)(?=.)/g, '$1 ') : '+' + n;
-const pasoWa = listo => { $('wn-1').hidden = listo; $('wn-2').hidden = !listo; $('wn-e').textContent = ''; if (listo) { $('wn-n').textContent = lindo(cfg.whatsapp); $('wn-a').href = wa(cfg.whatsapp, 'Hola, esta es una prueba del catálogo de Nana Import.'); } };
-document.addEventListener('click', e => { if (!e.target.closest('[data-wa]')) return; $('wn-f').elements.numero.value = cfg.whatsapp ? lindo(cfg.whatsapp) : ''; pasoWa(!!cfg.whatsapp); $('wn').showModal(); });
-$('wn-f').oninput = () => { $('wn-e').textContent = ''; };
-$('wn-c').onclick = () => { pasoWa(false); $('wn-f').elements.numero.focus(); };
+// Hasta 5, cada uno con quién atiende. El primero es el principal
+const numeros = () => cfg.whatsapps?.length ? cfg.whatsapps : cfg.whatsapp ? [{ n: numero(cfg.whatsapp) || String(cfg.whatsapp).replace(/\D/g, ''), q: '' }] : [];
+const filaWa = (x = { n: '', q: '' }) => { const li = document.createElement('li'); li.innerHTML = `<div class="campos"><label>Quién atiende<input data-w="q" maxlength="30" placeholder="Nana, ventas" value="${esc(x.q)}"></label><label>Número<input data-w="n" type="tel" inputmode="tel" maxlength="20" placeholder="987 654 321" value="${x.n ? esc(lindo(x.n)) : ''}"></label></div><p class="falta" role="alert"></p><div class="fila"><a class="b" target="_blank" rel="noopener">Probar</a><button type="button" data-w="copia">Copiar enlace</button><button type="button" data-w="quita">Quitar</button></div>`; $('wn-l').append(li); mideWa(li); };
+const mideWa = li => { const n = numero(li.querySelector('[data-w=n]').value), a = li.querySelector('a'); a.hidden = li.querySelector('[data-w=copia]').hidden = !n; if (n) a.href = wa(n, 'Hola, esta es una prueba del catálogo de Nana Import.'); $('wn-m').hidden = $('wn-l').children.length > 4; };
+const leeWa = () => [...$('wn-l').children].map(li => ({ li, v: li.querySelector('[data-w=n]').value.trim(), q: li.querySelector('[data-w=q]').value.trim() }));
+document.addEventListener('click', e => { if (!e.target.closest('[data-wa]')) return; $('wn-l').replaceChildren(); const L = numeros(); (L.length ? L : [undefined]).forEach(x => filaWa(x)); $('wn').showModal(); });
+$('wn-m').onclick = () => { filaWa(); $('wn-l').lastElementChild.querySelector('input').focus(); };
+$('wn-l').oninput = e => { const li = e.target.closest('li'); li.querySelector('.falta').textContent = ''; mideWa(li); };
+$('wn-l').onclick = e => { const q = e.target.closest('button')?.dataset.w, li = e.target.closest('li'); if (q === 'copia') copia('https://wa.me/' + numero(li.querySelector('[data-w=n]').value), 'Enlace copiado'); if (q === 'quita') { li.remove(); if (!$('wn-l').children.length) filaWa(); $('wn-m').hidden = false; } };
 $('wn-f').onsubmit = async e => {
-  e.preventDefault(); if ($('wn-1').hidden) return; const n = numero($('wn-f').elements.numero.value), b = e.submitter; if (!n) { $('wn-e').textContent = 'Revisa el número: son 9 dígitos y empieza con 9. Si es de otro país, escribe también su código.'; return; }
-  if (b) b.disabled = true; try { await Nana.hace({ a: 'ajustes', datos: { ...cfg, whatsapp: n } }); cfg.whatsapp = n; pasoWa(true); toast('Guardado, ya está en el catálogo'); } catch (x) { mal(x); } if (b) b.disabled = false;
+  e.preventDefault(); const L = [], b = $('wn-ok'); let malo = null;
+  for (const { li, v, q } of leeWa()) { if (!v && !q) continue; const n = numero(v), m = !n ? 'Revisa el número: son 9 dígitos y empieza con 9. Si es de otro país, escribe también su código.' : L.some(x => x.n === n) ? 'Ese número ya está arriba.' : ''; li.querySelector('.falta').textContent = m; if (m) malo ||= li; else L.push({ n, q }); }
+  if (malo) return malo.querySelector('[data-w=n]').focus();
+  b.disabled = true; try { await Nana.ponWhatsapp(L); cfg.whatsapps = L; cfg.whatsapp = L[0]?.n || ''; $('wn').close(); pinta(); toast(L.length ? 'Guardado, ya está en el catálogo' : 'El catálogo quedó sin WhatsApp'); } catch (x) { mal(x); } b.disabled = false;
 };
 // papelera
 const pintaPa = () => {
@@ -539,10 +546,10 @@ $('fi').onsubmit = async e => { e.preventDefault(); const f = $('fi').elements, 
 let hechoAj = false;
 const pintaAjustes = () => {
   if (!cargado || !jefa() || hechoAj) return; hechoAj = true; const c = (k, t, x = '') => `<label>${t}<input name="${k}" ${x}></label>`;
-  $('ajustes').innerHTML = `<form id="fa">${c('whatsapp', 'WhatsApp para recibir pedidos', 'inputmode="tel" placeholder="987654321"')}${c('instagram', 'Instagram', 'placeholder="@nanaimport"')}<label>Cómo comprar (un paso por línea)<textarea name="pasos" rows="4"></textarea></label><label>Apariencia del catálogo<select name="tema"><option value="nana">Nana Import</option><option value="rojo">Rojo</option><option value="navidad">Navidad</option></select></label>${c('contacto', 'Contacto en el PDF y al pie de la web')}${c('extra', 'Línea final de cada texto (opcional)')}${c('extraNavidad', 'Línea extra, solo con la apariencia Navidad')}${c('moneda', 'Símbolo de precio')}<label class="ck"><input type="checkbox" name="desc">Incluir la descripción en los textos</label><button class="p">Guardar ajustes</button></form>`;
-  const f = $('fa').elements, K = ['whatsapp', 'instagram', 'pasos', 'tema', 'contacto', 'extra', 'extraNavidad', 'moneda']; for (const k of K) f[k].value = cfg[k]; f.desc.checked = cfg.desc;
+  $('ajustes').innerHTML = `<form id="fa"><button type="button" data-wa>Números de WhatsApp</button>${c('instagram', 'Instagram', 'placeholder="@nanaimport"')}<label>Cómo comprar (un paso por línea)<textarea name="pasos" rows="4"></textarea></label><label>Apariencia del catálogo<select name="tema"><option value="nana">Nana Import</option><option value="rojo">Rojo</option><option value="navidad">Navidad</option></select></label>${c('contacto', 'Contacto en el PDF y al pie de la web')}${c('extra', 'Línea final de cada texto (opcional)')}${c('extraNavidad', 'Línea extra, solo con la apariencia Navidad')}${c('moneda', 'Símbolo de precio')}<label class="ck"><input type="checkbox" name="desc">Incluir la descripción en los textos</label><button class="p">Guardar ajustes</button></form>`;
+  const f = $('fa').elements, K = ['instagram', 'pasos', 'tema', 'contacto', 'extra', 'extraNavidad', 'moneda']; for (const k of K) f[k].value = cfg[k]; f.desc.checked = cfg.desc;
   $('fa').onsubmit = async e => {
-    e.preventDefault(); const d = { ...cfg }; for (const k of K) d[k] = f[k].value.trim(); d.desc = f.desc.checked; if (d.whatsapp && !numero(d.whatsapp)) return toast('Revisa el número de WhatsApp: son 9 dígitos y empieza con 9.'); d.whatsapp = numero(d.whatsapp);
+    e.preventDefault(); const d = { ...cfg }; for (const k of K) d[k] = f[k].value.trim(); d.desc = f.desc.checked;
     e.submitter.disabled = true; try { await Nana.hace({ a: 'ajustes', datos: d }); toast('Ajustes guardados'); } catch (x) { mal(x); } e.submitter.disabled = false;
   };
 };

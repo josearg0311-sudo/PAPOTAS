@@ -18,6 +18,7 @@ const pide = async cuerpo => {
 const codigo = () => location.hash.match(/^#(invita|clave)-([\w-]+)$/) || [];
 let modo = 'entra', espera = false; // entra, crea u olvido. «espera»: el perfil existe y le falta la clave del equipo
 const directo = async (f, q) => { let r; try { r = await fetch(`${SB}/rest/v1/rpc/${f}?apikey=${K}`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(q) }); } catch { throw { code: 'red' }; } if (!r.ok) throw { code: 'servidor' }; return r.json(); };
+const ponWhatsapp = async l => { const d = await directo('nana_pon_whatsapp', { t: token, l }); if (d !== 'ok') throw { code: d }; trae(); };
 const ponEquipo = async clave => { const d = await directo('nana_pon_equipo', { t: token, clave }); if (d !== 'ok') throw { code: d }; trae(); };
 const puerta = (nota = '') => {
   const [, q, c] = codigo(), cl = q === 'clave', nuevo = modo === 'crea' && !c, olvido = modo === 'olvido' && !c, f = !!c || nuevo || olvido;
@@ -85,7 +86,7 @@ const chica = async b => {
 };
 const sube = async b => { const f = new FormData(); f.append('grande', b, 'g.jpg'); f.append('chica', await chica(b), 'c.jpg'); return (await pide(f)).id; };
 return {
-  ponEquipo, sabeLeer: () => sabe, pide, hace, sube, sale, trae, foto: (id, ch) => `${SB}/storage/v1/object/public/nana/${id}${ch ? '-m' : ''}.jpg`,
+  ponEquipo, ponWhatsapp, sabeLeer: () => sabe, pide, hace, sube, sale, trae, foto: (id, ch) => `${SB}/storage/v1/object/public/nana/${id}${ch ? '-m' : ''}.jpg`,
   publico: new URL('../', location.href).href.split(/[#?]/)[0], tieneSesion: () => !!token,
   empieza: (f, g) => { oye = f; falla = g; if (token && !codigo()[2]) { try { const d = JSON.parse(localStorage.getItem(GUARDA)); if (d?.prendas && d.yo) { ultimo = d; antes = d.v || ''; oye(d); } } catch {} pasa(); } else puerta(); }, reabre: () => { if (codigo()[2]) puerta(); }
 };
