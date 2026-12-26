@@ -5,10 +5,10 @@
 @font-face{font-family:Alegreya;src:url(letra/900.woff2) format("woff2");font-weight:900;font-display:swap}
 /* Verde bosque de fondo; oro, cobre, plata y salvia en las monedas */
 :root{color-scheme:light dark;
-  --bg:light-dark(#fbfbfa,#18362a);--panel:light-dark(#eef0f0,#22483a);--ink:light-dark(#222b30,#e9ebea);
-  --soft:light-dark(#5a666d,#bfd1c6);--line:light-dark(#d5dadb,#44695a);--gris:light-dark(#8a969c,#8bab9a);
-  --marca:light-dark(#2b6a48,#a3cdb0);--mal:light-dark(#b02a30,#ffa3a3);
-  --hero:light-dark(#1d3b2b,#205539);--enhero:#f5f2e4;--heros:#b4ccb7;--riel:#4c7159;--sombra:#06180e80;--sobre:#2a1b06;--borde:#7ba088;
+  --bg:light-dark(#fbfbfa,#0b2a2d);--panel:light-dark(#eef0f0,#143c40);--ink:light-dark(#222b30,#e9ebea);
+  --soft:light-dark(#5a666d,#bcd0d1);--line:light-dark(#d5dadb,#356065);--gris:light-dark(#8a969c,#86a9ab);
+  --marca:light-dark(#1c6266,#93cfd0);--mal:light-dark(#b02a30,#ffa3a3);
+  --hero:light-dark(#072c2f,#0f474b);--enhero:#f5f2e4;--heros:#adcccc;--riel:#3a6c6f;--sombra:#04161880;--sobre:#2a1b06;--borde:#6b9c9e;
   --l1:#f5f2e4;--l2:#e9b95a;--l3:#e0a07a;--l4:#c3d3a6;
   --letra:Alegreya,"Gill Sans","Gill Sans Nova","Segoe UI",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -33,7 +33,7 @@ button{cursor:pointer}
 .azul :focus-visible{outline-color:var(--l1)}
 header .w{display:flex;align-items:center;gap:14px;padding-block:calc(12px + env(safe-area-inset-top)) 12px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em;margin-right:auto}
-.logo svg{flex:none}.logo .sim{width:42px;height:42px}.logo .pal{height:21px;width:119px}
+.logo svg,.logo img{flex:none}.logo .sim{width:42px;height:42px}.logo .pal{height:21px;width:119px}
 header{position:relative;z-index:12}
 .volver{font-size:18px}
 nav{position:fixed;inset:auto 0 0;z-index:20;background:var(--hero);color:var(--enhero);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -1px 0 var(--riel)}
@@ -311,10 +311,10 @@ dialog h2{padding-right:46px}#dlg-op .cierra{top:10px;margin-top:10px;margin-bot
 #palancas .num{flex:none;white-space:nowrap}#palancas p{gap:12px}#palancas p>:first-child{min-width:0;overflow-wrap:anywhere}
 /* Donde se llena algo hay color, y siempre claro, también con el celular en modo
    oscuro: oro para deudas, cobre para gastos, verde y mar para lo que entra. */
-[data-c]{--t:#2b6a48;--te:#fff;--tb:#e9f4ea;--tl:#5f8f74;--tf:#1f5a3b}
+[data-c]{--t:#1c6266;--te:#fff;--tb:#e6f3f3;--tl:#558d90;--tf:#15575b}
 [data-c=oro]{--t:#e9b95a;--te:#2a1b06;--tb:#fdf3d9;--tl:#a37a24;--tf:#74500d}
 [data-c=cobre]{--t:#dc8d62;--te:#2b1206;--tb:#fdece1;--tl:#b46d47;--tf:#8a431d}
-[data-c=mar]{--t:#2c7478;--te:#fff;--tb:#e4f3f2;--tl:#558c8e;--tf:#1b5b5f}
+[data-c=mar]{--t:#2f5f8a;--te:#fff;--tb:#e6eff7;--tl:#5b84a8;--tf:#234f77}
 dialog,[data-c]>.fila{color-scheme:light;--bg:var(--tb);--ink:#222b30;--soft:#4b575d;--gris:var(--tl);--marca:var(--tf);--hero:var(--tf);--mal:#a5222a;--enhero:#fff;
   --line:color-mix(in srgb,var(--tl) 38%,var(--tb));--panel:color-mix(in srgb,var(--t) 24%,var(--tb));accent-color:var(--tf);background:var(--tb);color:var(--ink)}
 dialog .in,dialog textarea,[data-c]>.fila .in{background-color:#fff;border:1.5px solid var(--tl)}
@@ -387,9 +387,9 @@ dialog{scroll-padding:84px 0 90px}
 /* Yo debo y Me deben: dos lados, dos colores */
 .par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .par a{container-type:inline-size;display:grid;gap:2px;padding:12px 14px;border:2px solid var(--c);border-radius:14px;color:var(--ink);text-decoration:none;--c:light-dark(#a4562c,#e0a07a)}
-.par a+a{--c:light-dark(#1f6b78,#7fc6d2)}.par span{font-weight:700;font-size:15px}.par b{font-size:min(28px,calc(165cqw/var(--n,6)));font-weight:900;line-height:1.15;white-space:nowrap}
+.par a+a{--c:light-dark(#2a5f96,#9cc3e6)}.par span{font-weight:700;font-size:15px}.par b{font-size:min(28px,calc(165cqw/var(--n,6)));font-weight:900;line-height:1.15;white-space:nowrap}
 .par a[aria-current]{background:var(--c);color:light-dark(#fff,#17130a)}
-#lado-c{--panel:light-dark(#e2f1f3,#1d4a55);--line:light-dark(#b9d8dc,#3d717d);--gris:light-dark(#5f8d95,#86b4bd);--soft:light-dark(#48656a,#c3dbe0)}
+#lado-c{--panel:light-dark(#e2ecf6,#1d3f5c);--line:light-dark(#b9cde0,#3d5f80);--gris:light-dark(#5f7f9c,#86a5c4);--soft:light-dark(#485a6a,#c3d3e2)}
 /* Cada deuda, su tarjeta y su color */
 .tj{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:clip}
 .tj>summary{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px 12px;align-items:center;padding:12px 14px;list-style:none;font-weight:400}.tj>summary::-webkit-details-marker{display:none}
@@ -405,10 +405,10 @@ dialog{scroll-padding:84px 0 90px}
 .marcas .rejilla .mal{border-color:var(--mal);color:inherit;font-weight:400}.marcas .rejilla .mal small{color:var(--mal)}
 .marcas .rejilla [aria-checked=true]{background:var(--k);border-color:var(--k);color:#1c1508}.marcas .rejilla [aria-checked=true] small{color:#1c1508;font-weight:700}
 .ojo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0;padding:12px;border:1px solid var(--mal);border-radius:12px}.ojo p{flex:1 1 190px}.ojo b{color:var(--mal)}.ojo small{display:block;font-size:14px;color:var(--soft)}
-.ir{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;text-decoration:none;color:var(--ink);background:light-dark(#e2f1f3,#1d4a55)}.ir b{font-size:18px}.ir small{display:block;font-size:14px;color:light-dark(#48656a,#c3dbe0)}.ir{flex-wrap:wrap}.ir>span{flex:1 1 150px}.ir>.num{flex:none;font-size:21px;white-space:nowrap}
+.ir{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;text-decoration:none;color:var(--ink);background:light-dark(#e2ecf6,#1d3f5c)}.ir b{font-size:18px}.ir small{display:block;font-size:14px;color:light-dark(#485a6a,#c3d3e2)}.ir{flex-wrap:wrap}.ir>span{flex:1 1 150px}.ir>.num{flex:none;font-size:21px;white-space:nowrap}
 @media(min-width:820px){#d-lista,#c-lista{max-width:760px}.par{max-width:760px}}
 .ini{flex:none}.ini.s{width:30px;height:30px;font-size:15px}.paso{align-items:flex-start}.paso .bt{align-self:center}
-#y-cob .fi{background:light-dark(#1f5561,#1d4a55)}#y-cob .fi small{color:#c3dbe0}#y-cob .fi .op{flex:1 1 100%}
+#y-cob .fi{background:light-dark(#1f5561,#1d3f5c)}#y-cob .fi small{color:#c3d3e2}#y-cob .fi .op{flex:1 1 100%}
 input[type=checkbox]{color-scheme:light}
 .marcas [aria-checked=true] small{color:var(--ink)}.pg .ini{display:inline-grid;vertical-align:middle;margin-right:4px}
 .paso .ini~[data-a=negociar]{margin-left:44px}
@@ -429,3 +429,36 @@ html{background:var(--bg)}.rejilla button:active{opacity:1}
 .mto{display:block;position:relative}.mto .in{padding-left:62px}.mto.sin .in{padding-left:12px}.mon{position:absolute;left:0;top:0;height:44px;min-width:52px;padding:0 8px;border:0;border-radius:8px 0 0 8px;background:#1f5a3a;color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}.mon[hidden]{display:none}
 .mto .in{margin-top:0}.mto{margin-top:3px}.mto:has(.grande) .mon{height:76px}@media(max-width:819px){.mto:has(.grande) .mon{height:56px}}.campos:has(.eq:not([hidden])),.fila:has(.eq:not([hidden])){align-items:start}.eq{display:block;text-align:right;font-weight:700;margin-top:4px}.eq[hidden]{display:none}.opc small{font-weight:400;font-size:14px}
 #b-mon{min-width:48px;height:44px;padding:0 10px;border:1px solid var(--borde);border-radius:99px;background:none;color:var(--enhero);font:inherit;font-weight:700;cursor:pointer}#b-mon[hidden]{display:none}
+/* ===== remodelación ===== */
+:root{--sep:color-mix(in srgb,var(--ink) 11%,transparent);--campo:light-dark(#fff,#0a3134)}
+/* campos: mismo tono que la página, de noche también */
+main .in,main textarea{color-scheme:inherit;--ink:light-dark(#222b30,#e9ebea);--soft:light-dark(#5a666d,#bcd0d1);background-color:var(--campo);border:1px solid light-dark(#b9c6c8,#3d6d71);border-radius:12px}
+.azul .in{--ink:#f5f2e4;background-color:#0003;border-color:#ffffff3d;color:#f5f2e4}.azul .in::placeholder{color:#ffffff9c}
+.mon{background:light-dark(#e3eeee,#1d5357);color:light-dark(#15575b,#d9eeee);border-radius:12px 0 0 12px}.azul .mon{background:#ffffff24;color:#fff}
+[data-c]>.fila{color-scheme:inherit;--bg:var(--campo);--ink:light-dark(#222b30,#e9ebea);--soft:light-dark(#4b575d,#bcd0d1);--gris:light-dark(#8a969c,#86a9ab);--line:light-dark(#d5dadb,#356065);--mal:light-dark(#a5222a,#ffa3a3);--marca:light-dark(#1c6266,#93cfd0);background:light-dark(#f0f4f4,#143c40);border-radius:20px;padding:16px}
+[data-c]>.fila .in{background-color:var(--campo);border:1px solid light-dark(#b9c6c8,#3d6d71)}[data-c]>.fila label{color:var(--soft)}
+/* botones */
+.bt{border-radius:14px}
+/* tarjetas */
+.conse{border:0;border-radius:22px;padding:22px}
+.par{gap:0;background:var(--panel);border-radius:22px;padding:5px}
+.par a{border:0;border-radius:18px;padding:14px 18px}
+.par a[aria-current]{background:light-dark(#fff,#245a5f);color:var(--ink);box-shadow:0 8px 20px -14px #000a}.par a[aria-current] b{color:var(--c)}
+.par a:not([aria-current]) b{color:var(--soft)}
+.planes>*{border-radius:20px}
+.ir{border-radius:20px}
+nav a svg{display:block;width:24px;height:24px;margin:0 auto 1px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;box-sizing:content-box;padding:3px 17px;border-radius:99px}
+@media(max-width:819px){
+nav a,nav a[aria-current]{box-shadow:none;font-size:13.5px;font-weight:500;padding:8px 0 9px}nav a[aria-current]{font-weight:700}
+nav a[aria-current] svg{background:#ffffff26;color:var(--l2)}
+nav button{width:56px;height:52px;margin:0;border-radius:20px;box-shadow:none}
+.portada{border-radius:0 0 30px 30px}
+}
+@media(min-width:820px){
+nav a svg{display:none}nav button{border-radius:14px}
+#d-lista,#c-lista{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#d-lista>*,#c-lista>*{margin:0}#d-lista>:not(details):not(.tj),#c-lista>:not(details):not(.tj){grid-column:1/-1}
+.par{max-width:560px}
+}
+#d-lista,#c-lista{margin-top:16px}
+@media(min-width:820px){[data-c]>.fila.f7{grid-template-columns:minmax(0,1fr) 128px 64px 44px}[data-c]>.fila.f3{grid-template-columns:minmax(0,1fr) 128px 128px 44px}}
