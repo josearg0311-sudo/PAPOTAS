@@ -3162,7 +3162,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const inRows = Object.entries(incats).sort((a, b) => b[1].v - a[1].v).map(([k, x]) => ({ cat: k, v: x.v, n: x.n, pct: R.inn ? x.v / R.inn : 0, byDesc: x.byDesc }));
     const ok = Math.abs(R.open + entra - sale - R.close) < 0.005;
     const label = (r) => r.tipo === "Ingreso" ? "Ingreso" : r.tipo === "Gasto" ? "Gasto" : r.entra ? "Transf. recibida" : "Transf. enviada";
-    return { entra, sale, inRows, outRows: R.catRows, ok, label, nIn: R.rows.filter((r) => r.tipo === "Ingreso").length, nOut: R.rows.filter((r) => r.tipo === "Gasto").length };
+    const dk = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`, days = [], dmap = {};
+    for (const r of R.rows) { const k = dk(r.fecha); let d = dmap[k]; if (!d) { d = dmap[k] = { d: r.fecha, rows: [], inn: 0, out: 0 }; days.push(d); } d.rows.push(r); d.inn += r.entra; d.out += r.sale; }
+    let topDay = null; for (const d of days) { const g = d.rows.reduce((a, r) => a + (r.tipo === "Gasto" ? r.sale : 0), 0); if (g > 0 && (!topDay || g > topDay.v)) topDay = { d: d.d, v: g }; }
+    const t0 = R.per.from || (R.rows.length ? R.rows[0].fecha.getTime() - 864e5 : Date.now() - 864e5), t1 = Math.max(t0 + 1, Math.min(R.per.to === Infinity ? Date.now() : R.per.to - 1, Date.now()), R.rows.length ? R.rows[R.rows.length - 1].fecha.getTime() : 0);
+    const series = [{ t: t0, v: R.open }, ...R.rows.map((r) => ({ t: r.fecha.getTime(), v: r.saldo })), { t: t1, v: R.close }];
+    const dayTxt = (d, yr) => cap(d.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", ...(yr ? { year: "numeric" } : {}) }));
+    return { days, topDay, series, t0, t1, dayTxt, entra, sale, inRows, outRows: R.catRows, ok, label, nIn: R.rows.filter((r) => r.tipo === "Ingreso").length, nOut: R.rows.filter((r) => r.tipo === "Gasto").length };
   }
   const REP = { DARK: "#04130b", DEEP: "#0b2e19", GREEN: "#0f4a27", ACC: "#17803b", GOLD: "#e3c27e", GOLD2: "#b8913f", INK: "#10201a", MUTED: "#5f7268", LINE: "#dfe8e2", BAND: "#f2f7f3", PAPER: "#ffffff", IN: "#148a45", OUT: "#c4323c", TR: "#46617a" };
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -3243,7 +3249,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     // categorías lado a lado
     const catTable = (col0, title, rows, total, color, colIdx, tipo) => {
       const cs = String.fromCharCode(64 + col0), cv = String.fromCharCode(65 + col0), cp = String.fromCharCode(66 + col0), cn = String.fromCharCode(67 + col0);
-      let r0 = rr + 4; head(`${cs}${r0}`, title, color); r0++;
+      let r0 = rr + 9; head(`${cs}${r0}`, title, color); r0++;
       const h = [["Categoría", cs], ["Monto", cv], ["%", cp], ["Mov.", cn]];
       for (const [t, c] of h) { const x = ws.getCell(`${c}${r0}`); x.value = t; x.font = { bold: true, color: { argb: "FFFFFFFF" } }; x.fill = fill(C.DEEP); x.alignment = { horizontal: c === cs ? "left" : "right" }; }
       const top = r0 + 1;
@@ -3260,7 +3266,20 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       const tv = ws.getCell(`${cv}${tn}`); tv.value = rows.length ? { formula: `SUM(${cv}${top}:${cv}${tn - 1})`, result: r2(total) } : 0; tv.numFmt = MONEY; tv.font = { bold: true, color: { argb: color } };
       for (const c of [cs, cv, cp, cn]) ws.getCell(`${c}${tn}`).border = { top: { style: "medium", color: { argb: C.GOLD } } };
       if (!rows.length) { ws.getCell(`${cs}${top}`).value = "—"; }
+      else try { ws.addConditionalFormatting({ ref: `${cv}${top}:${cv}${tn - 1}`, rules: [{ type: "dataBar", priority: 1, gradient: false, cfvo: [{ type: "num", value: 0 }, { type: "max" }], color: { argb: color === C.IN ? "FF9FDDB5" : "FFF2B3B8" } }] }); } catch (e) {}
     };
+    // destacados
+    head(`A${rr + 4}`, "Destacados");
+    const hl = [["Gasto más grande", R.biggest ? R.biggest.sale : 0, R.biggest ? `${R.biggest.desc} · ${R.biggest.fecha.toLocaleDateString("es-PE", { day: "numeric", month: "short" })}` : "Sin gastos", C.OUT],
+      ["Día de más gasto", M.topDay ? M.topDay.v : 0, M.topDay ? M.dayTxt(M.topDay.d) : "Sin gastos", C.OUT],
+      ["Gasto promedio por día", R.avgDay, `${M.days.length} día${M.days.length === 1 ? "" : "s"} con movimientos`, C.INK]];
+    hl.forEach(([k, v, sub, col], i) => {
+      const n = rr + 5 + i;
+      ws.getCell(`A${n}`).value = k; ws.getCell(`A${n}`).font = { color: { argb: C.MUTED } };
+      const c = ws.getCell(`B${n}`); c.value = r2(v); c.numFmt = MONEY; c.font = { bold: true, color: { argb: col } }; c.alignment = { horizontal: "right" };
+      ws.mergeCells(`C${n}:I${n}`); ws.getCell(`C${n}`).value = sub; ws.getCell(`C${n}`).font = { italic: true, color: { argb: C.MUTED } };
+      for (const x of ["A", "B", "C"]) { ws.getCell(`${x}${n}`).border = { bottom: thin }; ws.getCell(`${x}${n}`).fill = fill(C.BAND); }
+    });
     catTable(1, "¿De dónde vino? · Ingresos", M.inRows, R.inn, C.IN, "E", "Ingreso");
     catTable(6, "¿En qué se fue? · Gastos", M.outRows, R.out, C.OUT, "F", "Gasto");
     for (const w of [ws, mv]) {
@@ -3310,7 +3329,32 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...(M.ok ? K.IN : K.OUT));
     doc.text(clean(`${M.ok ? "Cuadra" : "No cuadra"}: ${money(R.open)} + ${money(M.entra)} que entró - ${money(M.sale)} que salió = ${money(R.close)}`), Mg, y);
     doc.setTextColor(...K.MUTED); doc.text(clean(`${M.nIn} ingreso${M.nIn === 1 ? "" : "s"} · ${M.nOut} gasto${M.nOut === 1 ? "" : "s"} · promedio ${money(R.avgDay)}/día`), W - Mg, y, { align: "right" });
-    y += 24;
+    y += 16;
+    // destacados (izq.) y cómo se movió el saldo (der.)
+    const hw = 170, hlist = [["GASTO MÁS GRANDE", R.biggest ? money(R.biggest.sale) : "-", R.biggest ? clean(R.biggest.desc) : "Sin gastos"], ["DÍA DE MÁS GASTO", M.topDay ? money(M.topDay.v) : "-", M.topDay ? clean(M.dayTxt(M.topDay.d)) : "Sin gastos"], ["PROMEDIO POR DÍA", money(R.avgDay), `${M.days.length} día${M.days.length === 1 ? "" : "s"} con movimientos`]];
+    hlist.forEach(([k, v, sub], i) => {
+      const by = y + i * 38;
+      doc.setFillColor(...K.BAND); doc.setDrawColor(...K.LINE); doc.setLineWidth(.6); doc.roundedRect(Mg, by, hw, 33, 5, 5, "FD");
+      doc.setFillColor(...(i < 2 ? K.OUT : K.GOLD2)); doc.rect(Mg, by + 6, 2.5, 21, "F");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(6.6); doc.setTextColor(...K.MUTED); doc.text(k, Mg + 9, by + 11, { charSpace: .4 });
+      doc.setFontSize(10.5); doc.setTextColor(...(i < 2 ? K.OUT : K.INK)); doc.text(v, Mg + hw - 8, by + 24, { align: "right" });
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(...K.MUTED); doc.text(doc.splitTextToSize(sub, hw - 90)[0] || "", Mg + 9, by + 24);
+    });
+    { const cx = Mg + hw + 16, cw2 = W - Mg - cx, ch = 110, top = y;
+      doc.setFillColor(...K.BAND); doc.setDrawColor(...K.LINE); doc.roundedRect(cx, top, cw2, ch, 6, 6, "FD");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(7.5); doc.setTextColor(...K.MUTED); doc.text("CÓMO SE MOVIÓ TU SALDO", cx + 10, top + 14, { charSpace: .5 });
+      const px = cx + 12, pw = cw2 - 24 - 60, py = top + 26, ph = ch - 40;
+      const vs = M.series.map((p) => p.v), flat = Math.max(...vs) === Math.min(...vs), lo = Math.min(...vs) - (flat ? 1 : 0), hi = Math.max(...vs) + (flat ? 1 : 0), span = hi - lo;
+      const X2 = (t) => px + ((t - M.t0) / (M.t1 - M.t0 || 1)) * pw, Y2 = (v) => py + ph - ((v - lo) / span) * ph;
+      doc.setDrawColor(...K.LINE); doc.setLineWidth(.5); doc.line(px, py + ph, px + pw, py + ph);
+      const pts = []; M.series.forEach((p, i) => { if (i) pts.push([X2(p.t), Y2(M.series[i - 1].v)]); pts.push([X2(p.t), Y2(p.v)]); });
+      doc.setDrawColor(...K.ACC); doc.setLineWidth(1.6); for (let i = 1; i < pts.length; i++) doc.line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]);
+      const e = pts[pts.length - 1]; doc.setFillColor(...K.GOLD2); doc.circle(e[0], e[1], 2.6, "F");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(...K.INK); doc.text(money(R.close), px + pw + 6, e[1] + 3);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(6.8); doc.setTextColor(...K.MUTED); if (!flat) { doc.text(money(hi), px + pw + 6, py + 4); doc.text(money(lo), px + pw + 6, py + ph); }
+      const dd = (t) => new Date(t).toLocaleDateString("es-PE", { day: "numeric", month: "short" }).replace(".", "");
+      doc.text(dd(M.t0), px, py + ph + 9); doc.text(dd(M.t1), px + pw, py + ph + 9, { align: "right" }); }
+    y += 110 + 24;
     // de dónde vino / en qué se fue
     const colW = (W - 2 * Mg - 20) / 2;
     const catBlock = (x, title, rows, total, col) => {
@@ -3339,8 +3383,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...K.MUTED); doc.text("Cada ingreso y gasto con el saldo que dejó", W - Mg, y, { align: "right" });
     const yy = !R.per.month;
     const fdate = (d) => d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit", ...(yy ? { year: "2-digit" } : {}) }) + "\n" + d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false });
-    const body = [[{ content: "Saldo al inicio", colSpan: 4, styles: { fontStyle: "bold", textColor: K.MUTED } }, { content: money(R.open), styles: { fontStyle: "bold" } }]];
-    for (const r of R.rows) body.push([fdate(r.fecha), clean(r.desc) + "\n" + clean([M.label(r), r.cat !== "Transferencia" && r.cat !== M.label(r) ? r.cat : "", r.nota].filter(Boolean).join(" · ")), r.entra ? "+" + money(r.entra) : "", r.sale ? "-" + money(r.sale) : "", money(r.saldo)]);
+    const body = [[{ content: "Saldo al inicio", colSpan: 4, styles: { fontStyle: "bold", textColor: K.MUTED } }, { content: money(R.open), styles: { fontStyle: "bold" } }]], ref = [null];
+    const hhmm = (d) => d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false });
+    for (const dd of M.days) {
+      body.push([{ content: clean(M.dayTxt(dd.d, yy) + `   ·   ${dd.inn ? "entró " + fmt(dd.inn, R.cur) : ""}${dd.inn && dd.out ? " · " : ""}${dd.out ? "salió " + fmt(dd.out, R.cur) : ""}`), colSpan: 5, styles: { fillColor: [228, 241, 232], textColor: K.ACC, fontStyle: "bold", fontSize: 7.8, cellPadding: { top: 4, bottom: 4, left: 6, right: 6 } } }]); ref.push(null);
+      for (const r of dd.rows) { ref.push(r); body.push([hhmm(r.fecha), clean(r.desc) + "\n" + clean([M.label(r), r.cat !== "Transferencia" && r.cat !== M.label(r) ? r.cat : "", r.nota].filter(Boolean).join(" · ")), r.entra ? "+" + money(r.entra) : "", r.sale ? "-" + money(r.sale) : "", money(r.saldo)]); }
+    }
     if (!R.rows.length) body.push([{ content: "Sin movimientos en este periodo.", colSpan: 5, styles: { fontStyle: "italic", textColor: K.MUTED, halign: "center" } }]);
     doc.autoTable({ startY: y + 8, theme: "plain", margin: { left: Mg, right: Mg, top: 44, bottom: 46 },
       head: [["Fecha", "Descripción", "Entra", "Sale", "Saldo"]], body, rowPageBreak: "avoid",
@@ -3350,13 +3398,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       headStyles: { fillColor: K.DEEP, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8.3, lineColor: K.GOLD, lineWidth: { bottom: 1.2 } },
       footStyles: { fillColor: K.GREEN, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 9, lineColor: K.GOLD, lineWidth: { top: 1.2 } },
       alternateRowStyles: { fillColor: K.BAND },
-      columnStyles: { 0: { cellWidth: 52, textColor: K.MUTED, fontSize: 7.8 }, 2: { cellWidth: 78, halign: "right", fontStyle: "bold", textColor: K.IN }, 3: { cellWidth: 78, halign: "right", fontStyle: "bold", textColor: K.OUT }, 4: { cellWidth: 84, halign: "right", fontStyle: "bold" } },
+      columnStyles: { 0: { cellWidth: 40, textColor: K.MUTED, fontSize: 7.8 }, 2: { cellWidth: 78, halign: "right", fontStyle: "bold", textColor: K.IN }, 3: { cellWidth: 78, halign: "right", fontStyle: "bold", textColor: K.OUT }, 4: { cellWidth: 84, halign: "right", fontStyle: "bold" } },
       didParseCell: (d) => {
         if (d.column.index >= 2) d.cell.styles.halign = "right";
         if (d.section === "foot") { if (d.column.index === 4) d.cell.styles.textColor = K.GOLD; else if (d.column.index === 2) d.cell.styles.textColor = [170, 235, 190]; else if (d.column.index === 3) d.cell.styles.textColor = [255, 190, 190]; }
-        if (d.section === "body" && d.row.index > 0) { const r = R.rows[d.row.index - 1]; if (r && /^Transferencia/.test(r.tipo) && (d.column.index === 2 || d.column.index === 3)) d.cell.styles.textColor = K.TR; }
+        if (d.section === "body") { const r = ref[d.row.index]; if (r && /^Transferencia/.test(r.tipo) && (d.column.index === 2 || d.column.index === 3)) d.cell.styles.textColor = K.TR; }
       },
-      willDrawCell: (d) => { if (d.section === "body" && d.column.index === 1 && d.row.index > 0 && d.cell.text.length > 1) { d.cell._t = d.cell.text; d.cell.text = []; } },
+      willDrawCell: (d) => { if (d.section === "body" && d.column.index === 1 && ref[d.row.index] && d.cell.text.length > 1) { d.cell._t = d.cell.text; d.cell.text = []; } },
       didDrawCell: (d) => {
         // second line of the description in grey and smaller
         if (d.cell._t) {
@@ -3390,15 +3438,22 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const tr = R.trIn || R.trOut;
     const catsShown = (rows) => { const s = rows.slice(0, 4), rest = rows.slice(4); if (rest.length) s.push({ cat: `Otras (${rest.length})`, v: rest.reduce((a, r) => a + r.v, 0), pct: rest.reduce((a, r) => a + r.pct, 0) }); return s; };
     const inC = catsShown(Md.inRows), outC = catsShown(Md.outRows), catH = 92 + Math.max(inC.length, outC.length, 1) * 58;
-    const FIRST = HEAD + 6 + 40 + 22 + 150 + 44 + 40 + catH + 40 + 22 + TH;
-    // pages: start row + all rows + totals row
-    const items = [{ k: "open" }, ...R.rows.map((r) => ({ k: "r", r })), { k: "tot" }];
-    const pages = []; let cur = { items: [], h: FIRST + 5 }, more = 0;
-    for (const it of items) {
-      if (PAGE - FOOT - cur.h < ROW) { if (pages.length >= MAXP - 1) { more = items.filter((x) => x.k === "r").length - pages.concat([cur]).reduce((a, p) => a + p.items.filter((x) => x.k === "r").length, 0); break; } pages.push(cur); cur = { items: [], h: NEXT + 5 }; }
-      cur.items.push(it); cur.h += ROW;
+    const HLH = 128, CHH = 230, DAYH = 60;
+    const FIRST = HEAD + 6 + 40 + 22 + 150 + 44 + 40 + (HLH + 34) + (CHH + 44) + catH + 40 + 22 + TH;
+    // pages: start row, each day with its rows, totals row; a short tail stays on the page before (no near-empty last image)
+    const items = [{ k: "open" }]; for (const d of Md.days) { items.push({ k: "day", d }); for (const r of d.rows) items.push({ k: "r", r }); } items.push({ k: "tot" });
+    const ih = (it) => (it.k === "day" ? DAYH : ROW);
+    const pages = []; let cur = { items: [], h: FIRST + 5 }, more = 0, curDay = null;
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i]; if (it.k === "day") curDay = it.d; const need = ih(it) + (it.k === "day" ? ROW : 0), rest = items.slice(i).reduce((a, x) => a + ih(x), 0);
+      if (PAGE - FOOT - cur.h < need && !(rest <= 2.3 * ROW && cur.h + rest <= PAGE + 2.5 * ROW)) {
+        if (pages.length >= MAXP - 1) { more = items.slice(i).filter((x) => x.k === "r").length; break; }
+        pages.push(cur); cur = { items: [], h: NEXT + 5 };
+        if (it.k === "r" && curDay) { cur.items.push({ k: "day", d: curDay, cont: true }); cur.h += DAYH; }
+      }
+      cur.items.push(it); cur.h += ih(it);
     }
-    if (more > 0 && !cur.items.some((x) => x.k === "tot")) cur.items.push({ k: "tot" }), (cur.h += ROW);
+    if (more > 0) { cur.items.push({ k: "tot" }); cur.h += ROW; }
     pages.push(cur);
     const N = pages.length, yy = !R.per.month;
     const fdate = (d) => d.toLocaleDateString("es-PE", { weekday: "short", day: "2-digit", month: "short", ...(yy ? { year: "2-digit" } : {}) }).replace(/\./g, "") + " · " + d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false });
@@ -3445,7 +3500,36 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         y += bh + 44;
         font(600, 22); g.textAlign = "left"; g.fillStyle = Md.ok ? X.IN : X.OUT;
         g.fillText(fit(`${Md.ok ? "✓ Cuadra" : "No cuadra"}: ${fmt(R.open, R.cur)} + ${fmt(Md.entra, R.cur)} − ${fmt(Md.sale, R.cur)} = ${fmt(R.close, R.cur)}`, W - 2 * P), P, y);
-        y += 40;
+        y += 34;
+        // destacados
+        { const cw3 = (W - 2 * P - 40) / 3;
+          const hl = [["GASTO MÁS GRANDE", R.biggest ? fmt(R.biggest.sale, R.cur) : "—", R.biggest ? R.biggest.desc : "Sin gastos", X.OUT], ["DÍA DE MÁS GASTO", Md.topDay ? fmt(Md.topDay.v, R.cur) : "—", Md.topDay ? Md.dayTxt(Md.topDay.d) : "Sin gastos", X.OUT], ["PROMEDIO POR DÍA", fmt(R.avgDay, R.cur), `${Md.days.length} día${Md.days.length === 1 ? "" : "s"} con movimientos`, X.INK]];
+          hl.forEach(([k, v, sub, col], i) => {
+            const x = P + i * (cw3 + 20);
+            rr(x, y, cw3, HLH, 20); g.fillStyle = "#fff"; g.fill(); g.strokeStyle = X.LINE; g.lineWidth = 2; g.stroke();
+            g.fillStyle = i < 2 ? X.OUT : X.GOLD2; rr(x, y + 22, 6, HLH - 44, 3); g.fill();
+            g.textAlign = "left"; fitFont(k, cw3 - 40, 16, 12, F, 800); g.fillStyle = X.MUTED; g.fillText(k, x + 22, y + 34);
+            fitFont(v, cw3 - 40, 40, 20, FN, 400); g.fillStyle = col; g.fillText(v, x + 22, y + 82);
+            font(500, 17); g.fillStyle = X.MUTED; g.fillText(fit(sub, cw3 - 40), x + 22, y + 110);
+          });
+          y += HLH + 34; }
+        // cómo se movió el saldo
+        { g.textAlign = "left"; font(800, 21); g.fillStyle = X.MUTED; g.fillText("CÓMO SE MOVIÓ TU SALDO", P, y); y += 16;
+          const bx0 = P, bw0 = W - 2 * P, bh0 = CHH - 16; rr(bx0, y, bw0, bh0, 22); g.fillStyle = X.BAND; g.fill(); g.strokeStyle = X.LINE; g.lineWidth = 2; g.stroke();
+          const px = bx0 + 26, pw = bw0 - 52 - 170, py = y + 26, ph = bh0 - 70;
+          const vs = Md.series.map((p) => p.v), flat = Math.max(...vs) === Math.min(...vs), lo = Math.min(...vs) - (flat ? 1 : 0), hi = Math.max(...vs) + (flat ? 1 : 0), span = hi - lo;
+          const X2 = (t) => px + ((t - Md.t0) / (Md.t1 - Md.t0 || 1)) * pw, Y2 = (v) => py + ph - ((v - lo) / span) * ph;
+          const pts = []; Md.series.forEach((p, i) => { if (i) pts.push([X2(p.t), Y2(Md.series[i - 1].v)]); pts.push([X2(p.t), Y2(p.v)]); });
+          g.strokeStyle = X.LINE; g.lineWidth = 2; if (!flat) for (const v of [hi, lo]) { g.beginPath(); g.moveTo(px, Y2(v)); g.lineTo(px + pw, Y2(v)); g.setLineDash([6, 8]); g.stroke(); g.setLineDash([]); }
+          const ag = g.createLinearGradient(0, py, 0, py + ph); ag.addColorStop(0, "rgba(23,128,59,.30)"); ag.addColorStop(1, "rgba(23,128,59,0)");
+          g.beginPath(); g.moveTo(pts[0][0], py + ph); pts.forEach(([x, yv]) => g.lineTo(x, yv)); g.lineTo(pts[pts.length - 1][0], py + ph); g.closePath(); g.fillStyle = ag; g.fill();
+          g.beginPath(); pts.forEach(([x, yv], i) => (i ? g.lineTo(x, yv) : g.moveTo(x, yv))); g.strokeStyle = X.ACC; g.lineWidth = 5; g.lineJoin = "round"; g.stroke();
+          const e = pts[pts.length - 1]; g.beginPath(); g.arc(e[0], e[1], 10, 0, 7); g.fillStyle = X.GOLD; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 4; g.stroke();
+          g.textAlign = "left"; font(400, 30, FN); g.fillStyle = X.INK; g.fillText(fmt(R.close, R.cur), px + pw + 22, Math.min(py + ph, Math.max(py + 24, e[1] + 10)));
+          font(500, 17); g.fillStyle = X.MUTED; if (!flat) { g.fillText("máx " + fmt(hi, R.cur), px + pw + 22, py + 8); g.fillText("mín " + fmt(lo, R.cur), px + pw + 22, py + ph + 4); } else g.fillText("sin cambios", px + pw + 22, py + ph / 2 + 44);
+          const dd = (t) => new Date(t).toLocaleDateString("es-PE", { day: "numeric", month: "short" }).replace(".", "");
+          g.fillText(dd(Md.t0), px, py + ph + 32); g.textAlign = "right"; g.fillText(dd(Md.t1), px + pw, py + ph + 32);
+          y += bh0 + 44; }
         // categorías lado a lado
         const cw = (W - 2 * P - 30) / 2;
         const block = (x, title, rows, total, col) => {
@@ -3482,6 +3566,13 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       font(700, 20); g.fillStyle = "#fff"; g.textAlign = "left"; g.fillText("Movimiento", P + 22, y - 14); g.textAlign = "right"; g.fillText("Monto  ·  Saldo", W - P - 22, y - 14);
       y += 5;
       pg.items.forEach((it, i) => {
+        if (it.k === "day") {
+          const d = it.d; g.fillStyle = "#e6f2e9"; g.fillRect(P, y, W - 2 * P, DAYH); g.fillStyle = X.GOLD; g.fillRect(P, y + DAYH - 3, W - 2 * P, 3);
+          g.textAlign = "left"; font(800, 22); g.fillStyle = X.ACC; g.fillText(Md.dayTxt(d.d, yy) + (it.cont ? " · continúa" : ""), P + 22, y + 38);
+          g.textAlign = "right"; font(600, 19); g.fillStyle = X.MUTED;
+          if (!it.cont) g.fillText([d.inn ? "entró " + fmt(d.inn, R.cur) : "", d.out ? "salió " + fmt(d.out, R.cur) : ""].filter(Boolean).join("  ·  "), W - P - 22, y + 38);
+          y += DAYH; return;
+        }
         if (it.k === "open" || it.k === "tot") {
           const tot = it.k === "tot";
           if (tot) { g.fillStyle = X.GREEN; g.fillRect(P, y, W - 2 * P, ROW); g.fillStyle = X.GOLD; g.fillRect(P, y, W - 2 * P, 3); }
@@ -3500,7 +3591,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           font(600, 19); g.fillStyle = X.MUTED; g.fillText("Saldo " + fmt(r.saldo, R.cur), W - P - 22, y + 78);
           const tx = P + 88, tw = W - P - 22 - Math.max(aw, 200) - 24 - tx;
           g.textAlign = "left"; font(700, 26); g.fillStyle = X.INK; g.fillText(fit(r.desc, tw), tx, y + 44);
-          font(500, 19); g.fillStyle = X.MUTED; g.fillText(fit(`${fdate(r.fecha)} · ${(r.tipo === "Ingreso" || r.tipo === "Gasto") && !/^(ingreso|otros)$/i.test(r.cat) ? r.cat : Md.label(r)}${r.nota ? " · " + r.nota : ""}`, tw), tx, y + 76);
+          font(500, 19); g.fillStyle = X.MUTED; g.fillText(fit(`${r.fecha.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false })} · ${(r.tipo === "Ingreso" || r.tipo === "Gasto") && !/^(ingreso|otros)$/i.test(r.cat) ? r.cat : Md.label(r)}${r.nota ? " · " + r.nota : ""}`, tw), tx, y + 76);
         }
         y += ROW;
       });
