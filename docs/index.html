@@ -3168,7 +3168,16 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const t0 = R.per.from || (R.rows.length ? R.rows[0].fecha.getTime() - 864e5 : Date.now() - 864e5), t1 = Math.max(t0 + 1, Math.min(R.per.to === Infinity ? Date.now() : R.per.to - 1, Date.now()), R.rows.length ? R.rows[R.rows.length - 1].fecha.getTime() : 0);
     const series = [{ t: t0, v: R.open }, ...R.rows.map((r) => ({ t: r.fecha.getTime(), v: r.saldo })), { t: t1, v: R.close }];
     const dayTxt = (d, yr) => cap(d.toLocaleDateString("es-PE", { weekday: "long", day: "numeric", month: "long", ...(yr ? { year: "numeric" } : {}) }));
-    return { days, topDay, series, t0, t1, dayTxt, entra, sale, inRows, outRows: R.catRows, ok, label, nIn: R.rows.filter((r) => r.tipo === "Ingreso").length, nOut: R.rows.filter((r) => r.tipo === "Gasto").length };
+    // the month before, to compare (only for monthly reports and when that month had movements)
+    let cmp = null;
+    if (R.per.month) {
+      const d0 = new Date(R.per.from), pf = new Date(d0.getFullYear(), d0.getMonth() - 1, 1);
+      const P = reportData({ from: pf.getTime(), to: R.per.from, label: cap(MESES[pf.getMonth()]) + " " + pf.getFullYear(), slug: "", month: true }, R.id);
+      if (P.rows.length) cmp = { mes: MESES[pf.getMonth()], corto: MESES[pf.getMonth()].slice(0, 3), inn: P.inn, out: P.out, cats: Object.fromEntries(P.catRows.map((c) => [c.cat, c.v])) };
+    }
+    const pctD = (now, before) => (before > 0 ? (now - before) / before : now > 0 ? null : 0);
+    const cmpTxt = (now, before, plain) => { const p = pctD(now, before); return p === null ? "nuevo" : p === 0 ? "igual" : (p > 0 ? (plain ? "+" : "▲ ") : (plain ? "-" : "▼ ")) + Math.round(Math.abs(p) * 100) + "%"; };
+    return { cmp, pctD, cmpTxt, days, topDay, series, t0, t1, dayTxt, entra, sale, inRows, outRows: R.catRows, ok, label, nIn: R.rows.filter((r) => r.tipo === "Ingreso").length, nOut: R.rows.filter((r) => r.tipo === "Gasto").length };
   }
   const REP = { DARK: "#04130b", DEEP: "#0b2e19", GREEN: "#0f4a27", ACC: "#17803b", GOLD: "#e3c27e", GOLD2: "#b8913f", INK: "#10201a", MUTED: "#5f7268", LINE: "#dfe8e2", BAND: "#f2f7f3", PAPER: "#ffffff", IN: "#148a45", OUT: "#c4323c", TR: "#46617a" };
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -3249,7 +3258,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     // categorías lado a lado
     const catTable = (col0, title, rows, total, color, colIdx, tipo) => {
       const cs = String.fromCharCode(64 + col0), cv = String.fromCharCode(65 + col0), cp = String.fromCharCode(66 + col0), cn = String.fromCharCode(67 + col0);
-      let r0 = rr + 9; head(`${cs}${r0}`, title, color); r0++;
+      let r0 = rr + 9 + (M.cmp ? 2 : 0); head(`${cs}${r0}`, title, color); r0++;
       const h = [["Categoría", cs], ["Monto", cv], ["%", cp], ["Mov.", cn]];
       for (const [t, c] of h) { const x = ws.getCell(`${c}${r0}`); x.value = t; x.font = { bold: true, color: { argb: "FFFFFFFF" } }; x.fill = fill(C.DEEP); x.alignment = { horizontal: c === cs ? "left" : "right" }; }
       const top = r0 + 1;
@@ -3273,6 +3282,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const hl = [["Gasto más grande", R.biggest ? R.biggest.sale : 0, R.biggest ? `${R.biggest.desc} · ${R.biggest.fecha.toLocaleDateString("es-PE", { day: "numeric", month: "short" })}` : "Sin gastos", C.OUT],
       ["Día de más gasto", M.topDay ? M.topDay.v : 0, M.topDay ? M.dayTxt(M.topDay.d) : "Sin gastos", C.OUT],
       ["Gasto promedio por día", R.avgDay, `${M.days.length} día${M.days.length === 1 ? "" : "s"} con movimientos`, C.INK]];
+    if (M.cmp) hl.push([`Ingresos en ${M.cmp.mes}`, M.cmp.inn, `Este periodo: ${fmt(R.inn, R.cur)} (${M.cmpTxt(R.inn, M.cmp.inn, 1)})`, C.IN], [`Gastos en ${M.cmp.mes}`, M.cmp.out, `Este periodo: ${fmt(R.out, R.cur)} (${M.cmpTxt(R.out, M.cmp.out, 1)}) · ${R.out > M.cmp.out ? "gastaste " + fmt(R.out - M.cmp.out, R.cur) + " más" : R.out < M.cmp.out ? "gastaste " + fmt(M.cmp.out - R.out, R.cur) + " menos" : "igual"}`, C.OUT]);
     hl.forEach(([k, v, sub, col], i) => {
       const n = rr + 5 + i;
       ws.getCell(`A${n}`).value = k; ws.getCell(`A${n}`).font = { color: { argb: C.MUTED } };
@@ -3329,6 +3339,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...(M.ok ? K.IN : K.OUT));
     doc.text(clean(`${M.ok ? "Cuadra" : "No cuadra"}: ${money(R.open)} + ${money(M.entra)} que entró - ${money(M.sale)} que salió = ${money(R.close)}`), Mg, y);
     doc.setTextColor(...K.MUTED); doc.text(clean(`${M.nIn} ingreso${M.nIn === 1 ? "" : "s"} · ${M.nOut} gasto${M.nOut === 1 ? "" : "s"} · promedio ${money(R.avgDay)}/día`), W - Mg, y, { align: "right" });
+    if (M.cmp) {
+      y += 13; const c = M.cmp, dOut = R.out - c.out; doc.setFontSize(8.5); let xx = Mg;
+      for (const [t, col] of [[`Frente a ${c.mes}: `, K.MUTED], [Math.abs(dOut) < 0.005 ? "gastaste lo mismo" : `gastaste ${money(Math.abs(dOut))} ${dOut > 0 ? "más" : "menos"} (${M.cmpTxt(R.out, c.out, 1)})`, dOut > 0 ? K.OUT : K.IN], [`·  ingresos ${M.cmpTxt(R.inn, c.inn, 1)} (${money(c.inn)} en ${c.mes})`, R.inn >= c.inn ? K.IN : K.OUT]]) {
+        doc.setFont("helvetica", col === K.MUTED ? "normal" : "bold"); doc.setTextColor(...col); doc.text(clean(t), xx, y); xx += doc.getTextWidth(clean(t)) + 5; }
+    }
     y += 16;
     // destacados (izq.) y cómo se movió el saldo (der.)
     const hw = 170, hlist = [["GASTO MÁS GRANDE", R.biggest ? money(R.biggest.sale) : "-", R.biggest ? clean(R.biggest.desc) : "Sin gastos"], ["DÍA DE MÁS GASTO", M.topDay ? money(M.topDay.v) : "-", M.topDay ? clean(M.dayTxt(M.topDay.d)) : "Sin gastos"], ["PROMEDIO POR DÍA", money(R.avgDay), `${M.days.length} día${M.days.length === 1 ? "" : "s"} con movimientos`]];
@@ -3366,9 +3381,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       if (rest.length) show.push({ cat: `Otras (${rest.length})`, v: rest.reduce((a, r) => a + r.v, 0), pct: rest.reduce((a, r) => a + r.pct, 0) });
       if (!show.length) { doc.setFont("helvetica", "italic"); doc.setFontSize(8.5); doc.setTextColor(...K.MUTED); doc.text("Nada en este periodo", x, yy + 8); return yy + 16; }
       for (const r of show) {
-        doc.setFont("helvetica", "normal"); doc.setFontSize(8.6); doc.setTextColor(...K.INK); doc.text(clean(r.cat), x, yy + 8, { maxWidth: colW - 120 });
+        doc.setFont("helvetica", "normal"); doc.setFontSize(8.6); doc.setTextColor(...K.INK); doc.text(doc.splitTextToSize(clean(r.cat), M.cmp && col === K.OUT ? colW - 175 : colW - 120)[0] || "", x, yy + 8);
         doc.setFont("helvetica", "bold"); doc.text(money(r.v), x + colW, yy + 8, { align: "right" });
         doc.setFont("helvetica", "normal"); doc.setTextColor(...K.MUTED); doc.text(Math.round(r.pct * 100) + "%", x + colW - 78, yy + 8, { align: "right" });
+        if (M.cmp && col === K.OUT && !/^Otras \(/.test(r.cat)) { const ct = M.cmpTxt(r.v, M.cmp.cats[r.cat] || 0, 1); doc.setFont("helvetica", "bold"); doc.setFontSize(7.2); doc.setTextColor(...(ct === "nuevo" || /^\+/.test(ct) ? K.OUT : K.IN)); doc.text(`${ct} vs ${M.cmp.corto}`, x + colW - 108, yy + 8, { align: "right" }); }
         doc.setFillColor(...K.LINE); doc.roundedRect(x, yy + 11.5, colW, 3, 1.5, 1.5, "F");
         doc.setFillColor(...col); doc.roundedRect(x, yy + 11.5, Math.max(3, colW * Math.min(1, r.pct)), 3, 1.5, 1.5, "F");
         yy += 21;
@@ -3439,7 +3455,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     const catsShown = (rows) => { const s = rows.slice(0, 4), rest = rows.slice(4); if (rest.length) s.push({ cat: `Otras (${rest.length})`, v: rest.reduce((a, r) => a + r.v, 0), pct: rest.reduce((a, r) => a + r.pct, 0) }); return s; };
     const inC = catsShown(Md.inRows), outC = catsShown(Md.outRows), catH = 92 + Math.max(inC.length, outC.length, 1) * 58;
     const HLH = 128, CHH = 230, DAYH = 60;
-    const FIRST = HEAD + 6 + 40 + 22 + 150 + 44 + 40 + (HLH + 34) + (CHH + 44) + catH + 40 + 22 + TH;
+    const CMPH = Md.cmp ? 36 : 0;
+    const FIRST = HEAD + 6 + 40 + 22 + 150 + 44 + 40 + CMPH + (HLH + 34) + (CHH + 44) + catH + 40 + 22 + TH;
     // pages: start row, each day with its rows, totals row; a short tail stays on the page before (no near-empty last image)
     const items = [{ k: "open" }]; for (const d of Md.days) { items.push({ k: "day", d }); for (const r of d.rows) items.push({ k: "r", r }); } items.push({ k: "tot" });
     const ih = (it) => (it.k === "day" ? DAYH : ROW);
@@ -3501,6 +3518,12 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         font(600, 22); g.textAlign = "left"; g.fillStyle = Md.ok ? X.IN : X.OUT;
         g.fillText(fit(`${Md.ok ? "✓ Cuadra" : "No cuadra"}: ${fmt(R.open, R.cur)} + ${fmt(Md.entra, R.cur)} − ${fmt(Md.sale, R.cur)} = ${fmt(R.close, R.cur)}`, W - 2 * P), P, y);
         y += 34;
+        if (Md.cmp) {
+          const c = Md.cmp, dOut = R.out - c.out; font(600, 21); g.textAlign = "left"; g.fillStyle = X.MUTED;
+          const parts = [[`Frente a ${c.mes}: `, X.MUTED], [Math.abs(dOut) < 0.005 ? "gastaste lo mismo" : `gastaste ${fmt(Math.abs(dOut), R.cur)} ${dOut > 0 ? "más" : "menos"} (${Md.cmpTxt(R.out, c.out)})`, dOut > 0 ? X.OUT : X.IN], [`  ·  ingresos ${Md.cmpTxt(R.inn, c.inn)}`, R.inn >= c.inn ? X.IN : X.OUT]];
+          let xx = P; for (const [t, col] of parts) { g.fillStyle = col; g.fillText(t, xx, y - 4); xx += g.measureText(t).width; }
+          y += CMPH;
+        }
         // destacados
         { const cw3 = (W - 2 * P - 40) / 3;
           const hl = [["GASTO MÁS GRANDE", R.biggest ? fmt(R.biggest.sale, R.cur) : "—", R.biggest ? R.biggest.desc : "Sin gastos", X.OUT], ["DÍA DE MÁS GASTO", Md.topDay ? fmt(Md.topDay.v, R.cur) : "—", Md.topDay ? Md.dayTxt(Md.topDay.d) : "Sin gastos", X.OUT], ["PROMEDIO POR DÍA", fmt(R.avgDay, R.cur), `${Md.days.length} día${Md.days.length === 1 ? "" : "s"} con movimientos`, X.INK]];
@@ -3540,9 +3563,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           yy2 += 92;
           if (!rows.length) { g.textAlign = "left"; font(500, 21); g.fillStyle = X.MUTED; g.fillText("Nada en este periodo", x + 20, yy2 + 20); return; }
           for (const r of rows) {
-            g.textAlign = "left"; font(600, 21); g.fillStyle = X.INK; g.fillText(fit(r.cat, cw - 220), x + 20, yy2 + 14);
+            g.textAlign = "left"; font(600, 21); g.fillStyle = X.INK; g.fillText(fit(r.cat, Md.cmp && col === X.OUT ? cw - 290 : cw - 220), x + 20, yy2 + 14);
             g.textAlign = "right"; font(800, 21); g.fillText(fmt(r.v, R.cur), x + cw - 20, yy2 + 14);
-            font(500, 18); g.fillStyle = X.MUTED; g.fillText(Math.round(r.pct * 100) + "%", x + cw - 150, yy2 + 14);
+            font(500, 18); g.fillStyle = X.MUTED; const pt = Math.round(r.pct * 100) + "%"; g.fillText(pt, x + cw - 150, yy2 + 14);
+            if (Md.cmp && col === X.OUT && !/^Otras \(/.test(r.cat)) { const ct = Md.cmpTxt(r.v, Md.cmp.cats[r.cat] || 0); font(600, 21); const cx2 = x + 20 + g.measureText(fit(r.cat, cw - 290)).width + 10; font(700, 16); g.fillStyle = ct === "nuevo" || /^▲/.test(ct) ? X.OUT : X.IN; g.textAlign = "left"; g.fillText(ct, cx2, yy2 + 14); g.textAlign = "right"; }
             rr(x + 20, yy2 + 26, cw - 40, 10, 5); g.fillStyle = X.LINE; g.fill();
             rr(x + 20, yy2 + 26, Math.max(10, (cw - 40) * Math.min(1, r.pct)), 10, 5); g.fillStyle = col; g.fill();
             yy2 += 58;
