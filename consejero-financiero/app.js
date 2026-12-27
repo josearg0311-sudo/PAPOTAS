@@ -1011,6 +1011,31 @@ function vAvisos(nota) {
 }
 
 /* --- Fichas --- */
+/* Anotar con una frase: llena el formulario que toca y tú revisas antes de guardar. */
+function leeFrase() {
+  const r = M.entiende($('fr').value, [...E.deudas.filter((d) => d.saldo > 0), ...E.cobros].map((x) => x.nombre)), k = vale(r.moneda || verM()) || 1; r.cuota *= k; r.monto *= k;
+  if (r.tipo === 'pago') { r.d = E.deudas.find((x) => x.saldo > 0 && x.nombre === r.nombre); if (!r.d) r.tipo = r.monto ? 'gasto' : ''; }
+  r.sirve = r.tipo === 'pago' || !!r.tipo && !!(r.monto || r.cuota || r.n); return r;
+}
+function notaFrase() {
+  const v = $('fr').value.trim(), r = leeFrase(), cu = r.cuota || r.n, q = r.nombre ? `«${r.nombre}»` : '', falta = r.cuota && r.n ? (r.n - r.ya) * r.cuota : 0;
+  $('fr-ok').hidden = !r.sirve; $('fr-nota').hidden = v.length < 6;
+  $('fr-nota').textContent = !r.sirve ? 'Sigue. Dime a quién, cuánto y cada cuánto, por ejemplo: «gasté 25 en almuerzo» o «Ana me debe 200».'
+    : r.tipo === 'gasto' ? `Gasto de ${din2(r.monto)}${q && ' en ' + q}.` : r.tipo === 'ingreso' ? `Te entró ${din2(r.monto)}${q && ' por ' + q}.` : r.tipo === 'pago' ? `Pago ${r.monto ? `de ${din2(r.monto)} ` : ''}de tu deuda ${q}.`
+      : (r.tipo === 'cobro' ? `Te debe ${q || 'alguien'}` : `Deuda ${q && 'con ' + q}`).trim() + (cu ? `: ${r.n ? `${r.n} cuotas` : 'en cuotas'}${r.cuota ? ` de ${din2(r.cuota)}` : ''}${r.cada ? `, ${cadaTxt(r.cada === 'x' ? 'd' + r.dias : r.cada)}` : ''}${r.ya ? `, ${r.ya} ya pagadas` : ''}.${falta ? ` ${r.tipo === 'cobro' ? 'Falta' : 'Te faltan'} ${din(falta)}.` : ''}` : `: ${din2(r.monto)}.`);
+}
+function sigueFrase() {
+  const r = leeFrase(); if (!r.sirve) return notaFrase(); $('dlg-mas').close();
+  const pon = (i, v) => { if (!v) return; $(i).value = v; $(i).dispatchEvent(new Event('input', { bubbles: true })); }, cu = r.cuota || r.n;
+  if (r.tipo === 'gasto' || r.tipo === 'ingreso') { abreMov(r.tipo); pon('mv-monto', r.monto); pon('mv-nombre', r.nombre); return; }
+  if (r.tipo === 'pago') { const suya = !r.monto || Math.abs(r.monto - M.porVez(r.d)) < .5; abrePago(r.d.id, '', suya ? '' : 'otro'); if (!suya) pon('pg-monto', r.monto); return; }
+  const mia = r.tipo === 'deuda', f = mia ? 'nd-' : 'co-'; mia ? abreDeuda() : abreCobro();
+  if (mia) pon('nd-tipo', r.banco ? /tarjeta|cmr/i.test($('fr').value) ? 'tarjeta' : 'banco' : r.nombre || r.pariente ? 'persona' : 'banco');
+  pon(f + 'nombre', r.nombre);
+  // Un monto suelto no dice cuándo se paga: «sin fecha» hasta que la persona lo diga.
+  marca(mia ? 'ndforma' : 'coforma', cu ? 'cuotas' : 'libre'); if (cu && r.cada) { pon(f + 'cada', r.cada); if (r.cada === 'x') pon(f + 'cad', r.dias); }
+  pon(f + 'n', r.n); pon(f + 'cuota', r.cuota); pon(f + 'ya', r.ya); pon(f + 'saldo', r.monto); mia ? notaDeuda() : notaCobro();
+}
 function abrePago(id, fecha, tipo) {
   const v = E.deudas.filter((d) => d.saldo > 0); if (!v.length) return E.deudas.length ? avisa('No te queda ninguna deuda por pagar.') : abreDeuda();
   const p = todosPend()[0];
@@ -1319,7 +1344,7 @@ document.addEventListener('click', async (ev) => {
   if (a === 'marca') marcaCuota(b.dataset.d, b.dataset.k, +b.dataset.m, b.getAttribute('aria-checked') === 'true');
   if (a === 'pague') { const d = E.deudas.find((x) => x.id === b.dataset.d), p = M.pendientes(d, E.pagos, hoyT())[0]; if (p) anotar(d.id, Math.round(p.falta * 100) / 100, hoyT(), 'cuota'); }
   if (a === 'editar') { if ($('dlg-pago').open) $('dlg-pago').close(); abreDeuda(b.dataset.d); }
-  if (a === 'anotar') $('dlg-mas').showModal();
+  if (a === 'anotar') { $('f-frase').reset(); $('fr-nota').hidden = $('fr-ok').hidden = true; $('dlg-mas').showModal(); $('dlg-mas').focus(); }
   if (a === 'nuevacuenta') abreCuenta();
   if (a === 'editacuenta') abreCuenta(b.dataset.d);
   if (a === 'mov') abreMov(b.dataset.t);
@@ -1427,6 +1452,7 @@ mide(); if (window.MutationObserver) new MutationObserver(mide).observe(document
 document.querySelectorAll('dialog').forEach((d) => d.insertAdjacentHTML('afterbegin', `<button type="button" class="cierra" data-a="cerrar" aria-label="Cerrar">${X}</button>`));
 /* En pantalla grande hay sitio: los bloques de «Tengo» salen abiertos. */
 if (innerWidth >= 820) document.querySelectorAll('.bloque').forEach((d) => { d.open = true; });
+$('fr').addEventListener('input', notaFrase); $('f-frase').addEventListener('submit', (ev) => { ev.preventDefault(); sigueFrase(); });
 $('dlg-mas').addEventListener('click', (ev) => { if (ev.target === $('dlg-mas')) $('dlg-mas').close(); });
 document.addEventListener('input', (ev) => {
   const t = ev.target, { l, i, k } = t.dataset, v = t.value;

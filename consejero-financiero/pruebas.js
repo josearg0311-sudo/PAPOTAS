@@ -211,3 +211,30 @@ for (const cada of ['mes', 'quincena', 'semana', 'dia', 'd2', 'd10', 'd45']) for
     const m = M.asumir(e, '2026-12-23', { extra: 500 }); a.ok(!r.fin || m.fin && m.fin <= r.fin, 'extra ' + v);
   } }
 console.log('Todas las pruebas pasan');
+
+/* Frases escritas o dictadas. */
+{ const e = (t, q, hay) => { const r = M.entiende(t, hay); for (const k in q) a.strictEqual(r[k], q[k], `${t} → ${k}: ${JSON.stringify(r)}`); };
+  const J = { tipo: 'deuda', nombre: 'Juan', cuota: 40, n: 68, ya: 18 };
+  e('LE DEBO A MI AMIGO JUAN CUOTAS DE 40 SOLES. 18 DE 68 YA LE PAGUÉ', J);
+  e('le debo a Juan 68 cuotas de 40, ya pagué 18, cada 10 días', { ...J, cada: 'x', dias: 10, monto: 0 });
+  e('Debo 68 cuotas de S/ 40 a Juan y ya le pagué 18 cuotas cada semana', { ...J, cada: 'semana' });
+  e('debo a juan 68 cuotas de 40 soles, 18 cuotas pagadas', J);
+  e('Debo 40 cuotas de 40 soles a Juan', { ...J, n: 40, ya: 0 });
+  e('debo 1,500 al BCP', { tipo: 'deuda', nombre: 'Bcp', monto: 1500, n: 0, cuota: 0, banco: true });
+  e('Debo 2 mil soles a mi prima Rosa', { tipo: 'deuda', nombre: 'Rosa', monto: 2000 });
+  e('debo 300 dólares a Luis', { tipo: 'deuda', nombre: 'Luis', monto: 300, moneda: 'US$' });
+  e('Ana me debe 200 soles', { tipo: 'cobro', nombre: 'Ana', monto: 200 });
+  e('me debe José 12 cuotas de 50, ya me pagó 2, cada 15 días', { tipo: 'cobro', nombre: 'José', n: 12, cuota: 50, ya: 2, dias: 15 });
+  e('le presté 500 a Carlos', { tipo: 'cobro', nombre: 'Carlos', monto: 500 });
+  e('gasté 25 en almuerzo', { tipo: 'gasto', nombre: 'Almuerzo', monto: 25 });
+  e('gaste 12.50 en pasajes', { tipo: 'gasto', nombre: 'Pasajes', monto: 12.5 });
+  e('me pagaron 1200 de sueldo', { tipo: 'ingreso', nombre: 'Sueldo', monto: 1200 });
+  e('pagué 40 a Juan', { tipo: 'pago', nombre: 'JUAN', monto: 40 }, ['JUAN', 'Ana']);
+  e('le pagué una cuota a Juan', { tipo: 'pago', nombre: 'Juan' }, ['Juan']);
+  e('debo a Juan 12 cuotas de 50', { n: 12, cuota: 50, ya: 0 }); e('pagué 18 cuotas de 68 a Juan, le debo cuotas de 40', J);
+  e('Debo a mi hermano 300', { tipo: 'deuda', monto: 300, nombre: 'Hermano' }); e('debo 600 de alquiler', { tipo: 'deuda', monto: 600 });
+  e('debo 850 a la tarjeta', { tipo: 'deuda', nombre: 'Tarjeta', banco: true, monto: 850 }); e('Pedro me debe 80', { tipo: 'cobro', nombre: 'Pedro', monto: 80 });
+  e('debo a María diez cuotas de 100 mensuales', { nombre: 'María', n: 10, cuota: 100, cada: 'mes' }); e('gasté 30 soles en el mercado', { tipo: 'gasto', nombre: 'Mercado', monto: 30 });
+  e('debo 600 de alquiler', { nombre: 'Alquiler' }); e('pagué 30 de taxi', { tipo: 'pago', nombre: 'Taxi', monto: 30 });
+  e('hola qué tal', { tipo: '', monto: 0 }); e('', { tipo: '' });
+}

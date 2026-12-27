@@ -461,4 +461,5 @@ nav a svg{display:none}nav button{border-radius:14px}
 .par{max-width:560px}
 }
 #d-lista,#c-lista{margin-top:16px}
+#f-frase{margin-bottom:16px}#fr-nota{margin:8px 0 10px;font-weight:700}#f-frase .bt{width:100%}#f-frase:has(#fr-ok:not([hidden]))+.elige{display:none}
 @media(min-width:820px){[data-c]>.fila.f7{grid-template-columns:minmax(0,1fr) 128px 64px 44px}[data-c]>.fila.f3{grid-template-columns:minmax(0,1fr) 128px 128px 44px}}

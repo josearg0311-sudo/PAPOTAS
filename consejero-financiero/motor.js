@@ -540,6 +540,53 @@
     return { ingreso, vivir, estimado, margen, piden, cabe, para, aparta: Math.max(0, Math.min(aparta, margen - dado)), queda: Math.max(0, margen - dado - Math.min(aparta, Math.max(0, margen - dado))), partes, fin, interes };
   }
 
-  const M = { asumir, porMes, paso, estrategia, conseguir, asesorar, libro, porVez, periodo, cronograma, cuotaPara, reparte, inicio, pendientes, vence, masMes, dias, tasaDe, abono, TASA_CARA, RINDE, viaje, simulacro, palancas, leerNumero, resumen, ruta, pagar, noBaja, cuotaDe, crecer, salud, compra, mesesHasta, desdeCuentas, mensual };
+  /* Entiende una frase escrita o dictada: «le debo a Juan 68 cuotas de 40, ya pagué 18, cada 10 días».
+     Solo llena el formulario: quien guarda es la persona, después de verlo. «hay» son los nombres ya anotados. */
+  const NUMS = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, doce: 12, quince: 15, veinte: 20, treinta: 30 };
+  function entiende(texto, hay) {
+    const llano = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    let t = ' ' + llano(texto).replace(/\s+/g, ' ').replace(/(\d)[ ](?=000\b)/g, '$1') + ' '; const r = { tipo: '', nombre: '', cuota: 0, n: 0, ya: 0, monto: 0, cada: '', dias: 0, moneda: '' };
+    t = t.replace(/\b(un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce|quince|veinte|treinta)(?= (cuotas?|dias?|soles|mil|semanas|pagos|letras)\b)/g, (x) => NUMS[x]).replace(/\b(\d+(?:\.\d+)?) mil\b/g, (x, a) => a * 1000);
+    if (/\b(dolar|dolares|usd)\b|\$/.test(t)) r.moneda = 'US$'; else if (/\beuros?\b|€/.test(t)) r.moneda = '€'; else if (/\bsoles?\b|s\//.test(t)) r.moneda = 'S/';
+    t = t.replace(/us\$|s\/\.?|\$|€/g, ' ').replace(/ +/g, ' ');
+    const saca = (re, f) => { const m = t.match(re); if (m) { f(m); t = t.replace(m[0], ' ; '); } return !!m; }, N = '(\\d[\\d.,]*\\d|\\d)', num = (x) => leerNumero(x), C = '(?:cuotas?|letras?|pagos)';
+    const cada = [[/\bcada (\d+) dias?\b/, (m) => { r.dias = Math.min(365, +m[1]); r.cada = r.dias === 1 ? 'dia' : r.dias === 7 ? 'semana' : 'x'; }], [/\bcada (\d+) semanas\b/, (m) => { r.dias = Math.min(365, m[1] * 7); r.cada = r.dias === 7 ? 'semana' : 'x'; }],
+      [/\b(cada quincena|quincenal(es|mente)?|por quincena)\b/, () => { r.cada = 'quincena'; }], [/\b(cada semana|semanal(es|mente)?|por semana|a la semana)\b/, () => { r.cada = 'semana'; }], [/\b(cada dia|diari[oa]s?|diariamente|por dia|al dia|todos los dias)\b/, () => { r.cada = 'dia'; }], [/\b(cada mes|mensual(es|mente)?|al mes|por mes)\b/, () => { r.cada = 'mes'; }]];
+    for (const [re, f] of cada) if (saca(re, f)) break;
+    const pagado = '(?:(?:ya )?(?:le |me |les |se )?(?:he |ha |han )?(?:pague|pagado|pago|pagaron|di|abone))';
+    // Qué quiere anotar, antes de ir quitando pedazos.
+    const debe = /\bme (debe|deben|quedo debiendo|tiene que pagar)\b|\b(le|les) preste\b|^ ?preste\b/.test(t), debo = /\b(debo|adeudo|me presto|me prestaron|saque un prestamo)\b/.test(t), entra = /\b(me entro|me entraron|cobre|gane|recibi|me depositaron|me pagaron|me pago|vendi)\b/.test(t), sale = /\b(gaste|compre)\b/.test(t), pague = /\b(pague|abone|pago)\b/.test(t), cu = new RegExp('\\b' + C + '\\b').test(t);
+    r.tipo = debe ? 'cobro' : debo ? 'deuda' : sale ? 'gasto' : cu && /\d/.test(t) && !(pague && !/\d+ de (las )?\d+/.test(t)) ? 'deuda' : entra ? 'ingreso' : pague ? 'pago' : '';
+    if (r.tipo === 'deuda' || r.tipo === 'cobro') {
+      // «18 de 68» son las pagadas; «68 cuotas de 40», cuántas y de cuánto.
+      const van = (m) => { r.ya = +m[1]; r.n = +m[2]; }, par = t.match(/\b(\d+) de (?:las |los |un total de )?(\d+)\b(?! ?(?:soles|dolares|euros)|[.,]\d)/), parC = t.match(new RegExp(`\\b${pagado} (\\d+) ${C} de (?:las |los |un total de )?(\\d+)\\b(?! ?(?:soles|dolares|euros)|[.,]\\d)`));
+      for (const m of [parC, par]) if (m && +m[1] < +m[2]) { van(m); t = t.replace(m[0], ' ; '); break; }
+      saca(new RegExp(`\\b(\\d+) ${C} (?:ya )?(?:estan |fueron )?pagad[ao]s\\b`), (m) => { r.ya = r.ya || +m[1]; });
+      saca(new RegExp(`\\b(\\d+) ${C} de ${N}(?! dias)`), (m) => { r.n = r.n || +m[1]; r.cuota = num(m[2]); });
+      if (!r.cuota) saca(new RegExp(`\\b${C} (?:es |son |sale |salen )?(?:de |a |en )?${N}(?! ${C})`), (m) => { r.cuota = num(m[1]); });
+      if (!r.ya) saca(new RegExp(`\\b${pagado} (?:las primeras )?(\\d+)(?! soles| dolares| euros|[.,]?\\d)`), (m) => { r.ya = +m[1]; });
+      if (!r.ya) saca(/\b(?:van|llevo|lleva) (\d+)\b/, (m) => { r.ya = +m[1]; });
+      if (!r.n) saca(new RegExp(`\\b(\\d+) ${C}\\b`), (m) => { r.n = +m[1]; });
+      if (r.ya && r.n && r.ya >= r.n) r.ya = 0;
+    }
+    saca(new RegExp('\\b' + N + '(?: soles?| dolares| euros)?\\b(?! ?%)'), (m) => { r.monto = num(m[1]); });
+    if (r.cuota && r.cuota === r.monto) r.monto = 0;
+    // El nombre: primero alguien ya anotado; si no, lo que sigue a «a», «debe», «en»…
+    const plano = ' ' + llano(texto).replace(/[^a-z0-9ñ ]+/g, ' ') + ' ', sab = (hay || []).filter((x) => x && plano.includes(' ' + llano(x) + ' ')).sort((a, b) => b.length - a.length)[0];
+    if (sab) r.nombre = sab; else {
+      const G = '(?:mi |la |el |un |una |al |su )*(?:(amig[oa]|herman[oa]|prim[oa]|ti[oa]|vecin[oa]|cunad[oa]|soci[oa]|jef[ea]|compadre|comadre|suegr[oa]) )?', W = "([a-zñ]{2,}(?: [a-zñ]{2,}){0,2})", limpio = plano, B = r.tipo === 'gasto' ? [' (?:en|para|de) ', ' (?:compre) '] : r.tipo === 'ingreso' ? [' (?:de|por) '] : [' (?:debo a|debo al|preste a|preste al|pague a|pague al|abone a) ', ' me deben? ', ' (?:presto|prestaron) ', ' (?:a|al|con) ', ' (?:de|por|en) '];
+      const FIN = /^(cuotas?|soles?|dolares|euros|de|del|que|y|e|desde|cada|en|pague|ya|le|me|por|para|son|es|un|una|hoy|ayer|dias?|debo|debe|deben|letras?|pagos?|total|mes|semana|quincena|con|al|a|la|el|las|los|mil|solo|falta|faltan|plata|dinero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce|quince|veinte|treinta|mensual|mensuales|semanal|semanales|quincenal|quincenales|diario|diarias|menos|mas)$/;
+      const corta = (s) => { const o = []; for (const w of s.trim().split(' ')) { if (FIN.test(w)) break; o.push(w); } return o.join(' '); };
+      for (const b of B) { const m = limpio.match(new RegExp(b + G + W)); const s = m && (corta(m[2]) || m[1] || ''); if (s) { r.nombre = s; r.pariente = !!m[1]; break; } }
+      if (!r.nombre && r.tipo === 'cobro') { const m = limpio.match(/^ (?:mi |el |la )*(?:amig[oa] |prim[oa] |herman[oa] )?([a-zñ]{2,}(?: [a-zñ]{2,})?) me debe/); if (m) r.nombre = m[1]; }
+      // Como lo escribió, con sus tildes, y con mayúscula al comienzo.
+      const pos = r.nombre ? llano(texto).indexOf(r.nombre) : -1; if (pos >= 0 && llano(texto).length === texto.length) r.nombre = texto.substr(pos, r.nombre.length);
+      if (r.nombre === r.nombre.toUpperCase()) r.nombre = r.nombre.toLowerCase();
+      r.nombre = r.tipo === 'gasto' || r.tipo === 'ingreso' ? r.nombre.charAt(0).toUpperCase() + r.nombre.slice(1) : r.nombre.replace(/(^| )(\S)/g, (x, a, b) => a + b.toUpperCase());
+    }
+    r.banco = /\b(banco|bcp|bbva|interbank|scotiabank|financiera|tarjeta|caja|cmr|ripley|falabella)\b/.test(plano);
+    return r;
+  }
+  const M = { entiende, asumir, porMes, paso, estrategia, conseguir, asesorar, libro, porVez, periodo, cronograma, cuotaPara, reparte, inicio, pendientes, vence, masMes, dias, tasaDe, abono, TASA_CARA, RINDE, viaje, simulacro, palancas, leerNumero, resumen, ruta, pagar, noBaja, cuotaDe, crecer, salud, compra, mesesHasta, desdeCuentas, mensual };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else raiz.Motor = M;
 })(typeof self !== 'undefined' ? self : this);
