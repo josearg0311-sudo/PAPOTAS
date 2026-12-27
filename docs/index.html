@@ -3123,7 +3123,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
         if (m.desde === id) { delta = -m.monto; tipo = "Transferencia enviada"; desc = `A ${accName(m.hacia)}`; }
         else { delta = m.montoDest != null ? m.montoDest : m.monto; tipo = "Transferencia recibida"; desc = `Desde ${accName(m.desde)}`; }
         cat = "Transferencia";
-      } else { delta = m.tipo === "in" ? m.monto : -m.monto; tipo = m.tipo === "in" ? "Ingreso" : "Gasto"; desc = m.desc || m.texto; }
+      } else { delta = m.tipo === "in" ? m.monto : -m.monto; tipo = m.tipo === "in" ? "Ingreso" : "Gasto"; desc = m.desc || m.texto || cap(cat || "") || tipo; cat = cat || "Otros"; }
       if (m.ts < per.from) { bal += delta; continue; }
       if (m.ts >= per.to) break;
       if (open === null) open = bal;
@@ -3149,236 +3149,364 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const fechaLarga = (d) => d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit", year: "numeric" }) + " " + d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false });
   const perRange = (per) => per.from === 0 ? "Todo el historial" : `${new Date(per.from).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" })} al ${new Date(Math.min(per.to - 1, Date.now())).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" })}`;
 
-  // the app's own icon on every report (same navy + gold as CAJA); null if it can't be read → drawn fallback
+  // the app's own icon on every report (CAJA's green vault); null if it can't be read
   let logoP = null;
   const logoData = () => (logoP = logoP || fetch("icon-192.png").then((r) => (r.ok ? r.blob() : null)).then((b) => b && /^image\//.test(b.type) ? new Promise((res) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => res(null); f.readAsDataURL(b); }) : null).catch(() => null));
-  const hexRgb = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null; };
+  // v76: one model for the three formats — the balance always adds up (inicio + entra − sale = final)
+  // and every income/expense sits in the timeline with the balance it left
+  function repModel(R) {
+    const entra = R.inn + R.trIn, sale = R.out + R.trOut;
+    const incats = {};
+    // "de dónde vino": the category, or the source itself when the category is just "Ingreso"
+    for (const r of R.rows) if (r.tipo === "Ingreso") { const gen = !r.cat || /^(ingreso|ingresos|otros)$/i.test(r.cat), k = gen ? (r.desc || "Otros") : r.cat; (incats[k] = incats[k] || { v: 0, n: 0, byDesc: gen && !!r.desc && !r.nota }); incats[k].v += r.entra; incats[k].n++; }
+    const inRows = Object.entries(incats).sort((a, b) => b[1].v - a[1].v).map(([k, x]) => ({ cat: k, v: x.v, n: x.n, pct: R.inn ? x.v / R.inn : 0, byDesc: x.byDesc }));
+    const ok = Math.abs(R.open + entra - sale - R.close) < 0.005;
+    const label = (r) => r.tipo === "Ingreso" ? "Ingreso" : r.tipo === "Gasto" ? "Gasto" : r.entra ? "Transf. recibida" : "Transf. enviada";
+    return { entra, sale, inRows, outRows: R.catRows, ok, label, nIn: R.rows.filter((r) => r.tipo === "Ingreso").length, nOut: R.rows.filter((r) => r.tipo === "Gasto").length };
+  }
+  const REP = { DARK: "#04130b", DEEP: "#0b2e19", GREEN: "#0f4a27", ACC: "#17803b", GOLD: "#e3c27e", GOLD2: "#b8913f", INK: "#10201a", MUTED: "#5f7268", LINE: "#dfe8e2", BAND: "#f2f7f3", PAPER: "#ffffff", IN: "#148a45", OUT: "#c4323c", TR: "#46617a" };
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const argb = (h) => "FF" + h.slice(1).toUpperCase();
+
   async function buildExcel(R) {
     await loadLibs("excel");
-    const wb = new window.ExcelJS.Workbook(), now = new Date();
+    const M = repModel(R), wb = new window.ExcelJS.Workbook(), now = new Date();
     wb.creator = "CAJA"; wb.created = now;
     const SYMX = R.cur === "USD" ? "US$" : "S/";
-    const MONEY = `"${SYMX} "#,##0.00;-"${SYMX} "#,##0.00`;
-    const INK = "FF0F172A", MUTED = "FF64708A", NAVY = "FF0E2558", GOLD = "FFE2C78C", BAND = "FFF4F6FB", GREEN = "FF128C58", RED = "FFC83040";
+    const MONEY = `"${SYMX} "#,##0.00;-"${SYMX} "#,##0.00;"–"`;
+    const C = Object.fromEntries(Object.entries(REP).map(([k, v]) => [k, argb(v)]));
     const fill = (c) => ({ type: "pattern", pattern: "solid", fgColor: { argb: c } });
+    const thin = { style: "thin", color: { argb: C.LINE } };
     const logo = await logoData();
-    const ws = wb.addWorksheet(clean31(R.cuenta), { views: [{ showGridLines: false }] });
-    ws.columns = [{ width: 18 }, { width: 44 }, { width: 18 }, { width: 17 }];
-    // title + period
-    ws.mergeCells("A1:D1"); const t1 = ws.getCell("A1");
-    t1.value = (logo ? "\u2003\u2003\u2003" : "") + `CAJA · ${R.cuenta}`; t1.font = { bold: true, size: 15, color: { argb: "FFFFFFFF" } }; t1.fill = fill(NAVY);
-    t1.alignment = { vertical: "middle", indent: 1 }; t1.border = { bottom: { style: "thick", color: { argb: GOLD } } }; ws.getRow(1).height = 40;
-    if (logo) { try { ws.addImage(wb.addImage({ base64: logo, extension: "png" }), { tl: { col: 0.08, row: 0.1 }, ext: { width: 36, height: 36 } }); } catch (e) {} }
-    ws.mergeCells("A2:D2"); const t2 = ws.getCell("A2"); t2.value = `${R.per.label} · ${perRange(R.per)}`; t2.font = { color: { argb: MUTED } };
-    ws.addRow([]);
-    // the four figures that matter (filled in once the lists exist, as live formulas)
-    const lab = ws.addRow(["Saldo inicial", "Ingresos", "Gastos", "Saldo final"]); lab.font = { bold: true, size: 9, color: { argb: MUTED } };
-    const fig = ws.addRow([]); fig.height = 22; fig.font = { bold: true, size: 13 };
-    const FR = fig.number;
-    ws.addRow([]);
-    // one list per kind: date, what, category, amount — and its total
     const fmtDate = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000);
-    const totals = {};
-    const list = (key, title, rows, amt, color) => {
-      if (!rows.length) return;
-      const tr = ws.addRow([`${title} (${rows.length})`]); tr.font = { bold: true, size: 12, color: { argb: color } }; tr.height = 20;
-      const h = ws.addRow(["Fecha", "Descripción", "Categoría", "Monto"]); h.height = 18;
-      h.eachCell((c, i) => { c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.fill = fill(NAVY); c.alignment = { vertical: "middle", horizontal: i === 4 ? "right" : "left" }; });
-      const first = ws.rowCount + 1;
-      rows.forEach((r, i) => {
-        const row = ws.addRow([fmtDate(r.fecha), r.desc + (r.nota ? ` (${r.nota})` : ""), r.cat, amt(r)]);
-        row.getCell(1).numFmt = "dd/mm/yyyy hh:mm"; row.getCell(1).font = { color: { argb: MUTED } }; row.getCell(1).alignment = { horizontal: "left" }; row.getCell(3).font = { color: { argb: MUTED } };
-        row.getCell(4).numFmt = MONEY; row.getCell(4).font = { bold: true, color: { argb: color } };
-        if (i % 2) for (let k = 1; k <= 4; k++) row.getCell(k).fill = fill(BAND);
+    const r2 = (v) => Math.round(v * 100) / 100;
+    // ---- hoja Movimientos: la línea de tiempo con su saldo (fórmulas vivas) ----
+    const ws = wb.addWorksheet("Resumen", { views: [{ showGridLines: false }] });
+    const mv = wb.addWorksheet("Movimientos", { views: [{ state: "frozen", ySplit: 4, showGridLines: false }] });
+    mv.columns = [{ width: 17 }, { width: 17 }, { width: 18 }, { width: 42 }, { width: 15 }, { width: 15 }, { width: 16 }];
+    mv.mergeCells("A1:G1"); Object.assign(mv.getCell("A1"), { value: `Movimientos · ${R.cuenta} · ${R.per.label}` });
+    mv.getCell("A1").font = { bold: true, size: 13, color: { argb: "FFFFFFFF" } }; mv.getCell("A1").fill = fill(C.GREEN); mv.getCell("A1").alignment = { vertical: "middle", indent: 1 }; mv.getRow(1).height = 30;
+    mv.getCell("A1").border = { bottom: { style: "thick", color: { argb: C.GOLD } } };
+    mv.mergeCells("A3:F3"); mv.getCell("A3").value = "Saldo al inicio del periodo"; mv.getCell("A3").alignment = { horizontal: "right" }; mv.getCell("A3").font = { bold: true, color: { argb: C.MUTED } };
+    mv.getCell("G3").value = r2(R.open); mv.getCell("G3").numFmt = MONEY; mv.getCell("G3").font = { bold: true }; mv.getCell("G3").fill = fill(C.BAND);
+    const hd = mv.getRow(4); hd.values = ["Fecha", "Tipo", "Categoría", "Descripción", "Entra", "Sale", "Saldo"]; hd.height = 20;
+    hd.eachCell((c, i) => { c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.fill = fill(C.DEEP); c.alignment = { vertical: "middle", horizontal: i >= 5 ? "right" : "left" }; c.border = { bottom: { style: "medium", color: { argb: C.GOLD } } }; });
+    const F0 = 5;
+    R.rows.forEach((r, i) => {
+      const n = F0 + i, row = mv.getRow(n);
+      row.values = [fmtDate(r.fecha), M.label(r), r.cat || "", r.desc + (r.nota ? ` (${r.nota})` : ""), r.entra ? r2(r.entra) : null, r.sale ? r2(r.sale) : null, { formula: `${i ? "G" + (n - 1) : "$G$3"}+N(E${n})-N(F${n})`, result: r2(r.saldo) }];
+      row.getCell(1).numFmt = "dd/mm/yyyy hh:mm"; row.getCell(1).alignment = { horizontal: "left" };
+      [1, 3].forEach((k) => (row.getCell(k).font = { color: { argb: C.MUTED } }));
+      row.getCell(2).font = { bold: true, color: { argb: r.tipo === "Ingreso" ? C.IN : r.tipo === "Gasto" ? C.OUT : C.TR } };
+      [5, 6, 7].forEach((k) => (row.getCell(k).numFmt = MONEY));
+      row.getCell(5).font = { bold: true, color: { argb: r.tipo === "Ingreso" ? C.IN : C.TR } }; row.getCell(6).font = { bold: true, color: { argb: r.tipo === "Gasto" ? C.OUT : C.TR } }; row.getCell(7).font = { bold: true };
+      for (let k = 1; k <= 7; k++) { if (i % 2) row.getCell(k).fill = fill(C.BAND); row.getCell(k).border = { bottom: thin }; }
+    });
+    const L = F0 + Math.max(R.rows.length, 1) - 1;
+    if (!R.rows.length) { mv.getCell(`A${F0}`).value = "Sin movimientos en este periodo"; mv.getCell(`A${F0}`).font = { italic: true, color: { argb: C.MUTED } }; }
+    const TR = L + 1, tr = mv.getRow(TR);
+    tr.values = ["", "", "", "Totales del periodo", { formula: `SUM(E${F0}:E${L})`, result: r2(M.entra) }, { formula: `SUM(F${F0}:F${L})`, result: r2(M.sale) }, { formula: `G3+E${TR}-F${TR}`, result: r2(R.close) }];
+    tr.font = { bold: true }; tr.height = 20;
+    for (let k = 1; k <= 7; k++) { const c = tr.getCell(k); c.border = { top: { style: "medium", color: { argb: C.GOLD } } }; if (k >= 5) c.numFmt = MONEY; }
+    tr.getCell(5).font = { bold: true, color: { argb: C.IN } }; tr.getCell(6).font = { bold: true, color: { argb: C.OUT } }; tr.getCell(7).fill = fill(C.GREEN); tr.getCell(7).font = { bold: true, color: { argb: C.GOLD } };
+    if (R.rows.length) mv.autoFilter = { from: "A4", to: `G${L}` };
+    // ---- hoja Resumen: el cuadre y de dónde vino / en qué se fue (todo con fórmulas a Movimientos) ----
+    ws.columns = [{ width: 30 }, { width: 18 }, { width: 10 }, { width: 9 }, { width: 3 }, { width: 30 }, { width: 18 }, { width: 10 }, { width: 9 }];
+    ws.mergeCells("A1:I1"); const t1 = ws.getCell("A1");
+    t1.value = (logo ? "\u2003\u2003\u2003" : "") + `CAJA · ${R.cuenta}`; t1.font = { bold: true, size: 16, color: { argb: "FFFFFFFF" } }; t1.fill = fill(C.GREEN);
+    t1.alignment = { vertical: "middle", indent: 1 }; t1.border = { bottom: { style: "thick", color: { argb: C.GOLD } } }; ws.getRow(1).height = 42;
+    if (logo) { try { ws.addImage(wb.addImage({ base64: logo, extension: "png" }), { tl: { col: 0.08, row: 0.1 }, ext: { width: 38, height: 38 } }); } catch (e) {} }
+    ws.mergeCells("A2:I2"); ws.getCell("A2").value = `Estado de cuenta · ${R.per.label} · ${perRange(R.per)}`; ws.getCell("A2").font = { color: { argb: C.MUTED } };
+    const head = (cell, txt, col) => { const c = ws.getCell(cell); c.value = txt; c.font = { bold: true, size: 12, color: { argb: col || C.INK } }; };
+    head("A4", "Cuadre del periodo");
+    const MV = "Movimientos!";
+    const cuadre = [
+      ["Saldo al inicio", { formula: `${MV}G3`, result: r2(R.open) }, C.INK],
+      ["(+) Ingresos", { formula: `SUMIFS(${MV}E:E,${MV}B:B,"Ingreso")`, result: r2(R.inn) }, C.IN],
+      ["(−) Gastos", { formula: `SUMIFS(${MV}F:F,${MV}B:B,"Gasto")`, result: r2(R.out) }, C.OUT],
+    ];
+    if (R.trIn || R.trOut) cuadre.push(["(+) Transferencias recibidas", { formula: `SUMIFS(${MV}E:E,${MV}B:B,"Transf. recibida")`, result: r2(R.trIn) }, C.TR], ["(−) Transferencias enviadas", { formula: `SUMIFS(${MV}F:F,${MV}B:B,"Transf. enviada")`, result: r2(R.trOut) }, C.TR]);
+    let rr = 5;
+    for (const [k, v, col] of cuadre) {
+      ws.getCell(`A${rr}`).value = k; ws.getCell(`A${rr}`).font = { color: { argb: C.MUTED } };
+      const c = ws.getCell(`B${rr}`); c.value = v; c.numFmt = MONEY; c.font = { bold: true, size: 12, color: { argb: col } }; c.alignment = { horizontal: "right" };
+      for (const x of ["A", "B"]) { ws.getCell(`${x}${rr}`).border = { bottom: thin }; ws.getCell(`${x}${rr}`).fill = fill(C.BAND); }
+      rr++;
+    }
+    const first = 5, lastC = rr - 1;
+    const signs = cuadre.map(([k], i) => (/\(−\)/.test(k) ? "-" : "+") + `B${first + i}`).join("").replace(/^\+/, "");
+    ws.getCell(`A${rr}`).value = "(=) Saldo final"; ws.getCell(`B${rr}`).value = { formula: signs, result: r2(R.close) };
+    for (const x of ["A", "B"]) { const c = ws.getCell(`${x}${rr}`); c.fill = fill(C.GREEN); c.font = { bold: true, size: 13, color: { argb: x === "B" ? C.GOLD : "FFFFFFFF" } }; c.border = { top: { style: "medium", color: { argb: C.GOLD } } }; }
+    ws.getCell(`B${rr}`).numFmt = MONEY; ws.getCell(`B${rr}`).alignment = { horizontal: "right" }; ws.getRow(rr).height = 24;
+    ws.getCell(`A${rr + 1}`).value = M.ok ? "✓ Cuadra con el saldo de la cuenta" : "Revisa: no cuadra con el saldo de la cuenta"; ws.getCell(`A${rr + 1}`).font = { italic: true, size: 9, color: { argb: M.ok ? C.IN : C.OUT } };
+    ws.getCell(`A${rr + 2}`).value = `${M.nIn} ingreso${M.nIn === 1 ? "" : "s"} · ${M.nOut} gasto${M.nOut === 1 ? "" : "s"} · gasto promedio por día ${fmt(R.avgDay, R.cur)}`; ws.getCell(`A${rr + 2}`).font = { size: 9, color: { argb: C.MUTED } };
+    // categorías lado a lado
+    const catTable = (col0, title, rows, total, color, colIdx, tipo) => {
+      const cs = String.fromCharCode(64 + col0), cv = String.fromCharCode(65 + col0), cp = String.fromCharCode(66 + col0), cn = String.fromCharCode(67 + col0);
+      let r0 = rr + 4; head(`${cs}${r0}`, title, color); r0++;
+      const h = [["Categoría", cs], ["Monto", cv], ["%", cp], ["Mov.", cn]];
+      for (const [t, c] of h) { const x = ws.getCell(`${c}${r0}`); x.value = t; x.font = { bold: true, color: { argb: "FFFFFFFF" } }; x.fill = fill(C.DEEP); x.alignment = { horizontal: c === cs ? "left" : "right" }; }
+      const top = r0 + 1;
+      rows.forEach((x, i) => {
+        const n = top + i;
+        ws.getCell(`${cs}${n}`).value = x.cat;
+        const v = ws.getCell(`${cv}${n}`); v.value = { formula: `SUMIFS(${MV}${colIdx}:${colIdx},${MV}B:B,"${tipo}",${MV}${x.byDesc ? "D" : "C"}:${x.byDesc ? "D" : "C"},${cs}${n})`, result: r2(x.v) }; v.numFmt = MONEY; v.font = { bold: true, color: { argb: color } };
+        const p = ws.getCell(`${cp}${n}`); p.value = { formula: `IF(${cv}$${top + rows.length}=0,0,${cv}${n}/${cv}$${top + rows.length})`, result: x.pct }; p.numFmt = "0%"; p.font = { color: { argb: C.MUTED } };
+        ws.getCell(`${cn}${n}`).value = x.n; ws.getCell(`${cn}${n}`).font = { color: { argb: C.MUTED } };
+        for (const c of [cs, cv, cp, cn]) { ws.getCell(`${c}${n}`).border = { bottom: thin }; if (i % 2) ws.getCell(`${c}${n}`).fill = fill(C.BAND); }
       });
-      const last = ws.rowCount, tot = rows.reduce((a, r) => a + amt(r), 0);
-      const t = ws.addRow(["", `Total ${title.toLowerCase()}`, "", { formula: `SUM(D${first}:D${last})`, result: Math.round(tot * 100) / 100 }]);
-      t.font = { bold: true }; t.getCell(4).numFmt = MONEY; t.getCell(4).font = { bold: true, color: { argb: color } };
-      for (let k = 1; k <= 4; k++) t.getCell(k).border = { top: { style: "medium", color: { argb: GOLD } } };
-      totals[key] = `D${t.number}`;
-      ws.addRow([]);
+      const tn = top + rows.length;
+      ws.getCell(`${cs}${tn}`).value = "Total"; ws.getCell(`${cs}${tn}`).font = { bold: true };
+      const tv = ws.getCell(`${cv}${tn}`); tv.value = rows.length ? { formula: `SUM(${cv}${top}:${cv}${tn - 1})`, result: r2(total) } : 0; tv.numFmt = MONEY; tv.font = { bold: true, color: { argb: color } };
+      for (const c of [cs, cv, cp, cn]) ws.getCell(`${c}${tn}`).border = { top: { style: "medium", color: { argb: C.GOLD } } };
+      if (!rows.length) { ws.getCell(`${cs}${top}`).value = "—"; }
     };
-    list("in", "Ingresos", R.rows.filter((r) => r.tipo === "Ingreso"), (r) => r.entra, GREEN);
-    list("out", "Gastos", R.rows.filter((r) => r.tipo === "Gasto"), (r) => r.sale, RED);
-    list("tr", "Transferencias", R.rows.filter((r) => /^Transferencia/.test(r.tipo)), (r) => r.entra - r.sale, INK);
-    if (!R.rows.length) ws.addRow(["Sin movimientos en este periodo"]).font = { italic: true, color: { argb: MUTED } };
-    const c = (k, v) => (totals[k] ? { formula: totals[k], result: Math.round(v * 100) / 100 } : 0);
-    fig.getCell(1).value = Math.round(R.open * 100) / 100;
-    fig.getCell(2).value = c("in", R.inn); fig.getCell(3).value = c("out", R.out);
-    fig.getCell(4).value = { formula: `A${FR}+B${FR}-C${FR}${totals.tr ? "+" + totals.tr : ""}`, result: Math.round(R.close * 100) / 100 };
-    [1, 2, 3, 4].forEach((k) => { const cl = fig.getCell(k); cl.numFmt = MONEY; cl.fill = fill(k === 4 ? NAVY : BAND); cl.font = { bold: true, size: 13, color: { argb: k === 2 ? GREEN : k === 3 ? RED : k === 4 ? GOLD : INK } }; cl.alignment = { horizontal: "left", vertical: "middle", indent: 1 }; lab.getCell(k).alignment = { horizontal: "left", indent: 1 }; });
-    ws.pageSetup = { orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: .5, right: .5, top: .6, bottom: .6, header: .3, footer: .3 } };
-    ws.headerFooter = { oddFooter: `&LCAJA · ${R.cuenta} · ${R.per.label}&RPágina &P de &N` };
+    catTable(1, "¿De dónde vino? · Ingresos", M.inRows, R.inn, C.IN, "E", "Ingreso");
+    catTable(6, "¿En qué se fue? · Gastos", M.outRows, R.out, C.OUT, "F", "Gasto");
+    for (const w of [ws, mv]) {
+      w.pageSetup = { orientation: w === mv ? "landscape" : "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: .4, right: .4, top: .5, bottom: .6, header: .3, footer: .3 } };
+      w.headerFooter = { oddFooter: `&LCAJA · ${R.cuenta} · ${R.per.label}&RPágina &P de &N` };
+    }
+    mv.pageSetup.printTitlesRow = "4:4";
     const buf = await wb.xlsx.writeBuffer();
     return new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
   }
   const clean31 = (s) => String(s || "Cuenta").replace(/[\[\]*?:\/\\]/g, " ").slice(0, 31) || "Cuenta";
 
-  // concise statement: three figures, then what came in and what went out, one line each
+  // PDF: encabezado verde, cuadre, de dónde vino / en qué se fue, y la línea de tiempo con el saldo
   async function buildPdf(R) {
     await loadLibs("pdf");
-    const { jsPDF } = window.jspdf;
+    const M = repModel(R), { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: "pt", format: "a4" });
     const clean = (s) => String(s ?? "").replace(/[−–—]/g, "-").replace(/→/g, ">").replace(/[“”]/g, '"').replace(/[^\x20-\xFF\n]/g, "").replace(/\s+\n/g, "\n").trim();
     const money = (v) => clean(fmt(v, R.cur));
-    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 40;
-    const NAVY = [14, 37, 88], NAVY2 = [6, 19, 52], GOLD = [226, 199, 140], INK = [15, 23, 42], MUTED = [100, 110, 130], LINE = [226, 231, 240], PAPER = [246, 248, 252], RED = [200, 48, 64], GREEN = [18, 140, 88];
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), Mg = 36;
+    const K = Object.fromEntries(Object.entries(REP).map(([k, v]) => [k, rgb(v)]));
     const logoImg = await logoData(), now = new Date();
-    // header strip
-    doc.setFillColor(...NAVY2); doc.rect(0, 0, W, 66, "F"); doc.setFillColor(...GOLD); doc.rect(0, 66, W, 2.5, "F");
-    let lx = M;
-    if (logoImg) { try { doc.addImage(logoImg, "PNG", M, 17, 32, 32, "cajalogo", "FAST"); lx = M + 42; } catch (e) {} }
-    doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(255, 255, 255); doc.text("CAJA", lx, 32);
-    doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...GOLD); doc.text("ESTADO DE CUENTA", lx, 45, { charSpace: 1 });
-    doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(255, 255, 255); doc.text(clean(R.cuenta), W - M, 31, { align: "right" });
-    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(200, 210, 232); doc.text(clean(R.per.from === 0 ? "Todo el historial" : `${R.per.label} · ${perRange(R.per)}`), W - M, 46, { align: "right" });
-    // three figures
-    let y = 90;
-    const figs = [["Ingresos", (R.inn ? "+" : "") + money(R.inn), GREEN], ["Gastos", (R.out ? "-" : "") + money(R.out), RED], ["Saldo final", money(R.close), GOLD]];
-    const gap = 12, bw = (W - 2 * M - gap * 2) / 3;
-    figs.forEach(([k, v, col], i) => {
-      const x = M + i * (bw + gap), last = i === 2;
-      doc.setFillColor(...(last ? NAVY : PAPER)); doc.setDrawColor(...(last ? NAVY : LINE)); doc.setLineWidth(.7); doc.roundedRect(x, y, bw, 52, 8, 8, "FD");
-      doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(...(last ? [200, 210, 232] : MUTED)); doc.text(k.toUpperCase(), x + 12, y + 18, { charSpace: .6 });
-      doc.setFontSize(v.length > 14 ? 13 : 15.5); doc.setTextColor(...col); doc.text(v, x + 12, y + 39);
+    doc.setFillColor(...K.DARK); doc.rect(0, 0, W, 74, "F"); doc.setFillColor(...K.GREEN); doc.rect(0, 0, W * 0.62, 74, "F"); doc.setFillColor(...K.GOLD); doc.rect(0, 74, W, 2.5, "F");
+    let lx = Mg;
+    if (logoImg) { try { doc.addImage(logoImg, "PNG", Mg, 17, 40, 40, "cajalogo", "FAST"); lx = Mg + 50; } catch (e) {} }
+    doc.setFont("helvetica", "bold"); doc.setFontSize(17); doc.setTextColor(255, 255, 255); doc.text("CAJA", lx, 36);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...K.GOLD); doc.text("ESTADO DE CUENTA", lx, 50, { charSpace: 1.2 });
+    doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.setTextColor(255, 255, 255); doc.text(clean(R.cuenta), W - Mg, 34, { align: "right" });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(200, 225, 208); doc.text(clean(R.per.from === 0 ? "Todo el historial" : `${R.per.label} · ${perRange(R.per)}`), W - Mg, 50, { align: "right" });
+    // cuadre: inicio (+) entra (−) sale (=) final
+    let y = 96;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...K.INK); doc.text("CUADRE DEL PERIODO", Mg, y, { charSpace: .8 }); y += 10;
+    const tr = R.trIn || R.trOut;
+    const boxes = [["Saldo al inicio", money(R.open), K.INK, null], ["Ingresos", money(R.inn), K.IN, "+"], ["Gastos", money(R.out), K.OUT, "-"]];
+    if (tr) boxes.push(["Transferencias", (R.trIn - R.trOut < 0 ? "-" : "+") + money(Math.abs(R.trIn - R.trOut)), K.TR, R.trIn - R.trOut < 0 ? "-" : "+"]);
+    boxes.push(["Saldo final", money(R.close), K.GOLD, "="]);
+    const gap = 16, bw = (W - 2 * Mg - gap * (boxes.length - 1)) / boxes.length, bh = 54;
+    boxes.forEach(([k, v, col, op], i) => {
+      const x = Mg + i * (bw + gap), fin = i === boxes.length - 1;
+      if (op) { doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(...K.GOLD2); doc.text(op === "-" ? "-" : op, x - gap / 2, y + bh / 2 + 4.5, { align: "center" }); }
+      doc.setFillColor(...(fin ? K.GREEN : K.BAND)); doc.setDrawColor(...(fin ? K.GOLD : K.LINE)); doc.setLineWidth(fin ? 1.2 : .7); doc.roundedRect(x, y, bw, bh, 7, 7, "FD");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(7.3); doc.setTextColor(...(fin ? [200, 225, 208] : K.MUTED)); doc.text(k.toUpperCase(), x + 9, y + 17, { charSpace: .5 });
+      let fs = 13.5; doc.setFontSize(fs); while (doc.getTextWidth(v) > bw - 16 && fs > 8) doc.setFontSize(--fs);
+      doc.setTextColor(...col); doc.text(v, x + 9, y + 39);
     });
-    y += 52 + 16;
-    const nIn = R.rows.filter((r) => r.tipo === "Ingreso").length, nOut = R.rows.filter((r) => r.tipo === "Gasto").length;
-    doc.setFont("helvetica", "normal"); doc.setFontSize(8.8); doc.setTextColor(...MUTED);
-    doc.text(clean(`Saldo al inicio: ${money(R.open)}   ·   ${nIn} ingreso${nIn === 1 ? "" : "s"} y ${nOut} gasto${nOut === 1 ? "" : "s"}${R.trIn || R.trOut ? `   ·   Transferencias: +${money(R.trIn)} / -${money(R.trOut)}` : ""}`), M, y);
+    y += bh + 14;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...(M.ok ? K.IN : K.OUT));
+    doc.text(clean(`${M.ok ? "Cuadra" : "No cuadra"}: ${money(R.open)} + ${money(M.entra)} que entró - ${money(M.sale)} que salió = ${money(R.close)}`), Mg, y);
+    doc.setTextColor(...K.MUTED); doc.text(clean(`${M.nIn} ingreso${M.nIn === 1 ? "" : "s"} · ${M.nOut} gasto${M.nOut === 1 ? "" : "s"} · promedio ${money(R.avgDay)}/día`), W - Mg, y, { align: "right" });
     y += 24;
-    const yy = R.per.month ? null : true;
-    const fdate = (d) => d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit", ...(yy ? { year: "2-digit" } : {}) }) + "  " + d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false });
-    const list = (title, rows, amt, color, total) => {
-      if (!rows.length) return;
-      if (y > H - 130) { doc.addPage(); y = 50; }
-      doc.setFillColor(...color); doc.rect(M, y - 10, 3, 13, "F");
-      doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(...INK); doc.text(clean(`${title} (${rows.length})`), M + 10, y + 1);
-      doc.setTextColor(...color); doc.text(clean(total), W - M, y + 1, { align: "right" });
-      doc.autoTable({ startY: y + 9, theme: "plain", margin: { left: M, right: M, top: 44, bottom: 46 },
-        head: [["Fecha", "Descripción", "Categoría", "Monto"]],
-        body: rows.map((r) => [fdate(r.fecha), clean(r.desc) + (r.nota ? "\n" + clean(r.nota) : ""), clean(r.cat), amt(r)]),
-        styles: { font: "helvetica", fontSize: 9.2, textColor: INK, cellPadding: { top: 5.5, bottom: 5.5, left: 7, right: 7 }, lineColor: LINE, lineWidth: { bottom: .5 } },
-        headStyles: { fillColor: NAVY, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8.5 },
-        alternateRowStyles: { fillColor: PAPER },
-        columnStyles: { 0: { cellWidth: yy ? 92 : 78, textColor: MUTED, fontSize: 8.5 }, 2: { cellWidth: 92, textColor: MUTED, fontSize: 8.5 }, 3: { cellWidth: 92, halign: "right", fontStyle: "bold", textColor: color } },
-        didParseCell: (d) => { if (d.column.index === 3) { d.cell.styles.halign = "right"; if (d.section === "body" && color === INK) d.cell.styles.textColor = /^\+/.test(d.cell.raw) ? GREEN : RED; } } });
-      y = doc.lastAutoTable.finalY + 26;
+    // de dónde vino / en qué se fue
+    const colW = (W - 2 * Mg - 20) / 2;
+    const catBlock = (x, title, rows, total, col) => {
+      let yy = y;
+      doc.setFillColor(...col); doc.rect(x, yy - 9, 3, 12, "F");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...K.INK); doc.text(clean(title), x + 9, yy + 1);
+      doc.setTextColor(...col); doc.text(money(total), x + colW, yy + 1, { align: "right" }); yy += 14;
+      const show = rows.slice(0, 7), rest = rows.slice(7);
+      if (rest.length) show.push({ cat: `Otras (${rest.length})`, v: rest.reduce((a, r) => a + r.v, 0), pct: rest.reduce((a, r) => a + r.pct, 0) });
+      if (!show.length) { doc.setFont("helvetica", "italic"); doc.setFontSize(8.5); doc.setTextColor(...K.MUTED); doc.text("Nada en este periodo", x, yy + 8); return yy + 16; }
+      for (const r of show) {
+        doc.setFont("helvetica", "normal"); doc.setFontSize(8.6); doc.setTextColor(...K.INK); doc.text(clean(r.cat), x, yy + 8, { maxWidth: colW - 120 });
+        doc.setFont("helvetica", "bold"); doc.text(money(r.v), x + colW, yy + 8, { align: "right" });
+        doc.setFont("helvetica", "normal"); doc.setTextColor(...K.MUTED); doc.text(Math.round(r.pct * 100) + "%", x + colW - 78, yy + 8, { align: "right" });
+        doc.setFillColor(...K.LINE); doc.roundedRect(x, yy + 11.5, colW, 3, 1.5, 1.5, "F");
+        doc.setFillColor(...col); doc.roundedRect(x, yy + 11.5, Math.max(3, colW * Math.min(1, r.pct)), 3, 1.5, 1.5, "F");
+        yy += 21;
+      }
+      return yy;
     };
-    list("Ingresos", R.rows.filter((r) => r.tipo === "Ingreso"), (r) => "+" + money(r.entra), GREEN, "+" + money(R.inn));
-    list("Gastos", R.rows.filter((r) => r.tipo === "Gasto"), (r) => "-" + money(r.sale), RED, "-" + money(R.out));
-    const trs = R.rows.filter((r) => /^Transferencia/.test(r.tipo)), trNet = R.trIn - R.trOut;
-    list("Transferencias", trs, (r) => (r.entra ? "+" + money(r.entra) : "-" + money(r.sale)), INK, (trNet >= 0 ? "+" : "-") + money(Math.abs(trNet)));
-    if (!R.rows.length) { doc.setFont("helvetica", "italic"); doc.setFontSize(10); doc.setTextColor(...MUTED); doc.text("Sin movimientos en este periodo.", M, y + 6); }
-    // footer
+    const y1 = catBlock(Mg, "¿De dónde vino? · Ingresos", M.inRows, R.inn, K.IN), y2 = catBlock(Mg + colW + 20, "¿En qué se fue? · Gastos", M.outRows, R.out, K.OUT);
+    y = Math.max(y1, y2) + 18;
+    // detalle: la línea de tiempo con su saldo
+    if (y > H - 140) { doc.addPage(); y = 50; }
+    doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...K.INK); doc.text("DETALLE DE MOVIMIENTOS", Mg, y, { charSpace: .8 });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...K.MUTED); doc.text("Cada ingreso y gasto con el saldo que dejó", W - Mg, y, { align: "right" });
+    const yy = !R.per.month;
+    const fdate = (d) => d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit", ...(yy ? { year: "2-digit" } : {}) }) + "\n" + d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false });
+    const body = [[{ content: "Saldo al inicio", colSpan: 4, styles: { fontStyle: "bold", textColor: K.MUTED } }, { content: money(R.open), styles: { fontStyle: "bold" } }]];
+    for (const r of R.rows) body.push([fdate(r.fecha), clean(r.desc) + "\n" + clean([M.label(r), r.cat !== "Transferencia" && r.cat !== M.label(r) ? r.cat : "", r.nota].filter(Boolean).join(" · ")), r.entra ? "+" + money(r.entra) : "", r.sale ? "-" + money(r.sale) : "", money(r.saldo)]);
+    if (!R.rows.length) body.push([{ content: "Sin movimientos en este periodo.", colSpan: 5, styles: { fontStyle: "italic", textColor: K.MUTED, halign: "center" } }]);
+    doc.autoTable({ startY: y + 8, theme: "plain", margin: { left: Mg, right: Mg, top: 44, bottom: 46 },
+      head: [["Fecha", "Descripción", "Entra", "Sale", "Saldo"]], body, rowPageBreak: "avoid",
+      foot: [[{ content: "Totales del periodo", colSpan: 2 }, "+" + money(M.entra), "-" + money(M.sale), money(R.close)]],
+      showFoot: "lastPage",
+      styles: { font: "helvetica", fontSize: 8.8, textColor: K.INK, cellPadding: { top: 5, bottom: 5, left: 6, right: 6 }, lineColor: K.LINE, lineWidth: { bottom: .5 }, valign: "middle" },
+      headStyles: { fillColor: K.DEEP, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 8.3, lineColor: K.GOLD, lineWidth: { bottom: 1.2 } },
+      footStyles: { fillColor: K.GREEN, textColor: [255, 255, 255], fontStyle: "bold", fontSize: 9, lineColor: K.GOLD, lineWidth: { top: 1.2 } },
+      alternateRowStyles: { fillColor: K.BAND },
+      columnStyles: { 0: { cellWidth: 52, textColor: K.MUTED, fontSize: 7.8 }, 2: { cellWidth: 78, halign: "right", fontStyle: "bold", textColor: K.IN }, 3: { cellWidth: 78, halign: "right", fontStyle: "bold", textColor: K.OUT }, 4: { cellWidth: 84, halign: "right", fontStyle: "bold" } },
+      didParseCell: (d) => {
+        if (d.column.index >= 2) d.cell.styles.halign = "right";
+        if (d.section === "foot") { if (d.column.index === 4) d.cell.styles.textColor = K.GOLD; else if (d.column.index === 2) d.cell.styles.textColor = [170, 235, 190]; else if (d.column.index === 3) d.cell.styles.textColor = [255, 190, 190]; }
+        if (d.section === "body" && d.row.index > 0) { const r = R.rows[d.row.index - 1]; if (r && /^Transferencia/.test(r.tipo) && (d.column.index === 2 || d.column.index === 3)) d.cell.styles.textColor = K.TR; }
+      },
+      willDrawCell: (d) => { if (d.section === "body" && d.column.index === 1 && d.row.index > 0 && d.cell.text.length > 1) { d.cell._t = d.cell.text; d.cell.text = []; } },
+      didDrawCell: (d) => {
+        // second line of the description in grey and smaller
+        if (d.cell._t) {
+          const t = d.cell._t, pad = 6, lh = d.cell.styles.fontSize * 1.15;
+          const top = d.cell.y + (d.cell.height - lh * t.length) / 2 + lh * .8;
+          doc.setFont("helvetica", "bold"); doc.setFontSize(8.8); doc.setTextColor(...K.INK); doc.text(t.slice(0, t.length - 1), d.cell.x + pad, top);
+          doc.setFont("helvetica", "normal"); doc.setFontSize(7.6); doc.setTextColor(...K.MUTED); doc.text(t[t.length - 1], d.cell.x + pad, top + lh * (t.length - 1));
+        }
+      } });
     const pages = doc.getNumberOfPages();
     for (let i = 1; i <= pages; i++) {
-      doc.setPage(i); doc.setDrawColor(...LINE); doc.setLineWidth(.7); doc.line(M, H - 34, W - M, H - 34);
-      doc.setFont("helvetica", "normal"); doc.setFontSize(7.8); doc.setTextColor(...MUTED);
-      doc.text(clean(`CAJA · ${R.cuenta} · Generado el ${fechaLarga(now)}`), M, H - 22);
-      doc.text(`Página ${i} de ${pages}`, W - M, H - 22, { align: "right" });
+      doc.setPage(i);
+      if (i > 1) { doc.setFillColor(...K.GREEN); doc.rect(0, 0, W, 28, "F"); doc.setFillColor(...K.GOLD); doc.rect(0, 28, W, 1.5, "F"); doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(255, 255, 255); doc.text(clean(`CAJA · ${R.cuenta}`), Mg, 18); doc.setFont("helvetica", "normal"); doc.setTextColor(200, 225, 208); doc.text(clean(R.per.label), W - Mg, 18, { align: "right" }); }
+      doc.setDrawColor(...K.LINE); doc.setLineWidth(.7); doc.line(Mg, H - 34, W - Mg, H - 34);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7.8); doc.setTextColor(...K.MUTED);
+      doc.text(clean(`CAJA · ${R.cuenta} · Generado el ${fechaLarga(now)}`), Mg, H - 22);
+      doc.text(`Página ${i} de ${pages}`, W - Mg, H - 22, { align: "right" });
     }
     return doc.output("blob");
   }
 
   const files = {};
   const slugify = (s) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cuenta";
-  // the statement as pictures (PNG, 1080 px wide, pages of at most 1080×1920 so WhatsApp keeps them sharp):
-  // same look as the app; many movements → several pages, shared together
+  // imagen (PNG 1080 px, páginas ≤1920 px para WhatsApp): cuadre, categorías y la línea de tiempo con saldo
   async function buildImg(R) {
     try { if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) {}
-    const logoSrc = await logoData();
+    const Md = repModel(R), logoSrc = await logoData();
     const logo = logoSrc ? await new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = logoSrc; }) : null;
-    const F = 'Inter, "Segoe UI", Roboto, system-ui, sans-serif', W = 1080, P = 48;
-    const NAVY = "#0e2558", NAVY2 = "#061334", GOLD = "#e2c78c", INK = "#0f172a", MUTED = "#64708a", LINE = "#e2e7f0", BAND = "#f4f6fb", GREEN = "#128c58", RED = "#c83040";
-    const ins = R.rows.filter((r) => r.tipo === "Ingreso"), outs = R.rows.filter((r) => r.tipo === "Gasto"), trs = R.rows.filter((r) => /^Transferencia/.test(r.tipo));
-    const secs = [["Ingresos", ins, (r) => "+" + fmt(r.entra, R.cur), GREEN, "+" + fmt(R.inn, R.cur)], ["Gastos", outs, (r) => "−" + fmt(r.sale, R.cur), RED, "−" + fmt(R.out, R.cur)],
-      ["Transferencias", trs, (r) => (r.entra ? "+" + fmt(r.entra, R.cur) : "−" + fmt(r.sale, R.cur)), INK, ((R.trIn - R.trOut) >= 0 ? "+" : "−") + fmt(Math.abs(R.trIn - R.trOut), R.cur)]].filter((s) => s[1].length);
-    const PAGE = 1920, HEAD = 176, ROW = 64, TH = 56, SECH = 88, FOOT = 84, FIRST = HEAD + 5 + 34 + 118 + 52, NEXT = 136, MAXP = 15;
-    // plan the pages: a section that doesn't fit continues on the next one, with its title and column names again
-    const pages = []; let cur = { items: [], h: FIRST }, more = 0;
-    const turn = () => { pages.push(cur); cur = { items: [], h: NEXT }; };
-    for (const [title, rows, amt, col, total] of secs) {
-      let i = 0, cont = false;
-      while (i < rows.length) {
-        if (pages.length >= MAXP - 1 && PAGE - FOOT - cur.h - SECH - TH < ROW) { more += rows.length - i; break; }
-        if (PAGE - FOOT - cur.h - SECH - TH < ROW) turn();
-        const room = Math.floor((PAGE - FOOT - cur.h - SECH - TH) / ROW), take = rows.slice(i, i + room);
-        cur.items.push({ title, amt, col, total, cont, n: rows.length, rows: take }); cur.h += SECH + TH + take.length * ROW;
-        i += take.length; cont = true;
-        if (i < rows.length) { if (pages.length >= MAXP - 1) { more += rows.length - i; break; } turn(); }
-      }
+    const F = '"DM Sans", Inter, "Segoe UI", Roboto, system-ui, sans-serif', FN = 'Anton, "Arial Narrow", "DM Sans", sans-serif', W = 1080, P = 48, X = REP;
+    const PAGE = 1920, HEAD = 190, ROW = 96, TH = 54, FOOT = 84, NEXT = 100 + 30 + TH, MAXP = 15;
+    const tr = R.trIn || R.trOut;
+    const catsShown = (rows) => { const s = rows.slice(0, 4), rest = rows.slice(4); if (rest.length) s.push({ cat: `Otras (${rest.length})`, v: rest.reduce((a, r) => a + r.v, 0), pct: rest.reduce((a, r) => a + r.pct, 0) }); return s; };
+    const inC = catsShown(Md.inRows), outC = catsShown(Md.outRows), catH = 92 + Math.max(inC.length, outC.length, 1) * 58;
+    const FIRST = HEAD + 6 + 40 + 22 + 150 + 44 + 40 + catH + 40 + 22 + TH;
+    // pages: start row + all rows + totals row
+    const items = [{ k: "open" }, ...R.rows.map((r) => ({ k: "r", r })), { k: "tot" }];
+    const pages = []; let cur = { items: [], h: FIRST + 5 }, more = 0;
+    for (const it of items) {
+      if (PAGE - FOOT - cur.h < ROW) { if (pages.length >= MAXP - 1) { more = items.filter((x) => x.k === "r").length - pages.concat([cur]).reduce((a, p) => a + p.items.filter((x) => x.k === "r").length, 0); break; } pages.push(cur); cur = { items: [], h: NEXT + 5 }; }
+      cur.items.push(it); cur.h += ROW;
     }
+    if (more > 0 && !cur.items.some((x) => x.k === "tot")) cur.items.push({ k: "tot" }), (cur.h += ROW);
     pages.push(cur);
     const N = pages.length, yy = !R.per.month;
-    const fdate = (d) => d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit", ...(yy ? { year: "2-digit" } : {}) }) + " " + d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false });
-    const C = { f: P + 18, d: P + (yy ? 228 : 196), c: 690, m: W - P - 18 };
+    const fdate = (d) => d.toLocaleDateString("es-PE", { weekday: "short", day: "2-digit", month: "short", ...(yy ? { year: "2-digit" } : {}) }).replace(/\./g, "") + " · " + d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", hour12: false });
     const out = [];
     for (let pi = 0; pi < N; pi++) {
       const pg = pages[pi], last = pi === N - 1;
-      const H = pg.h + (last && !R.rows.length ? 90 : 0) + (last && more ? 60 : 0) + FOOT;
+      const H = pg.h + (last && more ? 60 : 0) + FOOT;
       const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
       const g = cv.getContext("2d");
-      const font = (w, px) => (g.font = `${w} ${px}px ${F}`);
+      const font = (w, px, fam) => (g.font = `${w} ${px}px ${fam || F}`);
       const fit = (t, max) => { t = String(t || ""); if (g.measureText(t).width <= max) return t; while (t.length > 1 && g.measureText(t + "…").width > max) t = t.slice(0, -1); return t.trimEnd() + "…"; };
       const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+      const fitFont = (txt, w, px, min, fam, wt) => { font(wt || 800, px, fam); while (g.measureText(txt).width > w && px > min) font(wt || 800, --px, fam); };
       g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H); g.textBaseline = "alphabetic";
       const perTxt = R.per.from === 0 ? "Todo el historial" : R.per.label;
       let y;
       if (pi === 0) {
-        const hg = g.createLinearGradient(0, 0, W, HEAD); hg.addColorStop(0, "#1a3a8c"); hg.addColorStop(1, NAVY2);
-        g.fillStyle = hg; g.fillRect(0, 0, W, HEAD); g.fillStyle = GOLD; g.fillRect(0, HEAD, W, 5);
+        const hg = g.createLinearGradient(0, 0, W, HEAD); hg.addColorStop(0, X.GREEN); hg.addColorStop(1, X.DARK);
+        g.fillStyle = hg; g.fillRect(0, 0, W, HEAD); g.fillStyle = X.GOLD; g.fillRect(0, HEAD, W, 6);
         let lx = P;
-        if (logo) { g.save(); rr(P, 44, 88, 88, 20); g.clip(); g.drawImage(logo, P, 44, 88, 88); g.restore(); lx = P + 108; }
-        g.textAlign = "left"; font(800, 42); g.fillStyle = "#fff"; g.fillText("CAJA", lx, 88);
-        font(700, 19); g.fillStyle = GOLD; g.fillText("ESTADO DE CUENTA", lx, 120);
-        g.textAlign = "right"; font(800, 38); g.fillStyle = "#fff"; g.fillText(fit(R.cuenta, 520), W - P, 86);
-        font(500, 23); g.fillStyle = "#c8d2e8"; g.fillText(fit(perTxt + (N > 1 ? ` · 1 de ${N}` : ""), 520), W - P, 122);
-        y = HEAD + 34;
-        const bw = (W - 2 * P - 2 * 20) / 3;
-        [["INGRESOS", (R.inn ? "+" : "") + fmt(R.inn, R.cur), GREEN], ["GASTOS", (R.out ? "−" : "") + fmt(R.out, R.cur), RED], ["SALDO FINAL", fmt(R.close, R.cur), GOLD]].forEach(([k, v, col], i) => {
-          const x = P + i * (bw + 20), fin = i === 2;
-          rr(x, y, bw, 118, 22); g.fillStyle = fin ? NAVY : BAND; g.fill(); if (!fin) { g.strokeStyle = LINE; g.lineWidth = 2; g.stroke(); }
-          g.textAlign = "left"; font(700, 19); g.fillStyle = fin ? "#c8d2e8" : MUTED; g.fillText(k, x + 24, y + 42);
-          let px = 38; font(800, px); while (g.measureText(v).width > bw - 44 && px > 22) font(800, --px);
-          g.fillStyle = col; g.fillText(v, x + 24, y + 92);
+        if (logo) { g.save(); rr(P, 46, 98, 98, 22); g.clip(); g.drawImage(logo, P, 46, 98, 98); g.restore(); lx = P + 118; }
+        g.textAlign = "left"; font(800, 46); g.fillStyle = "#fff"; g.fillText("CAJA", lx, 96);
+        font(700, 19); g.fillStyle = X.GOLD; g.fillText("ESTADO DE CUENTA", lx, 128);
+        g.textAlign = "right"; font(800, 38); g.fillStyle = "#fff"; g.fillText(fit(R.cuenta, 500), W - P, 92);
+        font(500, 23); g.fillStyle = "#c8e1d0"; g.fillText(fit(perTxt + (N > 1 ? ` · 1 de ${N}` : ""), 500), W - P, 128);
+        y = HEAD + 6 + 40;
+        g.textAlign = "left"; font(800, 21); g.fillStyle = X.MUTED; g.fillText("CUADRE DEL PERIODO", P, y);
+        y += 22;
+        const bx = [["SALDO AL INICIO", fmt(R.open, R.cur), X.INK, null], ["INGRESOS", fmt(R.inn, R.cur), X.IN, "+"], ["GASTOS", fmt(R.out, R.cur), X.OUT, "−"]];
+        if (tr) bx.push(["TRANSFER.", fmt(Math.abs(R.trIn - R.trOut), R.cur), X.TR, R.trIn - R.trOut < 0 ? "−" : "+"]);
+        bx.push(["SALDO FINAL", fmt(R.close, R.cur), X.GOLD, "="]);
+        const gp = 26, bw = (W - 2 * P - gp * (bx.length - 1)) / bx.length, bh = 150;
+        bx.forEach(([k, v, col, op], i) => {
+          const x = P + i * (bw + gp), fin = i === bx.length - 1;
+          if (op) { g.textAlign = "center"; font(800, 34); g.fillStyle = X.GOLD2; g.fillText(op, x - gp / 2, y + bh / 2 + 12); }
+          rr(x, y, bw, bh, 22); if (fin) { const fg = g.createLinearGradient(x, y, x, y + bh); fg.addColorStop(0, X.GREEN); fg.addColorStop(1, X.DEEP); g.fillStyle = fg; } else g.fillStyle = X.BAND; g.fill();
+          g.strokeStyle = fin ? X.GOLD : X.LINE; g.lineWidth = fin ? 3 : 2; g.stroke();
+          g.textAlign = "left"; fitFont(k, bw - 30, 17, 12, F, 800); g.fillStyle = fin ? "#c8e1d0" : X.MUTED; g.fillText(k, x + 16, y + 40);
+          const [sym, ...rest] = v.split(" "); const n = rest.join(" ");
+          fitFont(n, bw - 32, 52, 22, FN, 400); const nh = parseInt(g.font, 10);
+          g.fillStyle = col; g.fillText(n, x + 16, y + 118);
+          font(700, Math.max(14, Math.round(nh * .42))); g.fillText(sym, x + 16, y + 118 - nh - 4);
         });
-        y += 118 + 46;
-        font(500, 23); g.fillStyle = MUTED; g.textAlign = "left";
-        g.fillText(fit(`Saldo al inicio: ${fmt(R.open, R.cur)}  ·  ${ins.length} ingreso${ins.length === 1 ? "" : "s"} y ${outs.length} gasto${outs.length === 1 ? "" : "s"}`, W - 2 * P), P, y);
+        y += bh + 44;
+        font(600, 22); g.textAlign = "left"; g.fillStyle = Md.ok ? X.IN : X.OUT;
+        g.fillText(fit(`${Md.ok ? "✓ Cuadra" : "No cuadra"}: ${fmt(R.open, R.cur)} + ${fmt(Md.entra, R.cur)} − ${fmt(Md.sale, R.cur)} = ${fmt(R.close, R.cur)}`, W - 2 * P), P, y);
+        y += 40;
+        // categorías lado a lado
+        const cw = (W - 2 * P - 30) / 2;
+        const block = (x, title, rows, total, col) => {
+          let yy2 = y; rr(x, yy2, cw, catH, 22); g.fillStyle = X.BAND; g.fill(); g.strokeStyle = X.LINE; g.lineWidth = 2; g.stroke();
+          g.fillStyle = col; rr(x + 20, yy2 + 28, 7, 30, 3); g.fill();
+          g.textAlign = "left"; font(800, 25); g.fillStyle = X.INK; g.fillText(title, x + 38, yy2 + 53);
+          g.textAlign = "right"; font(800, 25); g.fillStyle = col; g.fillText(fit(fmt(total, R.cur), 190), x + cw - 20, yy2 + 53);
+          yy2 += 92;
+          if (!rows.length) { g.textAlign = "left"; font(500, 21); g.fillStyle = X.MUTED; g.fillText("Nada en este periodo", x + 20, yy2 + 20); return; }
+          for (const r of rows) {
+            g.textAlign = "left"; font(600, 21); g.fillStyle = X.INK; g.fillText(fit(r.cat, cw - 220), x + 20, yy2 + 14);
+            g.textAlign = "right"; font(800, 21); g.fillText(fmt(r.v, R.cur), x + cw - 20, yy2 + 14);
+            font(500, 18); g.fillStyle = X.MUTED; g.fillText(Math.round(r.pct * 100) + "%", x + cw - 150, yy2 + 14);
+            rr(x + 20, yy2 + 26, cw - 40, 10, 5); g.fillStyle = X.LINE; g.fill();
+            rr(x + 20, yy2 + 26, Math.max(10, (cw - 40) * Math.min(1, r.pct)), 10, 5); g.fillStyle = col; g.fill();
+            yy2 += 58;
+          }
+        };
+        block(P, "¿De dónde vino?", inC, R.inn, X.IN); block(P + cw + 30, "¿En qué se fue?", outC, R.out, X.OUT);
+        y += catH + 40;
+        g.textAlign = "left"; font(800, 21); g.fillStyle = X.MUTED; g.fillText("DETALLE DE MOVIMIENTOS", P, y);
+        g.textAlign = "right"; font(500, 19); g.fillText("cada uno con el saldo que dejó", W - P, y);
         y = FIRST;
       } else {
-        g.fillStyle = NAVY2; g.fillRect(0, 0, W, 100); g.fillStyle = GOLD; g.fillRect(0, 100, W, 4);
+        g.fillStyle = X.GREEN; g.fillRect(0, 0, W, 96); g.fillStyle = X.GOLD; g.fillRect(0, 96, W, 4);
         let lx = P;
-        if (logo) { g.save(); rr(P, 22, 56, 56, 14); g.clip(); g.drawImage(logo, P, 22, 56, 56); g.restore(); lx = P + 72; }
-        g.textAlign = "left"; font(800, 30); g.fillStyle = "#fff"; g.fillText(fit(`CAJA · ${R.cuenta}`, 560), lx, 61);
-        g.textAlign = "right"; font(500, 23); g.fillStyle = "#c8d2e8"; g.fillText(`${perTxt} · ${pi + 1} de ${N}`, W - P, 60);
+        if (logo) { g.save(); rr(P, 20, 56, 56, 14); g.clip(); g.drawImage(logo, P, 20, 56, 56); g.restore(); lx = P + 72; }
+        g.textAlign = "left"; font(800, 30); g.fillStyle = "#fff"; g.fillText(fit(`CAJA · ${R.cuenta}`, 560), lx, 59);
+        g.textAlign = "right"; font(500, 23); g.fillStyle = "#c8e1d0"; g.fillText(`${perTxt} · ${pi + 1} de ${N}`, W - P, 58);
         y = NEXT;
       }
-      for (const it of pg.items) {
-        y += SECH - 24;
-        g.fillStyle = it.col; rr(P, y - 28, 7, 34, 3); g.fill();
-        g.textAlign = "left"; font(800, 31); g.fillStyle = INK; g.fillText(`${it.title} (${it.n})${it.cont ? " · continúa" : ""}`, P + 22, y);
-        if (!it.cont) { g.textAlign = "right"; g.fillStyle = it.col; g.fillText(it.total, W - P, y); }
-        y += 24;
-        rr(P, y, W - 2 * P, TH, 14); g.fillStyle = NAVY; g.fill(); g.fillRect(P, y + TH - 14, W - 2 * P, 14);
-        font(700, 21); g.fillStyle = "#fff"; g.textAlign = "left";
-        g.fillText("Fecha", C.f, y + 36); g.fillText("Descripción", C.d, y + 36); g.fillText("Categoría", C.c, y + 36); g.textAlign = "right"; g.fillText("Monto", C.m, y + 36);
-        y += TH;
-        it.rows.forEach((r, i) => {
-          if (i % 2) { g.fillStyle = BAND; g.fillRect(P, y, W - 2 * P, ROW); }
-          g.fillStyle = LINE; g.fillRect(P, y + ROW - 2, W - 2 * P, 2);
-          g.textAlign = "left"; font(500, 21); g.fillStyle = MUTED; g.fillText(fdate(r.fecha), C.f, y + 40);
-          font(600, 25); g.fillStyle = INK; g.fillText(fit(r.desc, C.c - C.d - 20), C.d, y + 41);
-          font(500, 21); g.fillStyle = MUTED; g.fillText(fit(r.cat, 170), C.c, y + 40);
-          g.textAlign = "right"; font(800, 25); const a = it.amt(r); g.fillStyle = it.col === INK ? (/^\+/.test(a) ? GREEN : RED) : it.col; g.fillText(a, C.m, y + 41);
-          y += ROW;
-        });
-      }
-      if (last && more) { y += 46; g.textAlign = "left"; font(500, 22); g.fillStyle = MUTED; g.fillText(`… y ${more} movimientos más. Para verlos todos, descarga el PDF o el Excel.`, P + 18, y); }
-      if (last && !R.rows.length) { y += 70; g.textAlign = "center"; font(500, 26); g.fillStyle = MUTED; g.fillText("Sin movimientos en este periodo.", W / 2, y); }
-      g.fillStyle = LINE; g.fillRect(P, H - 64, W - 2 * P, 2);
-      g.textAlign = "left"; font(500, 19); g.fillStyle = MUTED; g.fillText(`CAJA · ${R.cuenta} · Generado el ${fechaLarga(new Date())}`, P, H - 28);
+      // encabezado de la tabla
+      rr(P, y - TH + 4, W - 2 * P, TH, 14); g.fillStyle = X.DEEP; g.fill(); g.fillStyle = X.GOLD; g.fillRect(P, y + 2, W - 2 * P, 3);
+      font(700, 20); g.fillStyle = "#fff"; g.textAlign = "left"; g.fillText("Movimiento", P + 22, y - 14); g.textAlign = "right"; g.fillText("Monto  ·  Saldo", W - P - 22, y - 14);
+      y += 5;
+      pg.items.forEach((it, i) => {
+        if (it.k === "open" || it.k === "tot") {
+          const tot = it.k === "tot";
+          if (tot) { g.fillStyle = X.GREEN; g.fillRect(P, y, W - 2 * P, ROW); g.fillStyle = X.GOLD; g.fillRect(P, y, W - 2 * P, 3); }
+          else { g.fillStyle = X.BAND; g.fillRect(P, y, W - 2 * P, ROW); }
+          g.textAlign = "left"; font(800, 26); g.fillStyle = tot ? "#fff" : X.MUTED; g.fillText(tot ? "Saldo final" : "Saldo al inicio", P + 22, y + 44);
+          font(500, 19); g.fillStyle = tot ? "#c8e1d0" : X.MUTED; g.fillText(tot ? `Entró ${fmt(Md.entra, R.cur)} · salió ${fmt(Md.sale, R.cur)}` : "antes del primer movimiento", P + 22, y + 74);
+          g.textAlign = "right"; font(400, 40, FN); g.fillStyle = tot ? X.GOLD : X.INK; g.fillText(fmt(tot ? R.close : R.open, R.cur), W - P - 22, y + 62);
+        } else {
+          const r = it.r, isIn = r.tipo === "Ingreso", isOut = r.tipo === "Gasto", col = isIn ? X.IN : isOut ? X.OUT : X.TR;
+          if (i % 2 === 0) { g.fillStyle = "#fafcfa"; g.fillRect(P, y, W - 2 * P, ROW); }
+          g.fillStyle = X.LINE; g.fillRect(P, y + ROW - 2, W - 2 * P, 2);
+          g.fillStyle = col; rr(P + 18, y + 22, 52, 52, 16); g.globalAlpha = .12; g.fill(); g.globalAlpha = 1;
+          g.textAlign = "center"; font(800, 30); g.fillStyle = col; g.fillText(isIn ? "↓" : isOut ? "↑" : "⇄", P + 44, y + 59);
+          const amt = (r.entra ? "+" : "−") + fmt(r.entra || r.sale, R.cur);
+          g.textAlign = "right"; font(400, 34, FN); const aw = g.measureText(amt).width; g.fillStyle = col; g.fillText(amt, W - P - 22, y + 48);
+          font(600, 19); g.fillStyle = X.MUTED; g.fillText("Saldo " + fmt(r.saldo, R.cur), W - P - 22, y + 78);
+          const tx = P + 88, tw = W - P - 22 - Math.max(aw, 200) - 24 - tx;
+          g.textAlign = "left"; font(700, 26); g.fillStyle = X.INK; g.fillText(fit(r.desc, tw), tx, y + 44);
+          font(500, 19); g.fillStyle = X.MUTED; g.fillText(fit(`${fdate(r.fecha)} · ${(r.tipo === "Ingreso" || r.tipo === "Gasto") && !/^(ingreso|otros)$/i.test(r.cat) ? r.cat : Md.label(r)}${r.nota ? " · " + r.nota : ""}`, tw), tx, y + 76);
+        }
+        y += ROW;
+      });
+      if (last && more) { y += 46; g.textAlign = "left"; font(500, 22); g.fillStyle = X.MUTED; g.fillText(`… y ${more} movimientos más. Para verlos todos, descarga el PDF o el Excel.`, P + 18, y); }
+      g.fillStyle = X.LINE; g.fillRect(P, H - 64, W - 2 * P, 2);
+      g.textAlign = "left"; font(500, 19); g.fillStyle = X.MUTED; g.fillText(`CAJA · ${R.cuenta} · Generado el ${fechaLarga(new Date())}`, P, H - 28);
       if (N > 1) { g.textAlign = "right"; g.fillText(`Imagen ${pi + 1} de ${N}`, W - P, H - 28); }
       out.push(await new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error("No pude crear la imagen"))), "image/png")));
     }
@@ -3412,7 +3540,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           (files[key].blobs.length > 1 ? `<div class="tk-sub">Son muchos movimientos: van en ${files[key].blobs.length} imágenes para que se lean bien en WhatsApp. Se comparten juntas.</div>` : "") +
           (canImgShare ? `<button class="dl" type="button" data-share="${key}">${svgI("share", 2)}Compartir ${files[key].blobs.length > 1 ? `las ${files[key].blobs.length} imágenes` : "imagen"} (WhatsApp, galería…)</button>` : "") : "") +
         `<button class="dl${canImgShare ? " sec" : ""}" type="button" data-dl="${key}">${icon}Descargar ${esc(name)}</button></div>`).join("") +
-      `<div class="tk-sub">${kind === "pdf" ? "Ingresos y gastos del periodo, cada uno con fecha, descripción, categoría y monto." : kind === "img" ? "La misma información que el PDF, en una imagen para mandar o guardar en la galería." : "Una hoja con los totales y las listas de ingresos y gastos."} Cada cuenta va en su propio archivo, sin mezclar.</div></div>`);
+      `<div class="tk-sub">${kind === "pdf" ? "Cuadre del periodo (inicio + ingresos − gastos = final), de dónde vino y en qué se fue, y cada movimiento con el saldo que dejó." : kind === "img" ? "Lo mismo que el PDF en imagen: el cuadre, las categorías y cada movimiento con su saldo." : "Dos hojas: Resumen (cuadre y categorías) y Movimientos (cada uno con su saldo, con fórmulas)."} Cada cuenta va en su propio archivo, sin mezclar.</div></div>`);
   }
   async function shareFile(key) {
     const f = files[key]; if (!f) return;
