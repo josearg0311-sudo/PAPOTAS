@@ -212,10 +212,13 @@
      Una sola lista manda en toda la app: qué cuota toca, cuándo y de cuánto.
      Las mensuales se nombran por su mes; las demás, por su fecha. */
   const porVez = (d) => (d.cada && d.cada !== 'mes' ? d.pago : d.cuota) || 0;
+  /* Cada cuántos días toca: «d10» es cada diez días. */
+  const paso = (c) => c === 'dia' ? 1 : c === 'semana' ? 7 : /^d[1-9]\d{0,2}$/.test(c || '') ? Math.min(365, +c.slice(1)) : 0;
+  const porMes = (c) => ({ mes: 1, quincena: 2, semana: 52 / 12 })[c || 'mes'] || (paso(c) ? 365 / 12 / paso(c) : 0);
   const masDias = (f, n) => new Date(Date.parse(f + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
   /* La cuota número k desde el inicio; con k negativo, las de antes. */
   function periodo(d, k) {
-    if (d.cada === 'semana' || d.cada === 'dia') { const f = masDias(d.ancla, k * (d.cada === 'dia' ? 1 : 7)); return { mes: f, fecha: f }; }
+    if (paso(d.cada)) { const f = masDias(d.ancla, k * paso(d.cada)); return { mes: f, fecha: f }; }
     if (d.cada === 'quincena') {
       // Dos al mes con quince días entre una y otra: 5 y 20, 15 y 30…
       const m = d.ancla.slice(0, 7), D = +d.ancla.slice(8), fin = d.ancla === vence(m, 31), t = k + (D > 15 ? 1 : 0), q = Math.floor(t / 2);
@@ -239,7 +242,7 @@
   function cronograma(d, pagos, hoy, tope) {
     const lista = []; let s = d.saldo, al = 0;
     if (!(s > NADA) || !(porVez(d) > 0) || (d.forma && d.forma !== 'cuotas')) return { lista, acaba: !(s > NADA) };
-    const lee = lector(d, pagos || []), dia1 = Math.pow(1 + d.tasa / 100, 1 / 365), max = tope || (d.cada === 'dia' ? 3000 : 700);
+    const lee = lector(d, pagos || []), dia1 = Math.pow(1 + d.tasa / 100, 1 / 365), max = tope || (paso(d.cada) && paso(d.cada) < 7 ? 3000 : 700);
     for (let k = 0; k < 8000 && lista.length < max; k++) {
       const x = lee(k); if (x.falta <= 0.5) continue;
       const n = dias(hoy, x.fecha); if (n > al) { s *= Math.pow(dia1, n - al); al = n; }
@@ -506,7 +509,6 @@
   /* Cómo asumir las deudas: cuánto puede dar el sueldo al mes y cuánto le toca a cada una.
      Lo que corta un servicio, cobra caro o es de un banco va completo primero; a las demás se
      les reparte lo que queda. Lo que sobra ataca una sola deuda, y al terminarla, la siguiente. */
-  const POR_MES = { mes: 1, quincena: 2, semana: 52 / 12, dia: 365 / 12 };
   const baja = (n) => { const p = n >= 500 ? 10 : n >= 50 ? 5 : 1; return n < 1 ? 0 : Math.floor((n + 1e-6) / p) * p; };
   function asumir(e, hoy, op) {
     op = op || {};
@@ -524,7 +526,7 @@
     };
     const uno = reparte1(1), partes = D.map((x) => {
       const p = pide(x, 1), cu = x.d.forma === 'cuotas' && x.d.cuota > 0; let da = uno.da.get(x) || 0, vez = 0; const corto = p > 0 && da < p - 1;
-      if (cu && corto) { vez = baja(da / POR_MES[x.d.cada || 'mes']); da = vez * POR_MES[x.d.cada || 'mes']; }
+      if (cu && corto) { vez = baja(da / porMes(x.d.cada)); da = vez * porMes(x.d.cada); }
       return { id: x.id, pide: p, da, vez, corto, extra: !corto && da > p + 1, meta: uno.meta === x, firme: x.firme, x };
     });
     let fin = null, interes = 0;
@@ -538,6 +540,6 @@
     return { ingreso, vivir, estimado, margen, piden, cabe, para, aparta: Math.max(0, Math.min(aparta, margen - dado)), queda: Math.max(0, margen - dado - Math.min(aparta, Math.max(0, margen - dado))), partes, fin, interes };
   }
 
-  const M = { asumir, POR_MES, estrategia, conseguir, asesorar, libro, porVez, periodo, cronograma, cuotaPara, reparte, inicio, pendientes, vence, masMes, dias, tasaDe, abono, TASA_CARA, RINDE, viaje, simulacro, palancas, leerNumero, resumen, ruta, pagar, noBaja, cuotaDe, crecer, salud, compra, mesesHasta, desdeCuentas, mensual };
+  const M = { asumir, porMes, paso, estrategia, conseguir, asesorar, libro, porVez, periodo, cronograma, cuotaPara, reparte, inicio, pendientes, vence, masMes, dias, tasaDe, abono, TASA_CARA, RINDE, viaje, simulacro, palancas, leerNumero, resumen, ruta, pagar, noBaja, cuotaDe, crecer, salud, compra, mesesHasta, desdeCuentas, mensual };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else raiz.Motor = M;
 })(typeof self !== 'undefined' ? self : this);

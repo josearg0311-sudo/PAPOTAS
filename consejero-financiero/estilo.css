@@ -434,7 +434,7 @@ html{background:var(--bg)}.rejilla button:active{opacity:1}
 /* campos: mismo tono que la página, de noche también */
 main .in,main textarea{color-scheme:inherit;--ink:light-dark(#222b30,#e9ebea);--soft:light-dark(#5a666d,#bcd0d1);background-color:var(--campo);border:1px solid light-dark(#b9c6c8,#3d6d71);border-radius:12px}
 .azul .in{--ink:#f5f2e4;background-color:#0003;border-color:#ffffff3d;color:#f5f2e4}.azul .in::placeholder{color:#ffffff9c}
-.mon{background:light-dark(#e3eeee,#1d5357);color:light-dark(#15575b,#d9eeee);border-radius:12px 0 0 12px}.azul .mon{background:#ffffff24;color:#fff}
+.mon{background:light-dark(#e3eeee,#1d5357);color:light-dark(#15575b,#d9eeee);border:1px solid transparent;border-right:0;background-clip:padding-box;border-radius:12px 0 0 12px}.azul .mon{background:#ffffff24;color:#fff}
 [data-c]>.fila{color-scheme:inherit;--bg:var(--campo);--ink:light-dark(#222b30,#e9ebea);--soft:light-dark(#4b575d,#bcd0d1);--gris:light-dark(#8a969c,#86a9ab);--line:light-dark(#d5dadb,#356065);--mal:light-dark(#a5222a,#ffa3a3);--marca:light-dark(#1c6266,#93cfd0);background:light-dark(#f0f4f4,#143c40);border-radius:20px;padding:16px}
 [data-c]>.fila .in{background-color:var(--campo);border:1px solid light-dark(#b9c6c8,#3d6d71)}[data-c]>.fila label{color:var(--soft)}
 /* botones */
@@ -443,7 +443,7 @@ main .in,main textarea{color-scheme:inherit;--ink:light-dark(#222b30,#e9ebea);--
 .conse{border:0;border-radius:22px;padding:22px}
 .par{gap:0;background:var(--panel);border-radius:22px;padding:5px}
 .par a{border:0;border-radius:18px;padding:14px 18px}
-.par a[aria-current]{background:light-dark(#fff,#245a5f);color:var(--ink);box-shadow:0 8px 20px -14px #000a}.par a[aria-current] b{color:var(--c)}
+.par a[aria-current]{background:light-dark(#fff,#245a5f);color:var(--ink);box-shadow:0 8px 20px -14px #000a}.par a[aria-current] b{color:light-dark(var(--c),color-mix(in srgb,var(--c) 65%,#fff))}
 .par a:not([aria-current]) b{color:var(--soft)}
 .planes>*{border-radius:20px}
 .ir{border-radius:20px}

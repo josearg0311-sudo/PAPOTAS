@@ -166,7 +166,7 @@ const gota = cu({ cada: 'dia', pago: 50, cuota: 1520.83, ancla: '2027-01-06', sa
 cr = M.cronograma(gota, [], C); a.strictEqual(cr.lista.length, 24); cerca(tot(cr.lista), 1200, 3);
 // Al azar: pagar cada cuota en su fecha quita justo una y termina en cero.
 for (let k = 0; k < 300; k++) {
-  const cada = ['mes', 'quincena', 'semana', 'dia'][az(4)], saldo = 200 + az(5000), n = 2 + az(30), extra = az(3) ? 1 + az(40) / 100 : 1, c = Math.round(saldo * extra / n * 100) / 100 + .01;
+  const cada = ['mes', 'quincena', 'semana', 'dia', 'd10'][az(5)], saldo = 200 + az(5000), n = 2 + az(30), extra = az(3) ? 1 + az(40) / 100 : 1, c = Math.round(saldo * extra / n * 100) / 100 + .01;
   const d = cu({ base: saldo, saldo, cada, pago: c, cuota: c, dia: az(32), ancla: '2027-01-' + String(6 + az(20)).padStart(2, '0') }); d.tasa = M.tasaDe(d, [], C, n);
   const pagos = []; let hoy = C, quedan = M.cronograma(d, pagos, hoy).lista; a.strictEqual(quedan.length, n, `cuotas ${k} ${cada} ${n} ${quedan.length}`); const plan = tot(quedan); let di = 0;
   for (let i = n; i > 0; i--) {
@@ -196,13 +196,13 @@ a.deepStrictEqual(entra1(co({ forma: 'cuotas', cada: 'semana', pago: 150, cuota:
 { const d = { id: 'aaa', base: 1000, desde: '2026-01-01', tasa: 60 }, p = (monto) => M.libro(d, [{ id: 'p1', deuda: 'aaa', fecha: '2026-02-01', monto, solo: true }]);
   a.equal(p(40).saldo, 1000); a.equal(p(40).al, '2026-02-01'); a.equal(p(40).detalle.p1.capital, 0); a.ok(p(10).saldo > 1000); a.equal(p(300).saldo, 1000); }
 // --- Dices cuántas cuotas son y sale el monto; el cronograma da justo ese número.
-for (const cada of ['mes', 'quincena', 'semana', 'dia']) for (const n of [1, 2, 7, 12, 49]) for (const tasa of [0, 24, 161]) {
+for (const cada of ['mes', 'quincena', 'semana', 'dia', 'd2', 'd10', 'd45']) for (const n of [1, 2, 7, 12, 49]) for (const tasa of [0, 24, 161]) {
   const d = { id: 'a', saldo: 2120, base: 2120, desde: '2026-12-23', alta: '2026-12-01', ancla: '2026-12-28', dia: 16, cada, tasa, forma: 'cuotas' }, v = M.cuotaPara(d, [], '2026-12-23', n), c = M.cronograma({ ...d, cuota: v, pago: v }, [], '2026-12-23');
   a.ok(c.acaba && c.lista.length === n, [cada, n, tasa, v, c.lista.length].join()); }
 // --- Asumir las deudas: nunca reparte más de lo que entra, lo que corta va primero y todo cuadra.
-{ let sem = 7; const az = (n) => (sem = (sem * 16807) % 2147483647) % n, CA = ['mes', 'quincena', 'semana', 'dia'];
+{ let sem = 7; const az = (n) => (sem = (sem * 16807) % 2147483647) % n, CA = ['mes', 'quincena', 'semana', 'dia', 'd10', 'd45'];
   for (let v = 0; v < 400; v++) {
-    const deudas = Array.from({ length: 1 + az(5) }, (_, i) => { const cada = CA[az(4)], pago = 5 + az(300); return { id: 'd' + i, saldo: 50 + az(6000), tasa: [0, 0, 30, 90][az(4)], cada, pago, cuota: Math.round(pago * M.POR_MES[cada] * 100) / 100, forma: ['cuotas', 'cuotas', 'libre', 'fecha'][az(4)], fecha: '2027-02-10', clase: ['mora', 'corta', 'espera'][az(3)] }; });
+    const deudas = Array.from({ length: 1 + az(5) }, (_, i) => { const cada = CA[az(6)], pago = 5 + az(300); return { id: 'd' + i, saldo: 50 + az(6000), tasa: [0, 0, 30, 90][az(4)], cada, pago, cuota: Math.round(pago * M.porMes(cada) * 100) / 100, forma: ['cuotas', 'cuotas', 'libre', 'fecha'][az(4)], fecha: '2027-02-10', clase: ['mora', 'corta', 'espera'][az(3)] }; });
     const e = { ingresos: [{ monto: az(5000) }], gastos: az(3) ? [{ monto: az(3000), tipo: 'necesario' }] : [], cuentas: [], deudas }, r = M.asumir(e, '2026-12-23'), t = r.partes.reduce((x, p) => x + p.da, 0);
     a.ok(r.partes.every((p) => p.da >= 0 && isFinite(p.da) && (p.vez === 0 || p.da <= p.pide + .01)), 'partes ' + v); a.ok(t <= Math.max(0, r.margen) + .01, 'pasa ' + v);
     if (r.margen > 0) a.ok(Math.abs(r.vivir + t + r.aparta + r.queda - r.ingreso) < .02, 'cuadra ' + v);
