@@ -68,6 +68,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{a.style.setPr
   </div>
 </div>
 <div data-v="hoy">
+  <div class="w dimew"><button class="dime" data-a="frase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span><b>Anota con una frase</b><small>«Gasté 25 en almuerzo»</small></span></button></div>
   <div class="azul portada"><div class="w">
     <div id="pilas"><canvas id="lienzo" aria-hidden="true"></canvas><div id="manos"></div></div>
     <div class="orden"><p class="sobre" id="y-sobre"></p><h1 id="y-tit"></h1><p class="baj" id="y-baj"></p><div class="op" id="y-bot"></div></div>
@@ -81,7 +82,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{a.style.setPr
 </div>
 
 <div data-v="debo" hidden>
-  <section><div class="w"><div class="par"><a href="#debo"><span>Yo debo</span><b class="num" id="d-tot"></b></a><a href="#medeben"><span>Me deben</span><b class="num" id="c-tot"></b></a></div>
+  <section><div class="w"><button class="dime" data-a="frase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span><b>Anota con una frase</b><small>«Le debo a Juan 68 cuotas de 40»</small></span></button><div class="par"><a href="#debo"><span>Yo debo</span><b class="num" id="d-tot"></b></a><a href="#medeben"><span>Me deben</span><b class="num" id="c-tot"></b></a></div>
     <div id="lado-d"><p id="d-baj" class="soft"></p>
     <div class="op" id="d-filtro" role="radiogroup" aria-label="Filtrar" style="margin-top:22px"></div>
     <div id="d-lista"></div>
@@ -199,7 +200,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{a.style.setPr
   <section><div class="w"><h2>Preguntas, con tus números</h2><div id="preg" style="margin-top:14px"></div></div></section>
 </div>
 </main>
-<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 36</b></footer>
+<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 37</b></footer>
 <div id="toast" role="status" hidden><p></p><button data-a="deshacer">Deshacer</button></div>
 
 <dialog id="dlg-borra" data-c="cobre"><h2 id="bo-tit"></h2><div id="bo-cuerpo"></div><p class="soft" style="margin-top:12px">Si te equivocas, toca «Deshacer» apenas lo hagas.</p>

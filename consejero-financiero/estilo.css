@@ -463,3 +463,8 @@ nav a svg{display:none}nav button{border-radius:14px}
 #d-lista,#c-lista{margin-top:16px}
 #f-frase{margin-bottom:16px}#fr-nota{margin:8px 0 10px;font-weight:700}#f-frase .bt{width:100%}#f-frase:has(#fr-ok:not([hidden]))+.elige{display:none}
 @media(min-width:820px){[data-c]>.fila.f7{grid-template-columns:minmax(0,1fr) 128px 64px 44px}[data-c]>.fila.f3{grid-template-columns:minmax(0,1fr) 128px 128px 44px}}
+
+/* anotar con una frase, a la vista */
+.dimew{padding-top:16px;padding-bottom:16px}
+.dime{display:flex;align-items:center;gap:12px;width:100%;max-width:560px;min-height:60px;margin:0 0 14px;padding:9px 16px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:2px solid light-dark(#1d6469,#e9b958);border-radius:18px;cursor:pointer}.dimew .dime{margin:0}
+.dime svg{flex:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}.dime b,.dime small{display:block}.dime small{color:var(--soft);font-size:15px}

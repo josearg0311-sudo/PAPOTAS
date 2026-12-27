@@ -1344,7 +1344,7 @@ document.addEventListener('click', async (ev) => {
   if (a === 'marca') marcaCuota(b.dataset.d, b.dataset.k, +b.dataset.m, b.getAttribute('aria-checked') === 'true');
   if (a === 'pague') { const d = E.deudas.find((x) => x.id === b.dataset.d), p = M.pendientes(d, E.pagos, hoyT())[0]; if (p) anotar(d.id, Math.round(p.falta * 100) / 100, hoyT(), 'cuota'); }
   if (a === 'editar') { if ($('dlg-pago').open) $('dlg-pago').close(); abreDeuda(b.dataset.d); }
-  if (a === 'anotar') { $('f-frase').reset(); $('fr-nota').hidden = $('fr-ok').hidden = true; $('dlg-mas').showModal(); $('dlg-mas').focus(); }
+  if (a === 'anotar' || a === 'frase') { $('f-frase').reset(); $('fr-nota').hidden = $('fr-ok').hidden = true; $('dlg-mas').showModal(); $(a === 'frase' ? 'fr' : 'dlg-mas').focus(); }
   if (a === 'nuevacuenta') abreCuenta();
   if (a === 'editacuenta') abreCuenta(b.dataset.d);
   if (a === 'mov') abreMov(b.dataset.t);
