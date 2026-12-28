@@ -85,6 +85,11 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     <div class="orden"><p class="sobre" id="y-sobre"></p><h1 id="y-tit"></h1><p class="baj" id="y-baj"></p><div class="op" id="y-bot"></div></div>
   </div><div class="w" id="y-ficha" aria-live="polite"></div><div class="w" id="s-llego"></div><div class="w" id="y-cob"></div></div>
   <section id="y-kpi" aria-label="Tus números de hoy" style="padding:0;border:0"><div class="w"></div></section>
+  <section id="y-camino" hidden><div class="w"><h2>Tu camino a cero deudas</h2><div class="cm">
+    <div class="cm-s"><p id="cm-tit" aria-live="polite"></p><div class="op" role="radiogroup" aria-label="Cómo pagas más"><label><input type="radio" name="cm-t" value="mes" checked><span>Cada mes</span></label><label><input type="radio" name="cm-t" value="vez"><span>Una sola vez</span></label></div>
+      <label for="cm-r">¿Y si pagas más? <output id="cm-o" for="cm-r"></output></label><input type="range" id="cm-r" min="0" value="0">
+      <div class="cm-m"><button type="button" data-cmx="50">+50</button><button type="button" data-cmx="100">+100</button><button type="button" data-cmx="500">+500</button></div><div id="cm-res" aria-live="polite"></div></div>
+    <div id="cm-ruta"></div></div></div></section>
   <section id="y-conse"><div class="w"><div class="conse"><p class="sobre">Mi consejo</p><h2 id="y-ctit"></h2><ol id="y-cons"></ol><a class="bt p" href="#consejo">Cómo asumir mis deudas</a></div></div></section>
   <section id="y-ava" hidden><div class="w"><h2 id="y-avt"></h2><div id="y-avb"></div></div></section>
   <section id="y-dia"><div class="w dos">
