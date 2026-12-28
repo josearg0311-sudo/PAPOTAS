@@ -366,7 +366,7 @@ function grafico(caja, A, B, nA, nB, titulo, op) {
 }
 
 /* Metal de cada grupo: brillo, cuerpo y canto */
-const COLORES = [['#ffdc8f', '#e3ad4b', '#8a5f17'], ['#cfe6f7', '#8fbfe0', '#3f6f91'], ['#f8c6aa', '#dd9168', '#7a4326'], ['#d9e8ba', '#a9c47c', '#5c6f3d'], ['#f6cfdc', '#dd9bb2', '#8a4860'], ['#ddd4f6', '#b3a3e0', '#5f4f91'], ['#c4efe6', '#7cc8b8', '#2f7467'], ['#fbf4e2', '#d9ccb0', '#94866b']];
+const COLORES = [['#ffdc8f', '#e3ad4b', '#8a5f17'], ['#cfe6f7', '#8fbfe0', '#3f6f91'], ['#f8c6aa', '#dd9168', '#7a4326'], ['#d9e8ba', '#a9c47c', '#5c6f3d'], ['#f6cfdc', '#dd9bb2', '#8a4860'], ['#ddd4f6', '#b3a3e0', '#5f4f91'], ['#cde6e1', '#8bb9af', '#365a53'], ['#fbf4e2', '#d9ccb0', '#94866b']];
 /* Si quitas una, las demás no cambian más de lo necesario: el color sale del orden en que las anotaste. */
 const tinte = (id) => { const T = [...E.deudas, ...E.cuentas], C = E.cobros, i = T.findIndex((x) => x.id === id), j = C.findIndex((x) => x.id === id); return (i >= 0 ? i : Math.max(0, j) + 3) % COLORES.length; };
 /* --- Las pilas: cada una es algo que debes y su alto es el monto. Las monedas
@@ -459,6 +459,14 @@ function limite() {
   const t = tramos.reduce((a, b) => b.tope < a.tope ? b : a), ing = entra.find((a) => a.dia === t.d), dia = vivir ? Math.min(vivir, t.tope) : t.tope;
   return { hay: Math.max(0, dia - g), g, pasado: g > dia + .5, hasta: ing && ing.fecha, justo: vivir > t.tope + .5, debe: t.debe };
 }
+/* Cuatro números que dicen cómo estás hoy; cada uno abre su pantalla. */
+function vCifrasHoy(T) {
+  const h = hoyT(), S = $('y-kpi'); S.hidden = !T.length; if (!T.length) return;
+  const s = (l, f) => l.reduce((t, x) => t + (f(x) || 0), 0), w = T.filter((x) => x.toca && x.fecha && M.dias(h, x.fecha) <= 7), atr = w.filter((x) => x.fecha < h).length, me = (E.cobros || []).filter((c) => c.saldo > 0);
+  const falta = s(w, (x) => x.toca), q = [['#debo', 'Debes en total', din(s(T, (x) => x.monto)), T.length === 1 ? 'Una sola cosa' : `Entre ${T.length} deudas y cuentas`], ['#pagos', 'Toca pagar en 7 días', din(falta), atr ? `${atr} ${atr === 1 ? 'está atrasado' : 'están atrasados'}` : w.length ? `${w.length} ${w.length === 1 ? 'pago' : 'pagos'}` : 'Nada por ahora', atr ? 'mal' : ''],
+    ['#tengo', 'Tienes hoy', din(E.fondo || 0), E.fondo >= falta ? 'Alcanza para esos pagos' : `Te faltan ${din(falta - (E.fondo || 0))}`, E.fondo >= falta ? '' : 'mal'], ['#medeben', 'Te deben', din(s(me, (c) => c.saldo)), 'Toca para ver quién']];
+  S.firstElementChild.innerHTML = q.map(([u, a, b, c, k]) => `<a href="${u}" class="${k || ''}"><span>${a}</span><b>${esc(b)}</b><small>${esc(c)}</small></a>`).join('');
+}
 function vHoy() {
   const h = hoyT(), T = todo(), con = conDinero();
   if (tocada && !T.some((x) => x.id === tocada)) tocada = '';
@@ -466,6 +474,7 @@ function vHoy() {
   $('y-dia').hidden = !T.length || !con;
   $('y-cob').innerHTML = cobrosHoy(); $('y-avisa').hidden = !Nube.hay || Nube.avisaAqui || E.ejemplo || !T.length;
   const K = asesor(); $('y-conse').hidden = !E.deudas.some((d) => d.saldo > 0); $('y-ctit').textContent = K.tit; $('y-cons').innerHTML = K.P.length ? K.P.map((t) => `<li>${esc(t)}</li>`).join('') : `<li>${esc(K.txt)}</li>`;
+  vCifrasHoy(T);
   vAvance();
   const x = T.find((y) => y.id === tocada);
   $('y-ficha').innerHTML = x ? `<div class="fi"><p><b>${esc(x.nombre)}: ${esc(din(x.monto))}</b><small>${esc((x.fecha ? (x.d && x.toca < x.monto - .5 ? `${din(x.toca)}, ` : '') + plazo(x.fecha) : 'Sin fecha fija') + '. ' + (x.d ? tipoDe(x.d)[1] : 'Cuenta por pagar') + '.')}</small></p><div class="op">${botonPagar(x, 'p')}</div></div>`
