@@ -479,7 +479,7 @@ function pintaCamino() {
   const a = caminoDe(0), b = simX ? caminoDe(simX) : a, gana = a.fechaFin && b.fechaFin ? mesesDe(b.fechaFin, a.fechaFin) : 0, ah = a.interes !== null && b.interes !== null ? a.interes - b.interes : 0;
   $('cm-tit').textContent = b.fechaFin ? `Sin deudas en ${mesLargo(b.fechaFin)}` : 'Con esto la deuda aún no termina';
   $('cm-o').textContent = (simX ? '+ ' : '') + din(simX) + (simT === 'mes' ? ' al mes' : ' una vez');
-  $('cm-res').innerHTML = !simX ? `<p>${b.fechaFin ? 'Mueve el control y mira cómo se acercan las fechas.' : 'Mueve el control hasta que aparezca una fecha.'}</p>`
+  $('cm-res').innerHTML = !simX ? `<p>${b.fechaFin ? (b.modo === 'caja' ? 'Esta fecha cuenta con juntar primero un mes de colchón. ' : '') + 'Mueve el control y mira cómo se acercan las fechas.' : 'Mueve el control hasta que aparezca una fecha.'}</p>`
     : !b.fechaFin ? '<p>Todavía no alcanza para llegar a cero. Prueba con un poco más.</p>'
     : !a.fechaFin ? '<div><b>Ahora sí llegas</b><small>Antes no había fecha de salida</small></div>'
     : `<div><b>${gana > 0 ? dura(gana) + ' antes' : 'Misma fecha'}</b><small>${gana > 0 ? 'terminas de pagar' : 'cambia menos de un mes'}</small></div><div><b>${esc(din(Math.max(0, ah)))}</b><small>menos en intereses</small></div>`;
@@ -500,7 +500,7 @@ function fiesta(d) {
   const pag = E.pagos.filter((p) => p.deuda === d.id).reduce((t, p) => t + p.monto, 0), q = E.deudas.filter((x) => x.saldo > 0), otra = objetivo(), p = q.length && conDinero() ? plan().p : null, f = document.createElement('div');
   f.id = 'fiesta'; f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true'); f.setAttribute('aria-labelledby', 'fi-t');
   f.innerHTML = `<canvas aria-hidden="true"></canvas><div class="fi-c"><i aria-hidden="true">✓</i><p>${q.length ? 'Una deuda menos' : 'Lo lograste'}</p><h2 id="fi-t">${q.length ? `Terminaste «${esc(nomD(d))}»` : 'Ya no debes nada'}</h2>
-    <p class="fi-b">Le pagaste ${esc(din(pag))} en total.${q.length ? ` Te ${q.length === 1 ? 'queda 1 deuda' : `quedan ${q.length} deudas`}.` : ''}${otra && d.cuota ? ` Sus ${esc(din(d.cuota))} al mes ahora pueden empujar «${esc(nomD(otra))}».` : ''}${p && p.fechaFin ? ` Vas camino a cero en ${esc(mesLargo(p.fechaFin))}.` : ''}</p>
+    <p class="fi-b">Le pagaste ${esc(din(pag))} en total.${q.length ? ` Te ${q.length === 1 ? 'queda 1 deuda' : `quedan ${q.length} deudas`}.` : ''}${otra && d.cuota ? ` Sus ${esc(din(d.cuota))} al mes ahora pueden empujar «${esc(nomD(otra))}».` : ''}${p && p.fechaFin ? p.modo === 'caja' ? ` Ahora toca juntar un colchón primero, y con eso llegas a cero en ${esc(mesLargo(p.fechaFin))}.` : ` Vas camino a cero en ${esc(mesLargo(p.fechaFin))}.` : ''}</p>
     <div><button class="bt p" data-fi="ok">${q.length ? 'Seguir mi camino' : 'Cerrar'}</button><button class="bt" data-fi="no">Fue un error, deshacer</button></div></div>`;
   document.body.append(f); const antes = document.activeElement; f.querySelector('.p').focus();
   const c = f.querySelector('canvas'), g = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight; let vivo = !matchMedia('(prefers-reduced-motion:reduce)').matches;
