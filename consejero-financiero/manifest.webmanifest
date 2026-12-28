@@ -5,12 +5,12 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#072c2f",
-  "theme_color": "#072c2f",
+  "background_color": "#021f33",
+  "theme_color": "#021f33",
   "lang": "es",
   "icons": [
-    { "src": "icon-192-n3.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512-n3.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512-n3.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icon-192-n4.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-n4.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512-n4.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
