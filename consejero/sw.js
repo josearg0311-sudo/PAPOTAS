@@ -1,6 +1,6 @@
 /* Consejero · abre sin conexión. Primero la red; la copia solo entra si no la hay.
    Tus datos no pasan por aquí: viven en el navegador y, si entras, en tu cuenta. */
-const CACHE = 'consejero-v44';
+const CACHE = 'consejero-v45';
 const BASICOS = ['./', './index.html', './estilo.css', './app.js', './motor.js', './nube.js', './letra/400.woff2', './letra/500.woff2', './letra/700.woff2', './letra/900.woff2', './manifest.webmanifest', './icon-192-n6.png', './icon-512-n6.png', './icon-maskable-512-n6.png', './icon-apple-180-n6.png'];
 self.addEventListener('install', (ev) => { self.skipWaiting(); ev.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASICOS.map((u) => new Request(u, { cache: 'reload' }))))); });
 /* Solo se borran las copias viejas de ESTA app: en la misma dirección pueden
