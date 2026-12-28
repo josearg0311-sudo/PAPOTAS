@@ -25,7 +25,8 @@ name: Publicar PAPOTAS
 
 on:
   push:
-    branches: ['**']
+    # La rama de CrediCero publica solo su carpeta: ver credicero.yml
+    branches: ['**', '!claude/vigilant-feynman-1psaju']
   workflow_dispatch:
 
 # Solo hace falta poder escribir en el repositorio: el sitio se deja en la
