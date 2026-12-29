@@ -207,7 +207,7 @@ $('grid').onclick = async e => {
 let qkI = null;
 const rapido = i => {
   qkI = i.id; $('qk-f').src = Nana.foto(i.foto, true); $('qk-t').textContent = completo(i); $('qk-p').value = i.precio ?? ''; const v = activo(i);
-  $('qk-dz').hidden = !v || i.precio == null; $('qk-dz').lastChild.textContent = i.antes > i.precio ? `Descuento: ${rebajado(i)}% menos` : 'Poner descuento'; $('qk-gr').hidden = !v; $('qk-gr').lastChild.textContent = i.categoria ? `Grupo: ${i.categoria}` : 'Poner en un grupo'; $('qk-se').hidden = !v || i.estado === 'agotado'; $('qk-se').lastChild.textContent = i.estado === 'separado' ? `Separado${i.separado?.clienta ? ' por ' + i.separado.clienta : ''}` : 'Separado por cliente'; $('qk-ag').hidden = !v; $('qk-ag').lastChild.textContent = i.estado === 'agotado' ? 'Ya hay stock' : 'Marcar agotado'; $('qk-de').lastChild.textContent = i.destacado ? 'Quitar de la portada' : 'Poner en la portada'; $('qk-oc').lastChild.textContent = i.oculto ? 'Mostrar en el catálogo' : 'Ocultar del catálogo';
+  $('qk-dz').hidden = !v || i.precio == null; $('qk-dz').lastChild.textContent = i.antes > i.precio ? `Descuento: ${rebajado(i)}% menos` : 'Poner descuento'; $('qk-gr').hidden = !v; $('qk-gr').lastChild.textContent = i.categoria ? `Sección: ${i.categoria}` : 'Poner en una sección'; $('qk-se').hidden = !v || i.estado === 'agotado'; $('qk-se').lastChild.textContent = i.estado === 'separado' ? `Separado${i.separado?.clienta ? ' por ' + i.separado.clienta : ''}` : 'Separado por cliente'; $('qk-ag').hidden = !v; $('qk-ag').lastChild.textContent = i.estado === 'agotado' ? 'Ya hay stock' : 'Marcar agotado'; $('qk-de').lastChild.textContent = i.destacado ? 'Quitar de la portada' : 'Poner en la portada'; $('qk-oc').lastChild.textContent = i.oculto ? 'Mostrar en el catálogo' : 'Ocultar del catálogo';
   $('qk-de').hidden = $('qk-oc').hidden = !v; $('qk-en').hidden = !seVe(i) && !(i.estado === 'agotado' && !i.oculto && i.precio != null); $('qk-bo').hidden = !puede('borrar'); $('qk').showModal();
 };
 const qkHace = async (datos, msj) => { const B = todos('#qk button'); B.forEach(b => b.disabled = true); try { await Nana.hace({ a: 'cambia', id: qkI, datos }); $('qk').close(); toast(msj); } catch (e) { mal(e); } B.forEach(b => b.disabled = false); };
@@ -296,8 +296,27 @@ const abreBuzon = async () => {
 // ---------- traer del grupo de WhatsApp ----------
 let chat = null, vistosCh = new Set(), subeCh = false; try { vistosCh = new Set(JSON.parse(localStorage.getItem('nana-chat-vistos') || '[]')); } catch {}
 const anotaCh = L => { for (const p of L) vistosCh.add(p.id); try { localStorage.setItem('nana-chat-vistos', JSON.stringify([...vistosCh].slice(-4000))); } catch {} };
+// La sección sale del mensaje: «2x1», «3x2», «Precio liquidación»
+const seccionDe = t => { const m = t.match(/(?<![\dx])([2-5])\s*x\s*([1-4])(?![\dx])/i); return m && +m[1] > +m[2] ? `${m[1]}x${m[2]}` : /liquidaci[oó]n/i.test(t) ? 'Liquidación' : ''; };
+// Miniatura de 24 x 24 para comparar cómo se ven dos fotos, aunque WhatsApp haya cambiado el archivo
+const minis24 = new Map(), mini24 = async (k, saca) => {
+  if (minis24.has(k)) return minis24.get(k); let v = null;
+  try { const b = await createImageBitmap(await saca(), { resizeWidth: 24, resizeHeight: 24, resizeQuality: 'high' }), c = document.createElement('canvas'); c.width = c.height = 24; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0); b.close(); v = x.getImageData(0, 0, 24, 24).data; } catch { return null; }
+  minis24.set(k, v); return v;
+};
+const igualFoto = (a, b) => { if (!a || !b) return false; let s = 0; for (let k = 0; k < a.length; k++) s += Math.abs(a[k] - b[k]); return s / 1728 < 4; };
+let vezCh = 0, buscaCh = false;
+const repetidos = async () => {
+  const v = ++vezCh, L = enCh().filter(p => p.rep === undefined), I = [...items]; if (!L.length) { buscaCh = false; return cuentaCh(); } buscaCh = true; cuentaCh();
+  const A = [], B = []; await aLaVez(I, async (i, k) => { A[k] = await mini24('i' + i.foto, async () => { const r = await fetch(Nana.foto(i.foto, true)); if (!r.ok) throw 0; return r.blob(); }); });
+  await aLaVez(L, async (p, k) => { B[k] = await mini24(p.id, p.fotos[0].saca); }); if (v !== vezCh) return;
+  // Contra lo ya subido y contra lo más nuevo del mismo chat
+  const T = enCh(); L.forEach((p, k) => { const n = I.findIndex((_, j) => igualFoto(B[k], A[j])), o = n < 0 && T.slice(0, T.indexOf(p)).find(x => !x.rep && igualFoto(B[k], minis24.get(x.id))); p.rep = n >= 0 ? `Parece repetido: ya lo tienes${I[n].precio != null ? ' a ' + valor(I[n].precio) : ''}` : o ? 'Parece repetido en este mismo chat' : ''; if (p.rep) p.va = false; });
+  buscaCh = false; pintaCh(false);
+};
 const datosCh = p => {
   const { t, antes } = Chat.ordena(p.texto), d = leeMensaje(t); if (antes > d.precio) d.antes = antes; if (d.specs) d.specs = d.specs.filter(x => !/s\/\.?\s*\d/i.test(x[1]));
+  const s = seccionDe(p.texto); if (s) d.categoria = s;
   if (!d.tipo && Tipos.parte(d.talla).some(x => /^(XXL|XL|XS|S|M|L)$/i.test(x))) d.tipo = 'ropa'; return d;
 };
 const filaCh = f => { const d = datosCh(f); return { ...f, id: f.fotos[0].id, d, marca: d.marca || '', prenda: d.prenda || '', precio: d.precio ?? '', talla: d.talla || '', va: d.precio != null }; };
@@ -306,32 +325,32 @@ const abreChat = async archivos => {
   try {
     const r = await Chat.lee(archivos); chat?.L.forEach(p => p.url && URL.revokeObjectURL(p.url));
     if (!r.L.length) throw { code: r.faltan ? 'sinfotos' : 'vacio' }; chat = { ...r, L: r.L.map(filaCh) };
-    $('ch-v').checked = $('ch-o').checked = false; $('ch-d').value = '3'; $('su').close(); pintaCh(); $('ch').showModal(); $('ch').scrollTop = 0;
+    $('ch-v').checked = $('ch-o').checked = false; $('ch-g').value = ''; $('ch-d').value = '3'; $('su').close(); pintaCh(); $('ch').showModal(); $('ch').scrollTop = 0;
   } catch (e) { toast({ sintexto: 'Ese archivo no es un chat exportado de WhatsApp.', sinfotos: 'El chat vino sin fotos. Expórtalo otra vez con «Incluir archivos».', vacio: 'No encontré fotos en ese chat.', enorme: 'El chat es demasiado grande. Exporta uno más corto.' }[e?.code] || 'No se pudo leer el chat. Expórtalo otra vez.'); }
   b.textContent = antes; $('ch-f').value = '';
 };
 const yaCh = p => vistosCh.has(p.id) || items.some(i => i.id === p.id);
 const enCh = () => { const n = +$('ch-d').value, desde = n ? chat.fin - n * 864e5 : 0; return chat.L.filter(p => p.hora >= desde && (!yaCh(p) || $('ch-v').checked && !items.some(i => i.id === p.id))); };
 const cuentaCh = () => {
-  const L = enCh(), n = L.filter(p => p.va).length; $('ch-ok').textContent = n ? `Subir ${n} ${n === 1 ? 'producto' : 'productos'}` : 'Elige qué subir'; $('ch-ok').disabled = !n || subeCh;
-  $('ch-t').hidden = !L.length; $('ch-t').textContent = n === L.length ? 'Quitar todos' : 'Elegir todos';
+  const L = enCh(), n = L.filter(p => p.va).length; $('ch-ok').textContent = buscaCh ? 'Buscando repetidos' : n ? `Subir ${n} ${n === 1 ? 'producto' : 'productos'}` : 'Elige qué subir'; $('ch-ok').disabled = !n || subeCh || buscaCh;
+  $('ch-t').hidden = !L.length; $('ch-t').textContent = L.every(p => p.va || p.rep) ? 'Quitar todos' : 'Elegir todos';
 };
 const mira1 = new IntersectionObserver(V => { for (const v of V) if (v.isIntersecting) { mira1.unobserve(v.target); const p = chat?.L.find(x => x.id === v.target.closest('li')?.dataset.id); if (p) (p.url ? Promise.resolve() : p.fotos[0].saca().then(b => { p.url = URL.createObjectURL(b); })).then(() => { v.target.src = p.url; }).catch(() => {}); } }, { rootMargin: '600px' });
-const pintaCh = () => {
+const pintaCh = (busca = true) => {
   const L = enCh(), n = +$('ch-d').value, desde = n ? chat.fin - n * 864e5 : 0, viejos = chat.L.filter(p => p.hora >= desde && vistosCh.has(p.id) && !items.some(i => i.id === p.id)).length, subidos = chat.L.filter(p => p.hora >= desde && items.some(i => i.id === p.id)).length;
-  $('ch-vl').hidden = !viejos; $('ch-vl').lastChild.textContent = `Mostrar también ${viejos} que ya habías revisado`; const sin = L.filter(p => p.precio === '').length;
-  $('ch-m').textContent = [L.length ? `${L.length} ${L.length === 1 ? 'producto nuevo' : 'productos nuevos'}.` : 'No hay productos nuevos en esos días.', subidos ? `${subidos} ya ${subidos === 1 ? 'estaba subido' : 'estaban subidos'}.` : '', sin ? `${sin} sin precio claro: revísalos y márcalos tú.` : '', chat.faltan ? `${chat.faltan} ${chat.faltan === 1 ? 'mensaje vino' : 'mensajes vinieron'} sin su foto o archivo.` : ''].filter(Boolean).join(' ');
-  $('ch-l').innerHTML = L.map((p, k) => { const c = (n, r, v, x = '') => `<input data-k="${n}" aria-label="${r} del producto ${k + 1}" placeholder="${r}" value="${esc(v)}" ${x}>`; return `<li data-id="${p.id}" class="${p.va ? '' : 'no'}"><label class="ck"><input type="checkbox" data-va aria-label="Subir el producto ${k + 1}" ${p.va ? 'checked' : ''}></label><img alt="Foto ${k + 1}"><div>${c('marca', 'Marca', p.marca, 'maxlength="60"')}${c('prenda', 'Nombre', p.prenda, 'maxlength="120"')}<div class="libre">${c('precio', 'Precio', p.precio, 'inputmode="decimal"')}${c('talla', 'Talla', p.talla, 'maxlength="300"')}</div><p class="m">${esc([new Date(p.hora).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' }), p.d.color, p.d.antes ? `antes ${valor(p.d.antes)}` : '', p.fotos.length > 1 ? `${p.fotos.length} fotos` : ''].filter(Boolean).join(', '))}</p>${p.fotos.length > 1 ? '<button type="button" data-sep>Son productos distintos</button>' : ''}</div></li>`; }).join('');
-  todos('#ch-l img').forEach(x => mira1.observe(x)); cuentaCh();
+  $('ch-vl').hidden = !viejos; $('ch-vl').lastChild.textContent = `Mostrar también ${viejos} que ya habías revisado`; const sin = L.filter(p => p.precio === '' && !p.rep).length, rep = L.filter(p => p.rep).length;
+  $('ch-m').textContent = [L.length > rep ? `${L.length - rep} ${L.length - rep === 1 ? 'producto nuevo' : 'productos nuevos'}.` : 'No hay productos nuevos en esos días.', rep ? `${rep} ${rep === 1 ? 'parece repetido y quedó sin marcar' : 'parecen repetidos y quedaron sin marcar'}.` : '', subidos ? `${subidos} ya ${subidos === 1 ? 'estaba subido' : 'estaban subidos'}.` : '', sin ? `${sin} sin precio claro: revísalos y márcalos tú.` : '', chat.faltan ? `${chat.faltan} ${chat.faltan === 1 ? 'mensaje vino' : 'mensajes vinieron'} sin su foto o archivo.` : ''].filter(Boolean).join(' ');
+  $('ch-l').innerHTML = L.map((p, k) => { const c = (n, r, v, x = '') => `<input data-k="${n}" aria-label="${r} del producto ${k + 1}" placeholder="${r}" value="${esc(v)}" ${x}>`; return `<li data-id="${p.id}" class="${p.va ? '' : 'no'}"><label class="ck"><input type="checkbox" data-va aria-label="Subir el producto ${k + 1}" ${p.va ? 'checked' : ''}></label><img alt="Foto ${k + 1}"><div>${c('marca', 'Marca', p.marca, 'maxlength="60"')}${c('prenda', 'Nombre', p.prenda, 'maxlength="120"')}<div class="libre">${c('precio', 'Precio', p.precio, 'inputmode="decimal"')}${c('talla', 'Talla', p.talla, 'maxlength="300"')}</div><p class="m">${esc([new Date(p.hora).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' }), p.d.categoria, p.d.color, p.d.antes ? `antes ${valor(p.d.antes)}` : '', p.fotos.length > 1 ? `${p.fotos.length} fotos` : ''].filter(Boolean).join(', '))}</p>${p.rep ? `<p class="falta">${esc(p.rep)}</p>` : ''}${p.fotos.length > 1 ? '<button type="button" data-sep>Son productos distintos</button>' : ''}</div></li>`; }).join('');
+  todos('#ch-l img').forEach(x => mira1.observe(x)); cuentaCh(); if (busca) repetidos();
 };
 const deCh = e => chat?.L.find(p => p.id === e.target.closest('li')?.dataset.id);
-$('ch-f').onchange = e => { if (e.target.files.length) abreChat([...e.target.files]); }; $('ch-d').onchange = $('ch-v').onchange = pintaCh;
-$('ch-t').onclick = () => { const L = enCh(), v = !L.every(p => p.va); L.forEach(p => { p.va = v; }); pintaCh(); };
+$('ch-f').onchange = e => { if (e.target.files.length) abreChat([...e.target.files]); }; $('ch-d').onchange = $('ch-v').onchange = () => pintaCh();
+$('ch-t').onclick = () => { const L = enCh(), v = !L.every(p => p.va || p.rep); L.forEach(p => { p.va = v && !p.rep; }); pintaCh(); };
 $('ch-l').oninput = e => { const p = deCh(e); if (!p) return; if ('va' in e.target.dataset) p.va = e.target.checked; else { p[e.target.dataset.k] = e.target.value; if (e.target.dataset.k === 'precio') { p.va = num(e.target.value) != null; e.target.closest('li').querySelector('[data-va]').checked = p.va; } } e.target.closest('li').classList.toggle('no', !p.va); cuentaCh(); };
 $('ch-l').onclick = e => { if (!e.target.closest('[data-sep]')) return; const p = deCh(e), k = chat.L.indexOf(p); chat.L.splice(k + 1, 0, ...p.fotos.splice(1).map(f => filaCh({ fotos: [f], texto: '', hora: p.hora, quien: p.quien }))); pintaCh(); };
 // Arma lo que se guarda: si corrigieron la talla, el stock por talla se rehace
 const fichaCh = p => {
-  const d = { ...p.d, marca: p.marca.trim(), prenda: p.prenda.trim(), precio: num(p.precio), talla: p.talla.trim() }; if (!d.tipo) d.tipo = Tipos.adivina(d.prenda); if (!(d.antes > d.precio)) delete d.antes;
+  const d = { ...p.d, marca: p.marca.trim(), prenda: p.prenda.trim(), precio: num(p.precio), talla: p.talla.trim() }; const g = $('ch-g').value.trim().replace(/\s+/g, ' ') || d.categoria; if (g) d.categoria = items.map(i => i.categoria).find(x => x && llana(x) === llana(g)) || g; if (!d.tipo) d.tipo = Tipos.adivina(d.prenda); if (!(d.antes > d.precio)) delete d.antes;
   if (d.talla !== (p.d.talla || '')) { const V = Tipos.cruza(Tipos.parte(d.talla), Tipos.parte(d.color), () => 1); if (V.length && V.length <= 60) d.variantes = V; else delete d.variantes; }
   return d;
 };
@@ -343,7 +362,7 @@ $('ch-fo').onsubmit = async e => {
     const ids = [];
     try {
       for (const f of p.fotos) ids.push(await Nana.sube(await prepara(await f.saca())));
-      await Nana.pide({ a: 'crea', id: p.id, datos: { ...fichaCh(p), foto: ids[0], fotos: ids.slice(1), estado: 'disponible', oculto, creado: Date.now() - k } }); bien.push(p); n++; di();
+      const datos = { ...fichaCh(p), foto: ids[0], fotos: ids.slice(1), estado: 'disponible', oculto, creado: Date.now() - k }; await Nana.pide({ a: 'crea', id: p.id, datos }).catch(x => { if (!papelera?.some(i => i.id === p.id)) throw x; return Nana.pide({ a: 'crea', id: crypto.randomUUID(), datos }); }); bien.push(p); n++; di();
     } catch (x) { codigo = x?.code || ''; if (codigo !== 'red') ids.forEach(id => Nana.pide({ a: 'borrafoto', id }).catch(() => {})); }
   });
   subeCh = false; $('ch-fo').inert = false; anotaCh(bien); await Nana.trae(); const mal = L.length - bien.length;
@@ -544,12 +563,12 @@ $('dz-q').onclick = () => dzHace(dzL.filter(i => i.antes > i.precio), i => ({ pr
 // Grupos: el nombre que escriban sale como opción en el menú del catálogo
 let grL = [];
 const agrupa = L => {
-  grL = L; if (!L.length) return; const f = $('gr-f').elements, S = [...new Set([...items.map(i => i.categoria).filter(Boolean), 'Liquidación', 'Para regalar', 'Recién llegado', 'Más vendidos'])].slice(0, 14);
+  grL = L; if (!L.length) return; const f = $('gr-f').elements, S = [...new Set([...items.map(i => i.categoria).filter(Boolean), 'Liquidación', '2x1', 'Para regalar', 'Recién llegado', 'Más vendidos'])].slice(0, 14);
   $('gr-f').reset(); f.grupo.value = L.every(i => i.categoria === L[0].categoria) ? L[0].categoria || '' : ''; $('gr-n').textContent = L.length === 1 ? completo(L[0]) : `${L.length} productos`; $('gr-q').hidden = !L.some(i => i.categoria);
   $('gr-c').replaceChildren(...S.map(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x; b.setAttribute('aria-pressed', f.grupo.value === x); b.onclick = () => { f.grupo.value = x; for (const y of $('gr-c').children) y.setAttribute('aria-pressed', y === b); }; return b; })); $('gr').showModal();
 };
 const grHace = async (g, msj) => { const B = todos('#gr button'); B.forEach(b => b.disabled = true); try { for (const ids = grL.map(i => i.id); ids.length;) await Nana.pide({ a: 'varios', ids: ids.splice(0, 200), datos: { categoria: g } }); await Nana.trae(); $('gr').close(); sel.clear(); pinta(); toast(msj); } catch (x) { mal(x); } B.forEach(b => b.disabled = false); };
-$('gr-f').onsubmit = e => { e.preventDefault(); const f = $('gr-f').elements, t = f.grupo.value.trim().replace(/\s+/g, ' '), g = items.map(i => i.categoria).find(x => x && llana(x) === llana(t)) || t; if (!g) return toast('Escribe el nombre del grupo'); grHace(g, `En el grupo ${g}`); };
+$('gr-f').onsubmit = e => { e.preventDefault(); const f = $('gr-f').elements, t = f.grupo.value.trim().replace(/\s+/g, ' '), g = items.map(i => i.categoria).find(x => x && llana(x) === llana(t)) || t; if (!g) return toast('Escribe el nombre de la sección'); grHace(g, `En la sección ${g}`); };
 $('gr-q').onclick = () => grHace('', 'Fuera del grupo');
 // Separar un producto para alguien, sin abrir la ficha
 let spI = null;

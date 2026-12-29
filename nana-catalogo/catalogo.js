@@ -31,7 +31,7 @@ const pone = (a, b) => {
   const ig = (aj.instagram || '').replace(/^.*instagram\.com\//, '').replace(/[^\w.]/g, ''); $('ig').hidden = !ig; $('ig').href = 'https://instagram.com/' + ig; $('ig').textContent = 'Instagram @' + ig;
   const L = (aj.pasos || '').split('\n').map(x => x.trim().replace(/^\d+[.)]\s*/, '')).filter(Boolean);
   if (!L.length && aj.whatsapp) L.push('Elige tus productos y agrégalos a tu pedido', 'Envía tu pedido por WhatsApp', 'Te confirmamos el stock y coordinamos la entrega'); $('pasos').hidden = !L.length; $('lp').replaceChildren(...L.map(x => el('li', '', x)));
-  opciones('marca', 'Todas las marcas'); opciones('categoria', 'Todos los grupos'); menu(); opciones('talla', 'Todas las tallas'); categorias(); portada(); pinta(); pintaVistos();
+  opciones('marca', 'Todas las marcas'); opciones('categoria', 'Todas las secciones'); menu(); opciones('talla', 'Todas las tallas'); categorias(); portada(); secciones(); pinta(); pintaVistos();
   pintaPend(); if (irPago) { const id = irPago; irPago = null; history.replaceState(null, '', location.pathname); abrePago(id); }
   if (enlace) { const i = items.find(x => x.id === enlace); if (i) { enlace = null; history.replaceState(null, '', location.pathname); abre(i); } }
   else if (viendo) { const i = items.find(x => x.id === viendo); i ? abre(i) : $('de').close(); }
@@ -62,7 +62,7 @@ const deCat = v => i => v === OFERTA ? rebaja(i) : v === FAV ? favs.has(i.id) : 
 const categorias = () => {
   const L = [['', 'Todo'], [FAV, 'Favoritos'], [OFERTA, 'Ofertas'], ...Object.keys(Tipos.T).map(k => [k, Tipos.nombre(k)])].map(l => [...l, items.filter(deCat(l[0])).length]).filter(l => l[2]);
   if (!L.some(l => l[0] === cat)) { cat = ''; $('tt').textContent = 'Todo'; } $('hist').hidden = L.length < 2; const x0 = $('hist').scrollLeft;
-  $('hist').replaceChildren(...L.map(([v, t, n]) => { const b = el('button'); b.style.setProperty('--c', CARA[v][0]); b.innerHTML = trazo(CARA[v][1]); b.append(el('span', '', t), el('small', '', n)); b.setAttribute('aria-pressed', v === cat); b.onclick = () => { cat = v; $('tt').textContent = t; for (const x of $('hist').children) x.setAttribute('aria-pressed', x === b); desdeCero(); }; return b; })); $('hist').scrollLeft = x0;
+  $('hist').replaceChildren(...L.map(([v, t, n]) => { const b = el('button'); b.style.setProperty('--c', CARA[v][0]); b.innerHTML = trazo(CARA[v][1]); b.append(el('span', '', t), el('small', '', n)); b.setAttribute('aria-pressed', v === cat); b.onclick = () => { cat = v; if ($('orden').value.startsWith('g:')) $('orden').value = ''; for (const x of $('hist').children) x.setAttribute('aria-pressed', x === b); desdeCero(); }; return b; })); $('hist').scrollLeft = x0;
 };
 const rebaja = i => i.antes > i.precio;
 // Menú de la lista: ordenar, o ver solo una parte. Los grupos salen de lo que se escribe al administrar; lo que no tiene productos no aparece
@@ -71,7 +71,7 @@ const soloDe = v => v.startsWith('g:') ? i => i.categoria === v.slice(2) : v.sta
 const menu = () => {
   const s = $('orden'), v = s.value, g = (t, L) => { const o = el('optgroup'); o.label = t; o.append(...L.map(([k, n]) => new Option(n, k))); return o; };
   const S = Object.entries(SOLO).filter(([, x]) => items.some(x[1])).map(([k, x]) => ['v:' + k, x[0]]), C = lista('categoria').map(x => ['g:' + x, x]);
-  s.replaceChildren(g('Ordenar por', [['', 'Lo más nuevo'], ['1', 'Menor precio'], ['-1', 'Mayor precio'], ['az', 'Nombre (A-Z)']]), ...(S.length ? [g('Ver solo', S)] : []), ...(C.length ? [g('Grupos', C)] : []));
+  s.replaceChildren(g('Ordenar por', [['', 'Lo más nuevo'], ['1', 'Menor precio'], ['-1', 'Mayor precio'], ['az', 'Nombre (A-Z)']]), ...(S.length ? [g('Ver solo', S)] : []), ...(C.length ? [g('Secciones', C)] : []));
   s.value = [...s.options].some(o => o.value === v) ? v : '';
 };
 // Un botón con foto y precio. Si ya estaba, se usa el mismo: volver a crear la foto produce un parpadeo
@@ -87,6 +87,17 @@ const portada = () => {
   for (const a of document.querySelectorAll('[data-chat]')) { a.hidden = !aj.whatsapp; if (aj.whatsapp) a.href = chat('¡Hola, Nana Import!\nVi el catálogo y quiero hacer una consulta.'); }
 };
 const tira = (caja, L) => cambia(caja, L.map(i => ficha(caja, i, '')));
+// Una fila por cada sección que se escribió al administrar: primero las promociones, luego las que tienen más productos
+const PROMO = s => /liquid|oferta|remate/i.test(s) ? 0 : /\d\s*x\s*\d/i.test(s) ? 1 : 2;
+const verSeccion = s => { $('orden').value = 'g:' + s; desdeCero(); document.querySelector('.tit').scrollIntoView({ behavior: 'smooth' }); };
+const secciones = () => {
+  const G = lista('categoria').map(s => [s, items.filter(i => i.categoria === s && i.estado !== 'agotado')]).filter(g => g[1].length).sort((a, b) => PROMO(a[0]) - PROMO(b[0]) || b[1].length - a[1].length), ya = new Map([...$('secs').children].map(x => [x.dataset.s, x]));
+  cambia($('secs'), G.map(([s, L]) => {
+    let x = ya.get(s); if (!x) { x = el('section'); x.dataset.s = s; const c = el('div', 'cs'), b = el('button'); b.onclick = () => verSeccion(s); c.append(el('h2', '', s), b); x.append(c, el('div', 'tira')); }
+    const b = x.querySelector('.cs button'); b.textContent = `Ver todo (${L.length})`; b.setAttribute('aria-label', `Ver todo en ${s}`);
+    const t = x.lastElementChild; cambia(t, L.slice(0, 12).map(i => { const f = ficha(t, i, ''); let n = f.querySelector('small'); if (!n) { n = el('small'); f.firstElementChild.after(n); f.firstElementChild.loading = 'lazy'; } n.textContent = nombre(i); return f; })); return x;
+  }));
+};
 const pintaVistos = () => { const L = vistos.map(id => items.find(i => i.id === id)).filter(Boolean); $('vistos').hidden = L.length < 2; tira($('vl'), L); };
 $('hn').onclick = () => document.querySelector('.tit').scrollIntoView({ behavior: 'smooth' });
 const MAS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>', SI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
@@ -115,7 +126,7 @@ let tope = 60, hay = 0; const desdeCero = () => { tope = 60; pinta(); };
 const pinta = () => {
   if (!items) return; if (!$('fi').open) Atras.sync();
   const q = $('q').value.toLowerCase().split(/\s+/).filter(Boolean), m = $('marca').value, t = $('talla').value, or = $('orden').value, o = +or || 0, solo = /^[gv]:/.test(or);
-  const nf = ['marca', 'talla', 'categoria', 'tramo'].filter(k => $(k).value).length, [de, a] = ($('tramo').value || '0-1e9').split('-').map(Number); $('nf').hidden = !nf; $('nf').textContent = nf; $('nuevo').hidden = !!(q.length || cat || nf || solo); $('vistos').classList.toggle('no', !!(q.length || cat || nf || solo));
+  const nf = ['marca', 'talla', 'categoria', 'tramo'].filter(k => $(k).value).length, [de, a] = ($('tramo').value || '0-1e9').split('-').map(Number); $('nf').hidden = !nf; $('nf').textContent = nf; $('nuevo').hidden = !!(q.length || cat || nf || solo); $('vistos').classList.toggle('no', !!(q.length || cat || nf || solo)); $('secs').hidden = !!(q.length || cat || nf || solo); $('tt').textContent = or.startsWith('g:') ? or.slice(2) : cat ? $('hist').querySelector('[aria-pressed=true] span')?.textContent || 'Todo' : 'Todo';
   for (const x of [...$('grid').children]) if (x.className === 'esq') x.remove();
   let L = items.filter(i => (!m || i.marca === m) && (!t || Tipos.opciones(i, 't').includes(t)) && deCat(cat)(i) && soloDe(or)(i) && i.precio >= de && i.precio <= a && (!$('categoria').value || i.categoria === $('categoria').value) && q.every(p => `${i.marca} ${i.prenda} ${i.categoria} ${Tipos.nombre(i.tipo)} ${Tipos.lista(i).flat().join(' ')}`.toLowerCase().includes(p)));
   L = [...L].sort((a, b) => (a.estado === 'agotado') - (b.estado === 'agotado') || (or === 'v:oferta' ? a.precio / a.antes - b.precio / b.antes : or === 'az' ? nombre(a).localeCompare(nombre(b), 'es') : o * (a.precio - b.precio))); // lo agotado va al final
