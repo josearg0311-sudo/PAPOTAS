@@ -631,3 +631,5 @@ dialog .in,dialog textarea{border-radius:12px}dialog .op span{background:#fff}di
 .carta .pasos{margin-bottom:14px}
 @media(max-width:819px){nav a[aria-current] svg{background:light-dark(var(--hero),#e9b95a);color:light-dark(#fff,#241803)}}
 #toast{pointer-events:none}#toast button{pointer-events:auto}
+footer .ver{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}footer .ver b{font-size:15px;color:var(--ink)}footer .ver .bt{font-size:15px}
+#hay-nueva{position:sticky;top:0;z-index:30}#hay-nueva .w{justify-content:space-between}

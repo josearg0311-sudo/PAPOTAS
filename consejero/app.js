@@ -1622,14 +1622,34 @@ listas(); ver(); traeCambio(); Nube.inicia({
 guardar();
 if (Nube.hay) Nube.delCorreo().then((t) => { if (t === 'recovery') { abreCta(); $('ct-nota2').textContent = 'Escribe tu clave nueva y guárdala.'; $('ct-nueva').focus(); } else if (t === 'signup') avisa('Correo confirmado. Tu cuenta ya se sincroniza.'); else if (t === 'vencido') avisa('Ese enlace ya no sirve. Pide otro.'); }).catch(() => avisa('No pude abrir ese enlace. Prueba otra vez.'));
 /* Se actualiza sola: mira si hay versión nueva al abrir y al volver a la app, y
-   recarga cuando no estás escribiendo. Lo anotado ya está guardado. */
+   recarga cuando no estás escribiendo. Si no puede, lo avisa con un botón.
+   Lo anotado ya está guardado. */
+const MIA = +$('version').textContent.replace(/\D/g, '');
+try { const v = +localStorage.getItem('consejero_version'); localStorage.setItem('consejero_version', MIA); if (v && v < MIA) avisa(`Listo, ya tienes la Versión ${MIA}.`); } catch (e) { /* sin guardar */ }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try {
   const SW = navigator.serviceWorker; let nueva = false;
   const libre = () => !document.querySelector('dialog[open]') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
   const recarga = () => { if (nueva && (document.hidden || libre()) && !document.querySelector('dialog[open]')) { nueva = false; location.reload(); } };
   const habia = !!SW.controller;
-  if (SW.addEventListener) SW.addEventListener('controllerchange', () => { if (habia) { nueva = true; recarga(); } });
-  SW.register('sw.js', { updateViaCache: 'none' }).then((r) => { document.addEventListener('visibilitychange', () => { if (!document.hidden && r.update) r.update().catch(() => {}); recarga(); }); }).catch(() => {});
+  if (SW.addEventListener) SW.addEventListener('controllerchange', () => { if (habia) { nueva = true; $('hay-nueva').hidden = false; recarga(); } });
+  const mira = () => SW.getRegistration().then((r) => r && r.update()).catch(() => {});
+  SW.register('sw.js', { updateViaCache: 'none' }).then(() => { document.addEventListener('visibilitychange', () => { if (!document.hidden) mira(); recarga(); }); }).catch(() => {});
   document.addEventListener('close', () => setTimeout(recarga, 1500), true); document.addEventListener('focusout', () => setTimeout(recarga, 1500));
+  $('b-nueva').onclick = () => location.reload();
+  /* El botón pregunta al servidor qué versión hay y, si es más nueva, la trae ya. */
+  $('b-act').onclick = async () => {
+    const b = $('b-act'); if (b.disabled) return; b.disabled = true; b.textContent = 'Buscando…';
+    try {
+      const r = await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('red');
+      const hay = +((await r.text()).match(/consejero-v(\d+)/) || [])[1]; if (!hay) throw new Error('red');
+      if (hay <= MIA) { avisa(`Ya tienes la última: Versión ${MIA}.`); return; }
+      b.textContent = `Bajando la Versión ${hay}…`; await mira();
+      // Al terminar de bajar se recarga sola. Si tarda, se borra la copia vieja y se abre desde internet.
+      await new Promise((ok) => setTimeout(ok, 12000));
+      for (const k of await caches.keys()) if (k.startsWith('consejero-') && k !== 'consejero-v' + hay) await caches.delete(k);
+      location.reload();
+    } catch (e) { avisa('No pude buscar. Revisa tu internet y prueba otra vez.');
+    } finally { b.disabled = false; b.textContent = 'Buscar actualización'; }
+  };
 } catch (e) { /* sin sw.js: normal */ } }
 }

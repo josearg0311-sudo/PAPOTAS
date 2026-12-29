@@ -1,6 +1,6 @@
 /* Consejero · abre al instante y sin conexión, con la copia guardada.
    Tus datos no pasan por aquí: viven en el navegador y, si entras, en tu cuenta. */
-const CACHE = 'consejero-v48';
+const CACHE = 'consejero-v49';
 const BASICOS = ['./', './index.html', './estilo.css', './app.js', './motor.js', './nube.js', './letra/instrument.woff2', './manifest.webmanifest', './icon-192-n6.png', './icon-512-n6.png', './icon-maskable-512-n6.png', './icon-apple-180-n6.png'];
 self.addEventListener('install', (ev) => { self.skipWaiting(); ev.waitUntil(caches.open(CACHE).then((c) => Promise.all(BASICOS.map(async (u) => {
   // La versión en la dirección evita que el servidor entregue un archivo viejo.
@@ -19,6 +19,7 @@ self.addEventListener('activate', (ev) => ev.waitUntil((async () => {
 self.addEventListener('fetch', (ev) => {
   const req = ev.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  if (new URL(req.url).pathname.endsWith('/sw.js')) return; // «Buscar actualización» pregunta al servidor
   ev.respondWith((async () => {
     const c = await caches.open(CACHE), g = req.mode === 'navigate' ? await c.match('./index.html') : await c.match(req, { ignoreSearch: true });
     if (g) return g;

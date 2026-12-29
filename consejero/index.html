@@ -61,6 +61,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
 </nav></div></header>
 <div id="ejemplo" hidden><div class="w"><span>Esto es un ejemplo</span><button class="bt" data-a="propio">Empezar con lo mío</button></div></div>
 <div id="sub" hidden><div class="w"><a class="volver" href="#plan">‹ Volver al plan</a></div></div>
+<div class="aviso" id="hay-nueva" role="status" hidden><div class="w"><p><b>Hay una versión nueva.</b></p><button class="bt p" id="b-nueva" type="button">Actualizar</button></div></div>
 <div class="aviso" id="singuardar" hidden><div class="w"><p><b>Este navegador no deja guardar.</b> Puedes usar la app, pero al cerrar se pierde lo escrito.</p></div></div>
 
 <main>
@@ -227,7 +228,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   <section><div class="w"><h2>Preguntas, con tus números</h2><div id="preg" style="margin-top:14px"></div></div></section>
 </div>
 </main>
-<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 48</b></footer>
+<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <div class="ver"><b id="version">Versión 49</b><button class="bt" id="b-act" type="button">Buscar actualización</button></div></footer>
 <div id="toast" role="status" hidden><p></p><button data-a="deshacer">Deshacer</button></div>
 
 <dialog id="dlg-borra" data-c="cobre"><h2 id="bo-tit"></h2><div id="bo-cuerpo"></div><p class="soft" style="margin-top:12px">Si te equivocas, toca «Deshacer» apenas lo hagas.</p>
