@@ -288,9 +288,67 @@ addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', 
 addEventListener('paste', e => { if (e.clipboardData?.files.length && yo && !$('ed').open) { abreSubir(); subir(e.clipboardData.files); } });
 const abreBuzon = async () => {
   const c = await caches.open('nana-buzon'), F = [];
-  for (const k of await c.keys()) { const r = await c.match(k); if (k.url.endsWith('texto')) $('nota').value = await r.text(); else F.push(new File([await r.blob()], 'foto', { type: r.headers.get('content-type') })); await c.delete(k); }
-  history.replaceState(null, '', location.pathname); if (!F.length) return; buzon = F; const b = document.createElement('button'); b.className = 'p gde'; b.style.width = '100%';
+  for (const k of await c.keys()) { const r = await c.match(k); if (k.url.endsWith('texto')) $('nota').value = await r.text(); else F.push(new File([await r.blob()], decodeURIComponent(r.headers.get('x-nombre') || '') || 'foto', { type: r.headers.get('content-type') })); await c.delete(k); }
+  history.replaceState(null, '', location.pathname); if (!F.length) return; if (Chat.esChat(F)) { $('nota').value = ''; return abreChat(F); } buzon = F; const b = document.createElement('button'); b.className = 'p gde'; b.style.width = '100%';
   b.textContent = `Subir ${F.length === 1 ? 'la foto que compartiste' : `las ${F.length} fotos que compartiste`}`; b.onclick = () => subir(buzon); $('llegaron').replaceChildren(b); $('llegaron').hidden = false; abreSubir();
+};
+
+// ---------- traer del grupo de WhatsApp ----------
+let chat = null, vistosCh = new Set(), subeCh = false; try { vistosCh = new Set(JSON.parse(localStorage.getItem('nana-chat-vistos') || '[]')); } catch {}
+const anotaCh = L => { for (const p of L) vistosCh.add(p.id); try { localStorage.setItem('nana-chat-vistos', JSON.stringify([...vistosCh].slice(-4000))); } catch {} };
+const datosCh = p => {
+  const { t, antes } = Chat.ordena(p.texto), d = leeMensaje(t); if (antes > d.precio) d.antes = antes; if (d.specs) d.specs = d.specs.filter(x => !/s\/\.?\s*\d/i.test(x[1]));
+  if (!d.tipo && Tipos.parte(d.talla).some(x => /^(XXL|XL|XS|S|M|L)$/i.test(x))) d.tipo = 'ropa'; return d;
+};
+const filaCh = f => { const d = datosCh(f); return { ...f, id: f.fotos[0].id, d, marca: d.marca || '', prenda: d.prenda || '', precio: d.precio ?? '', talla: d.talla || '', va: d.precio != null }; };
+const abreChat = async archivos => {
+  if (subeCh) return; if (!yo) return toast('Primero entra con tu usuario'); const b = $('ch-b'), antes = b.textContent; b.textContent = 'Leyendo el chat'; abreSubir();
+  try {
+    const r = await Chat.lee(archivos); chat?.L.forEach(p => p.url && URL.revokeObjectURL(p.url));
+    if (!r.L.length) throw { code: r.faltan ? 'sinfotos' : 'vacio' }; chat = { ...r, L: r.L.map(filaCh) };
+    $('ch-v').checked = $('ch-o').checked = false; $('ch-d').value = '3'; $('su').close(); pintaCh(); $('ch').showModal(); $('ch').scrollTop = 0;
+  } catch (e) { toast({ sintexto: 'Ese archivo no es un chat exportado de WhatsApp.', sinfotos: 'El chat vino sin fotos. Expórtalo otra vez con «Incluir archivos».', vacio: 'No encontré fotos en ese chat.', enorme: 'El chat es demasiado grande. Exporta uno más corto.' }[e?.code] || 'No se pudo leer el chat. Expórtalo otra vez.'); }
+  b.textContent = antes; $('ch-f').value = '';
+};
+const yaCh = p => vistosCh.has(p.id) || items.some(i => i.id === p.id);
+const enCh = () => { const n = +$('ch-d').value, desde = n ? chat.fin - n * 864e5 : 0; return chat.L.filter(p => p.hora >= desde && (!yaCh(p) || $('ch-v').checked && !items.some(i => i.id === p.id))); };
+const cuentaCh = () => {
+  const L = enCh(), n = L.filter(p => p.va).length; $('ch-ok').textContent = n ? `Subir ${n} ${n === 1 ? 'producto' : 'productos'}` : 'Elige qué subir'; $('ch-ok').disabled = !n || subeCh;
+  $('ch-t').hidden = !L.length; $('ch-t').textContent = n === L.length ? 'Quitar todos' : 'Elegir todos';
+};
+const mira1 = new IntersectionObserver(V => { for (const v of V) if (v.isIntersecting) { mira1.unobserve(v.target); const p = chat?.L.find(x => x.id === v.target.closest('li')?.dataset.id); if (p) (p.url ? Promise.resolve() : p.fotos[0].saca().then(b => { p.url = URL.createObjectURL(b); })).then(() => { v.target.src = p.url; }).catch(() => {}); } }, { rootMargin: '600px' });
+const pintaCh = () => {
+  const L = enCh(), n = +$('ch-d').value, desde = n ? chat.fin - n * 864e5 : 0, viejos = chat.L.filter(p => p.hora >= desde && vistosCh.has(p.id) && !items.some(i => i.id === p.id)).length, subidos = chat.L.filter(p => p.hora >= desde && items.some(i => i.id === p.id)).length;
+  $('ch-vl').hidden = !viejos; $('ch-vl').lastChild.textContent = `Mostrar también ${viejos} que ya habías revisado`; const sin = L.filter(p => p.precio === '').length;
+  $('ch-m').textContent = [L.length ? `${L.length} ${L.length === 1 ? 'producto nuevo' : 'productos nuevos'}.` : 'No hay productos nuevos en esos días.', subidos ? `${subidos} ya ${subidos === 1 ? 'estaba subido' : 'estaban subidos'}.` : '', sin ? `${sin} sin precio claro: revísalos y márcalos tú.` : '', chat.faltan ? `${chat.faltan} ${chat.faltan === 1 ? 'mensaje vino' : 'mensajes vinieron'} sin su foto o archivo.` : ''].filter(Boolean).join(' ');
+  $('ch-l').innerHTML = L.map((p, k) => { const c = (n, r, v, x = '') => `<input data-k="${n}" aria-label="${r} del producto ${k + 1}" placeholder="${r}" value="${esc(v)}" ${x}>`; return `<li data-id="${p.id}" class="${p.va ? '' : 'no'}"><label class="ck"><input type="checkbox" data-va aria-label="Subir el producto ${k + 1}" ${p.va ? 'checked' : ''}></label><img alt="Foto ${k + 1}"><div>${c('marca', 'Marca', p.marca, 'maxlength="60"')}${c('prenda', 'Nombre', p.prenda, 'maxlength="120"')}<div class="libre">${c('precio', 'Precio', p.precio, 'inputmode="decimal"')}${c('talla', 'Talla', p.talla, 'maxlength="300"')}</div><p class="m">${esc([new Date(p.hora).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' }), p.d.color, p.d.antes ? `antes ${valor(p.d.antes)}` : '', p.fotos.length > 1 ? `${p.fotos.length} fotos` : ''].filter(Boolean).join(', '))}</p>${p.fotos.length > 1 ? '<button type="button" data-sep>Son productos distintos</button>' : ''}</div></li>`; }).join('');
+  todos('#ch-l img').forEach(x => mira1.observe(x)); cuentaCh();
+};
+const deCh = e => chat?.L.find(p => p.id === e.target.closest('li')?.dataset.id);
+$('ch-f').onchange = e => { if (e.target.files.length) abreChat([...e.target.files]); }; $('ch-d').onchange = $('ch-v').onchange = pintaCh;
+$('ch-t').onclick = () => { const L = enCh(), v = !L.every(p => p.va); L.forEach(p => { p.va = v; }); pintaCh(); };
+$('ch-l').oninput = e => { const p = deCh(e); if (!p) return; if ('va' in e.target.dataset) p.va = e.target.checked; else { p[e.target.dataset.k] = e.target.value; if (e.target.dataset.k === 'precio') { p.va = num(e.target.value) != null; e.target.closest('li').querySelector('[data-va]').checked = p.va; } } e.target.closest('li').classList.toggle('no', !p.va); cuentaCh(); };
+$('ch-l').onclick = e => { if (!e.target.closest('[data-sep]')) return; const p = deCh(e), k = chat.L.indexOf(p); chat.L.splice(k + 1, 0, ...p.fotos.splice(1).map(f => filaCh({ fotos: [f], texto: '', hora: p.hora, quien: p.quien }))); pintaCh(); };
+// Arma lo que se guarda: si corrigieron la talla, el stock por talla se rehace
+const fichaCh = p => {
+  const d = { ...p.d, marca: p.marca.trim(), prenda: p.prenda.trim(), precio: num(p.precio), talla: p.talla.trim() }; if (!d.tipo) d.tipo = Tipos.adivina(d.prenda); if (!(d.antes > d.precio)) delete d.antes;
+  if (d.talla !== (p.d.talla || '')) { const V = Tipos.cruza(Tipos.parte(d.talla), Tipos.parte(d.color), () => 1); if (V.length && V.length <= 60) d.variantes = V; else delete d.variantes; }
+  return d;
+};
+$('ch-fo').onsubmit = async e => {
+  e.preventDefault(); if (subeCh) return; const T = enCh(), L = T.filter(p => p.va), no = T.filter(p => !p.va), oculto = $('ch-o').checked; if (!L.length) return;
+  const raro = L.find(p => num(p.precio) == null || !(p.marca.trim() || p.prenda.trim())); if (raro) { toast('A uno marcado le falta el precio o el nombre.'); document.querySelector(`#ch-l [data-id="${raro.id}"]`)?.scrollIntoView({ block: 'center' }); return; }
+  subeCh = true; $('ch-fo').inert = true; let n = 0, codigo = ''; const bien = [], di = () => { $('ch-ok').textContent = `Subidos ${n} de ${L.length}`; }; di();
+  await aLaVez(L, async (p, k) => {
+    const ids = [];
+    try {
+      for (const f of p.fotos) ids.push(await Nana.sube(await prepara(await f.saca())));
+      await Nana.pide({ a: 'crea', id: p.id, datos: { ...fichaCh(p), foto: ids[0], fotos: ids.slice(1), estado: 'disponible', oculto, creado: Date.now() - k } }); bien.push(p); n++; di();
+    } catch (x) { codigo = x?.code || ''; if (codigo !== 'red') ids.forEach(id => Nana.pide({ a: 'borrafoto', id }).catch(() => {})); }
+  });
+  subeCh = false; $('ch-fo').inert = false; anotaCh(bien); await Nana.trae(); const mal = L.length - bien.length;
+  if (mal) { pintaCh(); toast(codigo === 'red' ? `Se fue la conexión: ${mal} sin subir. Toca subir otra vez.` : `${mal} no se pudieron subir. Toca subir otra vez.`); return; }
+  anotaCh(no); $('ch').close(); filtro = oculto ? 'oculto' : 'activo'; ir('productos'); toast(`${bien.length} ${bien.length === 1 ? 'producto subido' : 'productos subidos'}`);
 };
 
 // ---------- editar ----------

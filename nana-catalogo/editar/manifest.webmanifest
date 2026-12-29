@@ -47,7 +47,12 @@
     {
      "name": "fotos",
      "accept": [
-      "image/*"
+      "image/*",
+      "application/zip",
+      "application/x-zip-compressed",
+      "text/plain",
+      ".zip",
+      ".txt"
      ]
     }
    ]
