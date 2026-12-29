@@ -327,6 +327,7 @@ function listas() {
   for (const l in FILA) $('l-' + l).innerHTML = E[l].map(FILA[l]).join('') || `<p class="vacio">${NADA[l]}</p>`;
   $('z-lista').innerHTML = GOLPES.map(([k, t, , , u]) => `<div><label class="check"><input type="checkbox" id="z-${k}" data-g="${k}"${E.golpes[k].on ? ' checked' : ''}> ${t}${u ? ` (${u})` : ''}</label><input class="in der" id="z-${k}-v" data-g="${k}" inputmode="decimal" autocomplete="off" aria-label="${t}: cantidad" value="${E.golpes[k].v || ''}"></div>`).join('');
   $('variable').checked = E.variable; $('fondo').value = E.fondo || '';
+  { let t = 'claro'; try { t = localStorage.getItem('consejero_tema') || t; } catch (e) { /* claro */ } $('tema').value = t; }
   $('moneda').innerHTML = MONEDAS.map((m) => `<option value="${m}"${m === E.moneda ? ' selected' : ''}>${m}${NOMBRE_M[m] ? ' · ' + NOMBRE_M[m] : ''}</option>`).join('');
   const c = E.compra, g = E.crecer;
   document.querySelectorAll('[name=modo]').forEach((x) => { x.checked = x.value === c.modo; });
@@ -422,7 +423,7 @@ const Pilas = (() => {
     });
     if (!quieto.matches) antes.forEach((p) => { if (L.length && !L.some((x) => x.id === p.id) || !L.length) lanza(p, Math.min(12, cuantas(p))); });
     /* Una palabra que no cabe se abrevia con punto, no se corta a la mitad. */
-    X.font = `${ancho ? 16 : 13}px Alegreya`; const breve = (t) => t.split(/\s+/).map((w) => { if (X.measureText(w).width <= col - 4) return w; let k = w.length - 1; while (k > 2 && X.measureText(w.slice(0, k) + '.').width > col - 4) k--; return w.slice(0, k) + '.'; }).join(' ');
+    X.font = `${ancho ? 16 : 13}px Instrument`; const breve = (t) => t.split(/\s+/).map((w) => { if (X.measureText(w).width <= col - 4) return w; let k = w.length - 1; while (k > 2 && X.measureText(w.slice(0, k) + '.').width > col - 4) k--; return w.slice(0, k) + '.'; }).join(' ');
     $('manos').innerHTML = cabe.map((x, i) => `<button data-pila="${x.id}" aria-pressed="${x.id === sel}" style="left:${x0 + col * i}px;width:${col}px" aria-label="${esc(x.nombre)}: ${esc(din(x.monto))}"><b class="${ancho ? '' : 'c'}" style="top:${Math.max(0, base - R[i].meta - r * .34 - 28)}px">${esc(ancho ? din(x.monto) : Math.round(x.monto / vale(verM())).toLocaleString('en-US'))}</b><span class="${ancho ? '' : 'c'}" style="top:${H - pie + 4}px;-webkit-line-clamp:${H < 230 ? 1 : 2}">${esc(breve(x.nombre))}</span></button>`).join('');
     pinta(t); anda(); return cabe.length; // se pinta ya: agrandar el lienzo lo deja en blanco un instante
   }
@@ -463,7 +464,7 @@ function limite() {
 function vCifrasHoy(T) {
   const h = hoyT(), S = $('y-kpi'); S.hidden = !T.length; if (!T.length) return;
   const s = (l, f) => l.reduce((t, x) => t + (f(x) || 0), 0), w = T.filter((x) => x.toca && x.fecha && M.dias(h, x.fecha) <= 7), atr = w.filter((x) => x.fecha < h).length, me = (E.cobros || []).filter((c) => c.saldo > 0);
-  const falta = s(w, (x) => x.toca), q = [['#debo', 'Debes en total', din(s(T, (x) => x.monto)), T.length === 1 ? 'Una sola cosa' : `Entre ${T.length} deudas y cuentas`], ['#pagos', 'Toca pagar en 7 días', din(falta), atr ? `${atr} ${atr === 1 ? 'está atrasado' : 'están atrasados'}` : w.length ? `${w.length} ${w.length === 1 ? 'pago' : 'pagos'}` : 'Nada por ahora', atr ? 'mal' : ''],
+  const falta = s(w, (x) => x.toca), q = [['#pagos', 'Vence en 7 días', din(falta), atr ? `${atr} ${atr === 1 ? 'está atrasado' : 'están atrasados'}` : w.length ? `${w.length} ${w.length === 1 ? 'pago' : 'pagos'}` : 'Nada por ahora', atr ? 'mal' : ''],
     ['#tengo', 'Tienes hoy', din(E.fondo || 0), E.fondo >= falta ? 'Alcanza para esos pagos' : `Te faltan ${din(falta - (E.fondo || 0))}`, E.fondo >= falta ? '' : 'mal'], ['#medeben', 'Te deben', din(s(me, (c) => c.saldo)), 'Toca para ver quién']];
   S.firstElementChild.innerHTML = q.map(([u, a, b, c, k]) => `<a href="${u}" class="${k || ''}"><span>${a}</span><b>${esc(b)}</b><small>${esc(c)}</small></a>`).join('');
 }
@@ -472,7 +473,7 @@ let simX = 0, simT = 'mes';
 const caminoDe = (x) => { const p = plan().p; return x ? M.estrategia(simT === 'mes' ? { ...E, ingresos: E.ingresos.concat({ id: 'mas', nombre: '', monto: x, dia: 1 }) } : E, hoyT(), { ...opciones(), suma: mas + (simT === 'mes' ? 0 : x), modo: p.modo }) : p; };
 const mesesDe = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + +b.slice(5, 7) - +a.slice(5, 7);
 function pintaCamino() {
-  const v = E.deudas.filter((d) => d.saldo > 0), S = $('y-camino'); S.hidden = !v.length || !conDinero(); if (S.hidden) return;
+  const v = E.deudas.filter((d) => d.saldo > 0), S = $('y-camino'); S.hidden = !v.length || !conDinero(); $('cm-nada').hidden = !S.hidden; if (S.hidden) return;
   const r = M.resumen(E), tot = v.reduce((t, d) => t + d.saldo, 0), max = simT === 'mes' ? Math.max(200, Math.ceil(r.ingreso * .4 / 50) * 50) : Math.max(200, Math.ceil(tot / 50) * 50);
   simX = Math.min(simX, max); tope($('cm-r'), max, simX); simX = +$('cm-r').value;
   document.querySelectorAll('[name=cm-t]').forEach((i) => { i.checked = i.value === simT; });
@@ -517,17 +518,17 @@ function vHoy() {
   $('y-dia').hidden = !T.length || !con;
   $('y-cob').innerHTML = cobrosHoy(); $('y-avisa').hidden = !Nube.hay || Nube.avisaAqui || E.ejemplo || !T.length;
   const K = asesor(); $('y-conse').hidden = !E.deudas.some((d) => d.saldo > 0); $('y-ctit').textContent = K.tit; $('y-cons').innerHTML = K.P.length ? K.P.map((t) => `<li>${esc(t)}</li>`).join('') : `<li>${esc(K.txt)}</li>`;
-  vCifrasHoy(T); pintaCamino();
+  vCifrasHoy(T); $('y-cab').hidden = !T.length; cifra2($('y-deb'), T.reduce((a, y) => a + y.monto, 0));
   vAvance();
   const x = T.find((y) => y.id === tocada);
   $('y-ficha').innerHTML = x ? `<div class="fi"><p><b>${esc(x.nombre)}: ${esc(din(x.monto))}</b><small>${esc((x.fecha ? (x.d && x.toca < x.monto - .5 ? `${din(x.toca)}, ` : '') + plazo(x.fecha) : 'Sin fecha fija') + '. ' + (x.d ? tipoDe(x.d)[1] : 'Cuenta por pagar') + '.')}</small></p><div class="op">${botonPagar(x, 'p')}</div></div>`
-    : T.length ? `<p class="pista">Cada pila es algo que debes, en ${esc(verM())}. Pagas y baja. Toca una para pagarla.${caben && caben < T.length ? ` Aquí ves ${caben} de ${T.length}; el resto está en Deudas.` : ''}</p>` : '';
+    : T.length ? `<p class="pista">Toca una pila para pagarla.${caben && caben < T.length ? ` Aquí ves ${caben} de ${T.length}; el resto está en Deudas.` : ''}</p>` : '';
   if (!T.length) {
     const fin = E.deudas.length || E.pagos.length; $('y-sobre').textContent = '';
     $('y-tit').textContent = fin ? 'No debes nada' : 'Vamos a sacarte de deudas'; $('y-baj').textContent = fin ? 'Llegaste a cero. Lo que pagabas en cuotas ahora es tuyo.' : 'Anota lo que debes, a quien sea: banco, persona, casa. Luego me dices con cuánto cuentas y te digo qué pagar, cuándo y con qué.';
     $('y-bot').innerHTML = '<button class="bt p" data-a="nueva">Agregar una deuda</button><button class="bt" data-a="nuevacuenta">Agregar una cuenta por pagar</button>'; return;
   }
-  if (!con) { $('y-sobre').textContent = `Debes ${din(T.reduce((a, y) => a + y.monto, 0))}`; $('y-tit').textContent = '¿Con cuánto cuentas?'; $('y-baj').textContent = 'Sigue agregando lo que debes o dime ya cuánto tienes y cuánto te entra. Con eso armo tu plan.';
+  if (!con) { $('y-sobre').textContent = 'Falta saber con cuánto cuentas'; $('y-tit').textContent = '¿Con cuánto cuentas?'; $('y-baj').textContent = 'Sigue agregando lo que debes o dime ya cuánto tienes y cuánto te entra. Con eso armo tu plan.';
     $('y-bot').innerHTML = '<a class="bt p" href="#tengo">Decir cuánto tengo</a><button class="bt" data-a="nueva">Agregar otra deuda</button>'; return; }
   const { A, p } = plan(), F = A.falta, hoyA = junta(p.acciones.filter((a) => !a.dia && a.tipo !== 'entra')), pa = hoyA.find((a) => a.tipo === 'pagar') || hoyA.find((a) => a.tipo === 'extra'), fa = hoyA.find((a) => a.tipo === 'falta'), prox = p.acciones.find((a) => a.dia && a.tipo !== 'entra');
   $('y-sobre').textContent = F.monto ? `Te faltan ${din(F.monto)} para cubrirlo todo` : p.fin === null ? 'Alcanza este mes, pero la deuda no baja' : E.deudas.some((d) => d.saldo > 0) ? `Vas bien: terminas en ${mesLargo(p.fechaFin)}` : 'Vas bien: alcanza para todo';
@@ -1290,7 +1291,7 @@ function mensajeProp0(d, v, m) {
   if (v) return `Hola. Quiero pagar completo ${qu}. Este mes puedo dar ${din(v)} y el resto en partes, con fechas fijas. ${cierre}`;
   return `Hola. No me olvido de ${qu}. Ahora estoy ordenando mis pagos y no quiero prometer algo que no pueda cumplir. ${m ? `Puedo empezar a pagar ${enF(+m)}` : 'Puedo empezar a pagar el [fecha que puedas cumplir]'}, por partes y sin fallar. ${cierre}`;
 }
-const VISTAS = { consejo: vConsejo, hoy: vHoy, debo: vDebo, medeben: vDebo, tengo: vNumeros, plan: vPlan, pagos: vPagos, ruta: vRuta, metas: vMetas, futuro: vFuturo, consultas: vConsultas };
+const VISTAS = { camino: pintaCamino, consejo: vConsejo, hoy: vHoy, debo: vDebo, medeben: vDebo, tengo: vNumeros, plan: vPlan, pagos: vPagos, ruta: vRuta, metas: vMetas, futuro: vFuturo, consultas: vConsultas };
 const actual = () => { const h = location.hash.slice(1); return VISTAS[h] ? h : 'hoy'; };
 /* Cambia solo lo que cambió. Borrar una lista y dibujarla entera en cada toque hace parpadear la pantalla. */
 function iguala(a, b) {
@@ -1322,8 +1323,11 @@ function pintar() { $('ejemplo').hidden = !E.ejemplo; vCta(); VISTAS[actual()]()
 function ver(sube) {
   const v = actual(), cara = v === 'medeben' ? 'debo' : v;
   document.querySelectorAll('[data-v]').forEach((d) => { d.hidden = d.dataset.v !== cara; });
-  const util = !['hoy', 'debo', 'tengo', 'plan'].includes(cara); $('sub').hidden = !util;
-  document.querySelectorAll('nav a').forEach((a) => a.hash === '#' + (util ? 'plan' : cara) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const util = !['hoy', 'debo', 'tengo', 'plan'].includes(cara), deHoy = cara === 'camino'; $('sub').hidden = !util;
+  const vuelve = $('sub').querySelector('a'); vuelve.href = deHoy ? '#hoy' : '#plan'; vuelve.textContent = deHoy ? '‹ Volver a Hoy' : '‹ Volver al plan';
+  // Cada sección tiene su color: se sabe dónde estás sin leer.
+  const sec = v === 'medeben' ? v : deHoy ? 'hoy' : util ? 'plan' : cara; document.documentElement.dataset.sec = sec; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--hero').trim();
+  document.querySelectorAll('nav a').forEach((a) => a.hash === '#' + (deHoy ? 'hoy' : util ? 'plan' : cara) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   pintar(); if (sube) { scrollTo(0, 0); bajaA(); }
 }
 function avisa(t, deshace) {
@@ -1523,6 +1527,7 @@ document.addEventListener('input', (ev) => {
   else if (t.id === 's-prob') E.probable = t.checked;
   else if (t.id === 'extra') { extra = +v; hero(); mapa(); return; }
   else if (t.id === 'fondo' || t.id === 's-fondo') { mio(); E.fondo = M.leerNumero(v); E.fondoAl = hoyT(); }
+  else if (t.id === 'tema') { try { localStorage.setItem('consejero_tema', v); } catch (e) { /* sin guardar */ } const R = document.documentElement; if (v === 'auto') delete R.dataset.theme; else R.dataset.theme = v === 'oscuro' ? 'dark' : 'light'; ver(); return; }
   else if (t.id === 'moneda') { E.moneda = v; enM = ''; guardaM('ver', ''); visteMontos(true); }
   else if (t.id === 'v-mes') { viajeMes = +v; vViaje(); return; }
   else if (t.name === 'anos') { viajeAnos = +v; viajeMes = viajeAnos * 12; vViaje(); return; }
