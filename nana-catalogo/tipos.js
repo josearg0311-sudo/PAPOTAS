@@ -46,5 +46,12 @@ const cuenta = (p, precios) => {
   for (let k = 0; k + t <= L.length; k += t) { const g = L.slice(k, k + t), s = g.reduce((a, b) => a + b, 0); q += p.k === 'nxm' ? g.slice(p.m).reduce((a, b) => a + b, 0) : p.k === 'fijo' ? Math.max(0, s - cien(p.x)) : g[1] - Math.round(g[1] * (100 - p.x) / 100); }
   return { menos: q / 100, falta: L.length % t ? t - L.length % t : 0 };
 };
-return { corto, largo, suelto, aplica, cuenta };
+// «h» es el último día que vale, con la hora de Lima
+const hoy = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' }), viva = p => !!p && (!p.h || p.h >= hoy());
+const vivas = P => Object.fromEntries(Object.entries(P || {}).filter(([, p]) => viva(p)));
+const queda = p => {
+  if (!p?.h || !viva(p)) return ''; const n = Math.round((Date.parse(p.h) - Date.parse(hoy())) / 864e5); if (n === 1) return 'Termina mañana'; if (n > 14) return 'Hasta el ' + new Date(p.h + 'T12:00:00Z').toLocaleDateString('es-PE', { day: 'numeric', month: 'long', timeZone: 'UTC' }); if (n) return `Termina en ${n} días`;
+  const h = Math.floor((Date.parse(p.h + 'T23:59:59-05:00') - Date.now()) / 36e5); return h < 1 ? 'Termina hoy, queda menos de 1 hora' : `Termina hoy, ${h === 1 ? 'queda 1 hora' : `quedan ${h} horas`}`;
+};
+return { corto, largo, suelto, aplica, cuenta, hoy, viva, vivas, queda };
 })();

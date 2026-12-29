@@ -23,9 +23,11 @@ const img = (id, chica) => { const m = new Image(); m.crossOrigin = 'anonymous';
 const lee = async q => { const u = `${SB}/rest/v1/${q}&apikey=${K}`, P = window.leePronto || {}, p = P[u]; delete P[u]; const r = p && await p.catch(() => null) || await fetch(u); if (!r.ok) throw r.status; return r.json(); };
 // Lo último que se vio queda en el celular: la próxima vez aparece al instante y solo se baja si algo cambió
 const GUARDA = 'nana-visto-1';
+// Las promos con fecha se apagan solas al cambiar el día, aunque la página siga abierta
+let promosHoy = {}, diaPromo = '', bajado = null; const otroDia = () => { if (!bajado || diaPromo === Promo.hoy()) return false; pone(...bajado); return true; };
 const pone = (a, b) => {
   // Lo que ya está apartado para otros pedidos no se ofrece
-  aj = b[0]?.datos || {}; items = Tipos.completa(a).map(i => Promo.aplica(i, aj.promos)).map(i => ({ ...i, quedan: i.cantidad - i.apartado, estado: i.estado === 'disponible' && i.cantidad <= i.apartado ? 'separado' : i.estado }));
+  aj = b[0]?.datos || {}; bajado = [a, b]; diaPromo = Promo.hoy(); promosHoy = Promo.vivas(aj.promos); items = Tipos.completa(a).map(i => Promo.aplica(i, promosHoy)).map(i => ({ ...i, quedan: i.cantidad - i.apartado, estado: i.estado === 'disponible' && i.cantidad <= i.apartado ? 'separado' : i.estado }));
   for (const [k, n] of pedido) { const l = linea(k); if (!l) pedido.delete(k); else if (n > l.quedan) pedido.set(k, l.quedan); } recuerda();
   document.body.dataset.tema = aj.tema || 'nana'; $('con').textContent = aj.contacto || '';
   const ig = (aj.instagram || '').replace(/^.*instagram\.com\//, '').replace(/[^\w.]/g, ''); $('ig').hidden = !ig; $('ig').href = 'https://instagram.com/' + ig; $('ig').textContent = 'Instagram @' + ig;
@@ -88,14 +90,14 @@ const portada = () => {
 };
 const tira = (caja, L) => cambia(caja, L.map(i => ficha(caja, i, '')));
 // Una fila por cada sección que creó el equipo, en el orden que eligió
-const promoDe = s => s && aj.promos?.[s] || null;
+const promoDe = s => s && promosHoy[s] || null;
 const PUESTO = s => { const k = (aj.secciones || []).indexOf(s); return k < 0 ? 99 : k; };
 const verSeccion = s => { $('orden').value = 'g:' + s; desdeCero(); document.querySelector('.tit').scrollIntoView({ behavior: 'smooth' }); };
 const secciones = () => {
   const G = lista('categoria').map(s => [s, items.filter(i => i.categoria === s && i.estado !== 'agotado')]).filter(g => g[1].length).sort((a, b) => PUESTO(a[0]) - PUESTO(b[0])), ya = new Map([...$('secs').children].map(x => [x.dataset.s, x]));
   cambia($('secs'), G.map(([s, L]) => {
-    let x = ya.get(s); if (!x) { x = el('section'); x.dataset.s = s; const c = el('div', 'cs'), b = el('button'); b.onclick = () => verSeccion(s); const h = el('div'); h.append(el('h2', '', s), el('p', 'pro')); c.append(h, b); x.append(c, el('div', 'tira')); }
-    x.querySelector('.pro').textContent = Promo.largo(promoDe(s), aj.moneda); const b = x.querySelector('.cs button'); b.textContent = `Ver todo (${L.length})`; b.setAttribute('aria-label', `Ver todo en ${s}`);
+    let x = ya.get(s); if (!x) { x = el('section'); x.dataset.s = s; const c = el('div', 'cs'), b = el('button'); b.onclick = () => verSeccion(s); const h = el('div'); h.append(el('h2', '', s), el('p', 'pro'), el('p', 'fin')); c.append(h, b); x.append(c, el('div', 'tira')); }
+    x.querySelector('.pro').textContent = Promo.largo(promoDe(s), aj.moneda); x.querySelector('.fin').textContent = Promo.queda(promoDe(s)); const b = x.querySelector('.cs button'); b.textContent = `Ver todo (${L.length})`; b.setAttribute('aria-label', `Ver todo en ${s}`);
     const t = x.lastElementChild; cambia(t, L.slice(0, 12).map(i => { const f = ficha(t, i, ''); let n = f.querySelector('small'); if (!n) { n = el('small'); f.firstElementChild.after(n); f.firstElementChild.loading = 'lazy'; } n.textContent = nombre(i); return f; })); return x;
   }));
 };
@@ -193,6 +195,7 @@ const mensaje = ({ cod, P, promos, total, d, pago, modo, sub }) => [
   sub ? 'Ya les mandé la captura del pago por la página.' : pago ? 'Te envío la captura del pago.' : modo === 'separa' ? '¿Hay stock? ¿Con cuánto de adelanto lo separo?' : '¿Me confirmas el stock y la entrega?', ...(P.length === 1 && !pago ? ['', enlaceDe(P[0].i.id)] : [])].join('\n');
 $('fpe').onsubmit = async e => {
   e.preventDefault(); let { P, total, promos } = cuenta(); if (!P.length) return; const modo = F.modo.value, antesT = total + '|' + cuenta().n; const d = {}; for (const k of ['nombre', 'telefono', 'distrito', 'nota']) d[k] = F[k].value.trim();
+  if (otroDia()) { pintaPedido(); $('pe-av').textContent = 'Una promo terminó o cambió. Revisa tu total y vuelve a tocar el botón.'; $('pe-av').hidden = false; return; }
   if (!d.nombre) { F.nombre.value = ''; return F.nombre.reportValidity(); }
   const pago = modo === 'paga' ? medios()[+F.medio.value || 0] : null;
   // Antes de pagar se mira otra vez el precio y el stock, para que nadie pague algo que se acaba de ir
@@ -278,7 +281,7 @@ const abre = i => {
   if (varias(i)) { for (const k of ['t', 'c']) { const L = valores(i, k); if (L.length === 1) elige[k] = L[0]; else if (!L.includes(elige[k])) elige[k] = ''; } if (!hayDe(i, elige.t, elige.c)) for (const k of ['t', 'c']) if (valores(i, k).length > 1) elige[k] = ''; } pintaElige(i); const F = [i.foto, ...(i.fotos || [])];
   if (nuevo || $('dg').children.length !== F.length) { $('dg').replaceChildren(...F.map(f => { const m = new Image(); m.alt = nombre(i); m.style.backgroundImage = `url(${foto(f, true)})`; m.src = foto(f); m.decode().then(() => { m.style.backgroundImage = 'none'; }).catch(() => {}); return m; })); $('dg').scrollLeft = 0; }
   $('df').textContent = F.length > 1 ? `${F.length} fotos: desliza para verlas` : '';
-  $('dn').textContent = nombre(i); $('dp').textContent = i.marca ? i.prenda : ''; $('dc').textContent = [Tipos.nombre(i.tipo), i.categoria, promoDe(i.categoria) && Promo.largo(promoDe(i.categoria), aj.moneda)].filter(Boolean).join(', '); $('dl').replaceChildren(...Tipos.lista(i).filter(x => !varias(i) || !/^(Color|Talla)/.test(x[0])).flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])); $('dv').textContent = valor(i.precio); $('da').textContent = rebaja(i) ? valor(i.antes) : ''; $('dd').textContent = i.descripcion;
+  $('dn').textContent = nombre(i); $('dp').textContent = i.marca ? i.prenda : ''; $('dc').textContent = [Tipos.nombre(i.tipo), i.categoria, promoDe(i.categoria) && Promo.largo(promoDe(i.categoria), aj.moneda), Promo.queda(promoDe(i.categoria))].filter(Boolean).join(', '); $('dl').replaceChildren(...Tipos.lista(i).filter(x => !varias(i) || !/^(Color|Talla)/.test(x[0])).flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])); $('dv').textContent = valor(i.precio); $('da').textContent = rebaja(i) ? valor(i.antes) : ''; $('dd').textContent = i.descripcion;
   if (nuevo) { mira(i.id); // parecidos primero, y lo que miró queda anotado
     const O = items.filter(x => x.id !== i.id && x.estado === 'disponible'), R = [...O.filter(x => x.tipo === i.tipo), ...O.filter(x => x.tipo !== i.tipo)].slice(0, 8); $('rel').hidden = !R.length; tira($('rl'), R); $('rl').scrollLeft = 0; $('de').scrollTop = 0;
     vistos = [i.id, ...vistos.filter(x => x !== i.id)].slice(0, 12); anota('nana-vistos', vistos); pintaVistos();
@@ -311,5 +314,5 @@ const FILTROS = ['q', 'marca', 'talla', 'categoria', 'orden', 'tramo'], limpia =
 Atras.capa(() => !!cat || FILTROS.some(k => $(k).value), () => { if (cat) $('hist').firstElementChild.click(); limpia(); scrollTo(0, 0); });
 try { const g = JSON.parse(localStorage.getItem(GUARDA)); if (g?.a) { antes = g.s; crudo = JSON.stringify(g.a); pone(g.a, g.b); } } catch {}
 for (const o of porEnviar()) envia(o);
-trae().then(suelta); setInterval(suelta, 60000); setInterval(() => { if (!document.hidden) trae(); }, 8000); addEventListener('visibilitychange', () => { if (!document.hidden) trae(); });
+trae().then(suelta); setInterval(suelta, 60000); setInterval(() => { if (items && !document.hidden && !otroDia()) secciones(); }, 60000); setInterval(() => { if (!document.hidden) trae(); }, 8000); addEventListener('visibilitychange', () => { if (!document.hidden) trae(); });
 }
