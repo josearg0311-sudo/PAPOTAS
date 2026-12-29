@@ -26,6 +26,8 @@ name: Publicar PAPOTAS
 on:
   push:
     branches: ['**']
+    # Las rifas se publican aparte (rifas.yml) y sin rehacer todo el sitio.
+    paths-ignore: ['rifas/**', '.github/workflows/rifas.yml']
   workflow_dispatch:
 
 # Solo hace falta poder escribir en el repositorio: el sitio se deja en la
