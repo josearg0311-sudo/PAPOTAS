@@ -87,11 +87,11 @@ const portada = () => {
   for (const a of document.querySelectorAll('[data-chat]')) { a.hidden = !aj.whatsapp; if (aj.whatsapp) a.href = chat('¡Hola, Nana Import!\nVi el catálogo y quiero hacer una consulta.'); }
 };
 const tira = (caja, L) => cambia(caja, L.map(i => ficha(caja, i, '')));
-// Una fila por cada sección que se escribió al administrar: primero las promociones, luego las que tienen más productos
-const PROMO = s => /liquid|oferta|remate/i.test(s) ? 0 : /\d\s*x\s*\d/i.test(s) ? 1 : 2;
+// Una fila por cada sección que creó el equipo, en el orden que eligió
+const PUESTO = s => { const k = (aj.secciones || []).indexOf(s); return k < 0 ? 99 : k; };
 const verSeccion = s => { $('orden').value = 'g:' + s; desdeCero(); document.querySelector('.tit').scrollIntoView({ behavior: 'smooth' }); };
 const secciones = () => {
-  const G = lista('categoria').map(s => [s, items.filter(i => i.categoria === s && i.estado !== 'agotado')]).filter(g => g[1].length).sort((a, b) => PROMO(a[0]) - PROMO(b[0]) || b[1].length - a[1].length), ya = new Map([...$('secs').children].map(x => [x.dataset.s, x]));
+  const G = lista('categoria').map(s => [s, items.filter(i => i.categoria === s && i.estado !== 'agotado')]).filter(g => g[1].length).sort((a, b) => PUESTO(a[0]) - PUESTO(b[0])), ya = new Map([...$('secs').children].map(x => [x.dataset.s, x]));
   cambia($('secs'), G.map(([s, L]) => {
     let x = ya.get(s); if (!x) { x = el('section'); x.dataset.s = s; const c = el('div', 'cs'), b = el('button'); b.onclick = () => verSeccion(s); c.append(el('h2', '', s), b); x.append(c, el('div', 'tira')); }
     const b = x.querySelector('.cs button'); b.textContent = `Ver todo (${L.length})`; b.setAttribute('aria-label', `Ver todo en ${s}`);

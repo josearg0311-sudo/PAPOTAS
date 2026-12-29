@@ -296,8 +296,11 @@ const abreBuzon = async () => {
 // ---------- traer del grupo de WhatsApp ----------
 let chat = null, vistosCh = new Set(), subeCh = false; try { vistosCh = new Set(JSON.parse(localStorage.getItem('nana-chat-vistos') || '[]')); } catch {}
 const anotaCh = L => { for (const p of L) vistosCh.add(p.id); try { localStorage.setItem('nana-chat-vistos', JSON.stringify([...vistosCh].slice(-4000))); } catch {} };
-// La sección sale del mensaje: «2x1», «3x2», «Precio liquidación»
-const seccionDe = t => { const m = t.match(/(?<![\dx])([2-5])\s*x\s*([1-4])(?![\dx])/i); return m && +m[1] > +m[2] ? `${m[1]}x${m[2]}` : /liquidaci[oó]n/i.test(t) ? 'Liquidación' : ''; };
+// Las secciones las crea el equipo; las que ya tengan productos también cuentan
+const secciones = () => { const L = [...(cfg.secciones || [])]; for (const i of items) if (i.categoria && !L.includes(i.categoria)) L.push(i.categoria); return L; };
+// Si el mensaje nombra una de esas secciones, el producto va ahí: «Precio liquidación» con «Liquidación», «2 x 1» con «2x1»
+const palabras = s => ` ${llana(s).replace(/(\d)\s*x\s*(?=\d)/g, '$1x').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+const seccionDe = t => { const p = palabras(t); return secciones().find(s => palabras(s).trim() && p.includes(palabras(s))) || ''; };
 // Miniatura de 24 x 24 para comparar cómo se ven dos fotos, aunque WhatsApp haya cambiado el archivo
 const minis24 = new Map(), mini24 = async (k, saca) => {
   if (minis24.has(k)) return minis24.get(k); let v = null;
@@ -325,7 +328,7 @@ const abreChat = async archivos => {
   try {
     const r = await Chat.lee(archivos); chat?.L.forEach(p => p.url && URL.revokeObjectURL(p.url));
     if (!r.L.length) throw { code: r.faltan ? 'sinfotos' : 'vacio' }; chat = { ...r, L: r.L.map(filaCh) };
-    $('ch-v').checked = $('ch-o').checked = false; $('ch-g').value = ''; $('ch-d').value = '3'; $('su').close(); pintaCh(); $('ch').showModal(); $('ch').scrollTop = 0;
+    $('ch-v').checked = $('ch-o').checked = false; { const S = secciones(); $('ch-gl').hidden = !S.length; $('ch-g').replaceChildren(new Option('La que nombre el mensaje', ''), ...S.map(s => new Option(s, 's:' + s)), new Option('Ninguna', '-')); } $('ch-d').value = '3'; $('su').close(); pintaCh(); $('ch').showModal(); $('ch').scrollTop = 0;
   } catch (e) { toast({ sintexto: 'Ese archivo no es un chat exportado de WhatsApp.', sinfotos: 'El chat vino sin fotos. Expórtalo otra vez con «Incluir archivos».', vacio: 'No encontré fotos en ese chat.', enorme: 'El chat es demasiado grande. Exporta uno más corto.' }[e?.code] || 'No se pudo leer el chat. Expórtalo otra vez.'); }
   b.textContent = antes; $('ch-f').value = '';
 };
@@ -350,7 +353,7 @@ $('ch-l').oninput = e => { const p = deCh(e); if (!p) return; if ('va' in e.targ
 $('ch-l').onclick = e => { if (!e.target.closest('[data-sep]')) return; const p = deCh(e), k = chat.L.indexOf(p); chat.L.splice(k + 1, 0, ...p.fotos.splice(1).map(f => filaCh({ fotos: [f], texto: '', hora: p.hora, quien: p.quien }))); pintaCh(); };
 // Arma lo que se guarda: si corrigieron la talla, el stock por talla se rehace
 const fichaCh = p => {
-  const d = { ...p.d, marca: p.marca.trim(), prenda: p.prenda.trim(), precio: num(p.precio), talla: p.talla.trim() }; const g = $('ch-g').value.trim().replace(/\s+/g, ' ') || d.categoria; if (g) d.categoria = items.map(i => i.categoria).find(x => x && llana(x) === llana(g)) || g; if (!d.tipo) d.tipo = Tipos.adivina(d.prenda); if (!(d.antes > d.precio)) delete d.antes;
+  const d = { ...p.d, marca: p.marca.trim(), prenda: p.prenda.trim(), precio: num(p.precio), talla: p.talla.trim() }; const g = $('ch-g').value; if (g) d.categoria = g === '-' ? '' : g.slice(2); if (!d.tipo) d.tipo = Tipos.adivina(d.prenda); if (!(d.antes > d.precio)) delete d.antes;
   if (d.talla !== (p.d.talla || '')) { const V = Tipos.cruza(Tipos.parte(d.talla), Tipos.parte(d.color), () => 1); if (V.length && V.length <= 60) d.variantes = V; else delete d.variantes; }
   return d;
 };
@@ -563,13 +566,42 @@ $('dz-q').onclick = () => dzHace(dzL.filter(i => i.antes > i.precio), i => ({ pr
 // Grupos: el nombre que escriban sale como opción en el menú del catálogo
 let grL = [];
 const agrupa = L => {
-  grL = L; if (!L.length) return; const f = $('gr-f').elements, S = [...new Set([...items.map(i => i.categoria).filter(Boolean), 'Liquidación', '2x1', 'Para regalar', 'Recién llegado', 'Más vendidos'])].slice(0, 14);
+  grL = L; if (!L.length) return; const f = $('gr-f').elements, S = secciones();
   $('gr-f').reset(); f.grupo.value = L.every(i => i.categoria === L[0].categoria) ? L[0].categoria || '' : ''; $('gr-n').textContent = L.length === 1 ? completo(L[0]) : `${L.length} productos`; $('gr-q').hidden = !L.some(i => i.categoria);
   $('gr-c').replaceChildren(...S.map(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x; b.setAttribute('aria-pressed', f.grupo.value === x); b.onclick = () => { f.grupo.value = x; for (const y of $('gr-c').children) y.setAttribute('aria-pressed', y === b); }; return b; })); $('gr').showModal();
 };
 const grHace = async (g, msj) => { const B = todos('#gr button'); B.forEach(b => b.disabled = true); try { for (const ids = grL.map(i => i.id); ids.length;) await Nana.pide({ a: 'varios', ids: ids.splice(0, 200), datos: { categoria: g } }); await Nana.trae(); $('gr').close(); sel.clear(); pinta(); toast(msj); } catch (x) { mal(x); } B.forEach(b => b.disabled = false); };
-$('gr-f').onsubmit = e => { e.preventDefault(); const f = $('gr-f').elements, t = f.grupo.value.trim().replace(/\s+/g, ' '), g = items.map(i => i.categoria).find(x => x && llana(x) === llana(t)) || t; if (!g) return toast('Escribe el nombre de la sección'); grHace(g, `En la sección ${g}`); };
-$('gr-q').onclick = () => grHace('', 'Fuera del grupo');
+$('gr-f').onsubmit = e => { e.preventDefault(); const f = $('gr-f').elements, t = f.grupo.value.trim().replace(/\s+/g, ' '), g = secciones().find(x => llana(x) === llana(t)) || t; if (!g) return toast('Escribe el nombre de la sección'); grHace(g, `En la sección ${g}`); };
+$('gr-q').onclick = () => grHace('', 'Fuera de la sección');
+// Secciones: crear, cambiar el nombre, ordenar, quitar y elegir qué va en cada una. Todo se guarda al momento
+let scO = false, sxS = '', sxM = new Set();
+const pintaSc = () => {
+  const S = secciones(), n = s => items.filter(i => i.categoria === s && activo(i)).length;
+  $('sc-m').textContent = S.length ? 'En el catálogo salen en este orden. Una sección sin productos no se muestra.' : 'Todavía no hay secciones. Crea la primera y elige sus productos.';
+  $('sc-l').replaceChildren(...S.map((s, k) => { const li = document.createElement('li'); li.dataset.s = s; li.innerHTML = `<label>Nombre<input maxlength="40" value="${esc(s)}"></label><div class="fila"><button type="button" class="p" data-w="elige">${n(s) ? `Productos (${n(s)})` : 'Elegir productos'}</button><button type="button" class="cua" data-w="sube" aria-label="Subir ${esc(s)}" ${k ? '' : 'disabled'}><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" class="cua" data-w="baja" aria-label="Bajar ${esc(s)}" ${k < S.length - 1 ? '' : 'disabled'}><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><button type="button" class="cua" data-w="quita" aria-label="Quitar ${esc(s)}"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div>`; return li; }));
+};
+const guardaSc = async (L, quita, m) => { if (scO) return false; scO = true; $('sc').inert = true; let bien = false; try { await Nana.ponSecciones(L, quita); cfg.secciones = L.map(x => x.s); bien = true; if (m) toast(m); } catch (x) { mal(x); } scO = false; $('sc').inert = false; pintaSc(); return bien; };
+const limpiaSc = s => s.trim().replace(/\s+/g, ' ').slice(0, 40).trim(), igualSc = (S, t) => S.find(x => llana(x) === llana(t));
+document.addEventListener('click', e => { if (!e.target.closest('[data-secc]')) return; $('sc-n').value = ''; pintaSc(); $('sc').showModal(); $('sc').scrollTop = 0; });
+$('sc-f').onsubmit = async e => { e.preventDefault(); const S = secciones(), t = limpiaSc($('sc-n').value); if (!t) return toast('Escribe el nombre de la sección'); if (igualSc(S, t)) return toast('Esa sección ya existe'); if (S.length >= 30) return toast('Ya tienes 30 secciones, que es el máximo'); if (await guardaSc([...S, t].map(s => ({ s })), [], `Sección ${t} creada`)) { $('sc-n').value = ''; eligeSc(t); } };
+$('sc-l').onchange = e => { const s = e.target.closest('li').dataset.s, S = secciones(), t = limpiaSc(e.target.value); if (!t || t === s) return pintaSc(); if (igualSc(S.filter(x => x !== s), t)) { toast('Esa sección ya existe'); return pintaSc(); } guardaSc(S.map(x => x === s ? { s: t, de: s } : { s: x }), [], 'Nombre cambiado'); };
+$('sc-l').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); e.target.blur(); } };
+$('sc-l').onclick = e => {
+  const w = e.target.closest('[data-w]')?.dataset.w; if (!w) return; const s = e.target.closest('li').dataset.s, S = secciones(), k = S.indexOf(s); if (k < 0) return;
+  if (w === 'elige') return eligeSc(s); if (w === 'quita') return confirma('Quitar sección', `Se quita «${s}» del catálogo. Sus productos no se borran: solo quedan sin sección.`, 'Quitar', async () => { if (!await guardaSc(S.filter(x => x !== s).map(x => ({ s: x })), [s], 'Sección quitada')) throw {}; });
+  const j = k + (w === 'sube' ? -1 : 1); if (!S[j]) return; [S[k], S[j]] = [S[j], S[k]]; guardaSc(S.map(x => ({ s: x })), []);
+};
+const cuentaSx = () => { $('sx-ok').textContent = sxM.size ? `Guardar con ${sxM.size} ${sxM.size === 1 ? 'producto' : 'productos'}` : 'Guardar sin productos'; };
+const pintaSx = () => {
+  const q = llana($('sx-q').value).split(/\s+/).filter(Boolean), A = items.filter(activo), L = A.filter(i => q.every(p => llana([i.marca, i.prenda, i.talla, i.color, i.categoria].join(' ')).includes(p)));
+  $('sx-q').hidden = A.length < 10; $('sx-l').innerHTML = L.map(i => `<button type="button" data-i="${i.id}" aria-pressed="${sxM.has(i.id)}"><img src="${Nana.foto(i.foto, true)}" crossorigin loading="lazy" alt=""><b>${esc(titulo(i))}</b><small>${esc([valor(i.precio), i.categoria && i.categoria !== sxS ? `está en ${i.categoria}` : ''].filter(Boolean).join(', '))}</small></button>`).join('') || `<p>${A.length ? 'No hay productos con ese nombre.' : 'Todavía no hay productos. Súbelos y vuelve aquí.'}</p>`; cuentaSx();
+};
+const eligeSc = s => { sxS = s; sxM = new Set(items.filter(i => i.categoria === s && activo(i)).map(i => i.id)); $('sx-t').textContent = s; $('sx-q').value = ''; pintaSx(); $('sx').showModal(); $('sx').scrollTop = 0; };
+$('sx-q').oninput = pintaSx; $('sx-l').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const id = b.dataset.i, v = !sxM.has(id); v ? sxM.add(id) : sxM.delete(id); b.setAttribute('aria-pressed', v); cuentaSx(); };
+$('sx-f').onsubmit = async e => {
+  e.preventDefault(); const mas = items.filter(i => sxM.has(i.id) && i.categoria !== sxS).map(i => i.id), menos = items.filter(i => activo(i) && i.categoria === sxS && !sxM.has(i.id)).map(i => i.id); $('sx-ok').disabled = true;
+  try { for (const [ids, c] of [[mas, sxS], [menos, '']]) while (ids.length) await Nana.pide({ a: 'varios', ids: ids.splice(0, 200), datos: { categoria: c } }); await Nana.trae(); $('sx').close(); pintaSc(); pinta(); toast(`Sección ${sxS} guardada`); } catch (x) { mal(x); } $('sx-ok').disabled = false;
+};
 // Separar un producto para alguien, sin abrir la ficha
 let spI = null;
 const separa = i => {
