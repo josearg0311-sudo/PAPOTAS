@@ -630,3 +630,4 @@ dialog .in,dialog textarea{border-radius:12px}dialog .op span{background:#fff}di
 .azul .op input:not(:checked)+span{background:#ffffff14;border-color:var(--borde);color:var(--enhero)}
 .carta .pasos{margin-bottom:14px}
 @media(max-width:819px){nav a[aria-current] svg{background:light-dark(var(--hero),#e9b95a);color:light-dark(#fff,#241803)}}
+#toast{pointer-events:none}#toast button{pointer-events:auto}

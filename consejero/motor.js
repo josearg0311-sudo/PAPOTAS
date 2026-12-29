@@ -177,11 +177,13 @@
   /* --- Control de pagos ---
      Las fechas son textos AAAA-MM-DD y los meses AAAA-MM: se comparan como
      texto y no dependen de la zona horaria. */
-  const dias = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+  // Las mismas fechas se piden miles de veces: cada una se convierte una sola vez.
+  const dia0 = new Map(), nDia = (t) => { let n = dia0.get(t); if (n === undefined) { if (dia0.size > 30000) dia0.clear(); dia0.set(t, n = Date.parse(t + 'T00:00:00Z') / 864e5); } return n; };
+  const dias = (a, b) => Math.round(nDia(b) - nDia(a));
   const masMes = (mes, n) => { const [a, m] = mes.split('-').map(Number), t = a * 12 + m - 1 + n; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); };
   /* Día 31 en un mes de 30 vence el 30. Sin día puesto, el último del mes. */
   function vence(mes, dia) {
-    const [a, m] = mes.split('-').map(Number), fin = new Date(Date.UTC(a, m, 0)).getUTCDate();
+    const a = +mes.slice(0, 4), m = +mes.slice(5, 7), fin = m === 2 ? (a % 4 ? 28 : a % 100 ? 29 : a % 400 ? 28 : 29) : m === 4 || m === 6 || m === 9 || m === 11 ? 30 : 31;
     return mes + '-' + String(Math.min(dia || 31, fin)).padStart(2, '0');
   }
 
@@ -324,7 +326,7 @@
   function estrategia(e, hoy, o) {
     o = o || {};
     const N = o.dias || 5475, T0 = Date.parse(hoy + 'T00:00:00Z');
-    const fecha = (i) => new Date(T0 + i * 864e5).toISOString().slice(0, 10);
+    const F = [], fecha = (i) => F[i] || (F[i] = new Date(T0 + i * 864e5).toISOString().slice(0, 10));
     const este = hoy.slice(0, 7), nMeses = Math.ceil(N / 28) + 2;
     const entra = new Float64Array(N + 100), quien = {}, obl = {};
     const llega = (i, monto, nombre) => { if (i > 0 && i < N + 100 && monto > 0) { entra[i] += monto; (quien[i] = quien[i] || []).push([nombre, monto]); } };
@@ -412,7 +414,8 @@
     const f = (x) => estrategia(e, hoy, { ...o, dias: 46, suma: (o.suma || 0) + x }).faltas, base = f(0);
     if (!base.length) return { monto: 0, fecha: null };
     let a = 0, b = 100; while (f(b).length && b < 1e10) b *= 2;
-    for (let i = 0; i < 45 && b - a > 0.01; i++) { const m = (a + b) / 2; if (f(m).length) a = m; else b = m; }
+    const decena = (x) => Math.ceil((x - 0.02) / 10); // se redondea a decenas: al coincidir, seguir no cambia nada
+    for (let i = 0; i < 45 && b - a > 0.01 && decena(a) !== decena(b); i++) { const m = (a + b) / 2; if (f(m).length) a = m; else b = m; }
     return { monto: Math.ceil((b - 0.02) / 10) * 10, fecha: base[0].fecha, faltas: base };
   }
 
