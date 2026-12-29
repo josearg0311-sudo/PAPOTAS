@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192-n3.png">
 <link rel="apple-touch-icon" href="icon-apple-180-n3.png">
 <meta name="color-scheme" content="light dark">
-<script>try{const t=localStorage.getItem("consejero_tema")||"claro";if(t!=="auto")document.documentElement.dataset.theme=t==="oscuro"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
+<script>try{const t=localStorage.getItem("consejero_tema")||"auto";if(t!=="auto")document.documentElement.dataset.theme=t==="oscuro"?"dark":"light"}catch(e){}</script>
 <link rel="preload" href="letra/instrument.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* apertura: empieza igual que la pantalla del teléfono (icono al centro, mismo fondo), hace su gesto y deja paso a la app. Se salta con un toque */
@@ -176,7 +176,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     <div class="dos" style="margin-top:8px"><div class="sen" id="reparto"></div>
       <div><details class="bloque"><summary><h3 id="p-tit"></h3></summary><div class="sen" id="palancas"></div></details></div></div></div></section>
   <section><div class="w"><h2>Ajustes</h2><div class="campos"><label class="campo">Moneda<select class="in" id="moneda"></select></label>
-    <label class="campo">Colores<select class="in" id="tema"><option value="claro">Claros</option><option value="oscuro">De noche</option><option value="auto">Como el celular</option></select></label></div></div></section>
+    <label class="campo">Colores<select class="in" id="tema"><option value="auto">Como el celular</option><option value="claro">Claros</option><option value="oscuro">De noche</option></select></label></div></div></section>
   <section id="t-cta" hidden><div class="w"><h2>Tu cuenta</h2><p class="soft" id="t-ctat" style="margin:8px 0 14px"></p><div class="op"><button class="bt p" data-a="cuenta" id="t-ctab"></button><button class="bt" data-a="avabre">Avisos al celular</button></div></div></section>
   <section><div class="w dos">
     <div><details class="bloque"><summary><h3>Traer mis datos</h3></summary><div><p class="soft" style="margin:8px 0 14px">Elige un respaldo de la app Cuentas y calculo tu mes medio con los últimos tres meses. También sirve una copia de CrediCero.</p>
@@ -227,7 +227,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   <section><div class="w"><h2>Preguntas, con tus números</h2><div id="preg" style="margin-top:14px"></div></div></section>
 </div>
 </main>
-<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 46</b></footer>
+<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <b>Versión 47</b></footer>
 <div id="toast" role="status" hidden><p></p><button data-a="deshacer">Deshacer</button></div>
 
 <dialog id="dlg-borra" data-c="cobre"><h2 id="bo-tit"></h2><div id="bo-cuerpo"></div><p class="soft" style="margin-top:12px">Si te equivocas, toca «Deshacer» apenas lo hagas.</p>

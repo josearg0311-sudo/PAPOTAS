@@ -327,7 +327,7 @@ function listas() {
   for (const l in FILA) $('l-' + l).innerHTML = E[l].map(FILA[l]).join('') || `<p class="vacio">${NADA[l]}</p>`;
   $('z-lista').innerHTML = GOLPES.map(([k, t, , , u]) => `<div><label class="check"><input type="checkbox" id="z-${k}" data-g="${k}"${E.golpes[k].on ? ' checked' : ''}> ${t}${u ? ` (${u})` : ''}</label><input class="in der" id="z-${k}-v" data-g="${k}" inputmode="decimal" autocomplete="off" aria-label="${t}: cantidad" value="${E.golpes[k].v || ''}"></div>`).join('');
   $('variable').checked = E.variable; $('fondo').value = E.fondo || '';
-  { let t = 'claro'; try { t = localStorage.getItem('consejero_tema') || t; } catch (e) { /* claro */ } $('tema').value = t; }
+  { let t = 'auto'; try { t = localStorage.getItem('consejero_tema') || t; } catch (e) { /* como el celular */ } $('tema').value = t; }
   $('moneda').innerHTML = MONEDAS.map((m) => `<option value="${m}"${m === E.moneda ? ' selected' : ''}>${m}${NOMBRE_M[m] ? ' · ' + NOMBRE_M[m] : ''}</option>`).join('');
   const c = E.compra, g = E.crecer;
   document.querySelectorAll('[name=modo]').forEach((x) => { x.checked = x.value === c.modo; });
@@ -1325,8 +1325,6 @@ function ver(sube) {
   document.querySelectorAll('[data-v]').forEach((d) => { d.hidden = d.dataset.v !== cara; });
   const util = !['hoy', 'debo', 'tengo', 'plan'].includes(cara), deHoy = cara === 'camino'; $('sub').hidden = !util;
   const vuelve = $('sub').querySelector('a'); vuelve.href = deHoy ? '#hoy' : '#plan'; vuelve.textContent = deHoy ? '‹ Volver a Hoy' : '‹ Volver al plan';
-  // Cada sección tiene su color: se sabe dónde estás sin leer.
-  const sec = v === 'medeben' ? v : deHoy ? 'hoy' : util ? 'plan' : cara; document.documentElement.dataset.sec = sec; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--hero').trim();
   document.querySelectorAll('nav a').forEach((a) => a.hash === '#' + (deHoy ? 'hoy' : util ? 'plan' : cara) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   pintar(); if (sube) { scrollTo(0, 0); bajaA(); }
 }
