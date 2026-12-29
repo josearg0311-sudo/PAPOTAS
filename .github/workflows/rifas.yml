@@ -1,0 +1,45 @@
+# Publica Mis rifas en /PAPOTAS/rifas/ sin tocar el resto del sitio.
+#
+# «Publicar PAPOTAS» rehace la rama gh-pages entera y se lleva esta carpeta,
+# así que esto corre también cuando aquel termina y la vuelve a poner. GitHub
+# solo atiende ese aviso (workflow_run) si este archivo está en la rama principal.
+name: Publicar Rifas
+
+on:
+  push:
+    paths: ['rifas/**', '.github/workflows/rifas.yml']
+  workflow_run:
+    workflows: ['Publicar PAPOTAS']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rifas
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: fuente
+      - name: Poner la carpeta en gh-pages
+        run: |
+          # Si otra publicación se cruza, se empieza de nuevo sobre lo último.
+          for n in 1 2 3 4 5; do
+            rm -rf sitio
+            git clone -q --depth 1 -b gh-pages "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sitio
+            rm -rf sitio/rifas && cp -r fuente/rifas sitio/rifas
+            cd sitio
+            git config user.name  "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A rifas
+            if git diff --cached --quiet; then echo "Ya estaba al día."; exit 0; fi
+            git commit -q -m "Rifas publicado"
+            if git push -q origin gh-pages; then echo "Publicado."; exit 0; fi
+            cd ..; sleep 3
+          done
+          exit 1

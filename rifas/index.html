@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mis rifas</title>
+<meta name="description" content="Crea tu rifa, vende los números, controla quién pagó y haz el sorteo.">
+<meta name="theme-color" content="#c4124f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1d0f1c);--ink:light-dark(#2a0f26,#fdeff5);--sub:light-dark(#6d4f66,#cbaec1);
+--line:light-dark(#e3d0dc,#4a2c45);--sup:light-dark(#fdf1f6,#2b1829);
+--rosa:#c4124f;--sol:#ffd02b;--link:light-dark(#b00f46,#ff9dbd);--tinta:#2a0f26;
+--tit:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--tit);font-weight:400;line-height:1.08;margin:0;overflow-wrap:anywhere}
+h2{font-size:26px}h3{font-size:20px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 16px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.pri{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.sol{background:var(--sol);border-color:var(--sol);color:var(--tinta)}
+.pel{color:var(--link)}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.w{max-width:1100px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sube{justify-content:space-between}
+small,.sub{color:var(--sub);font-size:14px}
+
+header{background:var(--rosa);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 0 30px}
+header .fila>select{flex:1 1 150px;max-width:340px;min-height:44px;border:0;border-radius:10px;padding:8px 12px;background:#9c0c3d;color:#fff;font-weight:800;text-overflow:ellipsis}
+header button{background:#9c0c3d;border-color:#9c0c3d;color:#fff}
+.boleto{margin-top:18px;background:var(--sol);color:var(--tinta);display:grid;grid-template-columns:1fr 190px;border-radius:14px;
+-webkit-mask:radial-gradient(circle 11px at calc(100% - 190px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 11px at calc(100% - 190px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+mask:radial-gradient(circle 11px at calc(100% - 190px) 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 11px at calc(100% - 190px) 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.boleto .cuerpo{padding:22px;display:flex;gap:18px;align-items:center}
+.boleto img{width:130px;height:130px;object-fit:cover;border-radius:10px;flex:none}
+.boleto h1{font-size:clamp(28px,5vw,46px)}
+.boleto ol{margin:8px 0 0;padding-left:1.3em;font-weight:700;overflow-wrap:anywhere}
+.boleto .una{margin-top:6px;font-weight:700;font-size:18px;overflow-wrap:anywhere}
+.talon{border-left:3px dashed #a97b00;padding:22px 16px;display:flex;flex-direction:column;justify-content:center;text-align:center;font-weight:700;font-size:14px}
+.talon b{font:400 34px/1.1 var(--tit)}
+.talon small{color:inherit}
+.vacio{grid-template-columns:1fr;-webkit-mask:none;mask:none}
+
+.cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 20px;padding:20px 0 8px}
+.cifras b{display:block;font:400 28px/1.1 var(--tit);overflow-wrap:anywhere}
+.barra{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}
+.barra i{background:var(--rosa)}.barra i+i{background:var(--sol)}
+nav{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:20px 0 16px}
+nav button{flex:1;border:0;border-radius:10px 10px 0 0;background:none;padding:8px 4px}
+nav button[aria-selected=true]{background:var(--rosa);color:#fff}
+input,select,textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);font-size:16px}
+.busca{flex:1 1 170px;width:auto}.filtro{flex:1 1 130px;width:auto}
+
+#nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:14px 0 24px}
+#nums button{position:relative;padding:0;min-height:52px;font:400 20px/1 var(--tit);border-radius:8px}
+#nums .p{background:var(--rosa);border-color:var(--rosa);color:#fff}
+#nums .a{background:var(--sol);border-color:var(--sol);color:var(--tinta)}
+#nums .p::after,#nums .a::after{content:"✓";position:absolute;right:4px;top:3px;font:800 11px/1 system-ui}
+#nums .a::after{content:"debe";right:0;left:0;top:auto;bottom:4px;font-size:10px}
+#nums .g{outline:3px solid var(--ink);outline-offset:1px}
+#nums [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.clave{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px}
+.clave i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid var(--line);vertical-align:-2px;margin-right:6px}
+#sel{position:sticky;bottom:0;background:var(--ink);color:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:3}
+#sel .txt{flex:1 1 180px;font-weight:700;overflow-wrap:anywhere}
+#sel .limpiar{background:none;color:inherit;border-color:currentColor}
+
+.lista{list-style:none;padding:0;margin:10px 0 28px}
+.lista li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+.lista li>div:first-child{flex:1 1 220px;overflow-wrap:anywhere}
+.lista b{font-size:18px}
+.est{font-size:13px;font-weight:800;border-radius:6px;padding:2px 8px;background:var(--sol);color:var(--tinta);white-space:nowrap}
+.est.ok{background:var(--rosa);color:#fff}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:32px}
+.bombo{background:var(--rosa);color:#fff;border-radius:14px;padding:24px;display:grid;gap:14px;align-content:start}
+.bombo label{color:#fff}.bombo select,.bombo input{color:var(--ink)}
+.bombo small{color:#fff}
+#bola{font:400 clamp(76px,16vw,130px)/1 var(--tit);background:var(--sol);color:var(--tinta);border-radius:12px;text-align:center;padding:20px 8px;font-variant-numeric:tabular-nums}
+#quien{text-align:center;font-weight:800;font-size:20px;min-height:30px;overflow-wrap:anywhere}
+
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#1d0f1ccc}
+dialog form,dialog .caja{padding:22px;display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:700;font-size:15px}
+label small{font-weight:400}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.op{display:flex;gap:8px}
+.op label,.fichas label{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;min-height:46px;cursor:pointer}
+.op label{flex:1}
+.op input,.fichas input{width:20px;min-height:20px;height:20px;accent-color:var(--rosa);flex:none}
+.fichas{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow:auto}
+.err{color:var(--link);font-weight:800}.err:empty{display:none}
+#aviso{position:fixed;left:50%;translate:-50%;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 24px);font-weight:700}
+#aviso button{background:var(--sol);border-color:var(--sol);color:var(--tinta)}
+#aviso span{padding-block:8px}
+#sel:not([hidden])~#aviso{bottom:calc(136px + env(safe-area-inset-bottom))}
+@media(max-width:640px){
+.boleto{grid-template-columns:1fr;-webkit-mask:none;mask:none}
+.talon{border-left:0;border-top:3px dashed #a97b00;padding:12px 18px;display:grid;grid-template-columns:auto 1fr;gap:0 16px;text-align:left;align-items:center}
+.talon b{grid-row:span 2}
+.boleto .cuerpo{padding:18px}.boleto img{width:92px;height:92px}
+.cifras{grid-template-columns:1fr 1fr;gap:12px}.dos{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header><div class="w" id="cab"></div></header>
+<main class="w" id="main"></main>
+<div id="sel" hidden><div class="w fila"><div class="txt" id="seltxt" aria-live="polite"></div>
+<button class="limpiar" data-a="limpiar">Quitar</button><button class="sol" data-a="vender">Anotar comprador</button></div></div>
+<dialog id="dlg"></dialog>
+<div id="aviso" role="status" hidden></div>
+<input type="file" id="archivo" accept=".json,application/json" hidden>
+<script>
+{
+/* Todo se guarda en este navegador. La clave es propia: PAPOTAS y CrediCero
+   viven en el mismo origen y comparten almacén, así que no se toca nada suyo. */
+const CLAVE='rifas:v1';
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+/* Lo leído (del almacén o de una copia cargada) pasa siempre por aquí. */
+const limpia=d=>{
+  const t=(v,n=300)=>typeof v==='string'?v.slice(0,n):'';
+  const rifas=(Array.isArray(d?.rifas)?d.rifas:[]).filter(r=>r&&r.id).map(r=>{
+    const total=Math.min(1000,Math.max(2,r.total|0)),desde=r.desde?1:0,vistos=new Set();
+    const vale=n=>Number.isInteger(n)&&n>=desde&&n<desde+total;
+    return {id:t(r.id,40),titulo:t(r.titulo),premios:(Array.isArray(r.premios)?r.premios:[]).map(p=>t(p)).filter(Boolean),
+      precio:Math.max(0,+r.precio||0),moneda:t(r.moneda,6)||'S/',total,desde,fecha:t(r.fecha,20),yape:t(r.yape),nota:t(r.nota,600),
+      foto:/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(r.foto||'')?r.foto:'',
+      compras:(Array.isArray(r.compras)?r.compras:[]).map(c=>({id:t(c?.id,40)||uid(),nombre:t(c?.nombre),tel:t(c?.tel,30),pagado:!!c?.pagado,creado:+c?.creado||0,
+        nums:(Array.isArray(c?.nums)?c.nums:[]).filter(n=>vale(n)&&!vistos.has(n)&&vistos.add(n))})).filter(c=>c.nums.length),
+      ganadores:(Array.isArray(r.ganadores)?r.ganadores:[]).filter(g=>vale(g?.num)).map(g=>({id:t(g.id,40)||uid(),num:g.num,nombre:t(g.nombre),tel:t(g.tel,30),premio:t(g.premio),modo:t(g.modo,60),cuando:+g.cuando||0}))};
+  });
+  return {rifas,activa:rifas.some(r=>r.id===d?.activa)?d.activa:rifas[0]?.id||''};
+};
+const lee=()=>{try{return limpia(JSON.parse(localStorage.getItem(CLAVE)))}catch{return limpia(null)}};
+let E=lee(),vista='tablero',sel=new Set(),busca='',filtro='todos',girando=false,reloj;
+
+const R=()=>E.rifas.find(r=>r.id===E.activa);
+const pad=(r,n)=>String(n).padStart(String(r.desde+r.total-1).length,'0');
+const todos=r=>Array.from({length:r.total},(_,i)=>i+r.desde);
+const dueno=r=>{const m=new Map();r.compras.forEach(c=>c.nums.forEach(n=>m.set(n,c)));return m};
+const din=(r,v)=>r.moneda+' '+v.toLocaleString('es-PE',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+const cuando=f=>{const d=new Date(f);return !f||isNaN(d)?'':d.toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'})+', '+d.toLocaleTimeString('es-PE',{hour:'numeric',minute:'2-digit'})};
+const lista=(r,ns)=>[...ns].sort((a,b)=>a-b).map(n=>pad(r,n)).join(', ');
+const plural=(n,a,b)=>n+' '+(n===1?a:b);
+/* Azar de verdad y parejo: se descarta el sobrante para que ningún número pese más. */
+const azar=n=>{const b=new Uint32Array(1),tope=2**32-2**32%n;do crypto.getRandomValues(b);while(b[0]>=tope);return b[0]%n};
+const wa=(tel,txt)=>{let t=String(tel||'').trim(),mas=t.startsWith('+');t=t.replace(/\D/g,'');
+  if(t.startsWith('00'))t=t.slice(2);else if(!mas&&t.length===9&&t[0]==='9')t='51'+t;
+  return 'https://wa.me/'+t+'?text='+encodeURIComponent(txt)};
+
+const avisa=(txt,deshacer)=>{clearTimeout(reloj);const a=$('#aviso');a.innerHTML='<span>'+esc(txt)+'</span>'+(deshacer?'<button>Deshacer</button>':'');a.hidden=false;
+  if(deshacer)a.querySelector('button').onclick=()=>{a.hidden=true;guarda(()=>{E=limpia(JSON.parse(deshacer))})};
+  reloj=setTimeout(()=>a.hidden=true,deshacer?8000:4000)};
+/* Un cambio, o entra entero en el disco o no entra: si no cabe, se vuelve atrás y se dice. */
+const guarda=(cambio,txt)=>{const antes=JSON.stringify(E);
+  try{cambio();localStorage.setItem(CLAVE,JSON.stringify(E))}
+  catch(e){console.error(e);E=limpia(JSON.parse(antes));pinta();avisa('No se pudo guardar. Puede que el navegador no tenga espacio o esté en modo privado.');return false}
+  pinta();$('#aviso').hidden=true;/* un «Deshacer» viejo borraría también este cambio */if(txt)avisa(txt,antes);return true};
+
+const texto=(r,c)=>{const monto=din(r,c.nums.length*r.precio),ns=lista(r,c.nums),f=cuando(r.fecha);
+  return c.pagado
+  ?`Hola ${c.nombre}, tu pago de ${monto} está confirmado. ✅\n\n*${r.titulo}*\nTus números: *${ns}*${f?'\nSorteo: '+f:''}\n\n¡Mucha suerte!`
+  :`Hola ${c.nombre}, tienes apartado en la rifa *${r.titulo}*: *${ns}*.\nTotal por pagar: *${monto}*${r.yape?'\nPaga a: '+r.yape:''}${f?'\nSorteo: '+f:''}\n\nCuando pagues, mándame la captura para confirmar tus números.`};
+
+/* ---------- pantallas ---------- */
+const pinta=()=>{
+  const r=R();
+  $('#cab').innerHTML=`<div class="fila sube">${E.rifas.length?`<select id="cual" aria-label="Elegir rifa">${E.rifas.map(x=>`<option value="${esc(x.id)}"${x===r?' selected':''}>${esc(x.titulo)}</option>`).join('')}</select>`:'<h3>Mis rifas</h3>'}
+  <div class="fila"><button data-a="nueva">Nueva rifa</button><button data-a="mas">Más</button></div></div>`+(r?boleto(r):`<div class="boleto vacio"><div class="cuerpo"><div><h1>Arma tu rifa y empieza a vender números</h1><p class="una">Pon el premio y el precio. Tú anotas quién compró y quién debe, y el sorteo se hace aquí mismo.</p><p style="margin-top:18px"><button class="pri" data-a="nueva">Crear mi primera rifa</button></p></div></div></div>`);
+  if(!r){$('#main').innerHTML='<p class="sub" style="padding:24px 0">¿Ya tenías rifas en otro celular? Entra a «Más» y carga tu copia.</p>';sel.clear();pintaSel();return}
+  const d=dueno(r);sel.forEach(n=>{if(d.has(n)||n<r.desde||n>=r.desde+r.total)sel.delete(n)});
+  let pag=0,deb=0;r.compras.forEach(c=>c.pagado?pag+=c.nums.length:deb+=c.nums.length);
+  $('#main').innerHTML=`<div class="cifras"><div><b>${din(r,pag*r.precio)}</b><small>cobrado</small></div><div><b>${din(r,deb*r.precio)}</b><small>por cobrar</small></div><div><b>${pag+deb} de ${r.total}</b><small>números tomados</small></div><div><b>${r.total-pag-deb}</b><small>libres</small></div></div>
+  <div class="barra" aria-hidden="true"><i style="width:${pag/r.total*100}%"></i><i style="width:${deb/r.total*100}%"></i></div>
+  <nav role="tablist">${[['tablero','Números'],['gente','Compradores'],['sorteo','Sorteo']].map(([k,t])=>`<button role="tab" aria-selected="${vista===k}" data-a="ver" data-v="${k}">${t}</button>`).join('')}</nav><section>${vista==='sorteo'?sorteo(r):buscador()+(vista==='tablero'?`<div class="clave"><span><i></i>Libre</span><span><i style="background:var(--sol);border-color:var(--sol)"></i>Apartado, debe</span><span><i style="background:var(--rosa);border-color:var(--rosa)"></i>Pagado</span></div><div id="nums"></div>`:'<ul class="lista" id="gente"></ul>')}</section>`;
+  pintaLista();pintaSel();
+};
+const boleto=r=>`<div class="boleto"><div class="cuerpo">${r.foto?`<img src="${r.foto}" alt="Foto del premio">`:''}<div><h1>${esc(r.titulo)}</h1>${r.premios.length>1?`<ol>${r.premios.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>`:r.premios.length?`<p class="una">${esc(r.premios[0])}</p>`:''}</div></div><div class="talon"><b>${esc(din(r,r.precio))}</b><span>cada número</span><span>${esc(cuando(r.fecha)||'Fecha por confirmar')}</span></div></div>
+  <div class="fila" style="margin-top:14px"><button data-a="compartir">Compartir rifa</button><button data-a="editar">Editar</button></div>`;
+const buscador=()=>`<div class="fila"><input class="busca" id="busca" type="search" placeholder="Buscar nombre o número" aria-label="Buscar nombre o número" value="${esc(busca)}"><select class="filtro" id="filtro" aria-label="Mostrar">${[['todos','Todos'],...(vista==='tablero'?[['libre','Libres']]:[]),['debe','Deben'],['pagado','Pagados']].map(([k,t])=>`<option value="${k}"${filtro===k?' selected':''}>${t}</option>`).join('')}</select>${vista==='tablero'?'<button data-a="azar">Uno al azar</button>':''}</div>`;
+const pintaLista=()=>{
+  const r=R();if(!r)return;const q=busca.trim().toLowerCase(),d=dueno(r);
+  const cae=(c,n)=>(filtro==='todos'||filtro===(c?c.pagado?'pagado':'debe':'libre'))&&(!q||(c&&(c.nombre.toLowerCase().includes(q)||(q.length>3&&c.tel.replace(/\D/g,'').includes(q))))||(/^\d+$/.test(q)&&n.some(x=>x===+q)));
+  if($('#nums')){const g=new Set(r.ganadores.map(x=>x.num));
+    $('#nums').innerHTML=todos(r).filter(n=>cae(d.get(n),[n])).map(n=>{const c=d.get(n),k=c?c.pagado?'p':'a':'';
+      return `<button data-a="num" data-n="${n}" class="${k}${g.has(n)?' g':''}" ${c?'':`aria-pressed="${sel.has(n)}"`} aria-label="${pad(r,n)}, ${c?esc(c.nombre)+(c.pagado?', pagado':', debe'):'libre'}${g.has(n)?', ganador':''}">${pad(r,n)}</button>`}).join('')||'<p class="sub" style="grid-column:1/-1">Ningún número coincide.</p>'}
+  if($('#gente'))$('#gente').innerHTML=r.compras.filter(c=>cae(c,c.nums)).sort((a,b)=>a.pagado-b.pagado||b.creado-a.creado).map(c=>`<li><div><b>${esc(c.nombre)}</b> <span class="est${c.pagado?' ok':''}">${c.pagado?'Pagado':'Debe'} ${esc(din(r,c.nums.length*r.precio))}</span><br><span class="sub">${lista(r,c.nums)}</span></div><div class="fila">${c.pagado?'':`<button class="pri" data-a="pago" data-id="${esc(c.id)}">Ya pagó</button>`}${c.tel?`<a class="btn" target="_blank" rel="noopener" href="${esc(wa(c.tel,texto(r,c)))}">WhatsApp</a>`:''}<button data-a="compra" data-id="${esc(c.id)}">Editar</button></div></li>`).join('')||`<li class="sub">${r.compras.length?'Nadie coincide con esa búsqueda.':'Todavía no hay compradores. Toca un número libre para anotar al primero.'}</li>`;
+};
+const pintaSel=()=>{const r=R(),on=!!r&&sel.size>0&&vista==='tablero';$('#sel').hidden=!on;
+  if(on)$('#seltxt').textContent=(sel.size>12?plural(sel.size,'número','números'):lista(r,sel))+' · '+din(r,sel.size*r.precio)};
+const sorteo=r=>{const libres=r.premios.filter(p=>!r.ganadores.some(g=>g.premio===p));
+  return `<div class="dos"><div class="bombo"><div id="bola" aria-hidden="true">${r.ganadores.length?pad(r,r.ganadores.at(-1).num):'?'.repeat(pad(r,0).length)}</div><div id="quien" aria-live="polite">${r.ganadores.length?esc(r.ganadores.at(-1).nombre):''}</div>
+  ${r.premios.length>1?`<label>Premio que se sortea<select id="premio">${[...libres].reverse().map(p=>`<option>${esc(p)}</option>`).join('')||'<option value="">Premio extra</option>'}</select></label>`:''}
+  <label>Quiénes participan<select id="entre"><option value="pagado">Solo los que pagaron</option><option value="todos">Todos los que tienen número</option></select></label>
+  <button class="sol" data-a="sortear">Sortear ahora</button></div>
+  <div><h2>Ganadores</h2><ul class="lista">${r.ganadores.map(g=>`<li><div><b>${pad(r,g.num)} · ${esc(g.nombre)}</b><br><span class="sub">${g.premio?esc(g.premio)+'. ':''}${esc(g.modo)}, ${esc(new Date(g.cuando).toLocaleString('es-PE',{dateStyle:'medium',timeStyle:'short'}))}</span></div><div class="fila">${g.tel?`<a class="btn" target="_blank" rel="noopener" href="${esc(wa(g.tel,`¡Felicidades ${g.nombre}! 🎉 Tu número *${pad(r,g.num)}* ganó${g.premio?' *'+g.premio+'*':''} en la rifa *${r.titulo}*.`))}">Avisar</a>`:''}<button data-a="anular" data-id="${esc(g.id)}">Anular</button></div></li>`).join('')||'<li class="sub">Aún no hay ganador.</li>'}</ul>
+  <h3>¿Juega con la lotería?</h3><p class="sub" style="margin:4px 0 10px">Escribe el número que salió y te digo de quién es.</p><form class="fila" data-f="loteria"><input class="busca" id="loteria" name="num" inputmode="numeric" pattern="[0-9]+" maxlength="4" required aria-label="Número que salió" placeholder="Número que salió"><button>Registrar</button></form></div></div>`};
+
+/* ---------- ventanas ---------- */
+const abre=h=>{const d=$('#dlg');d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=0};
+const cierra=()=>$('#dlg').close();
+const confirma=(tit,txt,boton,fn)=>{abre(`<div class="caja"><h2>${esc(tit)}</h2><p>${esc(txt)}</p><div class="fila"><button class="pri" id="si">${esc(boton)}</button><button data-a="cerrar">Cancelar</button></div></div>`);$('#si').onclick=()=>{cierra();fn()}};
+let foto='';
+const formRifa=r=>{foto=r?.foto||'';const con=r?.compras.length;
+  abre(`<form data-f="rifa" data-id="${esc(r?.id||'')}"><h2>${r?'Editar rifa':'Nueva rifa'}</h2>
+  <label>Nombre de la rifa<input id="f-tit" name="titulo" required maxlength="80" placeholder="Gran rifa de Navidad" value="${esc(r?.titulo)}"></label>
+  <label>Premios <small>Uno por línea, del primero al último</small><textarea id="f-pre" name="premios" rows="3" required maxlength="1000">${esc(r?.premios.join('\n'))}</textarea></label>
+  <div class="par"><label>Precio por número<input id="f-val" name="precio" type="number" inputmode="decimal" min="0" step="0.01" required value="${r?r.precio:''}"></label><label>Moneda<input id="f-mon" name="moneda" maxlength="6" required value="${esc(r?.moneda||E.rifas[0]?.moneda||'S/')}"></label></div>
+  <div class="par"><label>Cuántos números<input id="f-tot" name="total" type="number" inputmode="numeric" min="2" max="1000" required value="${r?.total||100}"></label><label>Empieza en<select id="f-des" name="desde"${con?' disabled':''}><option value="0">0</option><option value="1"${(r?.desde??1)?' selected':''}>1</option></select></label></div>
+  <label>Fecha y hora del sorteo <small>Opcional</small><input id="f-fec" name="fecha" type="datetime-local" value="${esc(r?.fecha)}"></label>
+  <label>Yape, Plin o cuenta para pagar <small>Sale en los mensajes de WhatsApp</small><input id="f-yap" name="yape" maxlength="150" placeholder="Yape 9XX XXX XXX, a nombre de…" value="${esc(r?.yape)}"></label>
+  <label>Condiciones <small>Opcional</small><textarea id="f-not" name="nota" rows="2" maxlength="500" placeholder="Número no pagado hasta el sorteo queda libre">${esc(r?.nota)}</textarea></label>
+  <label>Foto del premio <small>Opcional</small><input type="file" id="f-foto" accept="image/*"></label>
+  <div id="f-ver" class="fila"></div><p class="err" role="alert"></p>
+  <div class="fila"><button class="pri">${r?'Guardar cambios':'Crear rifa'}</button><button type="button" data-a="cerrar">Cancelar</button></div></form>`);verFoto()};
+const verFoto=()=>{$('#f-ver').innerHTML=foto?`<img src="${foto}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:10px"><button type="button" data-a="sinfoto">Quitar foto</button>`:''};
+const formCompra=(r,c)=>{const ns=c?c.nums:[...sel].sort((a,b)=>a-b);
+  abre(`<form data-f="compra" data-id="${esc(c?.id||'')}"><h2>${c?esc(c.nombre):'¿Quién compra?'}</h2>
+  <div><p style="font-weight:700;margin-bottom:6px">${c?'Sus números':'Números'} <small>Desmarca los que quieras soltar</small></p><div class="fichas">${ns.map(n=>`<label><input type="checkbox" name="n" value="${n}" checked>${pad(r,n)}</label>`).join('')}</div></div>
+  <label>Nombre<input id="c-nom" name="nombre" required maxlength="80" autocomplete="off" list="conocidos" value="${esc(c?.nombre)}"></label><datalist id="conocidos">${[...new Set(E.rifas.flatMap(x=>x.compras.map(y=>y.nombre)))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <label>WhatsApp <small>Opcional</small><input id="c-tel" name="tel" type="tel" maxlength="25" autocomplete="off" value="${esc(c?.tel)}"></label>
+  <div class="op"><label><input type="radio" name="pagado" value="" ${c?.pagado?'':'checked'}>Apartado</label><label><input type="radio" name="pagado" value="1" ${c?.pagado?'checked':''}>Pagado</label></div>
+  <p class="err" role="alert"></p><div class="fila"><button class="pri">Guardar</button>${c?.tel?`<a class="btn" target="_blank" rel="noopener" href="${esc(wa(c.tel,texto(r,c)))}">WhatsApp</a>`:''}<button type="button" data-a="cerrar">Cancelar</button>${c?`<button type="button" class="pel" data-a="soltar" data-id="${esc(c.id)}">Soltar todos</button>`:''}</div></form>`);
+  if(!c)$('#c-nom').focus()};
+
+const anuncio=r=>{const d=dueno(r),l=todos(r).filter(n=>!d.has(n)),f=cuando(r.fecha);
+  return `🎟️ *${r.titulo}*\n\n${r.premios.length>1?r.premios.map((p,i)=>`${i+1}. ${p}`).join('\n'):'Premio: '+(r.premios[0]||'')}\n\nCada número: *${din(r,r.precio)}*${f?'\nSorteo: '+f:''}${r.yape?'\nPago: '+r.yape:''}${r.nota?'\n\n'+r.nota:''}\n\n${!l.length?'¡Se vendieron todos los números!':l.length>150?`Quedan ${l.length} números libres. ¡Pide el tuyo!`:`Números libres (${l.length}):\n${lista(r,l)}`}`};
+/* La imagen lleva solo qué números quedan: nunca nombres ni teléfonos. */
+const lamina=async r=>{
+  try{await Promise.all([document.fonts.load('40px "Lilita One"'),document.fonts.load('700 30px "Nunito Sans"')])}catch{}
+  const cv=document.createElement('canvas'),x=cv.getContext('2d'),A=1080,M=50,T='"Lilita One","Arial Rounded MT Bold",sans-serif',B='"Nunito Sans",sans-serif';
+  const parte=(t,fu,an)=>{x.font=fu;const o=[];let l='';for(const p of t.split(/\s+/)){if(l&&x.measureText(l+' '+p).width>an){o.push(l);l=p}else l=l?l+' '+p:p}if(l)o.push(l);return o};
+  const im=r.foto?await new Promise(k=>{const i=new Image;i.onload=()=>k(i);i.onerror=()=>k(null);i.src=r.foto}):null,an=A-2*M-(im?290:0);
+  const tl=parte(r.titulo,'72px '+T,an),pl=r.premios.flatMap((p,i)=>parte((r.premios.length>1?i+1+'. ':'')+p,'700 34px '+B,an));
+  const alto=Math.max(tl.length*78+pl.length*44+20,im?250:0),y0=M+alto+30,cols=r.total<=100?10:r.total<=300?15:20,g=8,lado=(A-2*M-g*(cols-1))/cols,h=Math.min(lado,76),filas=Math.ceil(r.total/cols),yn=y0+130;
+  const pie=[cuando(r.fecha)&&'Sorteo: '+cuando(r.fecha),r.yape&&'Pago: '+r.yape].filter(Boolean).flatMap(t=>parte(t,'700 32px '+B,A-2*M));
+  cv.width=A;cv.height=Math.round(yn+filas*(h+g)+30+pie.length*44+30);
+  x.fillStyle='#c4124f';x.fillRect(0,0,A,cv.height);x.fillStyle='#ffd02b';x.fillRect(0,0,A,y0);
+  x.fillStyle='#2a0f26';x.textBaseline='top';let y=M;x.font='72px '+T;tl.forEach(l=>{x.fillText(l,M,y);y+=78});y+=6;x.font='700 34px '+B;pl.forEach(l=>{x.fillText(l,M,y);y+=44});
+  if(im){const m=Math.min(im.width,im.height);x.save();x.beginPath();x.roundRect(A-M-250,M,250,250,18);x.clip();x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,A-M-250,M,250,250);x.restore()}
+  const d=dueno(r),lib=r.total-d.size;x.fillStyle='#fff';x.font='52px '+T;x.fillText(din(r,r.precio)+' cada número',M,y0+36);x.textAlign='right';x.font='700 32px '+B;x.fillText(lib===1?'Queda 1':'Quedan '+lib,A-M,y0+48);
+  x.textAlign='center';x.textBaseline='middle';x.font=Math.min(38,lado*.44)+'px '+T;
+  todos(r).forEach((n,i)=>{const a=M+i%cols*(lado+g),b=yn+Math.floor(i/cols)*(h+g),t=d.has(n);x.fillStyle=t?'#9c0c3d':'#fff';x.beginPath();x.roundRect(a,b,lado,h,8);x.fill();x.fillStyle=t?'#d66f93':'#2a0f26';x.fillText(pad(r,n),a+lado/2,b+h/2+1);
+    if(t){x.strokeStyle='#d66f93';x.lineWidth=3;x.beginPath();x.moveTo(a+lado*.2,b+h*.78);x.lineTo(a+lado*.8,b+h*.22);x.stroke()}});
+  x.textAlign='left';x.textBaseline='top';x.fillStyle='#fff';x.font='700 32px '+B;pie.forEach((l,i)=>x.fillText(l,M,yn+filas*(h+g)+26+i*44));
+  return new Promise(k=>cv.toBlob(k,'image/png'))};
+const baja=(blob,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
+const hoy=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+const premia=(num,modo,premio)=>{const r=R(),c=dueno(r).get(num);return guarda(()=>r.ganadores.push({id:uid(),num,nombre:c.nombre,tel:c.tel,premio,modo,cuando:Date.now()}))};
+const premioActual=()=>{const r=R();return $('#premio')?$('#premio').value:r.ganadores.length?'Premio extra':r.premios[0]||''};
+
+/* ---------- acciones ---------- */
+const A={
+  cerrar:cierra,nueva:()=>formRifa(),editar:()=>formRifa(R()),limpiar:()=>{sel.clear();pintaLista();pintaSel()},
+  ver:b=>{vista=b.dataset.v;busca='';filtro='todos';pinta()},
+  num:b=>{const n=+b.dataset.n,r=R(),c=dueno(r).get(n);if(c)return formCompra(r,c);sel.has(n)?sel.delete(n):sel.add(n);b.setAttribute('aria-pressed',sel.has(n));pintaSel()},
+  azar:()=>{const r=R(),d=dueno(r),l=todos(r).filter(n=>!d.has(n)&&!sel.has(n));if(!l.length)return avisa('No quedan números libres.');sel.add(l[azar(l.length)]);pintaLista();pintaSel()},
+  vender:()=>formCompra(R()),compra:b=>formCompra(R(),R().compras.find(c=>c.id===b.dataset.id)),
+  pago:b=>{const c=R().compras.find(c=>c.id===b.dataset.id);guarda(()=>c.pagado=true,c.nombre+' pagó')},
+  soltar:b=>{const r=R();cierra();guarda(()=>r.compras=r.compras.filter(c=>c.id!==b.dataset.id),'Números libres otra vez')},
+  anular:b=>{const r=R(),g=r.ganadores.find(g=>g.id===b.dataset.id);confirma('¿Anular este ganador?',`${pad(r,g.num)}, ${g.nombre}. Podrás sortear ese premio de nuevo.`,'Anular',()=>guarda(()=>r.ganadores=r.ganadores.filter(x=>x!==g),'Ganador anulado'))},
+  sinfoto:()=>{foto='';verFoto()},
+  sortear:async b=>{if(girando)return;const r=R(),solo=$('#entre').value==='pagado',ya=new Set(r.ganadores.map(g=>g.num)),l=r.compras.filter(c=>c.pagado||!solo).flatMap(c=>c.nums).filter(n=>!ya.has(n));
+    if(!l.length)return avisa(solo?'No hay números pagados que puedan ganar.':'No hay números vendidos que puedan ganar.');
+    const premio=premioActual(),num=l[azar(l.length)];
+    girando=true;
+    /* El ganador queda guardado antes de la animación: recargar no da otra oportunidad. */
+    const guardado=premia(num,`Sorteo entre ${plural(l.length,'número','números')}`,premio);
+    if(guardado&&!matchMedia('(prefers-reduced-motion:reduce)').matches){$('main .lista').style.visibility='hidden';$('#quien').textContent='';document.body.inert=true;
+      try{for(let i=0;i<26;i++){$('#bola').textContent=pad(r,l[azar(l.length)]);await new Promise(k=>setTimeout(k,45+i*i*.45))}}finally{document.body.inert=false;girando=false;pinta()}}
+    girando=false},
+  compartir:()=>{const r=R(),t=anuncio(r);abre(`<div class="caja"><h2>Compartir rifa</h2><img id="lam" alt="Imagen de la rifa con los números libres" style="width:100%;max-height:46vh;object-fit:contain;background:var(--sup);border-radius:10px;min-height:120px"><div class="fila"><button class="pri" id="img" disabled>Compartir imagen</button><a class="btn" target="_blank" rel="noopener" href="${esc('https://wa.me/?text='+encodeURIComponent(t))}">Texto por WhatsApp</a><button id="cop">Copiar texto</button><button data-a="cerrar">Cerrar</button></div><small>La imagen muestra los números libres y tacha los tomados. No lleva nombres ni teléfonos.</small></div>`);
+    $('#cop').onclick=()=>navigator.clipboard.writeText(t).then(()=>{cierra();avisa('Texto copiado')},()=>{$('#cop').textContent='No se pudo copiar'});
+    lamina(r).then(bl=>{if(!$('#lam'))return;$('#lam').src=URL.createObjectURL(bl);const f=new File([bl],'rifa.png',{type:'image/png'}),p=navigator.canShare?.({files:[f]}),i=$('#img');i.disabled=false;if(!p)i.textContent='Descargar imagen';
+      i.onclick=()=>p?navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')baja(bl,'rifa.png')}):baja(bl,'rifa.png')})},
+  mas:()=>abre(`<div class="caja"><h2>Tus datos</h2><p>Las rifas se guardan solo en este navegador. Descarga una copia de vez en cuando: si borras los datos del navegador o cambias de celular, la necesitarás.</p><div class="fila"><button class="pri" data-a="copia">Descargar copia</button><button data-a="cargar">Cargar copia</button>${R()?'<button class="pel" data-a="borrar">Borrar esta rifa</button>':''}<button data-a="cerrar">Cerrar</button></div></div>`),
+  copia:()=>{baja(new Blob([JSON.stringify(E)],{type:'application/json'}),'rifas-'+hoy()+'.json');cierra()},
+  cargar:()=>$('#archivo').click(),
+  borrar:()=>{const r=R();confirma('¿Borrar esta rifa?',`Se borra «${r.titulo}» con ${plural(r.compras.length,'compra anotada','compras anotadas')}.`,'Borrar rifa',()=>{sel.clear();guarda(()=>{E.rifas=E.rifas.filter(x=>x!==r);E.activa=E.rifas[0]?.id||''},'Rifa borrada')})}
+};
+const F={
+  rifa:(f,falla)=>{const v=Object.fromEntries(new FormData(f)),r=E.rifas.find(x=>x.id===f.dataset.id),premios=v.premios.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>s.slice(0,300)),total=+v.total;
+    if(!v.titulo.trim())return falla('Ponle un nombre a la rifa.');if(!premios.length)return falla('Escribe al menos un premio.');
+    if(new Set(premios).size<premios.length)return falla('Hay dos premios iguales. Diferéncialos, por ejemplo «Canasta 1» y «Canasta 2».');
+    const desde=r?.compras.length?r.desde:+v.desde,max=r?Math.max(-1,...r.compras.flatMap(c=>c.nums),...r.ganadores.map(g=>g.num)):-1;
+    if(max>=desde+total)return falla(`El número ${max} ya está tomado. Pon al menos ${max-desde+1} números.`);
+    const n={titulo:v.titulo.trim(),premios,precio:+v.precio,moneda:v.moneda.trim()||'S/',total,desde,fecha:v.fecha,yape:v.yape.trim(),nota:v.nota.trim(),foto};
+    if(guarda(()=>{if(r)Object.assign(r,n);else{const id=uid();E.rifas.unshift({id,...n,compras:[],ganadores:[]});E.activa=id;vista='tablero';sel.clear();busca='';filtro='todos'}}))cierra();else falla('No se pudo guardar. Prueba sin foto.')},
+  compra:(f,falla)=>{const v=new FormData(f),r=R(),c=r.compras.find(x=>x.id===f.dataset.id),nums=v.getAll('n').map(Number),nombre=v.get('nombre').trim();
+    if(f.dataset.id&&!c)return falla('Esta compra ya no existe.');
+    if(!nombre)return falla('Escribe el nombre.');if(!nums.length)return falla(c?'Para quitarle todos, usa «Soltar todos».':'Marca al menos un número.');
+    const d=dueno(r),mal=nums.filter(n=>d.has(n)&&d.get(n)!==c);if(mal.length)return falla('Ya está tomado: '+lista(r,mal));
+    const n={nombre,tel:v.get('tel').trim(),pagado:!!v.get('pagado'),nums};
+    if(guarda(()=>{if(c)Object.assign(c,n);else r.compras.push({id:uid(),creado:Date.now(),...n})},`${nombre}: ${nums.length>8?nums.length+' números':lista(r,nums)}`)){cierra();if(!c){sel.clear();pintaLista();pintaSel()}}else falla('No se pudo guardar.')},
+  loteria:f=>{const r=R(),n=+new FormData(f).get('num'),c=dueno(r).get(n);
+    if(n<r.desde||n>=r.desde+r.total)return avisa(`Ese número no está en la rifa: va del ${pad(r,r.desde)} al ${pad(r,r.desde+r.total-1)}.`);
+    if(!c)return avisa(`El ${pad(r,n)} no lo compró nadie.`);
+    if(r.ganadores.some(g=>g.num===n))return avisa(`El ${pad(r,n)} ya está entre los ganadores.`);
+    const premio=premioActual();confirma(`${pad(r,n)} es de ${c.nombre}`,`${c.pagado?'Está pagado.':'Ojo: todavía debe este número.'} ¿Lo registro como ganador${premio?' de «'+premio+'»':''}?`,'Registrar ganador',()=>premia(n,'Salió en la lotería',premio))}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b);else if(e.target===$('#dlg')&&!$('#dlg form'))cierra()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;F[f.dataset.f](f,m=>{f.querySelector('.err').textContent=m})});
+document.addEventListener('input',e=>{if(e.target.id==='busca'){busca=e.target.value;pintaLista()}});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.id==='cual'){sel.clear();busca='';filtro='todos';guarda(()=>E.activa=t.value)}
+  if(t.id==='filtro'){filtro=t.value;pintaLista()}
+  if(t.id==='c-nom'&&!$('#c-tel').value){const c=E.rifas.flatMap(r=>r.compras).find(c=>c.nombre===t.value&&c.tel);if(c)$('#c-tel').value=c.tel}
+  if(t.id==='f-foto'&&t.files[0]){const err=$('#dlg .err');try{const im=new Image,u=URL.createObjectURL(t.files[0]);im.src=u;await im.decode();const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);foto=c.toDataURL('image/jpeg',.72);err.textContent='';verFoto()}catch{err.textContent='No pude abrir esa foto. Prueba con otra.'}}
+  if(t.id==='archivo'&&t.files[0]){let n;try{n=limpia(JSON.parse(await t.files[0].text()))}catch{n={rifas:[]}}t.value='';if(!n.rifas.length)return avisa('Ese archivo no es una copia de tus rifas.');
+    const pisa=n.rifas.filter(x=>E.rifas.some(y=>y.id===x.id)).length;
+    confirma('Cargar copia',`Trae ${plural(n.rifas.length,'rifa','rifas')}.${pisa?` ${plural(pisa,'ya está aquí y quedará','ya están aquí y quedarán')} como en la copia.`:''}`,'Cargar',()=>{sel.clear();guarda(()=>{const ids=new Set(n.rifas.map(x=>x.id));E.rifas=[...n.rifas,...E.rifas.filter(x=>!ids.has(x.id))];E.activa=n.activa},'Copia cargada')})}
+});
+/* Otra pestaña guardó algo: se toma lo suyo antes de que esta lo pise. */
+addEventListener('storage',e=>{if(e.key===CLAVE&&!girando){const a=E.activa;E=lee();if(E.rifas.some(r=>r.id===a))E.activa=a;$('#aviso').hidden=true;pinta()}});
+pinta();
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
