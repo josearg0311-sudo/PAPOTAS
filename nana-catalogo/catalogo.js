@@ -25,7 +25,7 @@ const lee = async q => { const u = `${SB}/rest/v1/${q}&apikey=${K}`, P = window.
 const GUARDA = 'nana-visto-1';
 const pone = (a, b) => {
   // Lo que ya está apartado para otros pedidos no se ofrece
-  items = Tipos.completa(a).map(i => ({ ...i, quedan: i.cantidad - i.apartado, estado: i.estado === 'disponible' && i.cantidad <= i.apartado ? 'separado' : i.estado })); aj = b[0]?.datos || {};
+  aj = b[0]?.datos || {}; items = Tipos.completa(a).map(i => Promo.aplica(i, aj.promos)).map(i => ({ ...i, quedan: i.cantidad - i.apartado, estado: i.estado === 'disponible' && i.cantidad <= i.apartado ? 'separado' : i.estado }));
   for (const [k, n] of pedido) { const l = linea(k); if (!l) pedido.delete(k); else if (n > l.quedan) pedido.set(k, l.quedan); } recuerda();
   document.body.dataset.tema = aj.tema || 'nana'; $('con').textContent = aj.contacto || '';
   const ig = (aj.instagram || '').replace(/^.*instagram\.com\//, '').replace(/[^\w.]/g, ''); $('ig').hidden = !ig; $('ig').href = 'https://instagram.com/' + ig; $('ig').textContent = 'Instagram @' + ig;
@@ -88,13 +88,14 @@ const portada = () => {
 };
 const tira = (caja, L) => cambia(caja, L.map(i => ficha(caja, i, '')));
 // Una fila por cada sección que creó el equipo, en el orden que eligió
+const promoDe = s => s && aj.promos?.[s] || null;
 const PUESTO = s => { const k = (aj.secciones || []).indexOf(s); return k < 0 ? 99 : k; };
 const verSeccion = s => { $('orden').value = 'g:' + s; desdeCero(); document.querySelector('.tit').scrollIntoView({ behavior: 'smooth' }); };
 const secciones = () => {
   const G = lista('categoria').map(s => [s, items.filter(i => i.categoria === s && i.estado !== 'agotado')]).filter(g => g[1].length).sort((a, b) => PUESTO(a[0]) - PUESTO(b[0])), ya = new Map([...$('secs').children].map(x => [x.dataset.s, x]));
   cambia($('secs'), G.map(([s, L]) => {
-    let x = ya.get(s); if (!x) { x = el('section'); x.dataset.s = s; const c = el('div', 'cs'), b = el('button'); b.onclick = () => verSeccion(s); c.append(el('h2', '', s), b); x.append(c, el('div', 'tira')); }
-    const b = x.querySelector('.cs button'); b.textContent = `Ver todo (${L.length})`; b.setAttribute('aria-label', `Ver todo en ${s}`);
+    let x = ya.get(s); if (!x) { x = el('section'); x.dataset.s = s; const c = el('div', 'cs'), b = el('button'); b.onclick = () => verSeccion(s); const h = el('div'); h.append(el('h2', '', s), el('p', 'pro')); c.append(h, b); x.append(c, el('div', 'tira')); }
+    x.querySelector('.pro').textContent = Promo.largo(promoDe(s), aj.moneda); const b = x.querySelector('.cs button'); b.textContent = `Ver todo (${L.length})`; b.setAttribute('aria-label', `Ver todo en ${s}`);
     const t = x.lastElementChild; cambia(t, L.slice(0, 12).map(i => { const f = ficha(t, i, ''); let n = f.querySelector('small'); if (!n) { n = el('small'); f.firstElementChild.after(n); f.firstElementChild.loading = 'lazy'; } n.textContent = nombre(i); return f; })); return x;
   }));
 };
@@ -132,12 +133,12 @@ const pinta = () => {
   L = [...L].sort((a, b) => (a.estado === 'agotado') - (b.estado === 'agotado') || (or === 'v:oferta' ? a.precio / a.antes - b.precio / b.antes : or === 'az' ? nombre(a).localeCompare(nombre(b), 'es') : o * (a.precio - b.precio))); // lo agotado va al final
   hay = L.length; L = L.slice(0, tope); const usados = new Set(L.map(i => i.id)); for (const [id, c] of cards) if (!usados.has(id)) { c.e.remove(); if (!items.some(i => i.id === id)) cards.delete(id); }
   L.forEach((i, n) => {
-    const s = JSON.stringify([i, aj.moneda, esNuevo(i)]); let c = cards.get(i.id);
+    const s = JSON.stringify([i, aj.moneda, esNuevo(i), promoDe(i.categoria)]); let c = cards.get(i.id);
     if (!c || c.s !== s) {
       const e = el('article'), f = el('div', 'f'), mia = c?.foto === i.foto, fb = mia ? c.fb : el('button'), b = el('button', 'mas'), h = el('button', 'cor');
       if (!mia) { const im = img(i.foto, true); if (n > 3) im.loading = 'lazy'; fb.append(im); } fb.setAttribute('aria-label', 'Ver ' + nombre(i)); fb.onclick = () => abre(i);
       h.innerHTML = trazo(CORAZON); h.onclick = () => gusta(i); f.append(fb, b, h);
-      e.classList.toggle('ago', i.estado === 'agotado'); const marca = i.estado === 'agotado' ? 'Agotado' : i.estado === 'separado' ? 'Separado' : rebaja(i) ? `${Math.round((1 - i.precio / i.antes) * 100)}% menos` : esNuevo(i) ? 'Nuevo' : ''; if (marca) f.append(el('span', 'e', marca));
+      e.classList.toggle('ago', i.estado === 'agotado'); const marca = i.estado === 'agotado' ? 'Agotado' : i.estado === 'separado' ? 'Separado' : promoDe(i.categoria) && !Promo.suelto(promoDe(i.categoria)) ? Promo.corto(promoDe(i.categoria), aj.moneda) : rebaja(i) ? `${Math.round((1 - i.precio / i.antes) * 100)}% menos` : esNuevo(i) ? 'Nuevo' : ''; if (marca) f.append(el('span', 'e', marca));
       b.onclick = () => varias(i) ? abre(i) : alterna(i); e.append(f, el('h3', '', nombre(i))); if (i.marca && i.prenda) e.append(el('p', 'm', i.prenda));
       const d = el('p'); d.append(el('span', 'v', valor(i.precio))); if (rebaja(i)) d.append(el('s', '', valor(i.antes))); e.append(el('p', 'm', datos(i)), d);
       if (c?.e.isConnected) c.e.replaceWith(e); c = { e, b, h, s, fb, foto: i.foto }; cards.set(i.id, c);
@@ -152,15 +153,23 @@ const pinta = () => {
 };
 // ---------- mi pedido ----------
 const MENOS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>', F = $('fpe').elements, YO = 'nana-clienta', PEND = 'nana-porenviar';
-const cuenta = () => { const P = [...pedido.keys()].map(linea).filter(Boolean); return { P, n: P.reduce((a, l) => a + pedido.get(l.k), 0), total: Math.round(P.reduce((a, l) => a + l.i.precio * pedido.get(l.k), 0) * 100) / 100 }; };
+const cuenta = () => { const P = [...pedido.keys()].map(linea).filter(Boolean); return { P, n: P.reduce((a, l) => a + pedido.get(l.k), 0), ...conPromos(P) }; };
+// Las promos se cuentan por sección, juntando todo lo que lleva de ella
+const nomPromo = x => { const c = Promo.corto(x.p, aj.moneda); return x.s.toLowerCase() === c.toLowerCase() ? `Promo ${c}` : `Promo ${x.s}, ${c}`; };
+const conPromos = P => {
+  const G = new Map(); for (const l of P) if (promoDe(l.i.categoria)) { const L = G.get(l.i.categoria) || []; for (let k = pedido.get(l.k); k--;) L.push(l.i.precio); G.set(l.i.categoria, L); }
+  const promos = [...G].map(([s, L]) => ({ s, p: promoDe(s), ...Promo.cuenta(promoDe(s), L) })), menos = promos.reduce((a, x) => a + x.menos, 0);
+  return { promos, total: Math.round((P.reduce((a, l) => a + l.i.precio * pedido.get(l.k), 0) - menos) * 100) / 100 };
+};
 const pintaPedido = () => {
-  const { P, total } = cuenta(); if (!P.length && !$('fpe').hidden) return $('pe').close();
+  const { P, total, promos } = cuenta(); if (!P.length && !$('fpe').hidden) return $('pe').close();
   const ya = new Map([...$('pe-l').children].map(li => [li.dataset.k, li.querySelector('img')])); $('pe-l').replaceChildren(...P.map(({ k: clave, i, v, quedan }) => {
     const n = pedido.get(clave), li = el('li'), t = el('div'), c = el('span', 'can'), m = el('button'), s = el('button'), k = (b, h, d, l) => { b.type = 'button'; b.innerHTML = h; b.setAttribute('aria-label', [l, nombre(i), ...(v ? cual(i, v) : [])].filter(Boolean).join(' ')); b.onclick = () => { const x = pedido.get(clave) + d; x > 0 ? pedido.set(clave, x) : pedido.delete(clave); recuerda(); pinta(); }; };
     k(m, MENOS, -1, 'Quitar uno de'); k(s, MAS, 1, 'Agregar uno de'); s.disabled = n >= quedan;
     t.append(el('b', '', nombre(i)), el('p', 'm', [i.marca && i.prenda, ...(v ? cual(i, v) : [datos(i)])].filter(Boolean).join(', ').replace(/(talla) /i, '$1\u00a0')), el('p', 'v', valor(i.precio * n))); if (n >= quedan) t.append(el('p', 'm', quedan === 1 ? 'Queda 1' : `Quedan ${quedan}`));
     c.append(m, el('b', '', n), s); li.dataset.k = clave; li.append(ya.get(clave)?.dataset.f === i.foto ? ya.get(clave) : img(i.foto, true), t, c); return li;
   })); $('pe-t').textContent = valor(total);
+  $('pe-pr').replaceChildren(...promos.flatMap(x => [x.menos > 0 && [nomPromo(x), '-' + valor(x.menos)], x.falta > 0 && [`Agrega ${x.falta} más de ${x.s}: ${Promo.largo(x.p, aj.moneda).toLowerCase()}`]]).filter(Boolean).map(([a, b]) => { const p = el('p', b ? 'des' : 'm'); p.append(el('span', '', a)); if (b) p.append(el('b', '', b)); return p; }));
 };
 // El pedido queda guardado en la app de administrar; si no hay señal se intenta otra vez al volver a abrir el catálogo
 const porEnviar = () => { try { return JSON.parse(localStorage.getItem(PEND) || '[]'); } catch { return []; } }, ponPend = L => { try { localStorage.setItem(PEND, JSON.stringify(L.slice(-10))); } catch {} };
@@ -177,21 +186,21 @@ $('pe-como').onchange = pintaModo;
 // Los mensajes usan las negritas de WhatsApp; lo que escribe la gente va sin esos signos para no romperlas
 const limpio = s => String(s ?? '').replace(/[*_~`]/g, ''), SALUDO = '¡Hola, Nana Import!', negra = s => `*${limpio(s).trim()}*`;
 const enMensaje = (i, v, n) => [negra((n ? n + ' x ' : '') + [i.marca, i.prenda].filter(Boolean).join(' ')), limpio(cual(i, v).filter(Boolean).join(', ').replace(/^t/, 'T')), n > 1 ? `${valor(i.precio)} cada uno, ${valor(i.precio * n)}` : valor(i.precio)].filter(Boolean).join('\n');
-const mensaje = ({ cod, P, total, d, pago, modo, sub }) => [
+const mensaje = ({ cod, P, promos, total, d, pago, modo, sub }) => [
   SALUDO, pago ? `Ya pagué mi pedido por ${negra(pago.t)}.` : modo === 'separa' ? 'Quiero separar estos productos.' : 'Quiero hacer este pedido.', '',
-  negra('PEDIDO ' + cod), '', P.map(l => enMensaje(l.i, l.v, pedido.get(l.k))).join('\n\n'), '', negra((pago ? 'TOTAL PAGADO: ' : 'TOTAL: ') + valor(total)), '',
+  negra('PEDIDO ' + cod), '', P.map(l => enMensaje(l.i, l.v, pedido.get(l.k))).join('\n\n'), '', ...promos.filter(x => x.menos > 0).map(x => `${limpio(nomPromo(x))}: -${valor(x.menos)}`), negra((pago ? 'TOTAL PAGADO: ' : 'TOTAL: ') + valor(total)), '',
   negra('MIS DATOS'), `Nombre: ${limpio(d.nombre)}`, `Celular: ${d.telefono}`, `Distrito: ${limpio(d.distrito)}`, ...(d.nota ? [`Nota: ${limpio(d.nota)}`] : []), '',
   sub ? 'Ya les mandé la captura del pago por la página.' : pago ? 'Te envío la captura del pago.' : modo === 'separa' ? '¿Hay stock? ¿Con cuánto de adelanto lo separo?' : '¿Me confirmas el stock y la entrega?', ...(P.length === 1 && !pago ? ['', enlaceDe(P[0].i.id)] : [])].join('\n');
 $('fpe').onsubmit = async e => {
-  e.preventDefault(); let { P, total } = cuenta(); if (!P.length) return; const modo = F.modo.value, antesT = total + '|' + cuenta().n; const d = {}; for (const k of ['nombre', 'telefono', 'distrito', 'nota']) d[k] = F[k].value.trim();
+  e.preventDefault(); let { P, total, promos } = cuenta(); if (!P.length) return; const modo = F.modo.value, antesT = total + '|' + cuenta().n; const d = {}; for (const k of ['nombre', 'telefono', 'distrito', 'nota']) d[k] = F[k].value.trim();
   if (!d.nombre) { F.nombre.value = ''; return F.nombre.reportValidity(); }
   const pago = modo === 'paga' ? medios()[+F.medio.value || 0] : null;
   // Antes de pagar se mira otra vez el precio y el stock, para que nadie pague algo que se acaba de ir
-  if (pago) { $('pe-en').disabled = true; await trae(); $('pe-en').disabled = false; if (!$('pe').open) return; ({ P, total } = cuenta()); if (!P.length) return; if (total + '|' + cuenta().n !== antesT) { pintaPedido(); $('pe-av').textContent = 'Cambió el stock o el precio de un producto. Revisa tu pedido y vuelve a tocar el botón.'; $('pe-av').hidden = false; return; } }
+  if (pago) { $('pe-en').disabled = true; await trae(); $('pe-en').disabled = false; if (!$('pe').open) return; ({ P, total, promos } = cuenta()); if (!P.length) return; if (total + '|' + cuenta().n !== antesT) { pintaPedido(); $('pe-av').textContent = 'Cambió el stock o el precio de un producto. Revisa tu pedido y vuelve a tocar el botón.'; $('pe-av').hidden = false; return; } }
   const ficha = pago ? `Paga ahora por ${pago.t.replace(/\./g, '')}` : modo === 'separa' ? 'Quiere separarlo' : '';
   const o = { a: 'pide', id: crypto.randomUUID(), ...d, nota: [ficha, d.nota].filter(Boolean).join('. '), items: P.map(l => ({ id: l.i.id, n: pedido.get(l.k), t: l.v ? l.v.t : l.i.talla, c: l.v ? l.v.c : l.i.color })) }, cod = o.id.slice(0, 5).toUpperCase();
-  const url = chat(mensaje({ cod, P, total, d, pago, modo }));
-  acto = { id: o.id, cod, o, wa: chat(mensaje({ cod, P, total, d, pago, modo, sub: true })) }; ponPorPagar({ id: o.id, cod, f: Date.now() });
+  const url = chat(mensaje({ cod, P, promos, total, d, pago, modo }));
+  acto = { id: o.id, cod, o, wa: chat(mensaje({ cod, P, promos, total, d, pago, modo, sub: true })) }; ponPorPagar({ id: o.id, cod, f: Date.now() });
   // Todo en el mismo toque: así el celular deja abrir WhatsApp
   ponPend([...porEnviar(), o]); envia(o); if (pago); else if (numeros().length > 1) aQuien(url); else window.open(url, '_blank', 'noopener');
   try { localStorage.setItem(YO, JSON.stringify({ nombre: d.nombre, telefono: d.telefono, distrito: d.distrito })); } catch {}
@@ -269,7 +278,7 @@ const abre = i => {
   if (varias(i)) { for (const k of ['t', 'c']) { const L = valores(i, k); if (L.length === 1) elige[k] = L[0]; else if (!L.includes(elige[k])) elige[k] = ''; } if (!hayDe(i, elige.t, elige.c)) for (const k of ['t', 'c']) if (valores(i, k).length > 1) elige[k] = ''; } pintaElige(i); const F = [i.foto, ...(i.fotos || [])];
   if (nuevo || $('dg').children.length !== F.length) { $('dg').replaceChildren(...F.map(f => { const m = new Image(); m.alt = nombre(i); m.style.backgroundImage = `url(${foto(f, true)})`; m.src = foto(f); m.decode().then(() => { m.style.backgroundImage = 'none'; }).catch(() => {}); return m; })); $('dg').scrollLeft = 0; }
   $('df').textContent = F.length > 1 ? `${F.length} fotos: desliza para verlas` : '';
-  $('dn').textContent = nombre(i); $('dp').textContent = i.marca ? i.prenda : ''; $('dc').textContent = [Tipos.nombre(i.tipo), i.categoria].filter(Boolean).join(', '); $('dl').replaceChildren(...Tipos.lista(i).filter(x => !varias(i) || !/^(Color|Talla)/.test(x[0])).flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])); $('dv').textContent = valor(i.precio); $('da').textContent = rebaja(i) ? valor(i.antes) : ''; $('dd').textContent = i.descripcion;
+  $('dn').textContent = nombre(i); $('dp').textContent = i.marca ? i.prenda : ''; $('dc').textContent = [Tipos.nombre(i.tipo), i.categoria, promoDe(i.categoria) && Promo.largo(promoDe(i.categoria), aj.moneda)].filter(Boolean).join(', '); $('dl').replaceChildren(...Tipos.lista(i).filter(x => !varias(i) || !/^(Color|Talla)/.test(x[0])).flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])); $('dv').textContent = valor(i.precio); $('da').textContent = rebaja(i) ? valor(i.antes) : ''; $('dd').textContent = i.descripcion;
   if (nuevo) { mira(i.id); // parecidos primero, y lo que miró queda anotado
     const O = items.filter(x => x.id !== i.id && x.estado === 'disponible'), R = [...O.filter(x => x.tipo === i.tipo), ...O.filter(x => x.tipo !== i.tipo)].slice(0, 8); $('rel').hidden = !R.length; tira($('rl'), R); $('rl').scrollLeft = 0; $('de').scrollTop = 0;
     vistos = [i.id, ...vistos.filter(x => x !== i.id)].slice(0, 12); anota('nana-vistos', vistos); pintaVistos();

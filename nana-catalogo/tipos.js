@@ -29,3 +29,22 @@ const lista = i => [uno(i, 'c', 'Color', 'Colores'), uno(i, 't', 'Talla', 'Talla
 const corta = i => [opciones(i, 'c').join(', '), (x => x && x.join(' '))(uno(i, 't', 'Talla', 'Tallas')), ...(i.specs || []).filter(s => !['Garantía', 'Para', 'Material'].includes(s[0])).map(s => s[1])].filter(Boolean).slice(0, 3).join(', ');
 return { parte, cruza, libres, opciones, T, adivina, completa, conTalla, lista, corta, nombre: t => T[t]?.n || '' };
 })();
+// Promos de cada sección: {k, n, m, x}. El pedido se cobra en la base (servidor/promos.sql) con esta misma cuenta.
+const Promo = (() => {
+const cien = v => Math.round(v * 100), sol = (v, m) => m + (Number.isInteger(+v) ? +v : (+v).toFixed(2));
+const corto = (p, m = 'S/.') => !p ? '' : { nxm: `${p.n}x${p.m}`, fijo: `${p.n} por ${sol(p.x, m)}`, seg: +p.x === 100 ? '2.º gratis' : `2.º al ${p.x}% menos`, pct: `${p.x}% menos`, todo: `Todo a ${sol(p.x, m)}` }[p.k] || '';
+const largo = (p, m = 'S/.') => !p ? '' : { nxm: `Lleva ${p.n} y paga ${p.m}`, fijo: `Lleva ${p.n} por ${sol(p.x, m)}`, seg: +p.x === 100 ? 'El segundo sale gratis' : `El segundo con ${p.x}% de descuento`, pct: `${p.x}% de descuento en toda la sección`, todo: `Todo a ${sol(p.x, m)}` }[p.k] || '';
+// «pct» y «todo» cambian el precio de cada producto por su cuenta; las demás dependen de cuántos se llevan
+const suelto = p => !!p && (p.k === 'pct' || p.k === 'todo');
+const aplica = (i, promos) => {
+  const p = promos?.[i.categoria]; if (!suelto(p) || i.precio == null) return i; const c = cien(i.precio), n = p.k === 'pct' ? Math.round(c * (100 - p.x) / 100) : Math.min(c, cien(p.x));
+  return n < c ? { ...i, precio: n / 100, antes: Math.max(i.antes || 0, +i.precio) } : i;
+};
+// Lo que se descuenta en una sección, con los precios de cada unidad. «falta»: cuántos más para completar otra promo
+const cuenta = (p, precios) => {
+  const L = precios.map(cien).sort((a, b) => b - a), t = !p || suelto(p) ? 0 : p.k === 'seg' ? 2 : p.n; if (!t) return { menos: 0, falta: 0 }; let q = 0;
+  for (let k = 0; k + t <= L.length; k += t) { const g = L.slice(k, k + t), s = g.reduce((a, b) => a + b, 0); q += p.k === 'nxm' ? g.slice(p.m).reduce((a, b) => a + b, 0) : p.k === 'fijo' ? Math.max(0, s - cien(p.x)) : g[1] - Math.round(g[1] * (100 - p.x) / 100); }
+  return { menos: q / 100, falta: L.length % t ? t - L.length % t : 0 };
+};
+return { corto, largo, suelto, aplica, cuenta };
+})();

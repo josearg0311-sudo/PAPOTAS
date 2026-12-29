@@ -10,8 +10,10 @@ export default {
     let i, m = 'S/.';
     try {
       const pide = q => fetch(`${SB}/rest/v1/${q}&apikey=${K}`, { signal: AbortSignal.timeout(4000) }).then(r => r.ok ? r.json() : []);
-      const [p, a] = await Promise.all([pide(`nana_prendas?select=foto,marca,prenda,color,talla,precio,antes,estado&id=eq.${id}`), pide('nana_ajustes?select=datos')]);
+      const [p, a] = await Promise.all([pide(`nana_prendas?select=foto,categoria,marca,prenda,color,talla,precio,antes,estado&id=eq.${id}`), pide('nana_ajustes?select=datos')]);
       i = p[0]; m = a[0]?.datos?.moneda || m;
+      const o = a[0]?.datos?.promos?.[i?.categoria], c = i && Math.round(i.precio * 100), n = o?.k === 'pct' ? Math.round(c * (100 - o.x) / 100) : o?.k === 'todo' ? Math.round(o.x * 100) : c; // igual que Promo.aplica
+      if (i && n < c) { i.antes = Math.max(i.antes || 0, +i.precio); i.precio = n / 100; }
     } catch {}
     const valor = p => m + (Number.isInteger(+p) ? +p : (+p).toFixed(2)), nombre = i ? [i.marca, i.prenda].filter(Boolean).join(' ') : 'Nana Import';
     const t = i ? `${nombre}, ${valor(i.precio)}` : 'Nana Import', d = i ? [i.estado === 'agotado' ? 'Agotado por ahora' : i.antes > i.precio && `Antes ${valor(i.antes)}`, i.color, i.talla && 'Talla ' + i.talla, 'Compra fácil, recibe seguro'].filter(Boolean).join('. ') : 'Compra fácil, recibe seguro';
