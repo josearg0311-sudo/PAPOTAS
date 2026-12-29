@@ -1,8 +1,11 @@
-/* Consejero · abre sin conexión. Primero la red; la copia solo entra si no la hay.
+/* Consejero · abre al instante y sin conexión, con la copia guardada.
    Tus datos no pasan por aquí: viven en el navegador y, si entras, en tu cuenta. */
-const CACHE = 'consejero-v47';
+const CACHE = 'consejero-v48';
 const BASICOS = ['./', './index.html', './estilo.css', './app.js', './motor.js', './nube.js', './letra/instrument.woff2', './manifest.webmanifest', './icon-192-n6.png', './icon-512-n6.png', './icon-maskable-512-n6.png', './icon-apple-180-n6.png'];
-self.addEventListener('install', (ev) => { self.skipWaiting(); ev.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASICOS.map((u) => new Request(u, { cache: 'reload' }))))); });
+self.addEventListener('install', (ev) => { self.skipWaiting(); ev.waitUntil(caches.open(CACHE).then((c) => Promise.all(BASICOS.map(async (u) => {
+  // La versión en la dirección evita que el servidor entregue un archivo viejo.
+  const r = await fetch(u + '?v=' + CACHE.slice(10), { cache: 'reload' }); if (!r.ok) throw new Error(u); await c.put(u, r);
+})))); });
 /* Solo se borran las copias viejas de ESTA app: en la misma dirección pueden
    vivir PAPOTAS y Cuentas, con las suyas. */
 self.addEventListener('activate', (ev) => ev.waitUntil((async () => {
@@ -11,26 +14,17 @@ self.addEventListener('activate', (ev) => ev.waitUntil((async () => {
   // Hasta la 16 la página no sabía recargarse sola: se le ayuda una vez.
   if (ks.some((k) => +k.slice(11) < 17)) for (const c of await self.clients.matchAll({ type: 'window' })) if (c.url.startsWith(self.registration.scope)) c.navigate(c.url).catch(() => {});
 })()));
-const lentas = new Set();
-async function abre(ev) {
-  const c = await caches.open(CACHE), g = await c.match('./index.html');
-  const red = fetch(ev.request.url, { cache: 'no-cache' }).catch(() => null);
-  const r = await (g ? Promise.race([red, new Promise((ok) => setTimeout(ok, 700))]) : red);
-  if (r && r.ok) { await c.put('./index.html', r.clone()); return r; }
-  if (g) { lentas.add(ev.resultingClientId); return g; }
-  return r || Response.error();
-}
+/* Abre siempre lo guardado, al instante y todo de la misma versión. Lo nuevo entra
+   cuando cambia CACHE: se baja completo, y la página se recarga sola. */
 self.addEventListener('fetch', (ev) => {
   const req = ev.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  // Con la red lenta (más de 0,7 s) abre lo guardado, todo de la misma versión; lo nuevo entra cuando cambia CACHE.
-  if (req.mode === 'navigate') { ev.respondWith(abre(ev)); return; }
-  if (lentas.has(ev.clientId) && !req.url.includes('manifest.webmanifest')) { ev.respondWith(caches.match(req, { ignoreSearch: true }).then((g) => g || fetch(req))); return; }
-  // «no-cache»: siempre pregunta si hay algo nuevo, en vez de fiarse de lo guardado.
-  ev.respondWith(fetch(req.mode === 'navigate' ? req.url : req, { cache: 'no-cache' }).then((res) => {
-    if (res.ok) { const copia = res.clone(); caches.open(CACHE).then((c) => c.put(req, copia)).catch(() => {}); }
-    return res;
-  }).catch(async () => (await caches.match(req)) || (req.mode === 'navigate' && await caches.match('./index.html')) || Response.error()));
+  ev.respondWith((async () => {
+    const c = await caches.open(CACHE), g = req.mode === 'navigate' ? await c.match('./index.html') : await c.match(req, { ignoreSearch: true });
+    if (g) return g;
+    const r = await fetch(req); if (r.ok && req.mode !== 'navigate') c.put(req, r.clone()).catch(() => {});
+    return r;
+  })());
 });
 /* Avisos: llegan aunque la app esté cerrada. Al tocarlos se abre en Hoy. */
 self.addEventListener('push', (ev) => {

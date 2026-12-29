@@ -1,5 +1,9 @@
 {
 const $ = (i) => document.getElementById(i), M = window.Motor, CLAVE = 'consejero_v1';
+/* El mismo plan lo usan varias partes de cada pantalla: con los mismos datos se
+   calcula una sola vez. Si cambia cualquier dato, cambia la clave y se rehace. */
+const recuerda = (f, tope = 60) => { const g = new Map(); return (...a) => { const k = JSON.stringify(a); let r = g.get(k); if (!r) { if (g.size >= tope) g.delete(g.keys().next().value); g.set(k, r = f(...a)); } return r; }; };
+M.estrategia = recuerda(M.estrategia); M.asesorar = recuerda(M.asesorar);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const uid = () => Math.random().toString(36).slice(2, 9);
 const hoy = () => new Date();
@@ -22,8 +26,10 @@ const elegir = (l, i, k, ops, v, t) => `<label>${t}<select class="in" id="${l}-$
 
 /* --- Pagos: el libro manda --- */
 const hoyT = () => { const f = hoy(); return f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0'); };
+/* El nombre del mes sale de aquí: pedirlo al navegador en cada fecha era lo más lento. */
+const MES_L = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '), MES_C = 'ene feb mar abr may jun jul ago sept oct nov dic'.split(' ');
 const local = (t) => { const [a, m, d] = t.split('-'); return new Date(a, m - 1, d || 1); };
-const diaLargo = (t) => { const f = local(t); return f.getDate() + ' de ' + f.toLocaleDateString('es', { month: 'long' }) + (f.getFullYear() !== hoy().getFullYear() ? ' de ' + f.getFullYear() : ''); };
+const diaLargo = (t) => { const f = local(t); return f.getDate() + ' de ' + MES_L[f.getMonth()] + (f.getFullYear() !== hoy().getFullYear() ? ' de ' + f.getFullYear() : ''); };
 const nomD = (d) => d.nombre || 'Sin nombre';
 /* El saldo de cada deuda nunca se escribe a mano: sale de su libro. */
 /* Lo que debes hoy: el libro más el interés corrido desde el último movimiento. */
@@ -110,14 +116,15 @@ const vale = (m) => !m || m === E.moneda ? 1 : miCambio.base === E.moneda && miC
 const verM = () => vale(enM) ? enM || E.moneda : E.moneda;
 const opsM = () => COD[E.moneda] ? [...new Set([E.moneda, 'S/', 'US$', '€'])] : [E.moneda];
 const enBase = (f) => { const v = enM; enM = ''; try { return f(); } finally { enM = v; } };
-const cifra = (v, m, d) => (v < 0 && Math.abs(v) >= (d ? .005 : .5) ? '−' : '') + m + '\u00a0' + Math.abs(d ? v : Math.round(v)).toLocaleString('en-US', d ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : undefined);
+const NUM0 = new Intl.NumberFormat('en-US'), NUM2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const cifra = (v, m, d) => (v < 0 && Math.abs(v) >= (d ? .005 : .5) ? '−' : '') + m + '\u00a0' + (d ? NUM2 : NUM0).format(Math.abs(d ? v : Math.round(v)));
 const entero = (v) => Math.abs(v - Math.round(v)) < .005;
 /* Con céntimos, solo donde importan: en otra moneda, los montos chicos. */
 const din2 = (n) => { const v = n / vale(verM()); return cifra(v, verM(), !entero(v)); };
 const din = (n) => { const m = verM(), v = n / vale(m); return cifra(v, m, m !== E.moneda && Math.abs(v) < 100 && !entero(v)); };
 const pct = (x) => Math.round(x * 100) + '\u00a0%';
-const fechaEn = (m) => { const f = hoy(), d = new Date(f.getFullYear(), f.getMonth() + m, 1); return d.toLocaleDateString('es', { month: 'long' }) + ' de ' + d.getFullYear(); };
-const corta = (m) => { const f = hoy(), d = new Date(f.getFullYear(), f.getMonth() + m, 1); return d.toLocaleDateString('es', { month: 'short' }).replace('.', '') + ' ' + d.getFullYear(); };
+const fechaEn = (m) => { const f = hoy(), d = new Date(f.getFullYear(), f.getMonth() + m, 1); return MES_L[d.getMonth()] + ' de ' + d.getFullYear(); };
+const corta = (m) => { const f = hoy(), d = new Date(f.getFullYear(), f.getMonth() + m, 1); return MES_C[d.getMonth()] + ' ' + d.getFullYear(); };
 const dura = (m) => { if (m < 12) return m + (m === 1 ? ' mes' : ' meses'); const a = Math.floor(m / 12), r = m % 12; return a + (a === 1 ? ' año' : ' años') + (r ? ' y ' + r + (r === 1 ? ' mes' : ' meses') : ''); };
 const meses1 = (x) => { const v = x >= 100 ? '100+' : (Math.floor(x * 10) / 10).toLocaleString('en-US'); return v + (v === '1' ? ' mes' : ' meses'); };
 const tope = (el, max, v) => { el.max = max; el.step = max > 20000 ? 500 : max > 4000 ? 50 : 10; el.value = v; el.style.setProperty('--p', (max ? el.value / max * 100 : 0) + '%'); };
@@ -203,7 +210,7 @@ function vRuta() {
 }
 
 /* --- Avance --- */
-const nomMes = (k) => { const [a, m] = k.split('-'); return new Date(a, m - 1, 1).toLocaleDateString('es', { month: 'short' }).replace('.', '') + ' ' + a; };
+const nomMes = (k) => { const [a, m] = k.split('-'); return MES_C[m - 1] + ' ' + a; };
 function vAvance() {
   const h = E.historial, u = h[h.length - 1], d = h.length > 1 ? u.neto - h[0].neto : 0;
   $('a-tit').textContent = !h.length ? 'Mide tu avance' : h.length === 1 ? 'Primera foto guardada' : Math.abs(d) < 1 ? 'Sigues igual que en ' + nomMes(h[0].mes) : `${d > 0 ? 'Mejoraste' : 'Bajaste'} ${din(Math.abs(d))} desde ${nomMes(h[0].mes)}`;
@@ -618,7 +625,7 @@ function resumeCuotas(d, c) {
   const n = c.lista.length, u = c.lista[n - 1], v = M.porVez(d), f = `el ${diaLargo(u.fecha)}`;
   return (n === 1 ? `Queda 1 cuota de ${din2(u.falta)}, ${f}.` : `Quedan ${n} cuotas de ${din2(v)}, ${cadaTxt(d.cada || 'mes')}${Math.abs(u.falta - v) >= 1 ? `; la última, de ${din(u.falta)},` : '. La última es'} ${f}.`) + ` En total ${d.conf ? 'te paga' : 'pagas'} ${din(c.total)}${c.interes >= 1 ? `, de eso ${din(c.interes)} es interés` : ''}.`;
 }
-const todas = new Set(), TOPE = 60, fCorta = (t) => { const f = local(t); return f.getDate() + ' ' + f.toLocaleDateString('es', { month: 'short' }).replace('.', '') + ' ' + f.getFullYear(); };
+const todas = new Set(), TOPE = 60, fCorta = (t) => { const f = local(t); return f.getDate() + ' ' + MES_C[f.getMonth()] + ' ' + f.getFullYear(); };
 /* Lleva a la lista de cuotas de una deuda, ya abierta. */
 let destino = '';
 const bajaA = () => { const e = destino && document.querySelector(`#d-lista details[data-id="${destino}"], #c-lista details[data-id="${destino}"]`); if (e) { e.open = true; e.scrollIntoView({ block: 'start' }); } };
@@ -693,10 +700,10 @@ function vPlan() {
   const pro = E.posibles.filter((x) => x.tipo === 'probable' && x.monto > 0 && (!x.fecha || x.fecha > h)).concat(cobrosDudosos()), pS = s(pro.map((x) => x.monto));
   $('s-probl').hidden = !pro.length; $('s-probt').textContent = `Contar también con ${din(pS)} que podría conseguir`;
   pasos(p); saca(p, F, pro);
-  const f0 = local(h), dia = (i) => { const f = new Date(f0.getFullYear(), f0.getMonth(), f0.getDate() + i); return f.getDate() + ' ' + f.toLocaleDateString('es', { month: 'short' }).replace('.', ''); };
+  const f0 = local(h), dia = (i) => { const f = new Date(f0.getFullYear(), f0.getMonth(), f0.getDate() + i); return f.getDate() + ' ' + MES_C[f.getMonth()]; };
   grafico($('s-fig'), null, p.serie, '', 'Tendrías', 'Dinero que tendrías en mano cada día durante los próximos 60 días', { eje: (i) => i ? dia(i) : 'Hoy', tip: (i) => i ? dia(i) : 'Hoy' });
 }
-const mesLargo = (t) => { const f = local(t); return f.toLocaleDateString('es', { month: 'long' }) + ' de ' + f.getFullYear(); };
+const mesLargo = (t) => { const f = local(t); return MES_L[f.getMonth()] + ' de ' + f.getFullYear(); };
 let todoPlan = false;
 function pasos(p) {
   $('s-pbaj').textContent = mas ? `Prueba con ${din(mas)} más. Borra esa cifra para volver a tu plan real.` : 'Los próximos 45 días, en orden. Marca lo que vayas haciendo y rehago el plan.';
@@ -906,7 +913,7 @@ function vPagos() {
   $('q-avi').hidden = !Nube.hay; $('q-ics').hidden = window.self !== window.top || !(todosPend().length || E.cuentas.some((c) => c.fecha && c.monto));
   if (!calMes) calMes = h.slice(0, 7);
   const f = local(calMes), n = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate(), hueco = (f.getDay() + 6) % 7, su = sucesos(calMes);
-  const ti = f.toLocaleDateString('es', { month: 'long' }) + ' ' + f.getFullYear();
+  const ti = MES_L[f.getMonth()] + ' ' + f.getFullYear();
   $('q-mes').textContent = ti[0].toUpperCase() + ti.slice(1);
   const nom = { p: 'pagado', v: 'por pagar', t: 'atrasado' };
   $('q-cal').innerHTML = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'].map((x) => `<span>${x}</span>`).join('') + '<div></div>'.repeat(hueco) + Array.from({ length: n }, (_, i) => {
@@ -1468,7 +1475,7 @@ function abreCampo(c) {
   { const o = c.closest('[data-c]'); $('dlg-op').dataset.c = o ? o.dataset.c : 'verde'; } $('dlg-op').showModal(); const s = $('op-cuerpo').querySelector('[aria-checked=true],[aria-pressed=true]'); if (s) { s.scrollIntoView({ block: 'center' }); s.focus({ preventScroll: true }); }
 }
 function pintaMes() {
-  const [a, m] = opMes.split('-').map(Number), h = hoyT(), max = campo.max || '9999', v = campo.value, MES = Array.from({ length: 12 }, (_, i) => new Date(a, i, 1).toLocaleDateString('es', { month: 'long' })), mas = (n) => { const f = local(h); f.setDate(f.getDate() + n); return f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0'); };
+  const [a, m] = opMes.split('-').map(Number), h = hoyT(), max = campo.max || '9999', v = campo.value, MES = MES_L, mas = (n) => { const f = local(h); f.setDate(f.getDate() + n); return f.getFullYear() + '-' + String(f.getMonth() + 1).padStart(2, '0') + '-' + String(f.getDate()).padStart(2, '0'); };
   const cab = `<div class="tit"><button type="button" class="bt" data-paso="-1" aria-label="${opAnos ? 'Año' : 'Mes'} anterior">‹</button><button type="button" class="bt mesb" data-anos aria-live="polite">${opAnos ? a : MES[m - 1][0].toUpperCase() + MES[m - 1].slice(1) + ' ' + a}</button><button type="button" class="bt" data-paso="1" aria-label="${opAnos ? 'Año' : 'Mes'} siguiente">›</button></div>`;
   if (opAnos) { $('op-cuerpo').innerHTML = cab + `<div class="meses">${MES.map((t, i) => { const k = a + '-' + String(i + 1).padStart(2, '0'); return `<button type="button" data-mes="${k}" aria-pressed="${k === v.slice(0, 7)}"${k > max.slice(0, 7) ? ' disabled' : ''}>${t}</button>`; }).join('')}</div>`; return; }
   const n = new Date(a, m, 0).getDate(), va = (new Date(a, m - 1, 1).getDay() + 6) % 7, rap = (max < '9999' ? [['Hoy', 0], ['Ayer', -1], ['Hace una semana', -7]] : [['Hoy', 0], ['Mañana', 1], ['En una semana', 7]]);
@@ -1496,7 +1503,7 @@ document.addEventListener('keydown', (ev) => {
 });
 /* La fecha se lee en palabras. Solo donde el navegador deja escribir encima. */
 if (/Chrome\//.test(navigator.userAgent)) document.documentElement.classList.add('fl');
-function fechas() { document.querySelectorAll('input[type=date]').forEach((c) => { const v = c.value; c.dataset.t = v ? local(v).getDate() + ' ' + local(v).toLocaleDateString('es', { month: 'short' }).replace('.', '') + ' ' + v.slice(0, 4) : 'Elegir'; c.classList.toggle('nada', !v); }); }
+function fechas() { document.querySelectorAll('input[type=date]').forEach((c) => { const v = c.value; c.dataset.t = v ? local(v).getDate() + ' ' + MES_C[local(v).getMonth()] + ' ' + v.slice(0, 4) : 'Elegir'; c.classList.toggle('nada', !v); }); }
 for (const t of ['click', 'input', 'submit', 'keyup', 'hashchange', 'load']) addEventListener(t, () => { fechas(); requestAnimationFrame(fechas); });
 /* Las cifras grandes se achican según su largo: caben igual S/ 80 que COP$ 1,075,667,856. */
 const mide = () => document.querySelectorAll('.enorme,.cifras b,.tj>summary>strong').forEach((e) => {
