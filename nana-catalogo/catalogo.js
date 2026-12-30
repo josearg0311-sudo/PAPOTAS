@@ -87,7 +87,7 @@ const portada = () => {
   const D = items.filter(x => x.estado === 'disponible'), L = [...D.filter(x => x.destacado), ...D.filter(x => !x.destacado)].slice(0, 3), P = L.length > 2 ? [['0%', '-2deg', 3], ['-62%', '-11deg', 1], ['62%', '9deg', 2]] : L.length > 1 ? [['-32%', '-7deg', 2], ['32%', '7deg', 1]] : [['0%', '-3deg', 1]];
   cambia($('carr'), L.map((i, n) => { const b = ficha($('carr'), i, 't'); if (!n) b.querySelector('img').fetchPriority = 'high'; b.style.cssText = `--x:${P[n][0]};--g:${P[n][1]};z-index:${P[n][2]}`; return b; }));
   const gr = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,40}$/.test(aj.grupo || '') ? aj.grupo : ''; for (const a of document.querySelectorAll('[data-grupo]')) { a.hidden = !gr; if (gr) a.href = gr; }
-  for (const a of document.querySelectorAll('[data-chat]')) { a.hidden = !aj.whatsapp; if (aj.whatsapp) a.href = chat('¡Hola, Nana Import!\nVi el catálogo y quiero hacer una consulta.'); }
+  for (const a of document.querySelectorAll('[data-chat]')) { a.hidden = !aj.whatsapp; if (aj.whatsapp) a.href = chat(`¡Hola, Nana Import!\nVi el catálogo y quiero hacer una consulta.\n\nCatálogo: ${location.origin}${gr ? `\nGrupo de WhatsApp: ${gr}` : ''}`); }
 };
 const tira = (caja, L) => cambia(caja, L.map(i => ficha(caja, i, '')));
 // Una fila por cada sección que creó el equipo, en el orden que eligió
