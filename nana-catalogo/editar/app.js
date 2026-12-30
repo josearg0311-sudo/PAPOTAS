@@ -825,7 +825,7 @@ $('pg-f').onsubmit = async e => {
   b.disabled = true; try { await Nana.ponPagos(L); cfg.pagos = L; $('pg').close(); pinta(); toast(L.length ? 'Guardado, el cliente lo verá al pedir' : 'Ya no se muestran medios de pago'); } catch (x) { mal(x); } b.disabled = false;
 };
 $('miqr').onclick = () => { $('qr-i').src = '../qr.png'; $('qr').showModal(); };
-$('qr-b').onclick = async () => { try { await entrega([new File([await (await fetch('../qr.png')).blob()], 'qr-nana-import.png', { type: 'image/png' })]); } catch { toast('No se pudo abrir el código. Revisa tu conexión.'); } };
+$('qr-b').onclick = $('wn-q').onclick = async () => { try { await entrega([new File([await (await fetch('../qr.png')).blob()], 'qr-nana-import.png', { type: 'image/png' })]); } catch { toast('No se pudo abrir el código. Revisa tu conexión.'); } };
 // WhatsApp de la tienda: celular peruano de 9 dígitos, o de otro país con su código
 const numero = v => { let n = String(v).replace(/\D/g, '').replace(/^00/, ''); if (/^9\d{8}$/.test(n)) n = '51' + n; return n.startsWith('51') ? (/^519\d{8}$/.test(n) ? n : '') : /^\d{10,15}$/.test(n) ? n : ''; };
 const lindo = n => /^519\d{8}$/.test(n) ? n.slice(2).replace(/(...)(?=.)/g, '$1 ') : '+' + n;
@@ -834,7 +834,7 @@ const numeros = () => cfg.whatsapps?.length ? cfg.whatsapps : cfg.whatsapp ? [{ 
 const filaWa = (x = { n: '', q: '' }) => { const li = document.createElement('li'); li.innerHTML = `<div class="campos"><label>Quién atiende<input data-w="q" maxlength="30" placeholder="Nana, ventas" value="${esc(x.q)}"></label><label>Número<input data-w="n" type="tel" inputmode="tel" maxlength="20" placeholder="987 654 321" value="${x.n ? esc(lindo(x.n)) : ''}"></label></div><p class="falta" role="alert"></p><div class="fila"><a class="b" target="_blank" rel="noopener">Probar</a><button type="button" data-w="copia">Copiar enlace</button><button type="button" data-w="quita">Quitar</button></div>`; $('wn-l').append(li); mideWa(li); };
 const mideWa = li => { const n = numero(li.querySelector('[data-w=n]').value), a = li.querySelector('a'); a.hidden = li.querySelector('[data-w=copia]').hidden = !n; if (n) a.href = wa(n, '¡Hola! Esta es una prueba del catálogo de *Nana Import* '); $('wn-m').hidden = $('wn-l').children.length > 4; };
 const leeWa = () => [...$('wn-l').children].map(li => ({ li, v: li.querySelector('[data-w=n]').value.trim(), q: li.querySelector('[data-w=q]').value.trim() }));
-document.addEventListener('click', e => { if (!e.target.closest('[data-wa]')) return; $('wn-l').replaceChildren(); const L = numeros(); (L.length ? L : [undefined]).forEach(x => filaWa(x)); $('wn').showModal(); });
+document.addEventListener('click', e => { if (!e.target.closest('[data-wa]')) return; $('wn-l').replaceChildren(); const L = numeros(); (L.length ? L : [undefined]).forEach(x => filaWa(x)); $('wn-i').src = '../qr.png'; $('wn').showModal(); $('wn').scrollTop = 0; });
 $('wn-m').onclick = () => { filaWa(); $('wn-l').lastElementChild.querySelector('input').focus(); };
 $('wn-l').oninput = e => { const li = e.target.closest('li'); li.querySelector('.falta').textContent = ''; mideWa(li); };
 $('wn-l').onclick = e => { const q = e.target.closest('button')?.dataset.w, li = e.target.closest('li'); if (q === 'copia') copia('https://wa.me/' + numero(li.querySelector('[data-w=n]').value), 'Enlace copiado'); if (q === 'quita') { li.remove(); if (!$('wn-l').children.length) filaWa(); $('wn-m').hidden = false; } };
