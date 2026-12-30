@@ -825,7 +825,7 @@ $('pg-f').onsubmit = async e => {
   b.disabled = true; try { await Nana.ponPagos(L); cfg.pagos = L; $('pg').close(); pinta(); toast(L.length ? 'Guardado, el cliente lo verá al pedir' : 'Ya no se muestran medios de pago'); } catch (x) { mal(x); } b.disabled = false;
 };
 $('miqr').onclick = () => { $('qr-i').src = '../qr.png'; $('qr').showModal(); };
-$('qr-b').onclick = $('wn-q').onclick = async () => { try { await entrega([new File([await (await fetch('../qr.png')).blob()], 'qr-nana-import.png', { type: 'image/png' })]); } catch { toast('No se pudo abrir el código. Revisa tu conexión.'); } };
+$('qr-b').onclick = $('wn-q').onclick = async () => { try { await entrega([new File([await (await fetch('../qr.png')).blob()], 'qr-nana-import.png', { type: 'image/png' })], `Mira el catálogo de Nana Import y haz tu pedido aquí:\n${location.origin}`); } catch { toast('No se pudo abrir el código. Revisa tu conexión.'); } };
 // Grupo de WhatsApp: se guarda solo la invitación, sin lo que WhatsApp agrega detrás. El QR se dibuja aquí, igual al del catálogo
 const grupoDe = v => { const m = String(v).match(/chat\.whatsapp\.com\/(?:invite\/)?([A-Za-z0-9]{10,40})(?![A-Za-z0-9])/); return m ? 'https://chat.whatsapp.com/' + m[1] : ''; };
 let qrG = null;
@@ -843,7 +843,7 @@ const pintaG = async () => {
   try { const b = await dibujaQr(g, 'Escanea y únete al grupo'); if (qrG !== yo) return; yo.b = b; const u = URL.createObjectURL(b); $('wn-gi').onload = () => URL.revokeObjectURL(u); $('wn-gi').src = u; $('wn-ga').href = g; $('wn-gq').hidden = false; } catch { if (qrG === yo) qrG = null; }
 };
 $('wn-g').oninput = () => { $('wn-ge').textContent = ''; pintaG(); };
-$('wn-gc').onclick = () => copia(qrG.g, 'Enlace copiado'); $('wn-gb').onclick = () => entrega([new File([qrG.b], 'qr-grupo-nana-import.png', { type: 'image/png' })]);
+$('wn-gc').onclick = () => copia(qrG.g, 'Enlace copiado'); $('wn-gb').onclick = () => entrega([new File([qrG.b], 'qr-grupo-nana-import.png', { type: 'image/png' })], `Únete a nuestro grupo de WhatsApp:\n${qrG.g}`);
 // WhatsApp de la tienda: celular peruano de 9 dígitos, o de otro país con su código
 const numero = v => { let n = String(v).replace(/\D/g, '').replace(/^00/, ''); if (/^9\d{8}$/.test(n)) n = '51' + n; return n.startsWith('51') ? (/^519\d{8}$/.test(n) ? n : '') : /^\d{10,15}$/.test(n) ? n : ''; };
 const lindo = n => /^519\d{8}$/.test(n) ? n.slice(2).replace(/(...)(?=.)/g, '$1 ') : '+' + n;

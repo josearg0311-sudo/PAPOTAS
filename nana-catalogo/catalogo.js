@@ -87,6 +87,8 @@ const portada = () => {
   const D = items.filter(x => x.estado === 'disponible'), L = [...D.filter(x => x.destacado), ...D.filter(x => !x.destacado)].slice(0, 3), P = L.length > 2 ? [['0%', '-2deg', 3], ['-62%', '-11deg', 1], ['62%', '9deg', 2]] : L.length > 1 ? [['-32%', '-7deg', 2], ['32%', '7deg', 1]] : [['0%', '-3deg', 1]];
   cambia($('carr'), L.map((i, n) => { const b = ficha($('carr'), i, 't'); if (!n) b.querySelector('img').fetchPriority = 'high'; b.style.cssText = `--x:${P[n][0]};--g:${P[n][1]};z-index:${P[n][2]}`; return b; }));
   const gr = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]{10,40}$/.test(aj.grupo || '') ? aj.grupo : ''; for (const a of document.querySelectorAll('[data-grupo]')) { a.hidden = !gr; if (gr) a.href = gr; }
+  // Un enlace de WhatsApp solo lleva texto: el QR sale como vista previa de /grupo y /catalogo, que por eso van primero (los arma _worker.js)
+  for (const a of document.querySelectorAll('[data-cons]')) { const G = a.dataset.cons === 'grupo'; a.hidden = !aj.whatsapp || G && !gr; if (!a.hidden) a.href = chat(`${SALUDO}\n${G ? 'Quiero consultar por el grupo de WhatsApp.' : 'Quiero consultar por el catálogo.'}\n\nCódigo QR: ${location.origin}/${a.dataset.cons}\n${G ? 'Grupo' : 'Catálogo'}: ${G ? gr : location.origin}`); }
   for (const a of document.querySelectorAll('[data-chat]')) { a.hidden = !aj.whatsapp; if (aj.whatsapp) a.href = chat(`¡Hola, Nana Import!\nVi el catálogo y quiero hacer una consulta.\n\nCatálogo: ${location.origin}${gr ? `\nGrupo de WhatsApp: ${gr}` : ''}`); }
 };
 const tira = (caja, L) => cambia(caja, L.map(i => ficha(caja, i, '')));
