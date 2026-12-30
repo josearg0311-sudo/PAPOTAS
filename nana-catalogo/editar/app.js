@@ -826,6 +826,24 @@ $('pg-f').onsubmit = async e => {
 };
 $('miqr').onclick = () => { $('qr-i').src = '../qr.png'; $('qr').showModal(); };
 $('qr-b').onclick = $('wn-q').onclick = async () => { try { await entrega([new File([await (await fetch('../qr.png')).blob()], 'qr-nana-import.png', { type: 'image/png' })]); } catch { toast('No se pudo abrir el código. Revisa tu conexión.'); } };
+// Grupo de WhatsApp: se guarda solo la invitación, sin lo que WhatsApp agrega detrás. El QR se dibuja aquí, igual al del catálogo
+const grupoDe = v => { const m = String(v).match(/chat\.whatsapp\.com\/(?:invite\/)?([A-Za-z0-9]{10,40})(?![A-Za-z0-9])/); return m ? 'https://chat.whatsapp.com/' + m[1] : ''; };
+let qrG = null;
+const dibujaQr = async (url, pie) => {
+  if (!window.qrcode) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'qrcode.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  const logo = new Image(); logo.src = '../logo.png'; await Promise.all([logo.decode(), document.fonts.load('120px Playball'), document.fonts.load('600 50px Figtree')]);
+  const q = qrcode(0, 'H'); q.addData(url); q.make(); const n = q.getModuleCount(), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1200; c.height = 1600;
+  x.fillStyle = '#da2048'; x.fillRect(0, 0, 1200, 1600); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '120px Playball'; x.fillText('Nana Import', 600, 190); x.beginPath(); x.roundRect(120, 320, 960, 960, 80); x.fill();
+  const t = Math.floor(800 / n), o = Math.round(600 - t * n / 2), y = Math.round(800 - t * n / 2); x.fillStyle = '#2b1018'; for (let f = 0; f < n; f++) for (let k = 0; k < n; k++) if (q.isDark(f, k)) x.fillRect(o + k * t, y + f * t, t, t);
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(600, 800, 96, 0, 7); x.fill(); x.save(); x.beginPath(); x.arc(600, 800, 86, 0, 7); x.clip(); x.drawImage(logo, 514, 714, 172, 172); x.restore();
+  x.font = '600 50px Figtree'; x.fillText(pie, 600, 1440); return new Promise(ok => c.toBlob(ok, 'image/png'));
+};
+const pintaG = async () => {
+  const g = grupoDe($('wn-g').value); if (g && qrG?.g === g) return; qrG = { g }; const yo = qrG; $('wn-gq').hidden = true; if (!g) return;
+  try { const b = await dibujaQr(g, 'Escanea y únete al grupo'); if (qrG !== yo) return; yo.b = b; const u = URL.createObjectURL(b); $('wn-gi').onload = () => URL.revokeObjectURL(u); $('wn-gi').src = u; $('wn-ga').href = g; $('wn-gq').hidden = false; } catch { if (qrG === yo) qrG = null; }
+};
+$('wn-g').oninput = () => { $('wn-ge').textContent = ''; pintaG(); };
+$('wn-gc').onclick = () => copia(qrG.g, 'Enlace copiado'); $('wn-gb').onclick = () => entrega([new File([qrG.b], 'qr-grupo-nana-import.png', { type: 'image/png' })]);
 // WhatsApp de la tienda: celular peruano de 9 dígitos, o de otro país con su código
 const numero = v => { let n = String(v).replace(/\D/g, '').replace(/^00/, ''); if (/^9\d{8}$/.test(n)) n = '51' + n; return n.startsWith('51') ? (/^519\d{8}$/.test(n) ? n : '') : /^\d{10,15}$/.test(n) ? n : ''; };
 const lindo = n => /^519\d{8}$/.test(n) ? n.slice(2).replace(/(...)(?=.)/g, '$1 ') : '+' + n;
@@ -834,7 +852,7 @@ const numeros = () => cfg.whatsapps?.length ? cfg.whatsapps : cfg.whatsapp ? [{ 
 const filaWa = (x = { n: '', q: '' }) => { const li = document.createElement('li'); li.innerHTML = `<div class="campos"><label>Quién atiende<input data-w="q" maxlength="30" placeholder="Nana, ventas" value="${esc(x.q)}"></label><label>Número<input data-w="n" type="tel" inputmode="tel" maxlength="20" placeholder="987 654 321" value="${x.n ? esc(lindo(x.n)) : ''}"></label></div><p class="falta" role="alert"></p><div class="fila"><a class="b" target="_blank" rel="noopener">Probar</a><button type="button" data-w="copia">Copiar enlace</button><button type="button" data-w="quita">Quitar</button></div>`; $('wn-l').append(li); mideWa(li); };
 const mideWa = li => { const n = numero(li.querySelector('[data-w=n]').value), a = li.querySelector('a'); a.hidden = li.querySelector('[data-w=copia]').hidden = !n; if (n) a.href = wa(n, '¡Hola! Esta es una prueba del catálogo de *Nana Import* '); $('wn-m').hidden = $('wn-l').children.length > 4; };
 const leeWa = () => [...$('wn-l').children].map(li => ({ li, v: li.querySelector('[data-w=n]').value.trim(), q: li.querySelector('[data-w=q]').value.trim() }));
-document.addEventListener('click', e => { if (!e.target.closest('[data-wa]')) return; $('wn-l').replaceChildren(); const L = numeros(); (L.length ? L : [undefined]).forEach(x => filaWa(x)); $('wn-i').src = '../qr.png'; $('wn').showModal(); $('wn').scrollTop = 0; });
+document.addEventListener('click', e => { if (!e.target.closest('[data-wa]')) return; $('wn-l').replaceChildren(); const L = numeros(); (L.length ? L : [undefined]).forEach(x => filaWa(x)); $('wn-i').src = '../qr.png'; $('wn-g').value = cfg.grupo || ''; $('wn-ge').textContent = ''; pintaG(); $('wn').showModal(); $('wn').scrollTop = 0; });
 $('wn-m').onclick = () => { filaWa(); $('wn-l').lastElementChild.querySelector('input').focus(); };
 $('wn-l').oninput = e => { const li = e.target.closest('li'); li.querySelector('.falta').textContent = ''; mideWa(li); };
 $('wn-l').onclick = e => { const q = e.target.closest('button')?.dataset.w, li = e.target.closest('li'); if (q === 'copia') copia('https://wa.me/' + numero(li.querySelector('[data-w=n]').value), 'Enlace copiado'); if (q === 'quita') { li.remove(); if (!$('wn-l').children.length) filaWa(); $('wn-m').hidden = false; } };
@@ -842,7 +860,8 @@ $('wn-f').onsubmit = async e => {
   e.preventDefault(); const L = [], b = $('wn-ok'); let malo = null;
   for (const { li, v, q } of leeWa()) { if (!v && !q) continue; const n = numero(v), m = !n ? 'Revisa el número: son 9 dígitos y empieza con 9. Si es de otro país, escribe también su código.' : L.some(x => x.n === n) ? 'Ese número ya está arriba.' : ''; li.querySelector('.falta').textContent = m; if (m) malo ||= li; else L.push({ n, q }); }
   if (malo) return malo.querySelector('[data-w=n]').focus();
-  b.disabled = true; try { await Nana.ponWhatsapp(L); cfg.whatsapps = L; cfg.whatsapp = L[0]?.n || ''; $('wn').close(); pinta(); toast(L.length ? 'Guardado, ya está en el catálogo' : 'El catálogo quedó sin WhatsApp'); } catch (x) { mal(x); } b.disabled = false;
+  const tg = $('wn-g').value.trim(), g = grupoDe(tg); if (tg && !g) { $('wn-ge').textContent = 'Ese enlace no es de un grupo. En WhatsApp: Info del grupo, Enlace de invitación, Copiar.'; return $('wn-g').focus(); }
+  b.disabled = true; try { if (g !== (cfg.grupo || '')) { await Nana.ponGrupo(g); cfg.grupo = g; } await Nana.ponWhatsapp(L); cfg.whatsapps = L; cfg.whatsapp = L[0]?.n || ''; $('wn').close(); pinta(); toast(L.length ? 'Guardado, ya está en el catálogo' : 'El catálogo quedó sin WhatsApp'); } catch (x) { mal(x); } b.disabled = false;
 };
 // papelera
 const pintaPa = () => {
