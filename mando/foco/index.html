@@ -1817,7 +1817,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
       <div class="dayhead orbit" style="--sol:${Math.max(6, Math.min(94, (d.getHours() + d.getMinutes() / 60 - 6) / 18 * 100)).toFixed(0)}%" data-tod="${new Date().getHours() < 6 || new Date().getHours() >= 19 ? "night" : new Date().getHours() < 12 ? "morning" : "afternoon"}"><div class="ring" title="Avance de hoy">${ringSvg(S.pct)}<div class="pct"><span><span class="pn">${S.pct}</span>%</span><small>de hoy</small></div></div>
         <div class="dayinfo"><span class="date">${cap1(DAYS[d.getDay()])} ${d.getDate()} de ${MONTHS[d.getMonth()]}</span><b class="or-clock" id="orClock">${clockTxt()}</b><span class="msg">${esc(msg)}</span>
         <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div></div>${ruta(S.pct)}${ahoraS()}${ribbon(t)}</div>
-      <div id="retos">${window.parent.NIDO.retosH()}</div>
+      ${plazos()}<div id="retos">${window.parent.NIDO.retosH()}</div>
       ${misAvisos()}
       ${misListas()}
       </div><div class="hoy-b">
@@ -2214,6 +2214,12 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
       <div class="cal-head"><h2>${title}</h2><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="-1"' : 'data-agnav="-1"'} aria-label="Anterior">${svgI("left")}</button><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="0"' : 'data-agnav="0"'} aria-label="Hoy" style="width:auto;padding:0 12px;border-radius:99px;font-weight:800;font-size:13px">Hoy</button><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="1"' : 'data-agnav="1"'} aria-label="Siguiente">${svgI("right")}</button></div>${agView === "dia" ? tira() : ""}`;
   }
   const tira = () => `<div class="tira">${weekDays(calSel).map((k) => { const d = parseYmd(k), n = Math.min(3, eventsOn(k).length + tasks.filter((x) => x.due === k && !x.time && !x.done).length); return `<button type="button" data-dayview="${k}" aria-pressed="${k === calSel}"${k === today() ? ' class="hoy"' : ""} aria-label="${DAYS[d.getDay()]} ${d.getDate()}"><small>${cap1(DAYS[d.getDay()].slice(0, 3))}</small><b>${d.getDate()}</b><span>${"<i></i>".repeat(n)}</span></button>`; }).join("")}</div>`;
+  /* Los cuatro contadores de R&R: qué se venció, qué toca hoy y qué viene. */
+  function plazos() {
+    const t = today(), z = ymd(addDays(parseYmd(t), 3)), L = tasks.filter((x) => !x.done && x.due), n = (q) => L.filter(q).length;
+    if (!L.length) return "";
+    return `<div class="plz">${[["Vencidas", n((x) => x.due < t), "v"], ["Hoy", n((x) => x.due === t), "h"], ["En 3 días", n((x) => x.due > t && x.due <= z), ""], ["Después", n((x) => x.due > z), ""]].map(([k, c, s]) => `<button type="button" data-reto="v" class="${c ? s : "o"}" aria-label="${k}: ${c}. Ver recordatorios"><b>${c}</b><span>${k}</span></button>`).join("")}</div>`;
+  }
   /* La subida: mientras más cierras del día, más cerca de la bandera. */
   function ruta(pct) {
     const P = [[190, 96.0], [193, 95.4], [195, 93.0], [198, 93.3], [200, 92.1], [203, 91.7], [206, 90.9], [208, 88.5], [211, 86.5], [214, 84.0], [216, 83.0], [219, 80.5], [222, 79.8], [224, 81.1], [227, 80.7], [229, 78.8], [232, 78.0], [234, 76.2], [237, 73.6], [239, 71.3], [242, 70.0], [244, 69.6], [246, 68.0], [249, 68.7], [251, 69.1], [253, 67.9], [256, 67.4], [258, 65.5], [260, 64.8], [263, 64.5], [265, 63.4], [268, 60.9], [270, 60.0], [272, 56.9], [274, 54.8], [276, 53.2], [278, 51.4], [279, 50.8], [281, 48.8], [283, 49.2], [285, 49.2], [287, 46.3], [289, 44.2], [291, 43.1], [292, 40.4], [294, 39.6], [296, 39.9], [298, 37.0], [300, 36.0], [302, 33.6], [304, 32.2], [306, 29.2], [308, 26.4], [309, 23.4], [311, 22.1], [313, 20.7], [315, 20.6], [317, 18.2], [319, 16.3], [321, 15.2], [322, 13.9], [324, 12.4], [326, 12.4], [328, 12.9], [330, 14.0]], D = P.slice(1).map((q, i) => Math.hypot(q[0] - P[i][0], q[1] - P[i][1])), T = D.reduce((a, b) => a + b, 0);
