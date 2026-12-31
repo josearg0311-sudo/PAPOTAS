@@ -1,16 +1,9 @@
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .top,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .tabs{display:none!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) body,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){background:#060914!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .app{padding-top:4px!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo body{background:transparent!important}
+/* FOCO tal cual; la barra y el encabezado los pone NIDO. */
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .top,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .tabs,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).nq .qa{display:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) body,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){background:transparent!important;color-scheme:dark!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) body::before,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) body::after{display:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .app[data-sec=hoy] .money{display:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).alto body{box-sizing:border-box!important;height:100%!important;padding:var(--ar) 0 var(--ab) var(--al)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).alto .app{height:100%!important;min-height:0!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo .app{visibility:hidden!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo :is(.sheet,.scrim,.toast){visibility:visible}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo body::before,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo body::after{display:none!important}
 @media(min-width:960px){:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .app{display:flex!important;flex-direction:column!important;max-width:1180px!important}}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){color-scheme:dark!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sheet{background:#0e1526!important;border-top:1px solid #1f2b47!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .lhead h2,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sec-head{display:none!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .lhead{justify-content:flex-end!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.btn,.sheet .chip){border-radius:12px!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.btn.primary,.qa-send,.dock-plus){background:linear-gradient(135deg,#ff5f4e,#ff9c45)!important;color:#2a0a04!important;box-shadow:none!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #qaForm button[type=submit]{background:#ff8163!important;color:#2a0a04!important;box-shadow:none!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){--bg:#060914!important;--surface:#0e1526!important;--raise:#111a2b!important;--raise-2:#18233a!important;--line:#1f2b47!important;--line-2:#2a3953!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .lcard,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .group,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .list-card{background-color:#0e1526!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sheet .actions{background:#0e1526!important}

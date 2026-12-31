@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>NIDO</title>
 <meta name="description" content="Tu día y tus cosas en un solo lugar.">
-<meta name="theme-color" content="#060914"><meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#04101d"><meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="NIDO">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png">
 <link rel="stylesheet" href="nido.css">
 </head>
 <body>
-<header id="top"><button type="button" id="bAtr" aria-label="Volver" hidden></button><h1 id="tit">Hoy</h1><button type="button" id="bBus" aria-label="Buscar"></button><div id="sub" role="group" aria-label="Partes de esta sección"></div></header>
+<header id="top"><button type="button" id="bAtr" aria-label="Volver" hidden></button><img id="logo" src="foco/icon-192-n6.png" alt=""><div class="he"><h1 id="tit">Hola</h1><p id="quien">NIDO <span id="est"></span></p></div><button type="button" id="bIns" aria-label="Instalar NIDO" hidden></button><button type="button" id="bBus" aria-label="Buscar"></button><button type="button" id="bMas" aria-label="Más opciones"></button></header>
 <main id="hoy"></main>
 <div id="partes"></div>
+<div id="barra" hidden><div id="dest" role="status"></div><form id="frase" autocomplete="off"><input id="fIn" enterkeyhint="send" aria-label="Escribe lo que quieras anotar"><button type="button" id="bMic" data-act="dicta" aria-label="Dictar"></button><button id="bEnv" aria-label="Anotar"></button></form></div>
 <nav id="nav" aria-label="Secciones"></nav>
 <div id="velo" hidden></div>
 <div id="hoja" role="dialog" aria-modal="true" aria-labelledby="hTit" hidden><div class="hh"><h2 id="hTit"></h2><button type="button" id="hX" aria-label="Cerrar"></button></div><div id="hCue"></div></div>

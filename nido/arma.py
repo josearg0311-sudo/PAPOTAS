@@ -33,6 +33,7 @@ TAPA='''  { const s = $("sheet"), ve = () => NIDO.tapa(!s.hidden); new MutationO
 '''
 # ---------- Dinero
 copia(C,A/'caja');f=F(C/'index.html');f.s=re.sub(r'<style>.*?</style>',lambda m:noche(m[0]),f.s,flags=re.S);cabeza(f,'caja');sin_sw(f)
+f.r('url(letra/geist.woff2)','url(../foco/letra/manrope.woff2)');(A/'caja/letra/geist.woff2').unlink()
 f.r('  const AVP = ','''  const NIDO = window.parent.NIDO;
 '''+TAPA+'''  window.APP = {
     lista: () => !!store, vista: setVista, accion: runAction, ojo: () => $("eye").click(), oculto: () => document.body.classList.contains("privacy") || !!document.querySelector(".privacy"),
@@ -73,11 +74,10 @@ f.s,n=re.subn(r'Desde Yape, Plin o tu banco toca «Compartir» y elige CAJA\. Ta
 (A/'caja/index.html').write_text(f.s,'utf8')
 # ---------- Agenda
 copia(F_,A/'foco');f=F(F_/'index.html')
-f.s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../caja/letra/geist.woff2)',f.s)
 cabeza(f,'foco');sin_sw(f)
 f.r('  // ---------- reminders (tasks with a time) ----------\n','''  const NIDO = window.parent.NIDO;
 '''+TAPA+'''  window.APP = {
-    lista: () => !!store, vista: go, mas: () => $("moreBtn").click(), busca: () => $("findBtn").click(),
+    lista: () => !!store, vista: (v) => { if (view === v && !openList) { $("main").scrollTop = 0; return render(true); } go(v); }, saluda: () => $("hello").textContent, sync: () => [$("sync").textContent, $("sync").className], elegido: () => calSel, mas: () => $("moreBtn").click(), busca: () => $("findBtn").click(),
     estado: () => { const t = today(), m = nowMin(), E = eventsOn(t).filter((e) => !e.done && (e.e > m || e.s > m)), c = E.filter((e) => e.s <= m).pop(), e = c || E.find((x) => x.s > m), x = e && e.kind === "t" ? tasks.find((y) => y.id === e.id) : null;
       return { ahora: e ? { id: x ? x.id : "", tarea: !!(x && isTodo(x)), t: e.title, ya: !!c, txt: c ? (e.open ? `Ahora, desde las ${fromMin(e.s)}` : `Ahora, te quedan ${durTxt(e.e - m)}`) : `A las ${fromMin(e.s)}, en ${durTxt(e.s - m)}` } : null,
         hoy: tasks.filter((y) => isTodo(y) && !y.done && y.due && y.due <= t).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : (a.time || "99") < (b.time || "99") ? -1 : 1)).map((y) => ({ id: y.id, t: y.title, tarde: y.due < t, h: y.time || "" })), hechas: tasks.filter((y) => y.done && y.due === t).length,
@@ -113,13 +113,18 @@ f.r('  // ---------- reminders (tasks with a time) ----------\n','''  const NIDO
   { const de = toggleTask; toggleTask = async (id, el) => { const a = tasks.find((x) => x.id === id), era = a && a.done; await de(id, el); const x = tasks.find((y) => y.id === id); if (a && a.monto && !era && x && x.done) NIDO.tareaPagada({ id, t: a.title, m: a.monto, mon: a.moneda || "PEN" }); }; }
   // ---------- reminders (tasks with a time) ----------
 ''')
+f.r('    renderTabs(); preview();\n','    renderTabs(); preview(); window.parent.NIDO.vistaFoco(view);\n')
+f.r('const R = porRecordar(), t = today();','const t = today(), R = porRecordar().filter((x) => !x.monto || x.due <= t);   /* lo que cuesta plata sale en Hoy recién ese día */')
+f.r('<span>FOCO</span>','<span>NIDO</span>')
+for x in ('Deja que FOCO','Instalar FOCO','dentro de FOCO','con FOCO abierta'):f.s=f.s.replace(x,x.replace('FOCO','NIDO'))
+f.s=re.sub(r'\bFOCO (esté cerrada|abierta|esté abierta|cerrada)',r'NIDO \1',f.s)
 f.r('  async function setReminders(on) {\n','  async function setReminders(on) {\n    return window.parent.NIDO.avisos();\n')
 (A/'foco/index.html').write_text(f.s,'utf8')
 # ---------- Deudas
 copia(K,A/'credi');f=F(K/'index.html')
 f.s=re.sub(r'<style>.*?</style>',lambda m:noche(m[0]),f.s,flags=re.S);cabeza(f,'credi')
 (A/'credi/index.html').write_text(f.s,'utf8')
-s=noche((K/'estilo.css').read_text('utf8'));s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../caja/letra/geist.woff2)',s);(A/'credi/estilo.css').write_text(s,'utf8')
+s=noche((K/'estilo.css').read_text('utf8'));s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../foco/letra/manrope.woff2)',s);(A/'credi/estilo.css').write_text(s,'utf8')
 s=(K/'app.js').read_text('utf8');a="if ('serviceWorker' in navigator && location.protocol.startsWith('http'))";assert s.count(a)==1;assert s.rstrip().endswith('}');s=s.rstrip()[:-1]+(A/'credi.js').read_text('utf8')+'}\n'
 (A/'credi/app.js').write_text(re.sub(r'elige: \(m, o\) => new Promise\(','elige: () => Promise.resolve("juntar"), elige0: (m, o) => new Promise(',s.replace(a,'if (false)')),'utf8')
 print('NIDO armado')

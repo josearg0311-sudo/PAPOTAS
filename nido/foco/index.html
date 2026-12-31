@@ -15,8 +15,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FOCO">
 <style>
-@font-face{font-family:"Manrope";font-weight:500 800;font-display:swap;src:url(../caja/letra/geist.woff2) format("woff2")}
-@font-face{font-family:"Space Grotesk";font-weight:500 700;font-display:swap;src:url(../caja/letra/geist.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-weight:500 800;font-display:swap;src:url(letra/manrope.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:500 700;font-display:swap;src:url(letra/space-grotesk.woff2) format("woff2")}
 /* apertura: empieza igual que la pantalla del teléfono (icono al centro, mismo fondo), hace su gesto y deja paso a la app. Se salta con un toque */
 .aper{position:fixed;padding-top:104px;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;background:#0b1f42;color:#fff;overflow:hidden;contain:strict;-webkit-user-select:none;user-select:none}
 .aper::before{content:"";position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:radial-gradient(closest-side,#24508c,transparent 60%);animation:apLuz .9s ease-out both}
@@ -1369,7 +1369,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
 <div class="app" id="app">
   <header class="top">
     <img class="logo" src="icon-192-n6.png" alt="">
-    <div class="hello"><b id="hello">Hola</b><span><span>FOCO</span><span class="sync" id="sync">Conectando…</span></span></div>
+    <div class="hello"><b id="hello">Hola</b><span><span>NIDO</span><span class="sync" id="sync">Conectando…</span></span></div>
     <button class="pill-install" id="installBtn" type="button" hidden>Instalar</button>
     <button class="icon-btn" id="findBtn" type="button" data-palette="1" aria-label="Buscar o crear"></button>
     <button class="icon-btn" id="focusBtn" type="button" aria-label="Modo foco"></button>
@@ -1721,7 +1721,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   const nowMin = () => new Date().getHours() * 60 + new Date().getMinutes();
   const porGrupo = (A, g, row) => { let u = null; return A.map((x) => { const k = g(x), h = k !== u ? `<h4 class="gr${k === "Atrasados" ? " tarde" : ""}">${k}${k === "Atrasados" && view === "hoy" ? '<button type="button" class="gr-p" data-traer="1">Pasar a hoy</button>' : ""}</h4>` : ""; u = k; return h + row(x); }).join(""); };
   function misAvisos() {
-    const R = porRecordar(), t = today();
+    const t = today(), R = porRecordar().filter((x) => !x.monto || x.due <= t);   /* lo que cuesta plata sale en Hoy recién ese día */
     return `<section class="blo" id="secAvisos"><h3>Recordatorios${R.length ? `<span class="n">${R.length}</span>` : ""}<button class="lnk" type="button" data-newrec="1">+ Nuevo</button></h3>
       <div class="caja">${porGrupo(R.slice(0, 5), (x) => x.due < t ? "Atrasados" : diaTxt(x.due), (x) => taskRow(x, x.due >= t)) || `<p class="vac">No tienes nada por recordar.</p>`}
       ${R.length > 5 ? `<button class="pie" type="button" data-view="avisos">Ver los ${R.length}</button>` : ""}</div></section>`;
@@ -1749,7 +1749,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   function viewAvisos() {
     const R = porRecordar(), t = today(), g = (x) => { const k = daysTo(x.due); return x.due < t ? "Atrasados" : k === 0 ? "Hoy" : k === 1 ? "Mañana" : k < 7 ? "Esta semana" : "Más adelante"; }, sf = tasks.filter((x) => isTodo(x) && !x.done && !x.due && x.prio).sort(sortTasks);
     return `<div class="view"><div class="lhead"><h2>Recordatorios</h2><button class="btn primary chico" type="button" data-newrec="1">+ Nuevo</button></div>
-      ${notifOn ? "" : `<button class="caja fila" type="button" data-more="notif"><span class="mi">${svgI("bell")}</span><span><b>Activa los avisos</b><small>Te llegan aunque FOCO esté cerrada</small></span>${svgI("right")}</button>`}
+      ${notifOn ? "" : `<button class="caja fila" type="button" data-more="notif"><span class="mi">${svgI("bell")}</span><span><b>Activa los avisos</b><small>Te llegan aunque NIDO esté cerrada</small></span>${svgI("right")}</button>`}
       ${["Atrasados", "Hoy", "Mañana", "Esta semana", "Más adelante"].map((k) => { const A = R.filter((x) => g(x) === k); return A.length ? `<section class="blo"><h3 class="${k === "Atrasados" ? "late" : ""}">${k}<span class="n">${A.length}</span></h3><div class="caja">${A.map((x) => taskRow(x, k === "Hoy" || k === "Mañana")).join("")}</div></section>` : ""; }).join("")}
       ${sf.length ? `<section class="blo"><h3>Importantes sin fecha<span class="n">${sf.length}</span></h3><div class="caja">${sf.map((x) => taskRow(x)).join("")}</div></section>` : ""}
       ${R.length + sf.length ? "" : `<div class="caja"><p class="vac">No tienes nada por recordar. Crea uno y dime cuándo te aviso.</p></div>`}</div>`;
@@ -1772,7 +1772,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
         const title = $("rcT").value.trim(), due = $("rcD").value, time = $("rcH").value || null; if (!title) { $("rcT").focus(); return toast("Escribe qué te recuerdo."); } if (!due) { $("rcD").focus(); return toast("Elige el día."); } if (!time) { $("rcH").focus(); return toast("Elige la hora para poder avisarte."); }
         if (time && parseYmd(due).getTime() + toMin(time) * 6e4 <= Date.now() || due < today()) return toast("Esa hora ya pasó. Elige otra.");
         const x = { id: uid("t"), title: cap1(title), kind: "", list: lists.length ? segVal(root, "rcl") || null : null, due, time, end: null, place: "", remind: +(segVal(root, "rcm") || 0), prio: false, rep: segVal(root, "rcr") || "", rday: segVal(root, "rcr") === "mensual" ? parseYmd(due).getDate() : null, done: false, created: Date.now(), notes: "", sub: [] };
-        closeSheet(); await store.setTask(x); buzz(12); if (!notifOn) await setReminders(true); toast(`Te lo recuerdo: ${diaTxt(due).toLowerCase()} a las ${time}${notifPerm() === "denied" ? ". Tus notificaciones están bloqueadas: solo lo verás dentro de FOCO" : ""}`);
+        closeSheet(); await store.setTask(x); buzz(12); if (!notifOn) await setReminders(true); toast(`Te lo recuerdo: ${diaTxt(due).toLowerCase()} a las ${time}${notifPerm() === "denied" ? ". Tus notificaciones están bloqueadas: solo lo verás dentro de NIDO" : ""}`);
       };
       $("rcOk").onclick = ok; $("rcT").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ok(); } });
     });
@@ -2433,7 +2433,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     document.getElementById("app").dataset.sec = view;
     main.innerHTML = view === "hoy" ? viewHoy() : view === "listas" ? viewListas() : view === "habitos" ? viewHabitos() : view === "fechas" ? viewFechas() : view === "avisos" ? viewAvisos() : viewAgenda();
     if (keep) { main.scrollTop = top; main.querySelector(".view").style.animation = "none"; main.querySelector(".view").classList.add("still"); }
-    renderTabs(); preview();
+    renderTabs(); preview(); window.parent.NIDO.vistaFoco(view);
     if (view === "hoy") animHero();
     if (!keep && view === "agenda" && agView !== "mes") { const tgt = main.querySelector(".tl-now") || main.querySelector(".ev") ; const col = main.querySelector(".tl-col"); if (col) { const hp = HP(), h0 = +col.dataset.h0, ref = tgt ? tgt.offsetTop : (8 - h0) * hp; const wrap = main.querySelector(".tl"); main.scrollTop = Math.max(0, wrap.offsetTop + ref - 120); } }
     checkLevel();
@@ -2630,7 +2630,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   function pickSheet() {
     const t = today(), pool = tasks.filter((x) => isTodo(x) && !x.done && (!x.due || x.due <= t));
     if (!pool.length) return toast("No tienes tareas pendientes para hoy 🎉");
-    openSheet("Elige por mí", `<p class="muted" style="margin:0 0 12px;font-size:14px">¿No sabes por dónde empezar? Deja que FOCO decida (las importantes y atrasadas tienen más suerte).</p>
+    openSheet("Elige por mí", `<p class="muted" style="margin:0 0 12px;font-size:14px">¿No sabes por dónde empezar? Deja que NIDO decida (las importantes y atrasadas tienen más suerte).</p>
       <div class="slot" id="slot"><b id="slotT">🎲</b></div>
       <div class="actions" style="margin-top:14px"><button class="btn" type="button" id="slotAgain">Girar otra vez</button><button class="btn primary" type="button" id="slotGo" disabled>Empezar con foco</button></div>`, () => {
       let pick = null, spinning = false;
@@ -2880,13 +2880,13 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
       <p class="muted" style="font-size:13px;margin:12px 0 0">${totT >= (N === 7 ? 10 : 40) ? "Muy productivo. ¡Sigue así!" : totT ? "Cada tarea cuenta. Vas avanzando." : "Completa tu primera tarea para ver tus números."}</p>`, () => bindSeg($("sheetBody"), "range", false, (v) => weekSheet(v)));
   }
   function moreSheet() {
-    const inst = !standalone() ? `<button class="more-row" type="button" data-more="install"><span class="mi">⬇</span><span><b>Instalar FOCO</b><small>Tenla como app en tu pantalla de inicio</small></span></button>` : "";
+    const inst = !standalone() ? `<button class="more-row" type="button" data-more="install"><span class="mi">⬇</span><span><b>Instalar NIDO</b><small>Tenla como app en tu pantalla de inicio</small></span></button>` : "";
     openSheet("Más", `${inst}
       <button class="more-row" type="button" data-bulk="1"><span class="mi">✍️</span><span><b>Escribir mi semana</b><small>Agrega muchos horarios de una vez</small></span></button>
       <button class="more-row" type="button" data-dias="1"><span class="mi">⭐</span><span><b>Días importantes</b><small>Cumpleaños, entregas, feriados con cuenta regresiva</small></span></button>
       <button class="more-row" type="button" data-more="horario"><span class="mi">🗓</span><span><b>Mi horario</b><small>Clases, trabajo y actividades fijas de la semana</small></span></button>
       <button class="more-row" type="button" data-more="search"><span class="mi">${svgI("search")}</span><span><b>Buscar</b><small>Encuentra cualquier tarea, nota o hábito</small></span></button>
-      <button class="more-row" type="button" data-more="notif"><span class="mi">${svgI("bell")}</span><span><b>Recordatorios ${notifOn ? "· activados" : ""}</b><small>${notifOn ? (notifPerm() === "granted" ? (pushMine() ? "Llegan aunque FOCO esté cerrada · toca para apagarlos" : "Solo con FOCO abierta · entra con tu cuenta y actívalos otra vez") : notifPerm() === "denied" ? "Notificaciones bloqueadas: solo avisos dentro de FOCO" : "Solo avisos dentro de FOCO") : "Antes y a la hora de tus tareas, con la app cerrada"}</small></span></button>
+      <button class="more-row" type="button" data-more="notif"><span class="mi">${svgI("bell")}</span><span><b>Recordatorios ${notifOn ? "· activados" : ""}</b><small>${notifOn ? (notifPerm() === "granted" ? (pushMine() ? "Llegan aunque NIDO esté cerrada · toca para apagarlos" : "Solo con NIDO abierta · entra con tu cuenta y actívalos otra vez") : notifPerm() === "denied" ? "Notificaciones bloqueadas: solo avisos dentro de NIDO" : "Solo avisos dentro de NIDO") : "Antes y a la hora de tus tareas, con la app cerrada"}</small></span></button>
       <button class="more-row" type="button" data-more="theme"><span class="mi">🎨</span><span><b>Apariencia</b><small>Cambia el tema de colores y los sonidos</small></span></button>
       <button class="more-row" type="button" data-more="progress"><span class="mi">🏅</span><span><b>Tu progreso</b><small>Nivel ${xpInfo().lvl} · logros desbloqueados</small></span></button>
       <button class="more-row" type="button" data-more="week"><span class="mi">${svgI("chart")}</span><span><b>Tu semana</b><small>Tareas, foco y hábitos de los últimos 7 días</small></span></button>
@@ -3305,7 +3305,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     android: ["Toca el menú <b>⋮</b> arriba a la derecha de Chrome.", "Elige <b>Instalar app</b> (o <b>Agregar a pantalla principal</b> → <b>Instalar</b>).", "Si no aparece la opción, recarga la página una vez y espera unos segundos."],
     samsung: ["Toca el menú <b>☰</b> abajo a la derecha.", "Elige <b>Agregar página a</b> → <b>Pantalla de inicio</b>."],
     "android-ff": ["Toca el menú <b>⋮</b> de Firefox.", "Elige <b>Instalar</b> o <b>Agregar a pantalla de inicio</b>. Funciona mejor en <b>Chrome</b>."],
-    desk: ["En Chrome o Edge, busca el ícono de <b>instalar</b> (una pantallita con flecha) al final de la barra de direcciones.", "O abre el menú <b>⋮</b> → <b>Transmitir, guardar y compartir</b> → <b>Instalar FOCO</b> (en Edge: <b>Aplicaciones → Instalar este sitio como aplicación</b>)."],
+    desk: ["En Chrome o Edge, busca el ícono de <b>instalar</b> (una pantallita con flecha) al final de la barra de direcciones.", "O abre el menú <b>⋮</b> → <b>Transmitir, guardar y compartir</b> → <b>Instalar NIDO</b> (en Edge: <b>Aplicaciones → Instalar este sitio como aplicación</b>)."],
     "desk-ff": ["Firefox en computadora no instala apps web.", "Abre el mismo link en <b>Chrome</b> o <b>Edge</b> y toca <b>Instalar</b>."],
     "mac-safari": ["En Safari, menú <b>Archivo</b> → <b>Agregar al Dock</b>.", "O ábrelo en Chrome y toca el ícono de instalar en la barra de direcciones."],
   };
@@ -3324,7 +3324,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   function installSheet() {
     if (standalone()) return toast("Ya estás usando FOCO instalada ✓");
     const pf = platform();
-    openSheet("Instalar FOCO", `${installEvt ? `<button class="btn primary" type="button" id="instNow" style="width:100%;margin-bottom:14px">⬇ Instalar ahora</button><p class="muted" style="font-size:13px;margin:-6px 0 12px">¿No funciona el botón? Hazlo a mano:</p>` : `<p class="inst-note">Tu navegador no muestra el botón automático, pero puedes instalarla en 2 o 3 toques:</p>`}
+    openSheet("Instalar NIDO", `${installEvt ? `<button class="btn primary" type="button" id="instNow" style="width:100%;margin-bottom:14px">⬇ Instalar ahora</button><p class="muted" style="font-size:13px;margin:-6px 0 12px">¿No funciona el botón? Hazlo a mano:</p>` : `<p class="inst-note">Tu navegador no muestra el botón automático, pero puedes instalarla en 2 o 3 toques:</p>`}
       <ol class="inst-steps">${INSTALL_STEPS[pf].map((t) => `<li><span>${t}</span></li>`).join("")}</ol>
       ${pf === "claude" ? "" : `<h4 class="sheet-sub">Revisión de este sitio</h4><div class="diag" id="diag"><div>Revisando…</div></div>`}`, async () => {
       if ($("instNow")) $("instNow").onclick = doInstall;
@@ -3418,7 +3418,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   const NIDO = window.parent.NIDO;
   { const s = $("sheet"), ve = () => NIDO.tapa(!s.hidden); new MutationObserver(ve).observe(s, { attributes: true, attributeFilter: ["hidden"] }); }
   window.APP = {
-    lista: () => !!store, vista: go, mas: () => $("moreBtn").click(), busca: () => $("findBtn").click(),
+    lista: () => !!store, vista: (v) => { if (view === v && !openList) { $("main").scrollTop = 0; return render(true); } go(v); }, saluda: () => $("hello").textContent, sync: () => [$("sync").textContent, $("sync").className], elegido: () => calSel, mas: () => $("moreBtn").click(), busca: () => $("findBtn").click(),
     estado: () => { const t = today(), m = nowMin(), E = eventsOn(t).filter((e) => !e.done && (e.e > m || e.s > m)), c = E.filter((e) => e.s <= m).pop(), e = c || E.find((x) => x.s > m), x = e && e.kind === "t" ? tasks.find((y) => y.id === e.id) : null;
       return { ahora: e ? { id: x ? x.id : "", tarea: !!(x && isTodo(x)), t: e.title, ya: !!c, txt: c ? (e.open ? `Ahora, desde las ${fromMin(e.s)}` : `Ahora, te quedan ${durTxt(e.e - m)}`) : `A las ${fromMin(e.s)}, en ${durTxt(e.s - m)}` } : null,
         hoy: tasks.filter((y) => isTodo(y) && !y.done && y.due && y.due <= t).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : (a.time || "99") < (b.time || "99") ? -1 : 1)).map((y) => ({ id: y.id, t: y.title, tarde: y.due < t, h: y.time || "" })), hechas: tasks.filter((y) => y.done && y.due === t).length,
@@ -3461,8 +3461,8 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     toast("Activando los avisos…");
     const mal = await pushOn();
     notifOn = true; ls.set("foco-notif", "1");
-    if (!mal) { toast("Avisos activados. Te llegan aunque FOCO esté cerrada."); pushTest(); }
-    else toast(notifPerm() === "granted" ? `${mal} Mientras tanto te aviso con FOCO abierta.` : mal, null, 9000);
+    if (!mal) { toast("Avisos activados. Te llegan aunque NIDO esté cerrada."); pushTest(); }
+    else toast(notifPerm() === "granted" ? `${mal} Mientras tanto te aviso con NIDO abierta.` : mal, null, 9000);
     checkReminders();
   }
   async function notify(title, body, tag) {
@@ -3710,7 +3710,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     const pon = () => { if (!store) return setTimeout(pon, 200); $("qaIn").value = v; preview(); $("qaIn").focus(); toast("Revisa y toca la flecha para guardarlo.", null, 5000); }; pon(); })();
   $("moreBtn").innerHTML = svgI("menu", 2.4);
   $("moreBtn").addEventListener("click", moreSheet);
-  $("installBtn").innerHTML = svgI("save", 2.2) + "<span>Instalar</span>"; $("installBtn").setAttribute("aria-label", "Instalar FOCO");
+  $("installBtn").innerHTML = svgI("save", 2.2) + "<span>Instalar</span>"; $("installBtn").setAttribute("aria-label", "Instalar NIDO");
   $("installBtn").addEventListener("click", doInstall);
   $("sync").addEventListener("click", syncSheet);
   document.addEventListener("keydown", (e) => {
