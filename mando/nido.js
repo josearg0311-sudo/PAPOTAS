@@ -385,7 +385,7 @@ function pintaDeudas() {
 }
 
 /* ---------- Paletas ---------- */
-let estilo = 'pantallas'; const JG = { pantallas: '', neon: 'b', noche: 'c' }, PALS = { pantallas: 'Joyas', neon: 'Neón', noche: 'Medianoche', marino: 'Marino', titanio: 'Titanio', oro: 'Oro', petroleo: 'Petróleo', burdeos: 'Burdeos' };
+let estilo = 'pantallas'; const JG = { pantallas: '', joyas: 'd', neon: 'b', noche: 'c' }, PALS = { pantallas: 'Originales', joyas: 'Joyas', neon: 'Neón', noche: 'Medianoche', marino: 'Marino', titanio: 'Titanio', oro: 'Oro', petroleo: 'Petróleo', burdeos: 'Burdeos' };
 function colorea(k) {
   if (!PALS[k]) k = 'pantallas'; estilo = k; const jg = JG[k] || '', uno = (s) => !(k in JG) ? k : { agenda: 'cielo', dinero: 'cobalto', caja: 'cobalto', analisis: 'cobalto', deudas: 'vino', credi: 'vino' }[s] || 'papel', pn = (e, x) => { if (!e) return; if ((e.dataset.juego || '') !== jg) e.dataset.juego = jg; if (e.dataset.paleta !== x) e.dataset.paleta = x; }; { const H = new Date().getHours(); document.documentElement.dataset.tod = H < 6 || H >= 19 ? 'night' : H < 12 ? 'morning' : 'afternoon'; }
   pn(document.documentElement, uno(sec)); PARTES.forEach((x) => { const y = uno(x === 'foco' && sec === 'agenda' ? 'agenda' : x); try { pn(F[x].contentDocument.documentElement, y); F[x].style.colorScheme = 'dark'; } catch (e) {} });

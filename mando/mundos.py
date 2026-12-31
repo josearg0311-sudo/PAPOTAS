@@ -79,6 +79,10 @@ MARCO=FU+r'''
 .mns{display:flex;overflow-x:auto;scrollbar-width:none;justify-content:safe center}.mns::-webkit-scrollbar{display:none}.mn{border:0;color:#fff}.mns{align-items:center;min-height:0;gap:8px;margin:14px -16px 0;padding:0 16px}.mn{flex:0 0 auto;min-width:0;max-width:210px;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border-radius:22px;background:#ffffff14;font-size:15px;font-weight:600;overflow:hidden;white-space:nowrap}.mn i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--dk)}.mn.on{background:var(--dk);color:#1b0a0e}.mn.on i{background:#1b0a0e}
 .dt_>i.cuo{display:flex;gap:5px;height:auto;background:none;border-radius:0;overflow:visible}.dt_>i.cuo u{flex:1;max-width:30px;min-width:0;width:auto;aspect-ratio:1;border-radius:50%;background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--dk) 70%,#0000)}.dt_>i.cuo u.si{background:radial-gradient(circle at 35% 30%,#fff9,#0000 45%),var(--dk)}@media(prefers-reduced-motion:no-preference){.cuo .nu_{animation:nace .7s .15s cubic-bezier(.3,1.6,.5,1) both}@keyframes nace{from{transform:scale(0)}}}
 @V #dj h2{font-size:26px}.deu_{background:var(--muq);border-radius:20px;padding:17px 16px 15px}
+/* ---- Colores originales: FOCO, CAJA y CrediCero ---- */
+@0H body{background:linear-gradient(#232736,#151822 240px,#0b0d13 450px,#06070b 660px)}
+@0H #nav [aria-current]>i{color:#f2c35b!important}
+@0D body .ac4 button:nth-child(n){--q:#e2c480}@0D .gx>i{background:linear-gradient(90deg,#e2c480 max(10px,var(--p)),#ffffff24 0)}
 '''
 PARTE=FU.replace('url(letra','url(letra')+r'''
 /* ---- HOY: el cielo del día. El sol recorre tus horas y abajo tocas una para agendar ---- */
@@ -134,6 +138,13 @@ html{--e0:#ffd772;--e1:#8ec5ff;--e2:#74e0b0;--e3:#c2a6ff;--e4:#ff9f85}
 .it{grid-template-columns:54px minmax(0,1fr);gap:0 10px;padding:0;margin-bottom:8px;align-items:stretch}.it::before,.it>i{display:none}.it time{padding-top:13px}.it>span{border-radius:16px;padding:12px 15px;background:var(--ec);color:#0b1730;display:grid;align-content:start}.it:not(.li) b{color:#0b1730}.it:not(.li) small{color:#0b1730!important}.it.aho>span{box-shadow:0 0 0 2px #fff}.it.ya{opacity:1}.it.ya>span{background:color-mix(in srgb,var(--ec) 24%,var(--mup))}.it.ya :is(b,small){color:#fff!important}
 .it.li{min-height:50px}.it.li>span{background:none;color:var(--mut);box-shadow:inset 0 0 0 1.5px #ffffff38;align-content:center;align-items:center;padding:10px 15px}
 @media(max-width:350px){@A .cal-head.gr .dnum{font-size:60px!important}@A .cal-head.gr .dsem{font-size:20px}}
+/* == Colores originales de FOCO == */
+@0H .plz button:nth-child(n){background:#13151e!important;box-shadow:inset 0 0 0 1px #f2c35b4d!important;color:#eef3fb!important}@0H .plz button:nth-child(n) span{color:#d3d6e0!important}@0H .plz button:nth-child(1) b{color:#ff9aa5!important}@0H .plz button:nth-child(2) b{color:#eab95c!important}@0H .plz button:nth-child(3) b{color:#8fbdee!important}@0H .plz button:nth-child(4) b{color:#d3d6e0!important}
+@0H .ret button:nth-child(n){--rk:#f2c35b}@0H .ret>div{background:#13151e}@0H .ret button:not(.ok) i{background:#0a0b10!important}
+@0H :is(.caja,.mood){background:#13151ef2!important}@0H .view :is(.top3,.focus-card,.pick-btn){background:#13151e!important}@0H .list-grid .lcard.lcard:not(.add),@0H #secListas .lcard:not(.add){background:linear-gradient(160deg,#272b3a,#13151e)!important}
+@0H .hab-bub .c{background:#1d202c!important;border-color:#f2c35b4d!important}@0H .hab-bub.on .c{background:#f2c35b!important;border-color:#f2c35b!important}
+html:not([data-juego=b],[data-juego=c],[data-juego=d]){--e0:#7eaee0;--e1:#eab95c;--e2:#b9d6f3;--e3:#9aaede;--e4:#f1d79c}
+@0A .ag-views button[aria-selected=true]{background:#7eaee0!important;color:#061527!important}@0A .tira [aria-pressed=true]{background:#2f73c4!important}@0A .tira [aria-pressed=true] b{color:#fff!important}@0A .tira [aria-pressed=true] small{color:#fff!important}@0A .tira [aria-pressed=true] span i{background:#7eaee0!important}@0A .tira [aria-pressed=true]::before{background:#7eaee080;border-color:#abd0f3}
 /* DINERO y DEUDAS por dentro: misma forma que su pantalla */
 @D :is(.btn,.go){border-radius:9px!important}
 @V :is(.tj,.carta,.sigue,.dime,.conse,.gris,.par,.fila){border-radius:16px!important;background:var(--mup)!important;box-shadow:none!important;border-color:#0000!important}@V :is(.bt,.in,.btn){border-radius:10px!important}
@@ -141,6 +152,7 @@ html{--e0:#ffd772;--e1:#8ec5ff;--e2:#74e0b0;--e3:#c2a6ff;--e4:#ff9f85}
 def pon(f,t,ids):
     # cada regla con @X se reparte por selector
     t=re.sub(r'@h\[data-tod=(\w+)\] ',lambda m:'[data-paleta=papel][data-tod=%s]:is(html,%s) '%(m[1],'#_'*ids),t)
+    for k,p in K.items():t=t.replace('@0'+k+' ','[data-paleta=%s]:not([data-juego=b],[data-juego=c],[data-juego=d]):is(html,%s) '%(p,'#_'*ids))
     for k,p in K.items():t=t.replace('@'+k+' ','[data-paleta=%s]:is(html,%s) '%(p,'#_'*ids))
     p=A/f;s=p.read_text('utf8');m='\n/* ==== MUNDOS (lo escribe mundos.py) ==== */\n'
     p.write_text(s.split(m)[0].rstrip('\n')+'\n'+m+t.replace('\n\n','\n'),'utf8')
