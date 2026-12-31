@@ -1816,7 +1816,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     return `<div class="view"><div class="hoy-a">
       <div class="dayhead orbit" style="--sol:${Math.max(6, Math.min(94, (d.getHours() + d.getMinutes() / 60 - 6) / 18 * 100)).toFixed(0)}%" data-tod="${new Date().getHours() < 6 || new Date().getHours() >= 19 ? "night" : new Date().getHours() < 12 ? "morning" : "afternoon"}"><div class="ring" title="Avance de hoy">${ringSvg(S.pct)}<div class="pct"><span><span class="pn">${S.pct}</span>%</span><small>de hoy</small></div></div>
         <div class="dayinfo"><span class="date">${cap1(DAYS[d.getDay()])} ${d.getDate()} de ${MONTHS[d.getMonth()]}</span><b class="or-clock" id="orClock">${clockTxt()}</b><span class="msg">${esc(msg)}</span>
-        <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div></div>${ribbon(t)}${ahoraS()}</div>
+        <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div></div><div class="tmo" aria-hidden="true">${S.total && S.total <= 14 ? Array.from({ length: S.total }, (_, i) => `<i${i < S.tDone + S.hDone ? ' class="si"' : ""}></i>`).join("") : `<i style="--p:${S.pct}%"></i>`}</div>${ribbon(t)}${ahoraS()}</div>
       ${plazos()}<div id="retos">${window.parent.NIDO.retosH()}</div>
       ${misAvisos()}
       ${misListas()}
@@ -1886,13 +1886,19 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     if (1320 - cur >= 30) out.push([cur, 1320]);
     return out.filter(([a, b]) => b - a >= 30);
   }
+  /* El recorrido del sol de hoy: sube, baja y marca dónde vas. */
+  function cielo(A, span, m) {
+    const y = (t) => 54 - 25 * (1 - Math.cos(t / 720 * Math.PI)), P = []; for (let i = 0; i <= 48; i++) { const t = A + span * i / 48; P.push(`${(i / .48).toFixed(1)} ${y(t).toFixed(1)}`); }
+    const x = Math.max(1, Math.min(99, (m - A) / span * 100)), n = Math.max(0, Math.min(48, Math.round(x * .48))), d = m >= 360 && m < 1110;
+    return `<div class="cie" aria-hidden="true"><svg viewBox="0 0 100 58" preserveAspectRatio="none"><path class="c0" d="M${P.join("L")}"/><path class="c2" d="M${P.slice(0, n + 1).join("L")}L${x.toFixed(1)} ${y(m).toFixed(1)}V58H0z"/><path class="c1" d="M${P.slice(0, n + 1).join("L")}L${x.toFixed(1)} ${y(m).toFixed(1)}"/></svg><i class="${d ? "sol" : "luna"}" style="left:${x.toFixed(1)}%;top:${(y(m) / 58 * 100).toFixed(1)}%"></i></div>`;
+  }
   function ribbon(dstr) {
     const ev = eventsOn(dstr), nowM = new Date().getHours() * 60 + new Date().getMinutes();
     const A = Math.min(360, ...ev.map((e) => Math.floor(e.s / 60) * 60)), B = Math.max(1440, ...ev.map((e) => e.e)), span = B - A, X = (m) => (((m - A) / span) * 100).toFixed(2);
     const marks = []; for (let h = Math.ceil(A / 180) * 3; h * 60 <= B; h += 3) if (h < 24) marks.push(h);
     const gaps = freeGaps(dstr, ev), L = dayLoad(ev);
     return `<div class="rib-wrap"><div class="rib-h"><b>Tu día en una línea</b><span class="load l${Math.min(3, Math.floor(L.pct / 25))}"><i style="width:${Math.min(100, L.pct)}%"></i></span><em>${L.label}</em></div>
-      <div class="ribbon" data-franja="${A}|${span}|${dstr}">${marks.map((h) => `<span class="rb-m" style="left:${X(h * 60)}%"><i>${h}h</i></span>`).join("")}
+      ${cielo(A, span, nowM)}<div class="ribbon" data-franja="${A}|${span}|${dstr}">${marks.map((h) => `<span class="rb-m" style="left:${X(h * 60)}%"><i>${h}h</i></span>`).join("")}
       ${ev.map((e) => `<button type="button" class="rb-ev${((e.e - e.s) / span) * ((Math.min(innerWidth, 1240) - (innerWidth >= 960 ? 420 : 80))) < 46 ? " tiny" : ""}${e.done ? " done" : ""}${e.e <= nowM && dstr === today() ? " past" : ""}" style="left:${X(e.s)}%;width:${Math.max(1.4, (((e.e - e.s) / span) * 100)).toFixed(2)}%;--ec:${e.color};top:${e.cols > 1 ? 6 + (e.col * 30) / e.cols : 6}px;height:${e.cols > 1 ? 30 / e.cols - 2 : 30}px" ${e.kind === "b" ? `data-blk="${esc(e.id)}"` : `data-ev="${esc(e.id)}"`} title="${fromMin(e.s)}–${fromMin(e.e)} ${esc(e.title)}"><span>${esc(e.title)}</span></button>`).join("")}
       ${dstr === today() && nowM >= A && nowM <= B ? `<span class="rb-now" style="left:${X(nowM)}%"></span>` : ""}</div><div class="rb-h">${marks.map((h) => `<i style="left:${X(h * 60)}%">${h}h</i>`).join("")}</div>
       ${gaps.length ? `<div class="gaps"><small>Huecos libres</small>${gaps.slice(0, 4).map(([a, b]) => `<button type="button" class="gap" data-gap="${fromMin(a)}|${fromMin(Math.min(b, a + 60))}|${dstr}">${fromMin(a)}–${fromMin(b)} <em>${durTxt(b - a)}</em></button>`).join("")}</div>` : ""}</div>`;
