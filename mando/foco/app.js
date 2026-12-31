@@ -391,6 +391,8 @@
     const x = e.kind === "t" ? tasks.find((y) => y.id === e.id) : null;
     return `<div class="ahs" id="ahoraS"><button type="button" class="ahs-t" ${e.kind === "b" ? `data-blk="${esc(e.id)}" data-bday="${today()}"` : `data-edit="${esc(e.id)}"`}><b>${esc(e.title)}</b><small>${c ? (e.open ? `Ahora, desde las ${fromMin(e.s)}` : `Ahora, te quedan ${durTxt(e.e - m)}`) : `Sigue a las ${fromMin(e.s)}, en ${durTxt(e.s - m)}`}</small></button>${x && isTodo(x) ? `<button type="button" data-toggle="${esc(x.id)}" aria-label="Marcar hecha: ${esc(x.title)}">${svgI("check", 2.6)}</button>` : ""}<button type="button" class="ahs-f" data-enfoca="${x ? esc(x.id) : "0"}" aria-label="${timer.running ? "Ver mi foco" : "Empezar foco"}">${svgI("timer", 2)}</button></div>`;
   }
+  /* Cuatro acciones redondas, como en Dinero. */
+  const a4 = (L) => `<div class="a4">${L.map(([k, v, i, n]) => `<button type="button" ${k ? `${k}="${v}"` : `data-haz="tarea"`}><i>${svgI(i, 1.9)}</i>${n}</button>`).join("")}</div>`;
   function viewHoy() {
     const S = todayStats(), t = today(), d = new Date();
     const pending = S.due.filter((x) => !x.done).length, hPending = S.hs.length - S.hDone;
@@ -400,9 +402,10 @@
     return `<div class="view"><div class="hoy-a">
       <div class="dayhead orbit" style="--sol:${Math.max(6, Math.min(94, (d.getHours() + d.getMinutes() / 60 - 6) / 18 * 100)).toFixed(0)}%" data-tod="${new Date().getHours() < 6 || new Date().getHours() >= 19 ? "night" : new Date().getHours() < 12 ? "morning" : "afternoon"}"><div class="ring" title="Avance de hoy">${ringSvg(S.pct)}<div class="pct"><span><span class="pn">${S.pct}</span>%</span><small>de hoy</small></div></div>
         <div class="dayinfo"><span class="date">${cap1(DAYS[d.getDay()])} ${d.getDate()} de ${MONTHS[d.getMonth()]}</span><b class="or-clock" id="orClock">${clockTxt()}</b><span class="msg">${esc(msg)}</span>
-        <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div></div><div class="tmo" aria-hidden="true">${S.total && S.total <= 14 ? Array.from({ length: S.total }, (_, i) => `<i${i < S.tDone + S.hDone ? ' class="si"' : ""}></i>`).join("") : `<i style="--p:${S.pct}%"></i>`}</div>${ribbon(t)}${ahoraS()}</div>
-      ${plazos()}<div id="retos">${window.parent.NIDO.retosH()}</div>
+        <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div></div>${a4([["", "task", "check", "Tarea"], ["data-newev", "1", "agenda", "Evento"], ["data-newhab", "1", "habitos", "Hábito"], ["data-focus", "1", "timer", "Foco"]])}<section class="ava"><p><span>Avance de hoy</span><b>${S.pct}<small>%</small></b></p><i style="--p:${S.pct}%"></i>${ribbon(t)}</section>${ahoraS()}</div>
+      ${plazos()}
       ${misAvisos()}
+      <div id="retos">${window.parent.NIDO.retosH()}</div>
       ${misListas()}
       </div><div class="hoy-b">
       ${miAgenda()}
@@ -471,18 +474,13 @@
     return out.filter(([a, b]) => b - a >= 30);
   }
   /* El recorrido del sol de hoy: sube, baja y marca dónde vas. */
-  function cielo(A, span, m) {
-    const y = (t) => 54 - 25 * (1 - Math.cos(t / 720 * Math.PI)), P = []; for (let i = 0; i <= 48; i++) { const t = A + span * i / 48; P.push(`${(i / .48).toFixed(1)} ${y(t).toFixed(1)}`); }
-    const x = Math.max(1, Math.min(99, (m - A) / span * 100)), n = Math.max(0, Math.min(48, Math.round(x * .48))), d = m >= 360 && m < 1110;
-    return `<div class="cie" aria-hidden="true"><svg viewBox="0 0 100 58" preserveAspectRatio="none"><path class="c0" d="M${P.join("L")}"/><path class="c2" d="M${P.slice(0, n + 1).join("L")}L${x.toFixed(1)} ${y(m).toFixed(1)}V58H0z"/><path class="c1" d="M${P.slice(0, n + 1).join("L")}L${x.toFixed(1)} ${y(m).toFixed(1)}"/></svg><i class="${d ? "sol" : "luna"}" style="left:${x.toFixed(1)}%;top:${(y(m) / 58 * 100).toFixed(1)}%"></i></div>`;
-  }
   function ribbon(dstr) {
     const ev = eventsOn(dstr), nowM = new Date().getHours() * 60 + new Date().getMinutes();
     const A = Math.min(360, ...ev.map((e) => Math.floor(e.s / 60) * 60)), B = Math.max(1440, ...ev.map((e) => e.e)), span = B - A, X = (m) => (((m - A) / span) * 100).toFixed(2);
     const marks = []; for (let h = Math.ceil(A / 180) * 3; h * 60 <= B; h += 3) if (h < 24) marks.push(h);
     const gaps = freeGaps(dstr, ev), L = dayLoad(ev);
     return `<div class="rib-wrap"><div class="rib-h"><b>Tu día en una línea</b><span class="load l${Math.min(3, Math.floor(L.pct / 25))}"><i style="width:${Math.min(100, L.pct)}%"></i></span><em>${L.label}</em></div>
-      ${cielo(A, span, nowM)}<div class="ribbon" data-franja="${A}|${span}|${dstr}">${marks.map((h) => `<span class="rb-m" style="left:${X(h * 60)}%"><i>${h}h</i></span>`).join("")}
+      <div class="ribbon" data-franja="${A}|${span}|${dstr}">${marks.map((h) => `<span class="rb-m" style="left:${X(h * 60)}%"><i>${h}h</i></span>`).join("")}
       ${ev.map((e) => `<button type="button" class="rb-ev${((e.e - e.s) / span) * ((Math.min(innerWidth, 1240) - (innerWidth >= 960 ? 420 : 80))) < 46 ? " tiny" : ""}${e.done ? " done" : ""}${e.e <= nowM && dstr === today() ? " past" : ""}" style="left:${X(e.s)}%;width:${Math.max(1.4, (((e.e - e.s) / span) * 100)).toFixed(2)}%;--ec:${e.color};top:${e.cols > 1 ? 6 + (e.col * 30) / e.cols : 6}px;height:${e.cols > 1 ? 30 / e.cols - 2 : 30}px" ${e.kind === "b" ? `data-blk="${esc(e.id)}"` : `data-ev="${esc(e.id)}"`} title="${fromMin(e.s)}–${fromMin(e.e)} ${esc(e.title)}"><span>${esc(e.title)}</span></button>`).join("")}
       ${dstr === today() && nowM >= A && nowM <= B ? `<span class="rb-now" style="left:${X(nowM)}%"></span>` : ""}</div><div class="rb-h">${marks.map((h) => `<i style="left:${X(h * 60)}%">${h}h</i>`).join("")}</div>
       ${gaps.length ? `<div class="gaps"><small>Huecos libres</small>${gaps.slice(0, 4).map(([a, b]) => `<button type="button" class="gap" data-gap="${fromMin(a)}|${fromMin(Math.min(b, a + 60))}|${dstr}">${fromMin(a)}–${fromMin(b)} <em>${durTxt(b - a)}</em></button>`).join("")}</div>` : ""}</div>`;
@@ -796,12 +794,13 @@
     </div></div>`;
   }
   function weekDays(d) { const x = parseYmd(d), mon = addDays(x, -((x.getDay() + 6) % 7)); return Array.from({ length: 7 }, (_, i) => ymd(addDays(mon, i))); }
+  let porHoras = ls.get("foco-porhoras", "0") === "1";
   function agToolbar() {
     const sd = parseYmd(calSel), wk = weekDays(calSel), a = parseYmd(wk[0]), z = parseYmd(wk[6]);
     const title = agView === "dia" ? `<span class="dsem">${cap1(DAYS[sd.getDay()])}</span> <b class="dnum">${sd.getDate()}</b> <span class="yr">de ${innerWidth < 360 ? MONTHS[sd.getMonth()].slice(0, 3) : MONTHS[sd.getMonth()]}</span>` : agView === "semana" ? `${a.getDate()} ${MONTHS[a.getMonth()].slice(0, 3)} – ${z.getDate()} ${MONTHS[z.getMonth()].slice(0, 3)}` : `${cap1(MONTHS[calMonth.getMonth()])} <span class="yr">${calMonth.getFullYear()}</span>`;
     return `<div class="ag-bar"><div class="ag-views" role="tablist">${[["dia", "Día"], ["semana", "Semana"], ["mes", "Mes"]].map(([k, l]) => `<button type="button" role="tab" data-agv="${k}" aria-selected="${agView === k}">${l}</button>`).join("")}</div>
-      <div class="ag-acts"><button class="btn primary ag-new" type="button" data-newev="1">+ Evento</button><button class="btn ag-mine" type="button" data-bulk="1" title="Escribir varios horarios" aria-label="Escribir varios horarios">${svgI("listas")}</button><button class="btn ag-mine" type="button" data-horario="1">Horario</button></div></div>
-      <div class="cal-head ${agView === "dia" ? "gr" : ""}"><h2>${title}</h2><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="-1"' : 'data-agnav="-1"'} aria-label="Anterior">${svgI("left")}</button><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="0"' : 'data-agnav="0"'} aria-label="Hoy" style="width:auto;padding:0 12px;border-radius:99px;font-weight:800;font-size:13px">Hoy</button><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="1"' : 'data-agnav="1"'} aria-label="Siguiente">${svgI("right")}</button></div>${agView === "dia" ? tira() : ""}`;
+      </div>
+      <div class="cal-head ${agView === "dia" ? "gr" : ""}"><h2>${title}</h2><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="-1"' : 'data-agnav="-1"'} aria-label="Anterior">${svgI("left")}</button><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="0"' : 'data-agnav="0"'} aria-label="Hoy" style="width:auto;padding:0 12px;border-radius:99px;font-weight:800;font-size:13px">Hoy</button><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="1"' : 'data-agnav="1"'} aria-label="Siguiente">${svgI("right")}</button></div>${agView === "dia" ? tira() : ""}${a4([["data-newev", "1", "plus", "Evento"], ["data-huec", "1", "search", "Hueco"], ["data-horario", "1", "repeat", "Horario"], ["data-bulk", "1", "listas", "Varios"]])}`;
   }
   const tira = () => `<div class="tira">${weekDays(calSel).map((k) => { const d = parseYmd(k), oc = Math.min(100, Math.round(busyInfo(k).busy / 8.4)), n = Math.min(3, eventsOn(k).length + tasks.filter((x) => x.due === k && !x.time && !x.done).length); return `<button type="button" data-dayview="${k}" aria-pressed="${k === calSel}"${k === today() ? ' class="hoy"' : ""} style="--oc:${oc}%" aria-label="${DAYS[d.getDay()]} ${d.getDate()}${oc ? `, ${durTxt(busyInfo(k).busy)} ocupado` : ""}"><small>${cap1(DAYS[d.getDay()].slice(0, 3))}</small><b>${d.getDate()}</b><span>${"<i></i>".repeat(n)}</span></button>`; }).join("")}</div>`;
   /* Los cuatro contadores de R&R: qué se venció, qué toca hoy y qué viene. */
@@ -815,8 +814,8 @@
     const hoy = calSel === today(), n = hoy ? nowMin() : -1, c = Math.ceil(n / 15) * 15, ev = eventsOn(calSel), T = B.busy + B.free || 1, EV = [...ev].sort((a, b) => a.s - b.s);
     const L = [...ev.map((e) => [e.s, e]), ...B.gaps.map(([a, b]) => [Math.max(a, c), b]).filter(([a, b]) => b - a >= 30).map(([a, b]) => [a, null, b])].sort((a, b) => a[0] - b[0]);
     const q = hoy ? L.reduce((a, x) => a + (x[1] ? 0 : x[2] - x[0]), 0) : B.free;
-    return `<section class="iti"><p class="it-s"><b>${B.busy ? `${durTxt(B.busy)} ocupado` : ev.length ? `${ev.length} ${ev.length === 1 ? "evento" : "eventos"}` : "Día despejado"}</b>${q > 0 ? `<span>${hoy ? "Te quedan " : ""}${durTxt(q)} libre${hoy ? "s" : ""}</span>` : ""}</p><div class="it-b" aria-hidden="true"><i style="width:${Math.round(B.busy / T * 100)}%"></i></div><button type="button" class="hue-b" data-huec="1">Buscar un hueco</button>
-      ${L.map(([a, e, b]) => e ? `<button type="button" class="it${e.done || (hoy && e.e <= n) ? " ya" : ""}${hoy && e.s <= n && e.e > n ? " aho" : ""}" ${e.kind === "b" ? `data-blk="${esc(e.id)}"` : `data-ev="${esc(e.id)}"`} style="--ec:var(--e${EV.indexOf(e) % 5});min-height:${Math.max(64, Math.min(150, Math.round((e.e - e.s) * .8)))}px"><time>${fromMin(e.s)}</time><i></i><span><b>${esc(e.title)}</b><small>${hoy && e.s <= n && e.e > n ? `Ahora, termina ${fromMin(e.e)}` : hoy && e.s > n && e.s - n < 720 ? `En ${durTxt(e.s - n)}` : e.done ? "Hecho" : e.open ? "Sin hora de fin" : `Hasta ${e.endTxt || fromMin(e.e)}`}${e.place ? `, ${esc(e.place)}` : ""}</small></span></button>` : `<button type="button" class="it li" data-gap="${fromMin(a)}|${fromMin(Math.min(b, a + 60))}|${calSel}"><time>${fromMin(a)}</time><i></i><span>${durTxt(b - a)} libre<em>+ Agendar</em></span></button>`).join("") || `<p class="it-0">${hoy ? "Ya no te queda nada por hoy." : "Nada con hora este día."}</p>`}</section>`;
+    return `<section class="iti"><p class="it-s"><b>${B.busy ? `${durTxt(B.busy)} ocupado` : ev.length ? `${ev.length} ${ev.length === 1 ? "evento" : "eventos"}` : "Día despejado"}</b>${q > 0 ? `<span>${hoy ? "Te quedan " : ""}${durTxt(q)} libre${hoy ? "s" : ""}</span>` : ""}</p><div class="it-b" aria-hidden="true"><i style="width:${Math.round(B.busy / T * 100)}%"></i></div><div class="lh" role="group" aria-label="Cómo ver el día"><button type="button" data-horas="0" aria-pressed="${!porHoras}">En lista</button><button type="button" data-horas="1" aria-pressed="${porHoras}">Por horas</button></div>
+      ${porHoras ? "" : L.map(([a, e, b]) => e ? `<button type="button" class="it${e.done || (hoy && e.e <= n) ? " ya" : ""}${hoy && e.s <= n && e.e > n ? " aho" : ""}" ${e.kind === "b" ? `data-blk="${esc(e.id)}"` : `data-ev="${esc(e.id)}"`} style="--ec:var(--e${EV.indexOf(e) % 5});min-height:${Math.max(64, Math.min(150, Math.round((e.e - e.s) * .8)))}px"><time>${fromMin(e.s)}</time><i></i><span><b>${esc(e.title)}</b><small>${hoy && e.s <= n && e.e > n ? `Ahora, termina ${fromMin(e.e)}` : hoy && e.s > n && e.s - n < 720 ? `En ${durTxt(e.s - n)}` : e.done ? "Hecho" : e.open ? "Sin hora de fin" : `Hasta ${e.endTxt || fromMin(e.e)}`}${e.place ? `, ${esc(e.place)}` : ""}</small></span></button>` : `<button type="button" class="it li" data-gap="${fromMin(a)}|${fromMin(Math.min(b, a + 60))}|${calSel}"><time>${fromMin(a)}</time><i></i><span>${durTxt(b - a)} libre<em>+ Agendar</em></span></button>`).join("") || `<p class="it-0">${hoy ? "Ya no te queda nada por hoy." : "Nada con hora este día."}</p>`}</section>`;
   }
   function viewAgenda() {
     if (agView === "mes") return viewMes();
@@ -833,8 +832,8 @@
       ${itinerario(B)}
       ${untimed.length ? `<section class="tasks"><h3>Sin hora<span class="n">${untimed.length}</span></h3>${untimed.map((x) => taskRow(x, true)).join("")}</section>` : ""}
       ${!eventsOn(calSel).length ? `<div class="card empty" style="padding:14px">No hay nada con hora este día.<br>Toca una hora abajo para agregar algo, o arma tu <button class="lnk" type="button" data-horario="1" style="margin:0">horario fijo →</button></div>` : ""}
-      ${timeline([calSel])}
-      <p class="ag-sub">Toca una hora vacía para agendar algo${innerWidth >= 960 ? " · arrastra un evento para cambiarle la hora" : ""}.</p></div>`;
+      ${!porHoras ? "" : `${timeline([calSel])}
+      <p class="ag-sub">Toca una hora vacía para agendar algo${innerWidth >= 960 ? " · arrastra un evento para cambiarle la hora" : ""}.</p>`}</div>`;
   }
   function todaySchedule() {
     const t = today(), ev = eventsOn(t); if (!ev.length) return "";
@@ -2431,7 +2430,7 @@
   $("main").addEventListener("pointermove", (e) => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 9) { clearTimeout(lp.t); lp = null; } });
   const lpEnd = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
   $("main").addEventListener("pointerup", lpEnd); $("main").addEventListener("pointercancel", lpEnd);
-  $("main").addEventListener("click", (e) => { if (e.target.closest("[data-huec]")) window.parent.NIDO.hueco(); });
+  $("main").addEventListener("click", (e) => { const b = e.target.closest("[data-huec],[data-haz],[data-horas]"); if (!b) return; if (b.dataset.huec) window.parent.NIDO.hueco(); else if (b.dataset.haz) window.parent.NIDO.haz(b.dataset.haz); else { porHoras = b.dataset.horas === "1"; ls.set("foco-porhoras", porHoras ? "1" : "0"); render(true); } });
   /* Tocar una hora vacía de la franja abre un evento a esa hora. */
   $("main").addEventListener("click", (e) => { const r = e.target.closest(".ribbon[data-franja]"); if (!r || e.target.closest("button")) return; const [A, s, d] = r.dataset.franja.split("|"), b = r.getBoundingClientRect(), m = Math.max(0, Math.min(1410, Math.round((+A + (e.clientX - b.left) / b.width * s) / 30) * 30)); eventSheet({ due: d, time: fromMin(m) }); });
   $("main").addEventListener("contextmenu", (e) => { const el = e.target.closest(".task"); if (!el) return; e.preventDefault(); if (lpFired || ctxEl) return; openCtx(el.dataset.task, e.clientX, e.clientY); });
