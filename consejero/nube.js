@@ -141,7 +141,7 @@ function sincroniza() {
   if (!S || S.caduca) return Promise.resolve();
   if (marcha) { otra = true; return marcha; }
   clearTimeout(reloj); dice('subiendo');
-  marcha = turno('nube', pasada).then(() => { subeAvisos().catch(() => {}); cruza(); ultima = Date.now(); dice('listo'); }, (e) => {
+  marcha = turno('nube', pasada).then(() => { subeAvisos().catch(() => {}); ultima = Date.now(); dice('listo'); }, (e) => {
     if (e.codigo === 'ocupado') { dice('listo'); luego(4000); }
     else if (e.codigo === 'espera') dice('espera');
     else if (e.codigo === 'fuera') dice('fuera');
@@ -227,32 +227,8 @@ async function calla() {
 }
 const pruebaAviso = () => conSesion('/functions/v1/avisar', { metodo: 'POST', cuerpo: { que: 'prueba' } });
 
-/* --- Puente con CAJA y FOCO: misma cuenta, cada app con sus propios datos ---
-   CrediCero publica lo que vence y le cuenta a CAJA lo que pagas. CAJA le cuenta lo que pagas allá. */
-const SALEN = 'consejero_salen', PROX = 'consejero_prox'; let puente = false;
-const sale = (o) => { if (S && !S.caduca) pon(SALEN, (lee(SALEN) || []).concat(o).slice(-40)); };
-async function cruza() {
-  if (!S || S.caduca || puente || !app.puente || ajena()) return; puente = true;
-  const uid = S.uid;
-  try {
-    const l = app.puente.lista(); if (!l) return;
-    const h = uid + txt(l);
-    if (lee(PROX) !== h) { await conSesion('/rest/v1/puente_proximos?on_conflict=user_id,app', { metodo: 'POST', cuerpo: { user_id: uid, app: 'credicero', lista: l, cambiado: new Date().toISOString() }, prefer: 'resolution=merge-duplicates,return=minimal' }); pon(PROX, h); }
-    for (const x of lee(SALEN) || []) {
-      const vive = app.puente.vive(x.p); let fin = false;
-      if (vive && !x.ok) { const [c] = await conSesion('/rest/v1/puente_proximos?select=app&app=eq.caja'); if (!c) fin = true; else { await conSesion('/rest/v1/puente_pagos?on_conflict=id', { metodo: 'POST', cuerpo: { id: x.id, user_id: uid, para: 'caja', datos: x.datos }, prefer: 'resolution=ignore-duplicates,return=minimal' }); x.ok = 1; } }
-      else if (!vive) { if (x.ok) await conSesion(`/rest/v1/puente_pagos?id=eq.${x.id}&tomado=is.null`, { metodo: 'DELETE' }); fin = true; }
-      else if (Date.now() - x.t > 2 * 864e5) fin = true;
-      pon(SALEN, (lee(SALEN) || []).flatMap((y) => y.id !== x.id ? [y] : fin ? [] : [x]));
-    }
-    const P = app.ocupado() ? [] : await conSesion('/rest/v1/puente_pagos?select=id,datos&para=eq.credicero&tomado=is.null&order=creado');
-    for (const x of P) {
-      if (!S || S.uid !== uid) return;
-      const r = await conSesion(`/rest/v1/puente_pagos?id=eq.${x.id}&tomado=is.null&select=id`, { metodo: 'PATCH', cuerpo: { tomado: new Date().toISOString() }, prefer: 'return=representation' });
-      if (r && r.length) app.puente.recibe(x.datos);
-    }
-  } catch (e) { /* se intenta en la próxima vuelta */ } finally { puente = false; }
-}
+/* sobras de la conexión con otras apps, que ya no existe */
+pon('consejero_salen', null); pon('consejero_prox', null);
 const toma = (marca) => { duenio = S && marca === S.uid ? S.uid : ''; };
 function inicia(a) {
   app = a; S = lee(CTA); if (S && !(S.uid && S.ref)) S = null;
@@ -268,7 +244,7 @@ function inicia(a) {
   });
   app.estado(); sincroniza();
 }
-raiz.Nube = { inicia, sale, vale, ajena, toma, get duenio() { return duenio; }, juntar, huella, sincroniza, entrar, crear, olvide, cambiaClave, salir, borrarDatos, delCorreo, pendiente, puedeAvisar, avisar, calla, subeAvisos, pruebaAviso, get avisaAqui() { return avisaAqui(); },
+raiz.Nube = { inicia, vale, ajena, toma, get duenio() { return duenio; }, juntar, huella, sincroniza, entrar, crear, olvide, cambiaClave, salir, borrarDatos, delCorreo, pendiente, puedeAvisar, avisar, calla, subeAvisos, pruebaAviso, get avisaAqui() { return avisaAqui(); },
   cambio: () => { if (S && estado !== 'espera') luego(1500); },
   get cuenta() { return S; }, get estado() { return estado; }, get ultima() { return ultima; },
   /* La vista previa del artefacto no puede llamar afuera: allí no se ofrece la cuenta. */
