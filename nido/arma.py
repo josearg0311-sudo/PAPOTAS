@@ -28,7 +28,7 @@ def cabeza(f,parte):
     f.s=re.sub(r'<link rel="manifest"[^>]*>','',f.s)
     f.s=re.sub(r'<head[^>]*>',lambda m:m[0]+'<script src="../aparte.js"></script>',f.s,count=1)
     i=f.s.rindex('</head>') if '</head>' in f.s else f.s.index('</style>',f.s.index('<body') if '<body' in f.s else 0)
-    f.s=f.s[:i]+f'<link rel="stylesheet" href="../{parte}.css">'+f.s[i:] if '</head>' in f.s else f.s.replace('<div class="app"',f'<link rel="stylesheet" href="../{parte}.css"><div class="app"',1)
+    f.s=f.s[:i]+f'<link rel="stylesheet" href="../temas.css"><link rel="stylesheet" href="../{parte}.css">'+f.s[i:] if '</head>' in f.s else f.s.replace('<div class="app"',f'<link rel="stylesheet" href="../{parte}.css"><div class="app"',1)
 def sin_sw(f):f.s=re.sub(r'if \("serviceWorker" in navigator && \(location\.protocol','if (false && (location.protocol',f.s)
 TAPA='''  { const s = $("sheet"), ve = () => NIDO.tapa(!s.hidden); new MutationObserver(ve).observe(s, { attributes: true, attributeFilter: ["hidden"] }); }
 '''
@@ -136,4 +136,5 @@ f.s=re.sub(r'<style>.*?</style>',lambda m:noche(m[0]),f.s,flags=re.S);cabeza(f,'
 s=noche((K/'estilo.css').read_text('utf8'));s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../letra/space-grotesk.woff2)',s);(A/'credi/estilo.css').write_text(s,'utf8')
 s=(K/'app.js').read_text('utf8');a="if ('serviceWorker' in navigator && location.protocol.startsWith('http'))";assert s.count(a)==1;assert s.rstrip().endswith('}');s=s.rstrip()[:-1]+(A/'credi.js').read_text('utf8')+'}\n'
 (A/'credi/app.js').write_text(re.sub(r'elige: \(m, o\) => new Promise\(','elige: () => Promise.resolve("juntar"), elige0: (m, o) => new Promise(',s.replace(a,'if (false)')),'utf8')
+sys.path.insert(0,str(A));sys.dont_write_bytecode=True;import paleta;paleta.todo()
 print('NIDO armado')

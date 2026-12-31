@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#070a16"><meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="NIDO">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png">
-<link rel="stylesheet" href="nido.css">
+<script>try{document.documentElement.dataset.paleta=JSON.parse(localStorage.getItem("nido-paleta"))||"electrico"}catch(e){}</script>
+<link rel="stylesheet" href="temas.css"><link rel="stylesheet" href="nido.css">
 </head>
 <body>
 <header id="top"><button type="button" id="bAtr" aria-label="Volver" hidden></button><img id="logo" src="foco/icon-192-n6.png" alt=""><div class="he"><h1 id="tit">Hola</h1><p id="quien">NIDO <span id="est"></span></p></div><button type="button" id="bIns" aria-label="Instalar NIDO" hidden></button><button type="button" id="bBus" aria-label="Buscar"></button><button type="button" id="bMas" aria-label="Más opciones"></button></header>
