@@ -14,6 +14,7 @@ def noche(css):
     """Los verdes y turquesas pasan al azul noche; el dorado, los rojos y los azules se quedan."""
     def t(r,g,b):
         h,l,s=colorsys.rgb_to_hls(r/255,g/255,b/255);h*=360
+        if s>.25 and 28<=h<62:r,g,b=colorsys.hls_to_rgb(241/360,min(.93,l*1.16) if l>.45 else l*.9,s if l>.45 else .35);return round(r*255),round(g*255),round(b*255)   # el dorado pasa al acento
         if s<.05 or not 62<=h<=205:return None
         r,g,b=colorsys.hls_to_rgb(218/360,l*.8 if l<.35 else l,.42 if l<.35 else .24);return round(r*255),round(g*255),round(b*255)
     def hx(m):
@@ -122,7 +123,7 @@ f.r('  // ---------- reminders (tasks with a time) ----------\n','''  const NIDO
 f.r('    renderTabs(); preview();\n','    renderTabs(); preview(); window.parent.NIDO.vistaFoco(view);\n')
 f.r('const R = porRecordar(), t = today();','const t = today(), R = porRecordar().filter((x) => !x.monto || x.due <= t);   /* lo que cuesta plata sale en Hoy recién ese día */')
 f.r('url(letra/manrope.woff2)','url(../letra/space-grotesk.woff2)');f.r('url(letra/space-grotesk.woff2)','url(../letra/space-grotesk.woff2)')
-for a,b in {'#e3ad4f':'#ffc04d','#7eaee0':'#86adff','#a6b5d0':'#c6cfec','#04101d':'#070a16','#0f2138':'#141b38','#162d4a':'#1f2a55','#1d395c':'#2a3770','#0a1728':'#10162e','#102138':'#1a2347','#6f80a2':'#a3aed6','#eef3fb':'#ffffff','#abd0f3':'#b9ceff','227 173 79':'255 192 77','126 174 224':'134 173 255'}.items():f.s=f.s.replace(a,b)
+for a,b in {'#e3ad4f':'#b3b1ff','#7eaee0':'#a3a1ff','#a6b5d0':'#c6cfec','#04101d':'#070a16','#0f2138':'#171b39','#162d4a':'#272a58','#1d395c':'#363a76','#0a1728':'#131530','#102138':'#1f2149','#6f80a2':'#a3aed6','#eef3fb':'#ffffff','#abd0f3':'#d9d8ff','227 173 79':'179 177 255','126 174 224':'163 161 255'}.items():f.s=f.s.replace(a,b)
 f.r('<span>FOCO</span>','<span>NIDO</span>')
 for x in ('Deja que FOCO','Instalar FOCO','dentro de FOCO','con FOCO abierta'):f.s=f.s.replace(x,x.replace('FOCO','NIDO'))
 f.s=re.sub(r'\bFOCO (esté cerrada|abierta|esté abierta|cerrada)',r'NIDO \1',f.s)
