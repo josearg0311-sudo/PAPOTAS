@@ -1,13 +1,13 @@
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) header.azul,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) nav,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) footer,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #y-dia .gasta,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #s-llego,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #ejemplo,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #sub,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #t-cta,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) [data-a=avabre]{display:none!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){--bg:#07101e!important;--panel:#0f1c31!important;--ink:#f2f3f5!important;--soft:#a3b3ca!important;--line:#22354f!important;--hero:#07101e!important;--marca:#e6bd72!important;--l1:#f2f3f5!important;--l2:#f2f3f5!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){--bg:#05080f!important;--panel:#0b111e!important;--ink:#f2f3f5!important;--soft:#a3b3ca!important;--line:#1a2538!important;--hero:#05080f!important;--marca:#e6bd72!important;--l1:#f2f3f5!important;--l2:#f2f3f5!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) body{padding-bottom:18px!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) [data-v=hoy] .dime,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .rapidos [data-a=mov]{display:none!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(h1,h2){font-weight:600!important;letter-spacing:-.02em!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog[open]{background:#0f1c31!important;--t:#0f1c31;--te:#f2f3f5;--tl:#2f4a70;--tf:#f2f3f5;border-top:1px solid #22354f}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog :is(.fin,h2){background:#0f1c31!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog h2{color:#f2f3f5!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog[open]{background:#0b111e!important;--t:#0b111e;--te:#f2f3f5;--tl:#2a3953;--tf:#f2f3f5;border-top:1px solid #1a2538}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog :is(.fin,h2){background:#0b111e!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog h2{color:#f2f3f5!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog :is(.campo,label,p){color:#c3c7cd!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog :is(.in,input:not([type=checkbox]):not([type=radio]),select,textarea){background-color:#07101e!important;color:#f2f3f5!important;border-color:#2f4a70!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog .bt,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog button.cierra,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog .op input:not(:checked)+span{background:#1b2d4a!important;color:#f2f3f5!important;border-color:#2f4a70!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog :is(.in,input:not([type=checkbox]):not([type=radio]),select,textarea){background-color:#05080f!important;color:#f2f3f5!important;border-color:#2a3953!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog .bt,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog button.cierra,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog .op input:not(:checked)+span{background:#151f33!important;color:#f2f3f5!important;border-color:#2a3953!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.bt.p,dialog .bt.p,dialog .op input:checked+span){background:#e6bd72!important;color:#241703!important;border-color:transparent!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo body{background:transparent!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo body>*{visibility:hidden}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo dialog,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo dialog *{visibility:visible}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){color-scheme:dark!important}

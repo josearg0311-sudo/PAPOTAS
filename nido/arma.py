@@ -15,7 +15,7 @@ def noche(css):
     def t(r,g,b):
         h,l,s=colorsys.rgb_to_hls(r/255,g/255,b/255);h*=360
         if s<.05 or not 62<=h<=205:return None
-        r,g,b=colorsys.hls_to_rgb(215/360,l if l>.1 else l*1.25,.5 if l<.35 else .26);return round(r*255),round(g*255),round(b*255)
+        r,g,b=colorsys.hls_to_rgb(218/360,l*.8 if l<.35 else l,.42 if l<.35 else .24);return round(r*255),round(g*255),round(b*255)
     def hx(m):
         x=m[1];y=x if len(x)>4 else ''.join(c*2 for c in x);v=t(*(int(y[i:i+2],16) for i in(0,2,4)));return m[0] if v is None else '#%02x%02x%02x'%v+y[6:]
     css=re.sub(r'(?<!&)#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])',hx,css)
@@ -91,6 +91,7 @@ f.r('  // ---------- reminders (tasks with a time) ----------\n','''  const NIDO
     busca: (q) => tasks.filter((x) => q.every((w) => NIDO.norma(x.title).includes(w))).sort((a, b) => a.done - b.done).slice(0, 12).map((x) => ({ id: x.id, t: x.title, done: x.done, f: x.due || "" })),
     aparta: async (title, monto, due, time) => { const id = uid("t"); await store.setTask({ id, title: cap1(title), kind: monto ? "pago" : "", list: null, monto: monto || null, moneda: "PEN", due: due || null, time: (due && time) || null, end: null, place: "", remind: time ? 10 : monto ? 1440 : 0, prio: false, rep: "", notes: "", sub: [], done: false, created: Date.now() }); return id; },
     hecha: async (id) => { await toggleTask(id); document.querySelectorAll(".toast").forEach((t) => t.remove()); }, habito: (id, d) => toggleHabit(id, d || today()),
+    async agendar(L) { const antes = []; for (const y of L) { const x = tasks.find((z) => z.id === y.id); if (!x) continue; antes.push({ id: x.id, f: x.due || "", h: x.time || "", r: x.remind ?? 0 }); await store.setTask({ ...x, due: y.f || null, time: y.h || null, remind: y.r ?? (y.h ? 10 : 0) }); } render(true); return antes; },
     todas: () => tasks.filter((x) => !x.done).sort((a, b) => ((a.due || "9") + (a.time || "99") < (b.due || "9") + (b.time || "99") ? -1 : 1)).map((x) => ({ id: x.id, t: x.title, f: x.due || "", h: x.time || "", m: x.monto || 0, mon: x.moneda || "PEN", lista: (listOf(x.list) || {}).name || "" })), habitos: () => habits.map((h) => ({ id: h.id, n: h.name, log: h.log || {}, racha: streak(h) })), foco: (id) => { if (!timer.running) { timer.task = id || null; saveTimer(); } focusSheet(); }, abre: (id) => { const b = document.createElement("button"); b.dataset.edit = id; b.hidden = true; $("main").append(b); b.click(); b.remove(); },
     lee: (t) => parseQuick(t, null), anota: async (t) => { const v = view; view = "hoy"; try { await quickAdd(t); } finally { view = v; render(true); } },
     nueva: { tarea: () => { $("qaIn").focus(); }, recordatorio: () => avisoSheet(), evento: (d) => eventSheet({ due: d || today() }), lista: () => listSheet(null), habito: (id) => habitSheet(id || null), fecha: () => diaSheet(null) },
