@@ -1,0 +1,25 @@
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .bar,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .tabbar{display:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .app{padding-top:4px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) body,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){background:transparent!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo body{background:transparent!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo .app{visibility:hidden!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo :is(.sheet,.scrim,.toast){visibility:visible}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){color-scheme:var(--cs)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sheet{background:rgb(var(--f131530))!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sheet-h{background:rgb(var(--f131530))!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .scrim{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgb(0 0 0/calc(.62*var(--so)))!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .opt.primary{background:var(--btn)!important;color:var(--on)!important;box-shadow:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.sheet .opt,.sheet .btn){border-radius:12px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .summary :is(.sum-main,.mes-box){display:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .summary{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .summary #tabs{display:flex!important;gap:8px!important;overflow-x:auto!important;padding:2px 18px 8px!important;margin:0!important;scrollbar-width:none}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #app,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) body,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){background:transparent!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){--bg:rgb(var(--f070a16))!important;--surface:rgb(var(--f171939))!important;--raise:rgb(var(--f272a58))!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.mv-search,.mv-sum,.mv-g){background:rgb(var(--f171939))!important;border-color:rgb(var(--fffffff)/0.11)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mv-g{--t:rgb(var(--tb3b1ff));--ta:rgb(var(--f272a58));--tb:rgb(var(--f171939));--tl:rgb(var(--fffffff)/0.102);background:linear-gradient(168deg,var(--ta),var(--tb) 64%)!important;box-shadow:inset 0 0 0 1px var(--tl)!important;border-color:transparent!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mv-sum{background:linear-gradient(168deg,rgb(var(--f272a58)),rgb(var(--f171939)) 64%)!important;box-shadow:inset 0 0 0 1px rgb(var(--fffffff)/0.102)!important;border-color:transparent!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .vou-s{background:linear-gradient(168deg,rgb(var(--f272a58)),rgb(var(--f171939)) 64%)!important;box-shadow:inset 0 0 0 1px rgb(var(--fffffff)/0.102)!important;border-color:transparent!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .vou-b>:not(.vou-s){background:linear-gradient(168deg,rgb(var(--f272a58)),rgb(var(--f171939)) 64%)!important;box-shadow:inset 0 0 0 1px rgb(var(--fffffff)/0.102)!important;border-color:transparent!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.mv-g,.mv-sum) *{--faint:rgb(var(--tcbd8ee));--muted:rgb(var(--tcbd8ee));--soft:rgb(var(--tcbd8ee));--dim:rgb(var(--tcbd8ee))}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mv-g{--ta:rgb(var(--f272a58))!important;--tb:rgb(var(--f171939))!important;--tl:rgb(var(--fffffff)/0.102)!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mv-chips [aria-pressed=true]{background:var(--btn)!important;color:var(--on)!important}
+
+/*alias*/[data-paleta=papel] :is(.dayhead,.hero,.tj,.navcard,.vcard,.card3d,.plaq,.toast,.fr-hero),[data-paleta=cielo] :is(.dayhead,.hero,.tj,.navcard,.vcard,.card3d,.plaq,.toast,.fr-hero),[data-paleta=cobalto] :is(.dayhead,.hero,.tj,.navcard,.vcard,.card3d,.plaq,.toast,.fr-hero){--bg:rgb(var(--f070a16))!important;--surface:rgb(var(--f171939))!important;--raise:rgb(var(--f272a58))!important}

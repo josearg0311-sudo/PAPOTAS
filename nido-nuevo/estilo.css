@@ -1,0 +1,19 @@
+/* Un estilo por pantalla: lo que no es solo color. */
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto]) #nav{background:var(--nav-f)}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto]) .fi:nth-child(n)>.tq.ca_.ca_,:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto]) :is(.tq.ca_.ca_,.r3 button:nth-child(n) i[style]){background:color-mix(in srgb,var(--c) 26%,#fff);color:color-mix(in srgb,var(--c) 46%,#000);box-shadow:none}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto]) .cua i{background:#ffffff2e;color:#fff;box-shadow:none}
+.seg [aria-pressed=true]{background:var(--btn);color:var(--on)}
+.pal i[data-paleta=pantallas]{background:linear-gradient(90deg,#15140f 25%,#8dbbe6 25% 50%,#1140d6 50% 75%,#6b1429 75%)}.pal [aria-pressed=true] i[data-paleta=pantallas] svg{transform:none}.pal{grid-template-columns:repeat(3,1fr);gap:14px 8px}.pal button{color:inherit}.pal [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.hero{border-radius:22px}[data-paleta=papel] .ata button{background:var(--pan2)}
+/* anotar: la hoja toma el color de lo que haces */
+#hoja[data-tipo]{padding-top:0}#hoja[data-tipo] .hh{margin:0 -18px;padding:12px 18px 0;background:var(--ho);color:var(--hi)}#hoja[data-tipo] .gm{margin:0 -18px;max-width:none;padding:0 18px 4px;background:var(--ho);color:var(--hi)}
+#hoja[data-tipo] .ata{margin-bottom:0;padding-block:4px 8px;background:var(--ho)}#hoja[data-tipo] .ata button{background:#fff;color:#14130f}#hoja[data-tipo] .ata b{color:#8a3400}
+#hoja[data-tipo=out]{--ho:#ff7a29;--hi:#1d0a00}#hoja[data-tipo=in]{--ho:#1140d6;--hi:#fff}#hoja[data-tipo=tr]{--ho:#0d2f52;--hi:#fff}
+#hoja[data-tipo] .gm input{color:var(--hi);caret-color:var(--hi)}#hoja[data-tipo] .gm input::placeholder{color:var(--hi);opacity:.62}
+#viv{margin:0 -18px 14px;padding:0 18px 14px;background:var(--ho);color:var(--hi);border-radius:0 0 20px 20px}#viv i{display:flex;height:18px;border-radius:6px;overflow:hidden;background:#fff;gap:2px}#viv u{background:#14130f;transition:width .2s}#viv s{background:repeating-linear-gradient(-45deg,#14130f 0 4px,#ffb37f 4px 8px);transition:width .2s}
+#hoja[data-tipo=in] #viv s{background:#ffcc33}#hoja[data-tipo=in] #viv u,#hoja[data-tipo=tr] #viv u{background:#8fb0ff}#hoja[data-tipo=tr] #viv s{background:#ff8b66}#viv.mal s{background:#a3110a!important}#hoja #viv p{color:var(--hi);margin:8px 0 0;font-weight:650}
+#hoja[data-tipo] .ca{margin-bottom:9px}#hoja[data-tipo] .ca :is(input,select){min-height:46px;margin-top:4px}#hoja[data-tipo] #msg:empty{min-height:0}#hoja[data-tipo] form>.an{position:sticky;bottom:0}
+/* deudas: mueve el pago y cambia el mes */
+#lleV{padding-top:12px}.lm{display:block;font-size:clamp(31px,9.6vw,42px);line-height:1.1;letter-spacing:-.045em;color:rgb(var(--ha3a1ff));margin:2px 0 12px}.lc{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin-bottom:10px}.lc i{aspect-ratio:1;border-radius:5px;background:#ffffff14;transition:background .2s}.lc .ya{background:#ffffff33}.lc .on{background:rgb(var(--ha3a1ff))}
+#lleR{appearance:none;-webkit-appearance:none;width:100%;height:46px;margin:0;background:none;cursor:pointer}#lleR::-webkit-slider-runnable-track{height:7px;border-radius:4px;background:#ffffff3d}#lleR::-moz-range-track{height:7px;border-radius:4px;background:#ffffff3d}#lleR::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:rgb(var(--ha3a1ff));border:0}#lleR::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:rgb(var(--ha3a1ff));border:0}.lr{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);padding-bottom:12px}
+#hoja[data-tipo] .hh :is(h2,button){color:var(--hi)}#hoja[data-tipo] .gm span{color:var(--hi)}
