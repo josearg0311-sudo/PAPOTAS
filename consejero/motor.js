@@ -361,7 +361,7 @@
     const elige = () => ds.filter((d) => d.saldo > NADA).sort((a, b) => o.modo === 'cuotas' ? b.cuota / b.saldo - a.cuota / a.saldo || a.saldo - b.saldo : b.tasa - a.tasa || a.saldo - b.saldo)[0];
 
     let caja = e.fondo + (o.suma || 0), cola = [], interes = 0, fin = null, termina = {}, minimo = caja, sinVivir = false;
-    const acciones = [], faltas = [], serie = [], anota = (d, a) => { if (d <= 60) acciones.push({ dia: d, fecha: fecha(d), ...a }); };
+    const acciones = [], faltas = [], serie = [], baja = [], anota = (d, a) => { if (d <= 60) acciones.push({ dia: d, fecha: fecha(d), ...a }); };
     for (let d = 0; d < N; d++) {
       if (d) {
         ds.forEach((x) => { if (x.saldo) { const i = x.saldo * (x.dia1 - 1); x.saldo += i; interes += i; } });
@@ -400,12 +400,13 @@
           anota(d, { tipo: 'extra', id: t.id, clase: 'deuda', nombre: t.nombre || 'Deuda', monto: m, liquida: !t.saldo });
         }
       }
+      if (d % 30 === 0) baja.push(suma(ds, 'saldo'));
       if (d <= 60) { serie.push(caja); if (caja < minimo) minimo = caja; }
       ds.forEach((x) => { if (!x.saldo && termina[x.id] === undefined) termina[x.id] = fecha(d); });
       if (fin === null && !cola.length && ds.every((x) => !x.saldo)) fin = d;
       if (d >= 60 && (fin !== null || cola.length > 40)) break;
     }
-    return { modo: o.modo, fin, fechaFin: fin === null ? null : fecha(fin), termina, interes: fin === null ? null : interes, acciones, faltas, serie, minimo, piso,
+    return { modo: o.modo, fin, fechaFin: fin === null ? null : fecha(fin), termina, interes: fin === null ? null : interes, acciones, faltas, serie, baja, minimo, piso,
       margen: suma(e.ingresos, 'monto') - mesFijo };
   }
 

@@ -81,11 +81,10 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
 </div>
 <div data-v="hoy">
   <div class="azul portada"><div class="w">
-    <div class="saldo" id="y-cab"><p>Debes en total</p><b class="num" id="y-deb"></b><p class="sobre" id="y-sobre"></p></div>
-    <div id="pilas"><canvas id="lienzo" aria-hidden="true"></canvas><div id="manos"></div></div>
-    <div id="y-ficha" aria-live="polite"></div>
+    <div class="saldo" id="y-cab"><p id="y-rot">Debes en total</p><b class="num" id="y-deb"></b><p class="sobre" id="y-sobre"></p></div>
+    <a id="esca" href="#camino" hidden></a>
   </div></div>
-  <div class="w sube"><div class="orden carta"><h1 id="y-tit"></h1><p class="baj" id="y-baj"></p><div class="op" id="y-bot"></div></div></div>
+  <div class="w sube"><div class="orden carta"><p class="hoyt">Hoy</p><h1 id="y-tit"></h1><p class="baj" id="y-baj"></p><div class="op" id="y-bot"></div></div></div>
   <div class="w"><button class="dime" data-a="frase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span><b>Anota con una frase</b><small>«Gasté 25 en almuerzo»</small></span></button>
     <div class="rapidos"><button data-a="pago"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>Pagué</button><button data-a="mov" data-t="gasto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>Gasté</button><button data-a="mov" data-t="ingreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg>Me entró</button><button data-a="nueva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Debo</button></div></div>
   <section id="y-kpi" aria-label="Tus números de hoy"><div class="w"></div></section>
@@ -119,16 +118,16 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
 
 <div data-v="plan" hidden>
   <div class="azul portada llana"><div class="w"><p class="sobre" id="s-sobre"></p><h1 id="s-tit"></h1><p class="baj" id="s-baj"></p>
-    <div class="campos" id="s-din"><label class="campo">Dinero que tengo hoy<input class="in der" id="s-fondo" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+    <details class="mis" id="s-din"><summary>Cambiar mis números</summary><div class="campos"><label class="campo">Dinero que tengo hoy<input class="in der" id="s-fondo" inputmode="decimal" autocomplete="off" placeholder="0"></label>
       <label class="campo">Guardar siempre<input class="in der" id="s-piso" inputmode="decimal" autocomplete="off" placeholder="0"></label>
-      <label class="campo">¿Y si consigo esto más?<input class="in der" id="s-mas" inputmode="decimal" autocomplete="off" placeholder="0"></label></div></div></div>
-  <section id="s-planes"><div class="w"><h2>Elige tu estrategia</h2><p id="s-por" style="margin-top:8px"></p>
-    <div class="planes" id="s-ops" role="radiogroup" aria-label="Estrategia"></div>
-    <label class="check" id="s-probl"><input type="checkbox" id="s-prob"> <span id="s-probt"></span></label></div></section>
+      <label class="campo">¿Y si consigo esto más?<input class="in der" id="s-mas" inputmode="decimal" autocomplete="off" placeholder="0"></label></div></details></div></div>
   <section class="gris" id="s-pasos"><div class="w dos a">
     <div><h2>Paso a paso</h2><p class="soft" id="s-pbaj" style="margin-top:8px"></p><ol class="pasos" id="s-lista"></ol><button class="bt" data-a="vermas" id="s-vermas"></button></div>
     <div><div id="s-saca"></div><h3 style="margin-top:34px">Tu dinero, día a día</h3><p class="soft">Después de pagar lo que toca y tus gastos.</p><div class="fig" id="s-fig"></div></div>
   </div></section>
+  <section id="s-planes"><div class="w"><h2>Tu estrategia</h2><p id="s-por" style="margin-top:8px"></p>
+    <div class="planes" id="s-ops" role="radiogroup" aria-label="Estrategia"></div>
+    <label class="check" id="s-probl"><input type="checkbox" id="s-prob"> <span id="s-probt"></span></label></div></section>
   <section><div class="w"><h2>Más herramientas</h2><div class="utiles"><a href="#camino"><b>Camino a cero</b><small>En qué orden termina cada deuda, y qué pasa si pagas más</small></a><a href="#consejo"><b>Consejos</b><small>Cómo asumir tus deudas, con montos y mensajes</small></a><a href="#pagos"><b>Calendario e historial</b><small>Lo que pagaste y lo que viene, con recordatorios</small></a><a href="#consultas"><b>¿Me lo puedo comprar?</b><small>Mira cómo te deja una compra antes de hacerla</small></a><a href="#metas"><b>Metas</b><small>Lo que quieres después de las deudas</small></a><a href="#futuro"><b>Futuro</b><small>Prueba un imprevisto, un aumento o invertir</small></a><a href="#ruta"><b>Ruta larga</b><small>Fondo, deudas, metas e inversión en orden</small></a></div></div></section>
 </div>
 
@@ -228,7 +227,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   <section><div class="w"><h2>Preguntas, con tus números</h2><div id="preg" style="margin-top:14px"></div></div></section>
 </div>
 </main>
-<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <div class="ver"><b id="version">Versión 49</b><button class="bt" id="b-act" type="button">Buscar actualización</button></div></footer>
+<footer class="w">Orientación general calculada con lo que anotas. No sustituye a un asesor autorizado: consulta a uno antes de firmar un crédito grande o invertir. <div class="ver"><b id="version">Versión 50</b><button class="bt" id="b-act" type="button">Buscar actualización</button></div></footer>
 <div id="toast" role="status" hidden><p></p><button data-a="deshacer">Deshacer</button></div>
 
 <dialog id="dlg-borra" data-c="cobre"><h2 id="bo-tit"></h2><div id="bo-cuerpo"></div><p class="soft" style="margin-top:12px">Si te equivocas, toca «Deshacer» apenas lo hagas.</p>
