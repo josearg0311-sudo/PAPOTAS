@@ -125,3 +125,5 @@
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .plz .h{background:#f0bd4c;color:#241700}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .plz .h span{color:#3d2a04}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .plz .v{background:#dbe9fb;color:#0b2340}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .plz .v span{color:#1d3a5e}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .plz .o b{opacity:.6}
 @media(max-width:350px){:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .plz{gap:6px}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .plz button{padding-left:8px}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .plz span{font-size:12px}}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .caja :is(.sch,.task){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* sin desenfoques: en celulares sencillos cuestan mucho y no se notan */
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}

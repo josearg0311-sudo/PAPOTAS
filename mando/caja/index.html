@@ -7779,6 +7779,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   setTimeout(() => {
     try {
       const c = navigator.connection; if (navigator.onLine === false || (c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || "")))) return;
+      return; // en MANDO el lector se baja recién cuando lees tu primer voucher
       if (localStorage.getItem("caja-ocr-warm") === "35") return;
       const run = () => Promise.all(["lib/ocr/tesseract.min.js", "lib/ocr/worker.min.js", "lib/ocr/tesseract-core-simd-lstm.wasm.js", "lib/ocr/spa.traineddata.gz"].map((u) => fetch(u).then((r) => { if (!r.ok) throw 0; return r.blob(); })))
         .then(() => { try { localStorage.setItem("caja-ocr-warm", "35"); } catch (e) {} }).catch(() => {});

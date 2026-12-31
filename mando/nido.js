@@ -689,5 +689,15 @@ if (sec === 'hoy' && !a0 && !q0.has('share') && lee('mando-lleno', 0)) { let ya 
 if (q0.has('share')) lista('caja').then(() => { va('caja', 'chat'); return app('caja').comparte(); }).catch(() => {});
 else if (['gasto', 'ingreso', 'voucher', 'tarea'].includes(a0)) Promise.all(PARTES.map(lista)).then(() => a0 === 'tarea' ? 0 : espera(() => app('caja').estado().cuentas.length, 6000).catch(() => 0)).then(() => { if (!vacia()) haz(a0); }).catch(() => {});
 setInterval(() => { if (!document.hidden && !flo && sec === 'hoy') { pintaHoy(); pintaTop(); } }, 30000); document.addEventListener('visibilitychange', () => { if (document.hidden) { subeAv().catch(() => {}); if (lee('nido-clave', null)) cierraDeudas(); } else junta(); });
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { const habia = navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {}); navigator.serviceWorker.addEventListener('controllerchange', () => { if (habia) { if (performance.now() < 20000 && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') && !document.querySelector('.flo') && $('hoja').hidden) return location.reload(); const p = $('pan'); avisa('Hay una versión nueva.', async () => location.reload()); p.querySelector('button').textContent = 'Actualizar'; } }); }
+/* Versión nueva: se baja callada y entra al abrir, al salir de la app o cuando tú lo pides. Nunca corta lo que estás haciendo. */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  const S = navigator.serviceWorker, habia = S.controller; let pedido = false; const libre = () => !flo && $('hoja').hidden && !$('fIn').value, pide = (w) => { if (w) { pedido = true; w.postMessage('ya'); } };
+  S.addEventListener('controllerchange', () => { if (habia) { if (pedido || document.hidden && libre()) location.reload(); else ofrece(() => location.reload()); } });
+  const ofrece = (f) => { avisa('Hay una versión nueva.', async () => f()); $('pan').querySelector('button').textContent = 'Actualizar'; };
+  Promise.race([Promise.all(PARTES.map(lista)), ratito(9000)]).catch(() => {}).then(() => ratito(600)).then(() => S.register('sw.js', { updateViaCache: 'none' }).then((r) => {
+    if (r.waiting && habia) return pide(r.waiting);
+    r.addEventListener('updatefound', () => { const w = r.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed' && S.controller && r.waiting) ofrece(() => pide(r.waiting)); }); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (r.waiting && libre()) pide(r.waiting); } else r.update().catch(() => {}); });
+  }).catch(() => {}));
+}
 })();
