@@ -1,13 +1,13 @@
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .bar,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .tabbar{display:none!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .app{padding-top:4px!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) body,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){background:#0e0f11!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) body,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){background:#07101e!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo body{background:transparent!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo .app{visibility:hidden!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo :is(.sheet,.scrim,.toast){visibility:visible}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){color-scheme:dark!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sheet{background:#16181b!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sheet-h{background:#16181b!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sheet{background:#0f1c31!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sheet-h{background:#0f1c31!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .scrim{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgb(0 0 0/.62)!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .opt.primary{background:#f2f3f5!important;color:#0e0f11!important;box-shadow:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .opt.primary{background:#e6bd72!important;color:#241703!important;box-shadow:none!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.sheet .opt,.sheet .btn){border-radius:12px!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .summary :is(.sum-main,.mes-box){display:none!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .summary{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important}

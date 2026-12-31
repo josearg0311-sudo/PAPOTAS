@@ -10,13 +10,12 @@ class F:
 def copia(o,d):
     shutil.rmtree(d,ignore_errors=True)
     shutil.copytree(o,d,ignore=lambda _,L:[x for x in L if x in('.git','.github','.nojekyll','sw.js','manifest.webmanifest','README.md','LEEME-INSTALAR.txt','_headers','_redirects') or re.search(r'-n\d+\.(png|svg)$',x) and not x.startswith('icon-192-n6') or x.startswith(('screenshot','icon-512','icon-maskable','apple-touch','icon-apple','icon.svg'))])
-def neutro(css,hasta=200):
-    """Verdes, dorados y turquesas pasan a grises; los rojos y azules, que dicen algo, se quedan."""
+def noche(css):
+    """Los verdes y turquesas pasan al azul noche; el dorado, los rojos y los azules se quedan."""
     def t(r,g,b):
         h,l,s=colorsys.rgb_to_hls(r/255,g/255,b/255);h*=360
-        if s<.05 or not 22<=h<=hasta:return None
-        l=min(.95,l+(1-l)*.45) if l>.45 else l*.82 if l<.3 else l
-        r,g,b=colorsys.hls_to_rgb(220/360,l,.06);return round(r*255),round(g*255),round(b*255)
+        if s<.05 or not 62<=h<=205:return None
+        r,g,b=colorsys.hls_to_rgb(215/360,l if l>.1 else l*1.25,.5 if l<.35 else .26);return round(r*255),round(g*255),round(b*255)
     def hx(m):
         x=m[1];y=x if len(x)>4 else ''.join(c*2 for c in x);v=t(*(int(y[i:i+2],16) for i in(0,2,4)));return m[0] if v is None else '#%02x%02x%02x'%v+y[6:]
     css=re.sub(r'(?<!&)#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])',hx,css)
@@ -33,7 +32,7 @@ def sin_sw(f):f.s=re.sub(r'if \("serviceWorker" in navigator && \(location\.prot
 TAPA='''  { const s = $("sheet"), ve = () => NIDO.tapa(!s.hidden); new MutationObserver(ve).observe(s, { attributes: true, attributeFilter: ["hidden"] }); }
 '''
 # ---------- Dinero
-copia(C,A/'caja');f=F(C/'index.html');f.s=re.sub(r'<style>.*?</style>',lambda m:neutro(m[0]),f.s,flags=re.S);cabeza(f,'caja');sin_sw(f)
+copia(C,A/'caja');f=F(C/'index.html');f.s=re.sub(r'<style>.*?</style>',lambda m:noche(m[0]),f.s,flags=re.S);cabeza(f,'caja');sin_sw(f)
 f.r('  const AVP = ','''  const NIDO = window.parent.NIDO;
 '''+TAPA+'''  window.APP = {
     lista: () => !!store, vista: setVista, accion: runAction, ojo: () => $("eye").click(), oculto: () => document.body.classList.contains("privacy") || !!document.querySelector(".privacy"),
@@ -41,6 +40,7 @@ f.r('  const AVP = ','''  const NIDO = window.parent.NIDO;
       fijos: fijoFechas(1).filter((x) => x.f.tipo === "out").map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, mon: f.cur || accCur(f.cuenta) })), ult: movs.reduce((a, m) => (!a || m.ts > a.ts ? m : a), null) }; },
     futuro: (n) => ({ ritmo: ritmoDia(), fijos: cuentas.length ? fijoFechas(n).map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, pen: toPEN(f.monto, f.cur || accCur(f.cuenta)), mon: f.cur || accCur(f.cuenta), tipo: f.tipo })) : [] }),
     dia: (d) => { const l = movs.filter((m) => puDia(0, new Date(m.ts)) === d && acc(m.cuenta)).sort((a, b) => a.ts - b.ts), s = (t) => l.filter((m) => m.tipo === t).reduce((a, m) => a + toPEN(m.monto, accCur(m.cuenta)), 0); return { l: l.map((m) => ({ id: m.id, t: m.desc, tipo: m.tipo, m: m.monto, mon: accCur(m.cuenta), c: (acc(m.cuenta) || {}).nombre || "", min: new Date(m.ts).getHours() * 60 + new Date(m.ts).getMinutes() })), g: s("out"), i: s("in") }; },
+    porCat: () => { const h = puDia().slice(0, 7), o = {}; movs.forEach((m) => { if (m.tipo === "out" && acc(m.cuenta) && puDia(0, new Date(m.ts)).slice(0, 7) === h) o[m.cat || "Otros"] = (o[m.cat || "Otros"] || 0) + toPEN(m.monto, accCur(m.cuenta)); }); return Object.entries(o).map(([c, v]) => ({ c, v })).sort((a, b) => b.v - a.v); },
     resumen: () => ({ mes: gastoMes(), fotos: movs.filter((m) => m.foto).length, n: movs.length }), aPEN: (v, c) => toPEN(v, c), edita: (id) => editMovSheet(id), cats: () => [...new Set([...CATS.map((c) => c.n), "Otros"])].filter((c) => c !== "Ingreso"),
     lista_: (n) => movs.slice().sort((a, b) => b.ts - a.ts).slice(0, n).map((m) => ({ id: m.id, t: m.desc, cat: m.tipo === "tr" ? "" : m.cat, tipo: m.tipo, m: m.monto, mon: accCur(m.tipo === "tr" ? m.desde : m.cuenta), c: m.tipo === "tr" ? `${accName(m.desde)} a ${accName(m.hacia)}` : accName(m.cuenta), f: puDia(0, new Date(m.ts)) })),
     uno: (id) => { const m = movs.find((x) => x.id === id), d = m && new Date(m.ts); return m ? { t: m.desc, cat: m.tipo === "tr" ? "" : m.cat, tipo: m.tipo, m: m.monto, mon: accCur(m.tipo === "tr" ? m.desde : m.cuenta), c: m.tipo === "tr" ? `${accName(m.desde)} a ${accName(m.hacia)}` : accName(m.cuenta), f: puDia(0, d), min: d.getHours() * 60 + d.getMinutes(), op: m.op || "", foto: !!m.foto } : null; },
@@ -66,10 +66,10 @@ f.r('  function runAction(a) {','  function runAction(a) { if (window.parent.NID
 f.r('      case "avisos": return avisosSheet();','      case "avisos": return window.parent.NIDO.avisos();')
 f.r('      case "apariencia": return temaSheet();','      case "sincronizar": return window.parent.NIDO.cuenta();')
 f.r('["Ajustes", ["avisos", "apariencia",','["Ajustes", ["avisos",')
+f.s,n=re.subn(r'Desde Yape, Plin o tu banco toca «Compartir» y elige CAJA\. También puedes subir una captura con el botón de arriba\.','Sube una captura de Yape, Plin o tu banco con el botón de arriba.',f.s);print('voucher',n)
 (A/'caja/index.html').write_text(f.s,'utf8')
 # ---------- Agenda
 copia(F_,A/'foco');f=F(F_/'index.html')
-f.s=re.sub(r'<style>.*?</style>',lambda m:neutro(m[0],250),f.s,flags=re.S)
 f.s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../caja/letra/geist.woff2)',f.s)
 cabeza(f,'foco');sin_sw(f)
 f.r('  // ---------- reminders (tasks with a time) ----------\n','''  const NIDO = window.parent.NIDO;
@@ -109,9 +109,9 @@ f.r('  async function setReminders(on) {\n','  async function setReminders(on) {
 (A/'foco/index.html').write_text(f.s,'utf8')
 # ---------- Deudas
 copia(K,A/'credi');f=F(K/'index.html')
-f.s=re.sub(r'<style>.*?</style>',lambda m:neutro(m[0]),f.s,flags=re.S);cabeza(f,'credi')
+f.s=re.sub(r'<style>.*?</style>',lambda m:noche(m[0]),f.s,flags=re.S);cabeza(f,'credi')
 (A/'credi/index.html').write_text(f.s,'utf8')
-s=neutro((K/'estilo.css').read_text('utf8'));s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../caja/letra/geist.woff2)',s);(A/'credi/estilo.css').write_text(s,'utf8')
+s=noche((K/'estilo.css').read_text('utf8'));s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../caja/letra/geist.woff2)',s);(A/'credi/estilo.css').write_text(s,'utf8')
 s=(K/'app.js').read_text('utf8');a="if ('serviceWorker' in navigator && location.protocol.startsWith('http'))";assert s.count(a)==1;assert s.rstrip().endswith('}');s=s.rstrip()[:-1]+(A/'credi.js').read_text('utf8')+'}\n'
 (A/'credi/app.js').write_text(re.sub(r'elige: \(m, o\) => new Promise\(','elige: () => Promise.resolve("juntar"), elige0: (m, o) => new Promise(',s.replace(a,'if (false)')),'utf8')
 print('NIDO armado')

@@ -1,15 +1,13 @@
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .top,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .tabs{display:none!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) body,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){background:#0e0f11!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) body,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){background:#07101e!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .app{padding-top:4px!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){--bg:#0e0f11!important;--surface:#16181b!important;--raise:#1d2024!important;--raise-2:#26292e!important;--line:#25282d!important;--line-2:#363a41!important;--ink:#f2f3f5!important;--muted:#9da3ab!important;--faint:#828891!important;--accent:#f2f3f5!important;--accent-hi:#fff!important;--grad:#f2f3f5!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.btn.primary,.qa-send,.dock-plus),:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #qaForm button[type=submit]{background:#f2f3f5!important;color:#0e0f11!important;box-shadow:none!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .dayhead{background:#16181b!important;border:1px solid #25282d!important;box-shadow:none!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo body{background:transparent!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo .app{visibility:hidden!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo :is(.sheet,.scrim,.toast){visibility:visible}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo body::before,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo body::after{display:none!important}
 @media(min-width:960px){:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .app{display:flex!important;flex-direction:column!important;max-width:1180px!important}}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){color-scheme:dark!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sheet{background:#16181b!important;border-top:1px solid #25282d!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .lcard>:first-child{filter:grayscale(1)}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sheet{background:#0f1c31!important;border-top:1px solid #22354f!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .lhead h2,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sec-head{display:none!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .lhead{justify-content:flex-end!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.btn,.sheet .chip){border-radius:12px!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.btn.primary,.qa-send,.dock-plus){background:linear-gradient(170deg,#f3d08a,#dba955)!important;color:#241703!important;box-shadow:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #qaForm button[type=submit]{background:#e6bd72!important;color:#241703!important;box-shadow:none!important}
