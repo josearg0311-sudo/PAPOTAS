@@ -1,4 +1,4 @@
-try { document.documentElement.dataset.paleta = JSON.parse(localStorage.getItem('nido-paleta')) || 'electrico'; } catch (e) {}
+try { document.documentElement.dataset.paleta = JSON.parse(localStorage.getItem('nido-paleta')) || 'marino'; } catch (e) {}
 /* NIDO: corre antes que cada parte. Le da su propio cajón de datos y su propia nube,
    para que nada de aquí toque las apps CAJA, FOCO y CrediCero. */
 (() => {

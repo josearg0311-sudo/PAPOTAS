@@ -173,3 +173,19 @@ section>.cj,#curva,.mt button:not(.nv),.gr div{background:radial-gradient(70% 90
 @media(max-width:350px){.pal{gap:5px}.pal button{font-size:11.5px;letter-spacing:-.03em}}
 .r3 i{color:var(--on)}.r3 button:nth-child(8n+1) i,.r3 button:nth-child(8n+2) i{background:var(--g1)}.r3 button:nth-child(8n+3) i,.r3 button:nth-child(8n+4) i{background:var(--g2)}.r3 button:nth-child(8n+5) i,.r3 button:nth-child(8n+6) i{background:var(--g3)}.r3 button:nth-child(8n+7) i,.r3 button:nth-child(8n) i{background:var(--g4)}
 #nav .mas svg,#bEnv svg{color:var(--on)}
+
+/* ---------- v13: sobrio. Íconos de un solo tono, esquinas firmes, sin brillos de color ---------- */
+.tq.tq,.fi:nth-child(n)>.tq,.r3 button:nth-child(n) i{background:rgb(var(--hb3b1ff)/.13);color:rgb(var(--hb3b1ff));box-shadow:inset 0 0 0 1px rgb(var(--hb3b1ff)/.16);border-radius:10px}
+.fi:nth-child(n)>.tq.ca_.ca_,.tq.ca_.ca_{background:color-mix(in srgb,var(--c) 15%,#0000);color:color-mix(in srgb,var(--c) 82%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 24%,#0000)}
+.sm u,.ms u{background:rgb(var(--ha3a1ff)/.5)!important}.sm u.pk,.ms [aria-pressed=true] u{background:rgb(var(--ha3a1ff))!important}
+.hero{border-radius:20px}.hero.din,.hero.deu{box-shadow:0 22px 44px -28px #000,inset 0 0 0 1px #ffffff24,inset 0 1px 0 #ffffff2e}
+section>.cj,#curva,.mt button,.gr div,.cons,.pal i{border-radius:16px}.pal i{border-radius:12px}.r3 button,#nav .mas{border-radius:14px}.p,.p.o,.p.oro{border-radius:10px}
+#nav .mas{box-shadow:0 6px 16px -8px #000,inset 0 1px 0 #ffffff33}
+section>.cj,#curva,.mt button:not(.nv),.gr div{background:linear-gradient(180deg,rgb(var(--h1f2149)),rgb(var(--h171939)));box-shadow:inset 0 0 0 1px #ffffff17,inset 0 1px 0 #ffffff14}
+
+/* ---------- v14: dos colores. El primero informa, el segundo es lo que se toca ---------- */
+.fi:nth-child(n)>.tq.ca_.ca_,.tq.ca_.ca_,.r3 button:nth-child(n) i[style]{background:color-mix(in srgb,var(--c) 20%,#0000);color:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 34%,#0000)}
+.hero .ani .on,.din .ani .on,.deu .ani .on{stroke:rgb(var(--ha3a1ff))}
+.sm u,.ms u{background:rgb(var(--hb3b1ff)/.55)!important}.sm u.pk,.ms [aria-pressed=true] u{background:rgb(var(--ha3a1ff))!important}
+.bdg{background:#ff6b5e;color:#1a0503}
+.pal i{background:var(--btn) 100% 0/34% 100% no-repeat,var(--hero)}.pal i svg{transform:translateX(-26%)}
