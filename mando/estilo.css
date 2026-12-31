@@ -17,3 +17,19 @@
 #lleV{padding-top:12px}.lm{display:block;font-size:clamp(31px,9.6vw,42px);line-height:1.1;letter-spacing:-.045em;color:rgb(var(--ha3a1ff));margin:2px 0 12px}.lc{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin-bottom:10px}.lc i{aspect-ratio:1;border-radius:5px;background:#ffffff14;transition:background .2s}.lc .ya{background:#ffffff33}.lc .on{background:rgb(var(--ha3a1ff))}
 #lleR{appearance:none;-webkit-appearance:none;width:100%;height:46px;margin:0;background:none;cursor:pointer}#lleR::-webkit-slider-runnable-track{height:7px;border-radius:4px;background:#ffffff3d}#lleR::-moz-range-track{height:7px;border-radius:4px;background:#ffffff3d}#lleR::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:rgb(var(--ha3a1ff));border:0}#lleR::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:rgb(var(--ha3a1ff));border:0}.lr{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);padding-bottom:12px}
 #hoja[data-tipo] .hh :is(h2,button){color:var(--hi)}#hoja[data-tipo] .gm span{color:var(--hi)}
+/* MANDO: la cabecera y la tarjeta principal son una sola pieza de color */
+#top{z-index:1}
+@media(max-width:959px){
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) #top{--ink:#fff;--mut:#ffffffd1;--sua:#ffffffb0;background:var(--hero);color:#fff;padding-bottom:12px;border-radius:0 0 26px 26px}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) #top>button{background:#ffffff21;color:#fff}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) :is(#tit,#quien,#est){color:inherit}
+:is([data-paleta=papel],[data-paleta=cobalto],[data-paleta=vino]) body:is([data-sec=hoy],[data-sec=dinero],[data-sec=deudas]) #top{border-radius:0;padding-bottom:4px}
+:is([data-paleta=cobalto],[data-paleta=vino]) body:is([data-sec=dinero],[data-sec=deudas]) #hoy{padding-top:0}
+:is([data-paleta=cobalto],[data-paleta=vino]) body:is([data-sec=dinero],[data-sec=deudas]) .col .hero{margin:0 -16px;padding:10px 20px 20px;border-radius:0 0 30px 30px;box-shadow:none}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) #nav{border-top:0;border-radius:24px 24px 0 0;box-shadow:0 -8px 26px -16px #0007}
+#nav .mas{border-radius:50%!important;width:56px;height:56px}
+}
+@media(max-width:350px){:is([data-paleta=cobalto],[data-paleta=vino]) body:is([data-sec=dinero],[data-sec=deudas]) .col .hero{margin-inline:-12px;padding-inline:16px}}
+#nav [aria-current]{font-weight:750}
+#hoja[data-tipo]{border-top:0}
+#dest [aria-pressed=true]{background:var(--btn);color:var(--on)}

@@ -1663,7 +1663,7 @@ if (false) { try {
     } finally { b.disabled = false; b.textContent = 'Buscar actualización'; }
   };
 } catch (e) { /* sin sw.js: normal */ } }
-/* NIDO: lo que Deudas le cuenta al resto. */
+/* MANDO: lo que Deudas le cuenta al resto. */
 (() => {
   const N = window.parent.NIDO, MON = { 'S/': 'PEN', 'US$': 'USD' };
   const vivos = (e) => new Set([...e.pagos, ...e.recibos, ...e.movs].map((x) => x.id));
