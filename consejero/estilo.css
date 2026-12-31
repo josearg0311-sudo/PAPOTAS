@@ -634,29 +634,7 @@ dialog .in,dialog textarea{border-radius:12px}dialog .op span{background:#fff}di
 footer .ver{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}footer .ver b{font-size:15px;color:var(--ink)}footer .ver .bt{font-size:15px}
 #hay-nueva{position:sticky;top:0;z-index:30}#hay-nueva .w{justify-content:space-between}
 
-/* v50: tu camino a cero */
-.portada:has(#esca){padding-bottom:0}.portada:has(#esca[hidden]){padding-bottom:62px}
-.saldo b.mes{font-size:min(clamp(38px,7.5vw,84px),calc(185cqw/var(--n,6)));letter-spacing:-.035em}
-#esca{display:block;position:relative;margin:14px calc(50% - 50vw) 0;color:var(--enhero);text-decoration:none}#esca[hidden]{display:none}
-#esca>span{display:flex;align-items:center;gap:12px;padding:0 16px 10px;font-weight:600;font-size:16.5px}#esca>span i{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px #ffffff2e}
-#esca>svg:not(.ban){display:block;width:100%;height:clamp(150px,24vh,230px)}.es{fill:#217072;transform-box:fill-box;transform-origin:50% 100%;animation:esSube .5s cubic-bezier(.2,.9,.3,1) calc(var(--i)*35ms) both}.es.ho{fill:var(--l2)}
-@keyframes esSube{from{transform:scaleY(0)}}
-.ban{position:absolute;right:16px;bottom:54px;width:36px;height:60px;color:var(--l2)}
-.hoyt{font-weight:600;font-size:15.5px;margin:0 0 2px!important}
-.orden.carta{background:#f0b54c;color:#261a03}.orden.carta .baj{color:#3d2b08}.orden.carta .bt{background:#ffffff73;border-color:transparent;color:#261a03}.orden.carta .bt.p.p{background:#0d3639;border-color:#0d3639;color:#fff}
-@media(prefers-reduced-motion:reduce){.es{animation:none}}
-@media(min-width:820px){.portada:has(#esca)>.w{display:block}#esca{margin-inline:0;border-radius:18px 18px 0 0;overflow:clip}#esca>span{padding-inline:0}}
-/* cuotas como monedas */
-.sigue{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;margin:12px 0;padding:14px 16px;border-radius:16px;background:#f0b54c;color:#261a03}.sigue small{font-size:14.5px;font-weight:600}.sigue b{grid-column:1;font-size:19px;line-height:1.2}.sigue .bt.p.p{grid-area:1/2/3/3;background:#0d3639;border-color:#0d3639;color:#fff;min-height:50px}
-.masm{padding:12px 16px;border-radius:14px;background:light-dark(#e0efed,#1d4a4c);margin:0 0 12px!important}.masm b{display:block;color:light-dark(#17605f,#9bdcd2)}
-.rejilla{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px 6px}
-.marcas .rejilla [role=checkbox]{border:0;background:none;padding:0;min-height:72px;align-content:start;gap:3px;color:var(--ink)}
-.rejilla [role=checkbox] b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:light-dark(#0000000f,#ffffff17);box-shadow:inset 0 0 0 1.5px light-dark(#0000002e,#ffffff38)}
-.marcas .rejilla [aria-checked=true]{background:none;color:var(--ink)}.marcas .rejilla [aria-checked=true] small{color:var(--ink);font-weight:500}
-.rejilla [aria-checked=true] b{background:#ffd98a;color:#3b2703;box-shadow:inset 0 0 0 5px #dfa02f}
-.rejilla [aria-checked=true]+[aria-checked=false] b,.rejilla h5:first-child+[aria-checked=false] b{box-shadow:inset 0 0 0 3px #dfa02f}
-.marcas .rejilla .mal b{box-shadow:inset 0 0 0 3px var(--mal)}
-/* plan */
-.mis{margin-top:14px}.mis>summary{font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer}.mis>summary::-webkit-details-marker{display:none}.mis>summary::after{content:"";width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px}.mis[open]>summary::after{transform:rotate(225deg);margin-top:4px}
-.portada:has(#esca:not([hidden]))+.sube{margin-top:-20px}.ban{bottom:22px}
-@media(min-width:820px){#esca>span{padding-left:6px}}
+/* v52: la cuota que sigue, arriba de cada deuda */
+.sigue{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;margin:12px 0;padding:14px 16px;border-radius:16px;background:light-dark(#e0efed,#1d4a4c)}.sigue small{font-size:14.5px;font-weight:600}.sigue b{grid-column:1;font-size:19px;line-height:1.2}.sigue .bt.p.p{grid-area:1/2/3/3;min-height:50px}
+.masm{margin:0 0 12px!important}.masm b{display:block}
+#y-cam{display:block;max-width:440px;margin-top:12px;padding:6px 0;color:var(--enhero);text-decoration:none;font-size:15px}#y-cam[hidden]{display:none}#y-cam i{display:block;height:6px;border-radius:3px;background:#ffffff26;overflow:hidden;margin-bottom:8px}#y-cam u{display:block;height:100%;border-radius:3px;background:var(--l2)}#y-cam b{font:inherit;font-weight:650;color:var(--l2);letter-spacing:0}

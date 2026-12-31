@@ -1,6 +1,6 @@
 /* Consejero · abre al instante y sin conexión, con la copia guardada.
    Tus datos no pasan por aquí: viven en el navegador y, si entras, en tu cuenta. */
-const CACHE = 'consejero-v51';
+const CACHE = 'consejero-v52';
 const BASICOS = ['./', './index.html', './estilo.css', './app.js', './motor.js', './nube.js', './letra/instrument.woff2', './manifest.webmanifest', './icon-192-n6.png', './icon-512-n6.png', './icon-maskable-512-n6.png', './icon-apple-180-n6.png'];
 self.addEventListener('install', (ev) => { self.skipWaiting(); ev.waitUntil(caches.open(CACHE).then((c) => Promise.all(BASICOS.map(async (u) => {
   // La versión en la dirección evita que el servidor entregue un archivo viejo.
