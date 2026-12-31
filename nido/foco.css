@@ -7,3 +7,6 @@
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).alto .app{height:100%!important;min-height:0!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo .app{visibility:hidden!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo :is(.sheet,.scrim,.toast){visibility:visible}
 @media(min-width:960px){:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .app{display:flex!important;flex-direction:column!important;max-width:1180px!important}}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.or-clock,.dayhead .ring .pn){font-weight:800!important;letter-spacing:-.04em!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .dayhead{background:radial-gradient(100% 80% at 100% 0,#ffc04d3d,#0000 58%),linear-gradient(160deg,#2f6098,#0e2342 78%)!important;box-shadow:inset 0 0 0 1px #ffffff26!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.sch-t b,.check+* b){font-weight:750!important}

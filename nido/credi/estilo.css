@@ -1,5 +1,5 @@
 /* Instrument Sans (licencia OFL, en letra/) */
-@font-face{font-family:Instrument;src:url(../foco/letra/manrope.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:Instrument;src:url(../letra/figtree.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
 /* Verde bosque de fondo; oro, cobre, plata y salvia en las monedas */
 :root{color-scheme:light dark;
   --bg:light-dark(#fbfbfa,#0d141f);--panel:light-dark(#ebeef3,#131d2e);--ink:light-dark(#111a29,#e9ebea);

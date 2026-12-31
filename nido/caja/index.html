@@ -2060,7 +2060,7 @@ button.h-cat{border:0;background:none;padding:3px 0;margin:0;color:inherit;font-
 :is(#_#_#_,html:not([data-tono="azul"]):not([data-theme="light"])) .msg.me .tick{color:#eccf8d!important}
 /* fin v88 */
 /* ===== v89: tarjetas que pierden saldo, una sola letra para textos y numeros ===== */
-@font-face{font-family:"Geist";src:url(../foco/letra/manrope.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist";src:url(../letra/figtree.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @property --p{syntax:"<percentage>";inherits:true;initial-value:0%}
 :is(#_#_#_#_,html){--font:"Geist","DM Sans",system-ui,sans-serif;--font-num:"Geist","DM Sans",system-ui,sans-serif}
 :is(#_#_#_#_,html) .summary .sum-main .big,:is(#_#_#_#_,html) .rc-amt,:is(#_#_#_#_,html) .acard .ac-bal,:is(#_#_#_#_,html) .cl-bal,:is(#_#_#_#_,html) .h-kpi b,:is(#_#_#_#_,html) .st-kpis b,:is(#_#_#_#_,html) .st-card b,:is(#_#_#_#_,html) .q-big,:is(#_#_#_#_,html) .dg-k b,:is(#_#_#_#_,html) .summary .sum-main .daily .d b,:is(#_#_#_#_,html) .rc-foot .sal b,:is(#_#_#_#_,html) .md-top .amt,:is(#_#_#_#_,html) .h-cat b,:is(#_#_#_#_,html) .q-row b,:is(#_#_#_#_,html) .dg-cat b,:is(#_#_#_#_,html) .cl-tot b,:is(#_#_#_#_,html) .mv-sum b,:is(#_#_#_#_,html) .h-hero-amt,:is(#_#_#_#_,html) .mn,:is(#_#_#_#_,html) .summary .sum-main .big .cur,:is(#_#_#_#_,html) .summary .sum-main .big .dec{font-weight:640!important;letter-spacing:-.03em!important;font-stretch:normal!important}
@@ -8225,6 +8225,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     pasa: (m, desde, hacia) => store.add({ ts: Date.now(), tipo: "tr", monto: m, montoDest: null, orig: null, desc: "", cat: "Transferencia", texto: "", desde, hacia }),
     async creaCuenta(nombre, inicial, moneda) { if (cuentas.some((c) => window.parent.NIDO.norma(c.nombre) === window.parent.NIDO.norma(nombre))) return false; await store.save({ cuentas: [...cuentas, { id: newId(), nombre, inicial, moneda }] }); render(); return true; },
     busca: (q) => movs.filter((m) => !q || q.every((w) => window.parent.NIDO.norma([m.desc, m.cat, m.monto, (acc(m.cuenta) || {}).nombre].join(" ")).includes(w))).sort((a, b) => b.ts - a.ts).slice(0, 12).map((m) => ({ id: m.id, t: m.desc, m: m.monto, mon: accCur(m.cuenta), tipo: m.tipo, f: puDia(0, new Date(m.ts)), c: (acc(m.cuenta) || {}).nombre || "" })),
+    metas: () => metas.map((g) => ({ ...g })), async ponMeta(g) { await store.save({ metas: g.id && metas.some((x) => x.id === g.id) ? metas.map((x) => (x.id === g.id ? { ...x, ...g } : x)) : [...metas, { id: newId(), ...g }] }); render(); }, async quitaMeta(id) { await store.save({ metas: metas.filter((x) => x.id !== id) }); render(); },
+    presupuesto: () => presupuesto, limites: () => ({ ...limites }), async ponTopes(p, l) { await store.save({ presupuesto: p, limites: l }); render(); },
+    frecuentes() { const d = Date.now() - 6048e6, o = {}; movs.forEach((m) => { if (m.tipo !== "out" || m.ts < d || !acc(m.cuenta) || !m.desc || esFijo(m)) return; const k = window.parent.NIDO.norma(m.desc), x = o[k] || (o[k] = { n: 0, ts: 0 }); x.n++; if (m.ts > x.ts) Object.assign(x, { ts: m.ts, t: m.desc, m: m.monto, mon: accCur(m.cuenta), cuenta: m.cuenta, cat: m.cat }); }); return Object.values(o).sort((a, b) => b.n - a.n || b.ts - a.ts).slice(0, 6); },
+    crudo: (id) => { const m = movs.find((x) => x.id === id); return m ? { tipo: m.tipo, m: m.monto, t: m.desc, cat: m.cat, cuenta: m.cuenta, mon: accCur(m.cuenta) } : null; },
     fmt: (v, c = "PEN") => fmt(v, c), pagaFijo: (id) => fijoDone(id, true),
     async anota({ tipo, m, t, cat, cuenta, texto, f }) { const h = puDia(), ts = f && f < h ? new Date(f + "T12:00").getTime() : Date.now(); return store.add({ ts, tipo, monto: Math.round(m * 100) / 100, desc: t, cat: cat || catOf(t, tipo), texto: texto || t, cuenta }); },
     quita: async (id) => { if (movs.some((x) => x.id === id)) await store.remove(id); },
@@ -8347,7 +8351,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     for (const m of movs) if (m.tipo === "out" && m.ts >= h && acc(m.cuenta) && m.cat !== "Préstamo" && !esFijo(m)) hoyG += toPEN(m.monto, accCur(m.cuenta));
     let fo = 0, fi = 0; for (const f of fijos) { if (!acc(f.cuenta) || f.last === ym || fijoPaid(f, ym)) continue; const v = toPEN(f.monto, f.cur || accCur(f.cuenta)); if (f.tipo === "out") fo += v; else fi += v; }
     fo += window.parent.NIDO.cuotasMes(fijos.map((f) => f.nombre));   // las cuotas de tus deudas también se apartan
-    const tot = totalEn(), queda = tot + hoyG - fo, conP = presupuesto > 0, quedaP = conP ? presupuesto - gastoMes() + hoyG - fo : Infinity;
+    const tot = totalEn(), queda = tot + hoyG - fo - metas.reduce((a, g) => a + g.ahorrado, 0), conP = presupuesto > 0, quedaP = conP ? presupuesto - gastoMes() + hoyG - fo : Infinity;
     const dia = Math.max(0, Math.min(queda, quedaP)) / dl, r = ritmoDia();
     return { tot, hoyG, fo, fi, dl, dia, libre: window.parent.NIDO.tope(dia - hoyG), r, cierre: tot + fi - fo - r * (dl - 1), porP: conP && quedaP <= queda, sin: Math.min(queda, quedaP) <= 0 };
   }

@@ -4,13 +4,14 @@
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo body{background:transparent!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo .app{visibility:hidden!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo :is(.sheet,.scrim,.toast){visibility:visible}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){color-scheme:dark!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sheet{background:#0a1728!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sheet-h{background:#0a1728!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sheet{background:#0a1b33!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .sheet-h{background:#0a1b33!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .scrim{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgb(0 0 0/.62)!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .opt.primary{background:#e3ad4f!important;color:#1d1403!important;box-shadow:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .opt.primary{background:#ffc04d!important;color:#1d1403!important;box-shadow:none!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.sheet .opt,.sheet .btn){border-radius:12px!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .summary :is(.sum-main,.mes-box){display:none!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .summary{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .summary #tabs{display:flex!important;gap:8px!important;overflow-x:auto!important;padding:2px 18px 8px!important;margin:0!important;scrollbar-width:none}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #app,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) body,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){background:transparent!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){--bg:#04101d!important;--surface:#0f2138!important;--raise:#162d4a!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){--bg:#030c18!important;--surface:#0e2342!important;--raise:#17355f!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.mv-search,.mv-sum,.mv-g){background:#0e2342!important;border-color:#ffffff1c!important}

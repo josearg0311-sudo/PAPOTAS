@@ -33,7 +33,7 @@ TAPA='''  { const s = $("sheet"), ve = () => NIDO.tapa(!s.hidden); new MutationO
 '''
 # ---------- Dinero
 copia(C,A/'caja');f=F(C/'index.html');f.s=re.sub(r'<style>.*?</style>',lambda m:noche(m[0]),f.s,flags=re.S);cabeza(f,'caja');sin_sw(f)
-f.r('url(letra/geist.woff2)','url(../foco/letra/manrope.woff2)');(A/'caja/letra/geist.woff2').unlink()
+f.r('url(letra/geist.woff2)','url(../letra/figtree.woff2)');(A/'caja/letra/geist.woff2').unlink()
 f.r('  const AVP = ','''  const NIDO = window.parent.NIDO;
 '''+TAPA+'''  window.APP = {
     lista: () => !!store, vista: setVista, accion: runAction, ojo: () => $("eye").click(), oculto: () => document.body.classList.contains("privacy") || !!document.querySelector(".privacy"),
@@ -51,6 +51,10 @@ f.r('  const AVP = ','''  const NIDO = window.parent.NIDO;
     pasa: (m, desde, hacia) => store.add({ ts: Date.now(), tipo: "tr", monto: m, montoDest: null, orig: null, desc: "", cat: "Transferencia", texto: "", desde, hacia }),
     async creaCuenta(nombre, inicial, moneda) { if (cuentas.some((c) => window.parent.NIDO.norma(c.nombre) === window.parent.NIDO.norma(nombre))) return false; await store.save({ cuentas: [...cuentas, { id: newId(), nombre, inicial, moneda }] }); render(); return true; },
     busca: (q) => movs.filter((m) => !q || q.every((w) => window.parent.NIDO.norma([m.desc, m.cat, m.monto, (acc(m.cuenta) || {}).nombre].join(" ")).includes(w))).sort((a, b) => b.ts - a.ts).slice(0, 12).map((m) => ({ id: m.id, t: m.desc, m: m.monto, mon: accCur(m.cuenta), tipo: m.tipo, f: puDia(0, new Date(m.ts)), c: (acc(m.cuenta) || {}).nombre || "" })),
+    metas: () => metas.map((g) => ({ ...g })), async ponMeta(g) { await store.save({ metas: g.id && metas.some((x) => x.id === g.id) ? metas.map((x) => (x.id === g.id ? { ...x, ...g } : x)) : [...metas, { id: newId(), ...g }] }); render(); }, async quitaMeta(id) { await store.save({ metas: metas.filter((x) => x.id !== id) }); render(); },
+    presupuesto: () => presupuesto, limites: () => ({ ...limites }), async ponTopes(p, l) { await store.save({ presupuesto: p, limites: l }); render(); },
+    frecuentes() { const d = Date.now() - 6048e6, o = {}; movs.forEach((m) => { if (m.tipo !== "out" || m.ts < d || !acc(m.cuenta) || !m.desc || esFijo(m)) return; const k = window.parent.NIDO.norma(m.desc), x = o[k] || (o[k] = { n: 0, ts: 0 }); x.n++; if (m.ts > x.ts) Object.assign(x, { ts: m.ts, t: m.desc, m: m.monto, mon: accCur(m.cuenta), cuenta: m.cuenta, cat: m.cat }); }); return Object.values(o).sort((a, b) => b.n - a.n || b.ts - a.ts).slice(0, 6); },
+    crudo: (id) => { const m = movs.find((x) => x.id === id); return m ? { tipo: m.tipo, m: m.monto, t: m.desc, cat: m.cat, cuenta: m.cuenta, mon: accCur(m.cuenta) } : null; },
     fmt: (v, c = "PEN") => fmt(v, c), pagaFijo: (id) => fijoDone(id, true),
     async anota({ tipo, m, t, cat, cuenta, texto, f }) { const h = puDia(), ts = f && f < h ? new Date(f + "T12:00").getTime() : Date.now(); return store.add({ ts, tipo, monto: Math.round(m * 100) / 100, desc: t, cat: cat || catOf(t, tipo), texto: texto || t, cuenta }); },
     quita: async (id) => { if (movs.some((x) => x.id === id)) await store.remove(id); },
@@ -59,6 +63,7 @@ f.r('  const AVP = ','''  const NIDO = window.parent.NIDO;
   };
   const AVP = ''')
 f.r('else fi += v; }\n    const tot = totalEn()','else fi += v; }\n    fo += window.parent.NIDO.cuotasMes(fijos.map((f) => f.nombre));   // las cuotas de tus deudas también se apartan\n    const tot = totalEn()')
+f.r('queda = tot + hoyG - fo,','queda = tot + hoyG - fo - metas.reduce((a, g) => a + g.ahorrado, 0),')   # lo apartado para metas no se gasta
 f.r('const esFijo = (m) => ','const esFijo = (m) => m.cat === "Deudas" || m.cat === "Pagos" || ')
 f.r('dia, libre: dia - hoyG,','dia, libre: window.parent.NIDO.tope(dia - hoyG),')
 f.r('async remove(id) { movs = ','async remove(id) { window.parent.NIDO.movQuitado(id); movs = ')
@@ -94,6 +99,7 @@ f.r('  // ---------- reminders (tasks with a time) ----------\n','''  const NIDO
     busca: (q) => tasks.filter((x) => q.every((w) => NIDO.norma(x.title).includes(w))).sort((a, b) => a.done - b.done).slice(0, 12).map((x) => ({ id: x.id, t: x.title, done: x.done, f: x.due || "" })),
     aparta: async (title, monto, due, time) => { const id = uid("t"); await store.setTask({ id, title: cap1(title), kind: monto ? "pago" : "", list: null, monto: monto || null, moneda: "PEN", due: due || null, time: (due && time) || null, end: null, place: "", remind: time ? 10 : monto ? 1440 : 0, prio: false, rep: "", notes: "", sub: [], done: false, created: Date.now() }); return id; },
     hecha: async (id) => { await toggleTask(id); document.querySelectorAll(".toast").forEach((t) => t.remove()); }, habito: (id, d) => toggleHabit(id, d || today()),
+    hechasEl: (d) => tasks.filter((y) => y.done && (y.doneAt ? ymd(new Date(y.doneAt)) : y.due) === d).length,
     minutos: () => focusLog[today()] || 0,
     listas: () => { const t = (l) => tasks.filter((x) => !x.done && isTodo(x) && (l ? x.list === l : !listOf(x.list))).sort((a, b) => ((a.due || "9") < (b.due || "9") ? -1 : 1)).map((x) => ({ id: x.id, t: x.title, f: x.due || "", h: x.time || "" })), s = t(""); return [...lists.map((l) => ({ id: l.id, n: l.name, L: t(l.id) })), ...(s.length ? [{ id: "-", n: "Sin lista", L: s }] : [])]; },
     async agrega(id, t) { const v = view, o = openList; view = "listas"; openList = id === "-" ? null : id; try { await quickAdd(t); } finally { view = v; openList = o; render(true); } document.querySelectorAll(".toast").forEach((x) => x.remove()); },
@@ -115,16 +121,18 @@ f.r('  // ---------- reminders (tasks with a time) ----------\n','''  const NIDO
 ''')
 f.r('    renderTabs(); preview();\n','    renderTabs(); preview(); window.parent.NIDO.vistaFoco(view);\n')
 f.r('const R = porRecordar(), t = today();','const t = today(), R = porRecordar().filter((x) => !x.monto || x.due <= t);   /* lo que cuesta plata sale en Hoy recién ese día */')
+f.r('url(letra/manrope.woff2)','url(../letra/figtree.woff2)');f.r('url(letra/space-grotesk.woff2)','url(../letra/figtree.woff2)')
+for a,b in {'#e3ad4f':'#ffc04d','#7eaee0':'#6cb8ff','#a6b5d0':'#bccbe6','#04101d':'#030c18','#0f2138':'#0e2342','#162d4a':'#17355f','#1d395c':'#22457a','#0a1728':'#0a1b33','#102138':'#122c50','#6f80a2':'#93a6c9','#eef3fb':'#ffffff','#abd0f3':'#a9d6ff','227 173 79':'255 192 77','126 174 224':'108 184 255'}.items():f.s=f.s.replace(a,b)
 f.r('<span>FOCO</span>','<span>NIDO</span>')
 for x in ('Deja que FOCO','Instalar FOCO','dentro de FOCO','con FOCO abierta'):f.s=f.s.replace(x,x.replace('FOCO','NIDO'))
 f.s=re.sub(r'\bFOCO (esté cerrada|abierta|esté abierta|cerrada)',r'NIDO \1',f.s)
 f.r('  async function setReminders(on) {\n','  async function setReminders(on) {\n    return window.parent.NIDO.avisos();\n')
-(A/'foco/index.html').write_text(f.s,'utf8')
+f.s=re.sub(r'<link rel="preload" href="letra/[^>]*>\n?','',f.s);(A/'foco/index.html').write_text(f.s,'utf8');shutil.rmtree(A/'foco/letra')
 # ---------- Deudas
 copia(K,A/'credi');f=F(K/'index.html')
 f.s=re.sub(r'<style>.*?</style>',lambda m:noche(m[0]),f.s,flags=re.S);cabeza(f,'credi')
 (A/'credi/index.html').write_text(f.s,'utf8')
-s=noche((K/'estilo.css').read_text('utf8'));s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../foco/letra/manrope.woff2)',s);(A/'credi/estilo.css').write_text(s,'utf8')
+s=noche((K/'estilo.css').read_text('utf8'));s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../letra/figtree.woff2)',s);(A/'credi/estilo.css').write_text(s,'utf8')
 s=(K/'app.js').read_text('utf8');a="if ('serviceWorker' in navigator && location.protocol.startsWith('http'))";assert s.count(a)==1;assert s.rstrip().endswith('}');s=s.rstrip()[:-1]+(A/'credi.js').read_text('utf8')+'}\n'
 (A/'credi/app.js').write_text(re.sub(r'elige: \(m, o\) => new Promise\(','elige: () => Promise.resolve("juntar"), elige0: (m, o) => new Promise(',s.replace(a,'if (false)')),'utf8')
 print('NIDO armado')
