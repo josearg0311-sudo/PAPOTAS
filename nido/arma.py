@@ -10,19 +10,19 @@ class F:
 def copia(o,d):
     shutil.rmtree(d,ignore_errors=True)
     shutil.copytree(o,d,ignore=lambda _,L:[x for x in L if x in('.git','.github','.nojekyll','sw.js','manifest.webmanifest','README.md','LEEME-INSTALAR.txt','_headers','_redirects') or re.search(r'-n\d+\.(png|svg)$',x) and not x.startswith('icon-192-n6') or x.startswith(('screenshot','icon-512','icon-maskable','apple-touch','icon-apple','icon.svg'))])
-def verde(css):
-    """Los azules y turquesas pasan al verde de CAJA; claridad y dorados se quedan."""
+def neutro(css,hasta=200):
+    """Verdes, dorados y turquesas pasan a grises; los rojos y azules, que dicen algo, se quedan."""
     def t(r,g,b):
-        h,l,s=colorsys.rgb_to_hls(r/255,g/255,b/255)
-        if not(165<=h*360<=240) or s<.06:return None
-        k=.72 if l>.5 else .82
-        r,g,b=colorsys.hls_to_rgb(150/360,l*(.86 if l<.3 else .97),s*k);return round(r*255),round(g*255),round(b*255)
+        h,l,s=colorsys.rgb_to_hls(r/255,g/255,b/255);h*=360
+        if s<.05 or not 22<=h<=hasta:return None
+        l=min(.95,l+(1-l)*.45) if l>.45 else l*.82 if l<.3 else l
+        r,g,b=colorsys.hls_to_rgb(220/360,l,.06);return round(r*255),round(g*255),round(b*255)
     def hx(m):
         x=m[1];y=x if len(x)>4 else ''.join(c*2 for c in x);v=t(*(int(y[i:i+2],16) for i in(0,2,4)));return m[0] if v is None else '#%02x%02x%02x'%v+y[6:]
+    css=re.sub(r'(?<!&)#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])',hx,css)
     def rg(m):
-        v=t(*map(int,(m[2],m[3],m[4])));return m[0] if v is None else f'{m[1]}({v[0]}{m[5]}{v[1]}{m[5]}{v[2]}'
-    css=re.sub(r'#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])',hx,css)
-    return re.sub(r'(rgba?)\((\d+)(?=([ ,]+)(\d+)([ ,]+)(\d+))',lambda m:m[0],re.sub(r'(rgba?)\((\d+)[ ,]+(\d+)[ ,]+(\d+)()',lambda m:(lambda v:m[0] if v is None else f'{m[1]}({v[0]}'+(', ' if ',' in m[0] else ' ')+str(v[1])+(', ' if ',' in m[0] else ' ')+str(v[2]))(t(int(m[2]),int(m[3]),int(m[4]))),css))
+        v=t(int(m[2]),int(m[4]),int(m[6]));return m[0] if v is None else f'{m[1]}({v[0]}{m[3]}{v[1]}{m[5]}{v[2]}'
+    return re.sub(r'(rgba?)\((\d+)([ ,]+)(\d+)([ ,]+)(\d+)',rg,css)
 def cabeza(f,parte):
     f.s=re.sub(r'<html\b',f'<html data-parte="{parte}"',f.s,count=1)
     f.s=re.sub(r'<link rel="manifest"[^>]*>','',f.s)
@@ -33,7 +33,7 @@ def sin_sw(f):f.s=re.sub(r'if \("serviceWorker" in navigator && \(location\.prot
 TAPA='''  { const s = $("sheet"), ve = () => NIDO.tapa(!s.hidden); new MutationObserver(ve).observe(s, { attributes: true, attributeFilter: ["hidden"] }); }
 '''
 # ---------- Dinero
-copia(C,A/'caja');f=F(C/'index.html');cabeza(f,'caja');sin_sw(f)
+copia(C,A/'caja');f=F(C/'index.html');f.s=re.sub(r'<style>.*?</style>',lambda m:neutro(m[0]),f.s,flags=re.S);cabeza(f,'caja');sin_sw(f)
 f.r('  const AVP = ','''  const NIDO = window.parent.NIDO;
 '''+TAPA+'''  window.APP = {
     lista: () => !!store, vista: setVista, accion: runAction, ojo: () => $("eye").click(), oculto: () => document.body.classList.contains("privacy") || !!document.querySelector(".privacy"),
@@ -41,8 +41,12 @@ f.r('  const AVP = ','''  const NIDO = window.parent.NIDO;
       fijos: fijoFechas(1).filter((x) => x.f.tipo === "out").map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, mon: f.cur || accCur(f.cuenta) })), ult: movs.reduce((a, m) => (!a || m.ts > a.ts ? m : a), null) }; },
     futuro: (n) => ({ ritmo: ritmoDia(), fijos: cuentas.length ? fijoFechas(n).map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, pen: toPEN(f.monto, f.cur || accCur(f.cuenta)), mon: f.cur || accCur(f.cuenta), tipo: f.tipo })) : [] }),
     dia: (d) => { const l = movs.filter((m) => puDia(0, new Date(m.ts)) === d && acc(m.cuenta)).sort((a, b) => a.ts - b.ts), s = (t) => l.filter((m) => m.tipo === t).reduce((a, m) => a + toPEN(m.monto, accCur(m.cuenta)), 0); return { l: l.map((m) => ({ id: m.id, t: m.desc, tipo: m.tipo, m: m.monto, mon: accCur(m.cuenta), c: (acc(m.cuenta) || {}).nombre || "", min: new Date(m.ts).getHours() * 60 + new Date(m.ts).getMinutes() })), g: s("out"), i: s("in") }; },
-    resumen: () => ({ mes: gastoMes(), fotos: movs.filter((m) => m.foto).length, n: movs.length }), aPEN: (v, c) => toPEN(v, c),
-    busca: (q) => movs.filter((m) => !q || q.every((w) => window.parent.NIDO.norma([m.desc, m.cat, m.monto, (acc(m.cuenta) || {}).nombre].join(" ")).includes(w))).sort((a, b) => b.ts - a.ts).slice(0, 12).map((m) => ({ t: m.desc, m: m.monto, mon: accCur(m.cuenta), tipo: m.tipo, f: puDia(0, new Date(m.ts)), c: (acc(m.cuenta) || {}).nombre || "" })),
+    resumen: () => ({ mes: gastoMes(), fotos: movs.filter((m) => m.foto).length, n: movs.length }), aPEN: (v, c) => toPEN(v, c), edita: (id) => editMovSheet(id), cats: () => [...new Set([...CATS.map((c) => c.n), "Otros"])].filter((c) => c !== "Ingreso"),
+    lista_: (n) => movs.slice().sort((a, b) => b.ts - a.ts).slice(0, n).map((m) => ({ id: m.id, t: m.desc, cat: m.tipo === "tr" ? "" : m.cat, tipo: m.tipo, m: m.monto, mon: accCur(m.tipo === "tr" ? m.desde : m.cuenta), c: m.tipo === "tr" ? `${accName(m.desde)} a ${accName(m.hacia)}` : accName(m.cuenta), f: puDia(0, new Date(m.ts)) })),
+    uno: (id) => { const m = movs.find((x) => x.id === id), d = m && new Date(m.ts); return m ? { t: m.desc, cat: m.tipo === "tr" ? "" : m.cat, tipo: m.tipo, m: m.monto, mon: accCur(m.tipo === "tr" ? m.desde : m.cuenta), c: m.tipo === "tr" ? `${accName(m.desde)} a ${accName(m.hacia)}` : accName(m.cuenta), f: puDia(0, d), min: d.getHours() * 60 + d.getMinutes(), op: m.op || "", foto: !!m.foto } : null; },
+    pasa: (m, desde, hacia) => store.add({ ts: Date.now(), tipo: "tr", monto: m, montoDest: null, orig: null, desc: "", cat: "Transferencia", texto: "", desde, hacia }),
+    async creaCuenta(nombre, inicial, moneda) { if (cuentas.some((c) => window.parent.NIDO.norma(c.nombre) === window.parent.NIDO.norma(nombre))) return false; await store.save({ cuentas: [...cuentas, { id: newId(), nombre, inicial, moneda }] }); render(); return true; },
+    busca: (q) => movs.filter((m) => !q || q.every((w) => window.parent.NIDO.norma([m.desc, m.cat, m.monto, (acc(m.cuenta) || {}).nombre].join(" ")).includes(w))).sort((a, b) => b.ts - a.ts).slice(0, 12).map((m) => ({ id: m.id, t: m.desc, m: m.monto, mon: accCur(m.cuenta), tipo: m.tipo, f: puDia(0, new Date(m.ts)), c: (acc(m.cuenta) || {}).nombre || "" })),
     fmt: (v, c = "PEN") => fmt(v, c), pagaFijo: (id) => fijoDone(id, true),
     async anota({ tipo, m, t, cat, cuenta, texto, f }) { const h = puDia(), ts = f && f < h ? new Date(f + "T12:00").getTime() : Date.now(); return store.add({ ts, tipo, monto: Math.round(m * 100) / 100, desc: t, cat: cat || catOf(t, tipo), texto: texto || t, cuenta }); },
     quita: async (id) => { if (movs.some((x) => x.id === id)) await store.remove(id); },
@@ -55,13 +59,17 @@ f.r('const esFijo = (m) => ','const esFijo = (m) => m.cat === "Deudas" || m.cat 
 f.r('dia, libre: dia - hoyG,','dia, libre: window.parent.NIDO.tope(dia - hoyG),')
 f.r('async remove(id) { movs = ','async remove(id) { window.parent.NIDO.movQuitado(id); movs = ')
 f.r('async remove(id) { await col.doc(id).delete(); },','async remove(id) { window.parent.NIDO.movQuitado(id); await col.doc(id).delete(); },')
+f.r('      await store.add(next); await store.remove(m.id); closeSheet(); buzz(15);','      window.parent.NIDO.movCambia(m.id, await store.add(next)); await store.remove(m.id); closeSheet(); buzz(15);')
+f.s,n=re.subn(r'(  function setVista\((\w+)[^)]*\) \{)',r'\1 window.parent.NIDO.enVista("caja", \2);',f.s);assert n==1,n
+f.s,n=re.subn(r'(  function startFlow\(kind[^)]*\) \{)',r'\1 window.parent.NIDO.enVista("caja", "chat");',f.s);assert n==1,n
+f.r('  function runAction(a) {','  function runAction(a) { if (window.parent.NIDO.accion(a)) { closeSheet(); return; }')
 f.r('      case "avisos": return avisosSheet();','      case "avisos": return window.parent.NIDO.avisos();')
 f.r('      case "apariencia": return temaSheet();','      case "sincronizar": return window.parent.NIDO.cuenta();')
 f.r('["Ajustes", ["avisos", "apariencia",','["Ajustes", ["avisos",')
 (A/'caja/index.html').write_text(f.s,'utf8')
 # ---------- Agenda
 copia(F_,A/'foco');f=F(F_/'index.html')
-f.s=re.sub(r'<style>.*?</style>',lambda m:verde(m[0]),f.s,flags=re.S)
+f.s=re.sub(r'<style>.*?</style>',lambda m:neutro(m[0],250),f.s,flags=re.S)
 f.s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../caja/letra/geist.woff2)',f.s)
 cabeza(f,'foco');sin_sw(f)
 f.r('  // ---------- reminders (tasks with a time) ----------\n','''  const NIDO = window.parent.NIDO;
@@ -81,10 +89,11 @@ f.r('  // ---------- reminders (tasks with a time) ----------\n','''  const NIDO
     conMonto: () => tasks.filter((x) => x.monto && !x.done && x.due).map((x) => ({ id: x.id, t: x.title, f: x.due, m: x.monto, mon: x.moneda || "PEN" })),
     resumen: () => ({ pend: tasks.filter((x) => !x.done).length, listas: lists.length, habs: habits.length, fechas: dias.length }), abiertas: () => new Set(tasks.filter((x) => !x.done).map((x) => x.id)),
     busca: (q) => tasks.filter((x) => q.every((w) => NIDO.norma(x.title).includes(w))).sort((a, b) => a.done - b.done).slice(0, 12).map((x) => ({ id: x.id, t: x.title, done: x.done, f: x.due || "" })),
-    aparta: async (title, monto, due) => { const id = uid("t"); await store.setTask({ id, title: cap1(title), kind: "pago", list: null, monto, moneda: "PEN", due, time: null, end: null, place: "", remind: 1440, prio: false, rep: "", notes: "", sub: [], done: false, created: Date.now() }); return id; },
-    hecha: async (id) => { await toggleTask(id); document.querySelectorAll(".toast").forEach((t) => t.remove()); }, habito: (id) => toggleHabit(id, today()), foco: (id) => { if (!timer.running) { timer.task = id || null; saveTimer(); } focusSheet(); }, abre: (id) => { const b = document.createElement("button"); b.dataset.edit = id; b.hidden = true; $("main").append(b); b.click(); b.remove(); },
+    aparta: async (title, monto, due, time) => { const id = uid("t"); await store.setTask({ id, title: cap1(title), kind: monto ? "pago" : "", list: null, monto: monto || null, moneda: "PEN", due: due || null, time: (due && time) || null, end: null, place: "", remind: time ? 10 : monto ? 1440 : 0, prio: false, rep: "", notes: "", sub: [], done: false, created: Date.now() }); return id; },
+    hecha: async (id) => { await toggleTask(id); document.querySelectorAll(".toast").forEach((t) => t.remove()); }, habito: (id, d) => toggleHabit(id, d || today()),
+    todas: () => tasks.filter((x) => !x.done).sort((a, b) => ((a.due || "9") + (a.time || "99") < (b.due || "9") + (b.time || "99") ? -1 : 1)).map((x) => ({ id: x.id, t: x.title, f: x.due || "", h: x.time || "", m: x.monto || 0, mon: x.moneda || "PEN", lista: (listOf(x.list) || {}).name || "" })), habitos: () => habits.map((h) => ({ id: h.id, n: h.name, log: h.log || {}, racha: streak(h) })), foco: (id) => { if (!timer.running) { timer.task = id || null; saveTimer(); } focusSheet(); }, abre: (id) => { const b = document.createElement("button"); b.dataset.edit = id; b.hidden = true; $("main").append(b); b.click(); b.remove(); },
     lee: (t) => parseQuick(t, null), anota: async (t) => { const v = view; view = "hoy"; try { await quickAdd(t); } finally { view = v; render(true); } },
-    nueva: { tarea: () => { $("qaIn").focus(); }, recordatorio: () => avisoSheet(), evento: () => eventSheet({ due: today() }), lista: () => listSheet(null), habito: () => habitSheet(null), fecha: () => diaSheet(null) },
+    nueva: { tarea: () => { $("qaIn").focus(); }, recordatorio: () => avisoSheet(), evento: (d) => eventSheet({ due: d || today() }), lista: () => listSheet(null), habito: (id) => habitSheet(id || null), fecha: () => diaSheet(null) },
     agenda: () => pushAgenda().map((x) => ["foco", ...x]), sesion: getSb, sale: () => setSb(null),
     async entra(j) {
       sbKeep(j); let ok = false;
@@ -100,9 +109,9 @@ f.r('  async function setReminders(on) {\n','  async function setReminders(on) {
 (A/'foco/index.html').write_text(f.s,'utf8')
 # ---------- Deudas
 copia(K,A/'credi');f=F(K/'index.html')
-f.s=re.sub(r'<style>.*?</style>',lambda m:verde(m[0]),f.s,flags=re.S);cabeza(f,'credi')
+f.s=re.sub(r'<style>.*?</style>',lambda m:neutro(m[0]),f.s,flags=re.S);cabeza(f,'credi')
 (A/'credi/index.html').write_text(f.s,'utf8')
-s=verde((K/'estilo.css').read_text('utf8'));s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../caja/letra/geist.woff2)',s);(A/'credi/estilo.css').write_text(s,'utf8')
+s=neutro((K/'estilo.css').read_text('utf8'));s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../caja/letra/geist.woff2)',s);(A/'credi/estilo.css').write_text(s,'utf8')
 s=(K/'app.js').read_text('utf8');a="if ('serviceWorker' in navigator && location.protocol.startsWith('http'))";assert s.count(a)==1;assert s.rstrip().endswith('}');s=s.rstrip()[:-1]+(A/'credi.js').read_text('utf8')+'}\n'
 (A/'credi/app.js').write_text(re.sub(r'elige: \(m, o\) => new Promise\(','elige: () => Promise.resolve("juntar"), elige0: (m, o) => new Promise(',s.replace(a,'if (false)')),'utf8')
 print('NIDO armado')

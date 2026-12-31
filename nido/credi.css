@@ -1,17 +1,14 @@
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) header.azul,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) nav,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) footer,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #y-dia .gasta,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #s-llego,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #ejemplo,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #sub,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #t-cta,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) [data-a=avabre]{display:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){--bg:#0e0f11!important;--panel:#16181b!important;--ink:#f2f3f5!important;--soft:#9da3ab!important;--line:#25282d!important;--hero:#0e0f11!important;--marca:#f2f3f5!important;--l1:#f2f3f5!important;--l2:#f2f3f5!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) body{padding-bottom:18px!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) [data-v=hoy] .dime,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .rapidos [data-a=mov]{display:none!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .rapidos{grid-template-columns:1fr 1fr!important;margin-top:14px!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .portada{padding-top:6px!important}
-
-/* mismo aspecto que el resto de NIDO */
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){--bg:#04140c!important;--panel:#0b2417!important;--ink:#f1f5ee!important;--soft:#a5bbad!important;--line:#1f4431!important;--hero:#04140c!important;--marca:#e6c78c!important;--l2:#e6c78c!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(h1,h2){font-weight:600!important;letter-spacing:-.02em!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog[open]{background:#0a2115!important;--t:#0a2115;--te:#f1f5ee;--tl:#2a5740;--tf:#e6c78c;border-top:1px solid #1f4431}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog :is(.fin,h2){background:#0a2115!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog h2{color:#f1f5ee!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog :is(.campo,label,p){color:#c5d5ca!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog :is(.in,input:not([type=checkbox]):not([type=radio]),select,textarea){background-color:#04140c!important;color:#f1f5ee!important;border-color:#2a5740!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog .bt{background:#123322!important;color:#f1f5ee!important;border-color:#2a5740!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.bt.p,dialog .op input:checked+span){background:linear-gradient(145deg,#ecd3a0,#c79d50)!important;color:#221503!important;border-color:transparent!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog .op input:not(:checked)+span{background:#123322!important;color:#f1f5ee!important;border-color:#2a5740!important}
-:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog h2 button,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog button.cierra,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog .cierra{background:#123322!important;color:#f1f5ee!important;border-color:transparent!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog[open]{background:#16181b!important;--t:#16181b;--te:#f2f3f5;--tl:#363a41;--tf:#f2f3f5;border-top:1px solid #25282d}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog :is(.fin,h2){background:#16181b!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog h2{color:#f2f3f5!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog :is(.campo,label,p){color:#c3c7cd!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog :is(.in,input:not([type=checkbox]):not([type=radio]),select,textarea){background-color:#0e0f11!important;color:#f2f3f5!important;border-color:#363a41!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog .bt,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog button.cierra,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) dialog .op input:not(:checked)+span{background:#1d2024!important;color:#f2f3f5!important;border-color:#363a41!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.bt.p,dialog .bt.p,dialog .op input:checked+span){background:#f2f3f5!important;color:#0e0f11!important;border-color:transparent!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo body{background:transparent!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo body>*{visibility:hidden}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo dialog,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html).solo dialog *{visibility:visible}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){color-scheme:dark!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mto .mon{background:none!important;border-color:transparent!important;color:#9da3ab!important}

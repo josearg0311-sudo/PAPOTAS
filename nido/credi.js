@@ -37,6 +37,9 @@
     fondo: (v) => { v = Math.max(0, Math.round(v * 100) / 100); if (E.ejemplo || E.moneda !== 'S/' || Math.abs(E.fondo - v) < .005 && E.fondoAl === hoyT()) return; E.fondo = v; E.fondoAl = hoyT(); guardar(); if (!document.activeElement.matches('input,select,textarea')) pinta(); },
     frase: (t) => { document.querySelector('[data-v=debo] [data-a=frase]').click(); const i = document.querySelector('dialog[open] textarea,dialog[open] input'); if (i) { i.value = t; i.dispatchEvent(new Event('input', { bubbles: true })); } },
     empieza: () => { if (E.ejemplo) { callado = true; E = limpiar(VACIO()); previo = null; guardar(); pinta(); callado = false; } },
+    edita: (k, id) => ({ deuda: abreDeuda, cuenta: abreCuenta, cobro: abreCobro })[k](id),
+    todas: () => { if (E.ejemplo) return { debo: [], cobros: [] }; const P = proximas(400), pr = (id, k) => { const x = P.find((y) => y.id === id && (y.k || '') === k); return x ? { f: x.f, m: x.m, mes: x.mes } : null; };
+      return { debo: [...E.deudas.filter((d) => d.saldo > 0).map((d) => ({ id: d.id, k: '', t: nomD(d), saldo: d.saldo, base: Math.max(d.base || 0, d.saldo), prox: pr(d.id, '') })), ...E.cuentas.filter((x) => x.monto > 0).map((x) => ({ id: x.id, k: 'cuenta', t: x.nombre || 'Cuenta', saldo: x.monto, base: 0, prox: x.fecha ? { f: x.fecha, m: x.monto } : null }))].sort((a, b) => ((a.prox || {}).f || '9') < ((b.prox || {}).f || '9') ? -1 : 1), cobros: E.cobros.filter((x) => x.saldo > 0).map((x) => ({ id: x.id, t: x.nombre || 'Sin nombre', saldo: x.saldo })) }; },
     nueva: { deuda: () => abreDeuda(), cuenta: () => abreCuenta(), cobro: () => document.querySelector('[data-a=cobro]').click(), pago: () => abrePago() },
     agenda: () => (E.ejemplo ? [] : avisosLista().slice(0, 60).map((x) => ['credi', Math.round(new Date(x.f + 'T09:00:00').getTime() / 1000), x.f, x.t, x.c])),
     entra: (c, k) => Nube.entrar(c, k), pone: (t) => { E = limpiar(JSON.parse(t)); guardar(); pinta(); },
