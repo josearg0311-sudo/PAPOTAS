@@ -1,6 +1,6 @@
 # Escribe en sw.js la huella de cada archivo: al actualizar solo se baja lo que cambió.
 import re, hashlib
-B = ['index.html', 'nido.css', 'color/inicio.css', 'color/foco.css', 'color/caja.css', 'color/credi.css', 'estilo.css', 'nido.js', 'aparte.js', 'caja.css', 'foco.css', 'credi.css', 'partes.css', 'manifest.webmanifest', 'logo-192.png', 'caja/index.html', 'letra/space-grotesk.woff2', 'caja/textura/metal.webp', 'foco/index.html', 'credi/index.html', 'credi/app.js', 'credi/motor.js', 'credi/nube.js', 'credi/estilo.css']
+B = ['index.html', 'nido.css', 'color/inicio.css', 'color/foco.css', 'color/caja.css', 'color/credi.css', 'estilo.css', 'nido.js', 'aparte.js', 'caja.css', 'foco.css', 'credi.css', 'partes.css', 'manifest.webmanifest', 'logo-192.png', 'caja/index.html', 'caja/app.js', 'letra/space-grotesk.woff2', 'caja/textura/metal.webp', 'foco/index.html', 'foco/app.js', 'credi/index.html', 'credi/app.js', 'credi/motor.js', 'credi/nube.js', 'credi/estilo.css']
 s = open('sw.js', encoding='utf8').read()
 L = ', '.join(f"'{f}': '{hashlib.sha256(open(f, 'rb').read()).hexdigest()[:12]}'" for f in B)
 s, n = re.subn(r'B = \{[^}]*\}', 'B = {' + L + '}', s); assert n == 1

@@ -9,7 +9,7 @@ for L in R:
     for _,D in L:
         for d in D:
             k,v=d.split(':',1);G.setdefault(k.strip(),set()).update(V.findall(v))
-P={'inicio':('nido.css','estilo.css','index.html','nido.js'),'foco':('foco/index.html','foco.css','partes.css'),'caja':('caja/index.html','caja.css','partes.css'),'credi':('credi/index.html','credi.css','partes.css','credi/estilo.css','credi/app.js','credi/motor.js')}
+P={'inicio':('nido.css','estilo.css','index.html','nido.js'),'foco':('foco/index.html','foco/app.js','foco.css','partes.css'),'caja':('caja/index.html','caja/app.js','caja.css','partes.css'),'credi':('credi/index.html','credi.css','partes.css','credi/estilo.css','credi/app.js','credi/motor.js')}
 (A/'color').mkdir(exist_ok=True)
 for n,F in P.items():
     U=set(V.findall(''.join((A/f).read_text('utf8') for f in F)))|{'--h070a16','--ha3a1ff'}
