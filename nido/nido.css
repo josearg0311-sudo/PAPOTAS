@@ -1,9 +1,9 @@
 /* NIDO: el estilo de FOCO, con las tarjetas de CAJA y las monedas de CrediCero. */
-@font-face{font-family:Figtree;src:url(letra/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
-:root{color-scheme:dark;--bg:#030c18;--pan:#0e2342;--pan2:#17355f;--bor:#ffffff1c;--ink:#fff;--ver:#56e3ae;--vio:#b39dff;--cor:#ff8f6b;--ros:#ff8ab8;--tur:#4bd8d4;--mut:#bccbe6;--sua:#93a6c9;--az:#6cb8ff;--oro:#ffc04d;--on:#1d1403;--rojo:#ff8f88;--tit:Figtree,system-ui,sans-serif;--nav:75px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+@font-face{font-family:"Space Grotesk";src:url(letra/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{color-scheme:dark;--bg:#030c18;--pan:#0e2342;--pan2:#17355f;--bor:#ffffff1c;--ink:#fff;--ver:#56e3ae;--vio:#b39dff;--cor:#ff8f6b;--ros:#ff8ab8;--tur:#4bd8d4;--mut:#bccbe6;--sua:#93a6c9;--az:#6cb8ff;--oro:#ffc04d;--on:#1d1403;--rojo:#ff8f88;--tit:"Space Grotesk",system-ui,sans-serif;--nav:75px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%;margin:0}html{background:var(--bg)}
-body{color:var(--ink);font:500 16px/1.4 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);overflow:hidden;-webkit-tap-highlight-color:transparent;background:radial-gradient(70% 38% at 12% 0,#6cb8ff33,#0000 72%),radial-gradient(80% 45% at 90% -10%,#376eaf2e,#0000 65%),radial-gradient(60% 40% at -10% 40%,#ffc04d0f,#0000 70%),var(--bg)}
+body{color:var(--ink);font:500 16px/1.4 "Space Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);overflow:hidden;-webkit-tap-highlight-color:transparent;background:radial-gradient(70% 38% at 12% 0,#6cb8ff33,#0000 72%),radial-gradient(80% 45% at 90% -10%,#376eaf2e,#0000 65%),radial-gradient(60% 40% at -10% 40%,#ffc04d0f,#0000 70%),var(--bg)}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;transition:transform .14s}button:active:not(:disabled){transform:scale(.97)}
 h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
 :focus-visible{outline:2px solid var(--az);outline-offset:2px}
@@ -48,7 +48,7 @@ section{margin-top:18px}section h2{font:650 19px/1.2 var(--tit);letter-spacing:-
 .ck{width:44px;height:48px;display:grid;place-items:center}
 /* línea de 30 días */
 #curva{background:var(--pan);border-radius:22px;padding:15px 16px 12px;margin-top:18px;overflow:hidden}#curva .et{color:var(--oro);font-weight:600;font-size:14.5px}#curva .num{font:600 32px/1.15 var(--tit);letter-spacing:-.045em}#curva .num span{font-size:.6em;color:var(--mut)}#curva .ba{color:var(--mut);font-size:14px}
-#linea{margin:8px -16px 0;touch-action:pan-y;cursor:ew-resize}#linea svg{display:block;width:100%;height:auto}#linea text{font:500 12.5px Figtree;fill:var(--mut)}
+#linea{margin:8px -16px 0;touch-action:pan-y;cursor:ew-resize}#linea svg{display:block;width:100%;height:auto}#linea text{font:500 12.5px "Space Grotesk";fill:var(--mut)}
 .g0{stroke:#eef3fb2e;stroke-dasharray:2 4;fill:none}.g1{fill:none;stroke:var(--oro);stroke-width:2;stroke-linejoin:round}.g1.ap{stroke:#4d6a92}.g2{fill:none;stroke:var(--oro);stroke-width:3;stroke-linejoin:round}.g3{fill:var(--pan);stroke:var(--oro);stroke-width:1.6}.g4{stroke:#4d6a92}.g5{fill:var(--oro);stroke:var(--pan);stroke-width:3}.g5.mal{fill:var(--rojo)}
 #pie{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--mut);font-size:14px;gap:12px}#pie .p{color:var(--ink)}
 .cba{display:flex;gap:4px;height:14px;margin:14px 0 8px}.cba i{border-radius:5px}.cq{display:flex;align-items:center;gap:10px;min-height:42px}.cq i{width:10px;height:10px;border-radius:3px}.cq span{flex:1}.cq small{color:var(--mut);font-size:14px}.cq b{font-weight:700;min-width:92px;text-align:right}
@@ -114,3 +114,21 @@ h2,h3,b,.nu,.num{font-feature-settings:"tnum","lnum"}
 @media(max-width:350px){.gr b{font-size:21px}.hb{grid-template-columns:minmax(0,1fr) repeat(7,20px);gap:5px}.hb i{width:20px;height:20px}.cua i{width:42px;height:42px}}
 .mt.sin{grid-template-columns:1fr}.mt.sin .nv{min-height:64px;grid-auto-flow:column;gap:9px;align-items:center}
 @media(max-width:350px){.r3 button{padding:0 8px!important;gap:7px!important;font-size:14.5px}.r3 i{width:32px;height:32px}.r3 svg{width:18px}}
+/* Space Grotesk: los números grandes respiran */
+.nu,#curva .num,.do b,#hoja .num,.gm input,.ts,.ani b,.gr b{font-feature-settings:"pnum","lnum"!important;font-variant-numeric:proportional-nums;letter-spacing:-.025em!important}
+body{letter-spacing:-.012em}
+
+/* ---------- v9: cada tabla con su tono ---------- */
+body{background:radial-gradient(90% 46% at 100% 0,color-mix(in srgb,var(--s,#3f8dff) 34%,#0000),#0000 70%),radial-gradient(80% 42% at 0 100%,color-mix(in srgb,var(--s,#3f8dff) 20%,#0000),#0000 72%),var(--bg)}
+section>.cj,#curva{--k1:color-mix(in srgb,var(--t) 44%,#080d1a);--k2:color-mix(in srgb,var(--t) 22%,#0a1430);background:linear-gradient(168deg,var(--k1),var(--k2) 62%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t) 42%,#0000)}#curva{--t:#6cb8ff}
+section .fi,section .pr{border-color:color-mix(in srgb,var(--t) 28%,#0000)}section h3{color:color-mix(in srgb,var(--t) 72%,#fff)}
+section[style]>h2::before{content:"";width:5px;height:20px;border-radius:3px;background:var(--t);flex:none}section[style]>h2 em{color:var(--t)}
+section .t small,section .cq small,section .ct small,section .pr small,.sm small{color:#d3def2}section .fi.ro small{color:#ffaea8}
+.tq,.cua i,.r3 i{background:linear-gradient(150deg,color-mix(in srgb,var(--c,#6cb8ff) 88%,#fff),color-mix(in srgb,var(--c,#6cb8ff) 78%,#000));color:#0a1526}.tq svg,.cua svg,.r3 svg{stroke-width:2.1}
+.cons{background:linear-gradient(120deg,#5c4413,#2a2636);box-shadow:inset 0 0 0 1px #ffc04d66;color:#f0e4cc}
+.mt button,.gr div{background:linear-gradient(165deg,color-mix(in srgb,var(--c) 56%,#080d1a),color-mix(in srgb,var(--c) 23%,#0a1430) 80%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 50%,#0000)}.mt button.nv{background:#ff8ab81c;border-color:#ff8ab88c;color:#ffc2da;box-shadow:none}.gr b{color:color-mix(in srgb,var(--c) 78%,#fff)}
+.sm i,.ct>i,.pr>i,.ms i{background:#ffffff1f}.ms u,.sm u{background:color-mix(in srgb,var(--t,#6cb8ff) 62%,#0c1f3d)}.sm u.pk{background:var(--t)}.sm u[style*="--c"]{background:var(--c)}.do .b{stroke:#ffffff1a}
+.p.oro{white-space:nowrap}.fi .t small{letter-spacing:-.02em}
+.fi .t small{font-size:14px;letter-spacing:-.03em}section .p.oro{padding:0 12px}section .fi{gap:10px}
+section .cj .p:not(.oro):not(.wa){background:#ffffff24}#pie .p{background:#ffffff24}
+@media(max-width:350px){#fIn{font-size:15px;letter-spacing:-.03em}}

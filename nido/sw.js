@@ -1,5 +1,5 @@
 // NIDO: abre sin internet y muestra los avisos. Solo toca lo que está en su carpeta.
-const V = 'nido-v8', B = ['./', 'index.html', 'nido.css', 'nido.js', 'aparte.js', 'caja.css', 'foco.css', 'credi.css', 'manifest.webmanifest', 'icono-192.png', 'caja/index.html', 'letra/figtree.woff2', 'foco/icon-192-n6.png', 'caja/textura/metal.webp', 'foco/index.html', 'credi/index.html', 'credi/app.js', 'credi/motor.js', 'credi/nube.js', 'credi/estilo.css'];
+const V = 'nido-v9', B = ['./', 'index.html', 'nido.css', 'nido.js', 'aparte.js', 'caja.css', 'foco.css', 'credi.css', 'manifest.webmanifest', 'icono-192.png', 'caja/index.html', 'letra/space-grotesk.woff2', 'foco/icon-192-n6.png', 'caja/textura/metal.webp', 'foco/index.html', 'credi/index.html', 'credi/app.js', 'credi/motor.js', 'credi/nube.js', 'credi/estilo.css'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(B.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('nido-') && x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

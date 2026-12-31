@@ -33,7 +33,7 @@ TAPA='''  { const s = $("sheet"), ve = () => NIDO.tapa(!s.hidden); new MutationO
 '''
 # ---------- Dinero
 copia(C,A/'caja');f=F(C/'index.html');f.s=re.sub(r'<style>.*?</style>',lambda m:noche(m[0]),f.s,flags=re.S);cabeza(f,'caja');sin_sw(f)
-f.r('url(letra/geist.woff2)','url(../letra/figtree.woff2)');(A/'caja/letra/geist.woff2').unlink()
+f.r('url(letra/geist.woff2)','url(../letra/space-grotesk.woff2)');(A/'caja/letra/geist.woff2').unlink()
 f.r('  const AVP = ','''  const NIDO = window.parent.NIDO;
 '''+TAPA+'''  window.APP = {
     lista: () => !!store, vista: setVista, accion: runAction, ojo: () => $("eye").click(), oculto: () => document.body.classList.contains("privacy") || !!document.querySelector(".privacy"),
@@ -121,7 +121,7 @@ f.r('  // ---------- reminders (tasks with a time) ----------\n','''  const NIDO
 ''')
 f.r('    renderTabs(); preview();\n','    renderTabs(); preview(); window.parent.NIDO.vistaFoco(view);\n')
 f.r('const R = porRecordar(), t = today();','const t = today(), R = porRecordar().filter((x) => !x.monto || x.due <= t);   /* lo que cuesta plata sale en Hoy recién ese día */')
-f.r('url(letra/manrope.woff2)','url(../letra/figtree.woff2)');f.r('url(letra/space-grotesk.woff2)','url(../letra/figtree.woff2)')
+f.r('url(letra/manrope.woff2)','url(../letra/space-grotesk.woff2)');f.r('url(letra/space-grotesk.woff2)','url(../letra/space-grotesk.woff2)')
 for a,b in {'#e3ad4f':'#ffc04d','#7eaee0':'#6cb8ff','#a6b5d0':'#bccbe6','#04101d':'#030c18','#0f2138':'#0e2342','#162d4a':'#17355f','#1d395c':'#22457a','#0a1728':'#0a1b33','#102138':'#122c50','#6f80a2':'#93a6c9','#eef3fb':'#ffffff','#abd0f3':'#a9d6ff','227 173 79':'255 192 77','126 174 224':'108 184 255'}.items():f.s=f.s.replace(a,b)
 f.r('<span>FOCO</span>','<span>NIDO</span>')
 for x in ('Deja que FOCO','Instalar FOCO','dentro de FOCO','con FOCO abierta'):f.s=f.s.replace(x,x.replace('FOCO','NIDO'))
@@ -132,7 +132,7 @@ f.s=re.sub(r'<link rel="preload" href="letra/[^>]*>\n?','',f.s);(A/'foco/index.h
 copia(K,A/'credi');f=F(K/'index.html')
 f.s=re.sub(r'<style>.*?</style>',lambda m:noche(m[0]),f.s,flags=re.S);cabeza(f,'credi')
 (A/'credi/index.html').write_text(f.s,'utf8')
-s=noche((K/'estilo.css').read_text('utf8'));s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../letra/figtree.woff2)',s);(A/'credi/estilo.css').write_text(s,'utf8')
+s=noche((K/'estilo.css').read_text('utf8'));s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../letra/space-grotesk.woff2)',s);(A/'credi/estilo.css').write_text(s,'utf8')
 s=(K/'app.js').read_text('utf8');a="if ('serviceWorker' in navigator && location.protocol.startsWith('http'))";assert s.count(a)==1;assert s.rstrip().endswith('}');s=s.rstrip()[:-1]+(A/'credi.js').read_text('utf8')+'}\n'
 (A/'credi/app.js').write_text(re.sub(r'elige: \(m, o\) => new Promise\(','elige: () => Promise.resolve("juntar"), elige0: (m, o) => new Promise(',s.replace(a,'if (false)')),'utf8')
 print('NIDO armado')

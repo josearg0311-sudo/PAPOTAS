@@ -10,3 +10,18 @@
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.or-clock,.dayhead .ring .pn){font-weight:800!important;letter-spacing:-.04em!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .dayhead{background:radial-gradient(100% 80% at 100% 0,#ffc04d3d,#0000 58%),linear-gradient(160deg,#2f6098,#0e2342 78%)!important;box-shadow:inset 0 0 0 1px #ffffff26!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.sch-t b,.check+* b){font-weight:750!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.or-clock,.dayhead .ring .pn){font-variant-numeric:proportional-nums!important;font-feature-settings:"pnum"!important;letter-spacing:-.025em!important}
+/* cada tabla con su tono */
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.caja,.card,.task,.mood,.focus-card,.top3,.hab-row,.lcard){--t:#6cb8ff;background:linear-gradient(168deg,color-mix(in srgb,var(--t) 44%,#080d1a),color-mix(in srgb,var(--t) 22%,#0a1430) 64%)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t) 42%,#0000)!important;border-color:transparent!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .hoy-a .caja{--t:#9a7dff}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .hoy-b .caja{--t:#6cb8ff}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .top3{--t:#ffc04d}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mood{--t:#ff8ab8}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .focus-card{--t:#b39dff}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .card{--t:#ff8ab8}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .duo>:nth-child(2){--t:#4bd8d4}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .hab-row{--t:#56e3ae}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .hab-row:nth-child(3n+2){--t:#b39dff}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .hab-row:nth-child(3n){--t:#ffc04d}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .lcard{--t:#6cb8ff}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .lcard:nth-child(4n+2){--t:#ffc04d}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .lcard:nth-child(4n+3){--t:#56e3ae}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .lcard:nth-child(4n){--t:#b39dff}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .tasks .task.late{--t:#ff7d73}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .blo:nth-of-type(4n+1)>.caja{--t:#ff6f7d}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .blo:nth-of-type(4n+2)>.caja{--t:#ffc04d}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .blo:nth-of-type(4n+3)>.caja{--t:#6cb8ff}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .blo:nth-of-type(4n)>.caja{--t:#b39dff}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .hoy-b .blo>.caja{--t:#6cb8ff}:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .hoy-a .blo>.caja{--t:#9a7dff}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .caja.fila{--t:#ffc04d}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .tira{background:linear-gradient(168deg,color-mix(in srgb,#6cb8ff 48%,#080d1a),color-mix(in srgb,#6cb8ff 25%,#0a1430) 64%)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,#6cb8ff 42%,#0000)!important;border-color:transparent!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.caja,.card,.task,.mood,.focus-card,.top3,.hab-row,.lcard) small{color:#d3def2!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .tasks .task{background:linear-gradient(90deg,color-mix(in srgb,var(--t) 40%,#080d1a),color-mix(in srgb,var(--t) 20%,#0a1430))!important;box-shadow:inset 0 -1px 0 #ffffff1f!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.caja,.task,.late) :is(.late,.over,.red,[class*=late],[style*=red]),:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .late small{color:#ffc0ba!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .caja .task.task.task{background:none!important;box-shadow:none!important}
