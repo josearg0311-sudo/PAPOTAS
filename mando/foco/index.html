@@ -1639,6 +1639,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   const listOf = (id) => lists.find((l) => l.id === id);
   const listColor = (id) => (listOf(id) || {}).color || "var(--line-2)";
   const isScheduled = (h, dstr) => !h.days || !h.days.length || h.days.includes(parseYmd(dstr).getDay());
+  const diaH = (x) => (x ? ymd(new Date(x)) : "");
   const doneOn = (h, dstr) => !!(h.log && h.log[dstr]);
   function streak(h) {
     let n = 0, d = new Date(); const t = today();
@@ -1659,7 +1660,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   const isTodo = (x) => !isPago(x) && !isEvento(x);
   function todayStats() {
     const t = today();
-    const due = tasks.filter((x) => isTodo(x) && x.due && x.due <= t && (!x.done || (x.doneAt || "").slice(0, 10) === t));
+    const due = tasks.filter((x) => isTodo(x) && x.due && x.due <= t && (!x.done || diaH(x.doneAt) === t));
     const hs = habits.filter((h) => isScheduled(h, t));
     const tDone = due.filter((x) => x.done).length, hDone = hs.filter((h) => doneOn(h, t)).length;
     const total = due.length + hs.length, done = tDone + hDone;
@@ -1709,7 +1710,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   }
   function habitBubble(h) {
     const t = today(), on = doneOn(h, t), s = streak(h);
-    return `<button class="hab-bub${on ? " on" : ""}" type="button" data-hab="${esc(h.id)}" data-day="${t}" style="--hc:${h.color}" aria-pressed="${on}"><span class="c">${esc(h.emoji)}</span><span>${esc(h.name)}</span><small>${s ? "🔥 " + s : "&nbsp;"}</small></button>`;
+    return `<button class="hab-bub${on ? " on" : ""}" type="button" data-hab="${esc(h.id)}" data-day="${t}" style="--hc:${h.color}" aria-pressed="${on}"><span class="c">${esc(h.emoji)}</span><span>${esc(h.name)}</span><small>${s ? `${s} ${s === 1 ? "día" : "días"}` : "&nbsp;"}</small></button>`;
   }
   function ringSvg(pct, r = 40) {
     const c = 2 * Math.PI * r;
@@ -1813,9 +1814,9 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
       : S.pct === 100 ? "¡Todo listo por hoy! Gran trabajo. 🎉"
       : `Te ${pending + hPending === 1 ? "queda" : "quedan"} ${pending ? `${pending} tarea${pending === 1 ? "" : "s"}` : ""}${pending && hPending ? " y " : ""}${hPending ? `${hPending} hábito${hPending === 1 ? "" : "s"}` : ""}.`;
     return `<div class="view"><div class="hoy-a">
-      <div class="dayhead orbit" data-tod="${new Date().getHours() < 6 || new Date().getHours() >= 19 ? "night" : new Date().getHours() < 12 ? "morning" : "afternoon"}"><div class="ring" title="Avance de hoy">${ringSvg(S.pct)}<div class="pct"><span><span class="pn">${S.pct}</span>%</span><small>de hoy</small></div></div>
+      <div class="dayhead orbit" style="--sol:${Math.max(6, Math.min(94, (d.getHours() + d.getMinutes() / 60 - 6) / 18 * 100)).toFixed(0)}%" data-tod="${new Date().getHours() < 6 || new Date().getHours() >= 19 ? "night" : new Date().getHours() < 12 ? "morning" : "afternoon"}"><div class="ring" title="Avance de hoy">${ringSvg(S.pct)}<div class="pct"><span><span class="pn">${S.pct}</span>%</span><small>de hoy</small></div></div>
         <div class="dayinfo"><span class="date">${cap1(DAYS[d.getDay()])} ${d.getDate()} de ${MONTHS[d.getMonth()]}</span><b class="or-clock" id="orClock">${clockTxt()}</b><span class="msg">${esc(msg)}</span>
-        <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div></div>${ahoraS()}${ribbon(t)}</div>
+        <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div></div>${ruta(S.pct)}${ahoraS()}${ribbon(t)}</div>
       <div id="retos">${window.parent.NIDO.retosH()}</div>
       ${misAvisos()}
       ${misListas()}
@@ -1864,7 +1865,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
       <div class="hab-list">${habits.map((h) => {
         const s = streak(h), freq = !h.days || h.days.length === 7 || !h.days.length ? "Todos los días" : WEEK_ORDER.filter((d) => h.days.includes(d)).map((d) => DAY1[d]).join(" · ");
         let tot = 0, ok = 0; for (let i = 0; i < 30; i++) { const s2 = ymd(addDays(new Date(), -i)); if (h.created && s2 < h.created) break; if (isScheduled(h, s2)) { tot++; if (doneOn(h, s2)) ok++; } }
-        return `<div class="hab-row" style="--hc:${h.color}"><div class="hab-top"><span class="hab-ic">${esc(h.emoji)}</span><button class="hab-name" type="button" data-habdetail="${esc(h.id)}"><b>${esc(h.name)}</b><small>${esc(freq)}${tot ? ` · ${Math.round((ok / tot) * 100)}% este mes` : ""}</small></button><span class="streak${s ? "" : " zero"}">${s ? "🔥 " + s : "sin racha"}</span></div>${weekRow(h)}</div>`;
+        return `<div class="hab-row" style="--hc:${h.color}"><div class="hab-top"><span class="hab-ic">${esc(h.emoji)}</span><button class="hab-name" type="button" data-habdetail="${esc(h.id)}"><b>${esc(h.name)}</b><small>${esc(freq)}${tot ? ` · ${Math.round((ok / tot) * 100)}% este mes` : ""}</small></button><span class="streak${s ? "" : " zero"}">${s ? `${s} ${s === 1 ? "día" : "días"}` : "sin racha"}</span></div>${weekRow(h)}</div>`;
       }).join("")}</div></div>`;
   }
 
@@ -1897,7 +1898,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
       ${gaps.length ? `<div class="gaps"><small>Huecos libres</small>${gaps.slice(0, 4).map(([a, b]) => `<button type="button" class="gap" data-gap="${fromMin(a)}|${fromMin(Math.min(b, a + 60))}|${dstr}">${fromMin(a)}–${fromMin(b)} <em>${durTxt(b - a)}</em></button>`).join("")}</div>` : ""}</div>`;
   }
   function topCard() {
-    const t = today(), top = tasks.filter((x) => x.top === t && (!x.done || (x.doneAt || "").slice(0, 10) === t)).slice(0, 3);
+    const t = today(), top = tasks.filter((x) => x.top === t && (!x.done || diaH(x.doneAt) === t)).slice(0, 3);
     if (!top.length) return `<button type="button" class="top3 empty" data-topsheet="1"><span class="t3-ic">${svgI("star")}</span><span><b>Lo esencial de hoy</b><small>Elige tus 3 prioridades y enfócate solo en eso</small></span><span class="go">Elegir</span></button>`;
     const dn = top.filter((x) => x.done).length;
     return `<section class="top3"><div class="t3-h"><b>🎯 Lo esencial de hoy</b><span>${dn}/${top.length}</span><button class="lnk" type="button" data-topsheet="1">Cambiar</button></div>
@@ -1994,9 +1995,9 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   const SMART = [["@hoy", "☀️", "Hoy"], ["@semana", "📆", "Próximos 7 días"], ["@prio", "★", "Importantes"], ["@pagos", "💰", "Con pago"], ["@sinfecha", "🗃", "Sin fecha"], ["@hechas", "✅", "Hechas (7 días)"]];
   function smartTasks(k, withDone) {
     const t = today(), w = ymd(addDays(new Date(), 7)), ago = ymd(addDays(new Date(), -7));
-    if (k === "@hechas") return tasks.filter((x) => x.done && (x.doneAt || "").slice(0, 10) >= ago).sort(sortTasks);
+    if (k === "@hechas") return tasks.filter((x) => x.done && diaH(x.doneAt) >= ago).sort(sortTasks);
     const f = { "@hoy": (x) => x.due && x.due <= t, "@semana": (x) => x.due && x.due >= t && x.due <= w, "@prio": (x) => x.prio, "@pagos": (x) => x.monto, "@sinfecha": (x) => !x.due }[k];
-    const recent = (x) => (x.doneAt || "").slice(0, 10) >= t;
+    const recent = (x) => diaH(x.doneAt) >= t;
     return f ? tasks.filter((x) => f(x) && (!x.done || (withDone && recent(x)))).sort(sortTasks) : [];
   }
   const boardMode = (id) => ls.get("foco-board-" + id, "") === "1";
@@ -2213,6 +2214,20 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
       <div class="cal-head"><h2>${title}</h2><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="-1"' : 'data-agnav="-1"'} aria-label="Anterior">${svgI("left")}</button><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="0"' : 'data-agnav="0"'} aria-label="Hoy" style="width:auto;padding:0 12px;border-radius:99px;font-weight:800;font-size:13px">Hoy</button><button class="cal-nav" type="button" ${agView === "mes" ? 'data-cal="1"' : 'data-agnav="1"'} aria-label="Siguiente">${svgI("right")}</button></div>${agView === "dia" ? tira() : ""}`;
   }
   const tira = () => `<div class="tira">${weekDays(calSel).map((k) => { const d = parseYmd(k), n = Math.min(3, eventsOn(k).length + tasks.filter((x) => x.due === k && !x.time && !x.done).length); return `<button type="button" data-dayview="${k}" aria-pressed="${k === calSel}"${k === today() ? ' class="hoy"' : ""} aria-label="${DAYS[d.getDay()]} ${d.getDate()}"><small>${cap1(DAYS[d.getDay()].slice(0, 3))}</small><b>${d.getDate()}</b><span>${"<i></i>".repeat(n)}</span></button>`; }).join("")}</div>`;
+  /* La subida: mientras más cierras del día, más cerca de la bandera. */
+  function ruta(pct) {
+    const P = [[190, 96.0], [193, 95.4], [195, 93.0], [198, 93.3], [200, 92.1], [203, 91.7], [206, 90.9], [208, 88.5], [211, 86.5], [214, 84.0], [216, 83.0], [219, 80.5], [222, 79.8], [224, 81.1], [227, 80.7], [229, 78.8], [232, 78.0], [234, 76.2], [237, 73.6], [239, 71.3], [242, 70.0], [244, 69.6], [246, 68.0], [249, 68.7], [251, 69.1], [253, 67.9], [256, 67.4], [258, 65.5], [260, 64.8], [263, 64.5], [265, 63.4], [268, 60.9], [270, 60.0], [272, 56.9], [274, 54.8], [276, 53.2], [278, 51.4], [279, 50.8], [281, 48.8], [283, 49.2], [285, 49.2], [287, 46.3], [289, 44.2], [291, 43.1], [292, 40.4], [294, 39.6], [296, 39.9], [298, 37.0], [300, 36.0], [302, 33.6], [304, 32.2], [306, 29.2], [308, 26.4], [309, 23.4], [311, 22.1], [313, 20.7], [315, 20.6], [317, 18.2], [319, 16.3], [321, 15.2], [322, 13.9], [324, 12.4], [326, 12.4], [328, 12.9], [330, 14.0]], D = P.slice(1).map((q, i) => Math.hypot(q[0] - P[i][0], q[1] - P[i][1])), T = D.reduce((a, b) => a + b, 0);
+    let r = T * Math.min(100, pct) / 100, i = 0; while (i < D.length - 1 && r > D[i]) { r -= D[i]; i++; } const k = Math.min(1, r / D[i]), x = P[i][0] + (P[i + 1][0] - P[i][0]) * k, y = P[i][1] + (P[i + 1][1] - P[i][1]) * k, ln = (L) => "M" + L.map((q) => q.map((v) => v.toFixed(1)).join(" ")).join("L");
+    return `<div class="ruta" role="img" aria-label="${pct >= 100 ? "Llegaste a la cumbre" : `Vas al ${pct}% de la subida`}"><svg viewBox="0 0 600 150" preserveAspectRatio="xMidYMax slice"><path class="hecho" d="${ln([...P.slice(0, i + 1), [x, y]])}" fill="none" stroke="#f3c65f" stroke-width="1.8" stroke-linejoin="round"/><path d="M${P[P.length - 1].join(" ")}v-16" stroke="${pct >= 100 ? "#f3c65f" : "#fff"}" stroke-width="1.2"/><circle cx="${P[P.length - 1][0]}" cy="${P[P.length - 1][1] - 18}" r="2" fill="${pct >= 100 ? "#f3c65f" : "#fff"}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#f3c65f" fill-opacity=".22"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#f3c65f"/></svg></div>`;
+  }
+  /* Reloj del día: 24 horas en un aro, con lo que ya tienes puesto. */
+  function reloj(d) {
+    const pt = (m, r) => { const a = (m / 1440) * 2 * Math.PI - Math.PI / 2; return `${(60 + r * Math.cos(a)).toFixed(1)} ${(60 + r * Math.sin(a)).toFixed(1)}`; };
+    const arc = (s, e, r) => { const z = Math.min(e, s + 1439); return `M${pt(s, r)}A${r} ${r} 0 ${z - s > 720 ? 1 : 0} 1 ${pt(z, r)}`; };
+    const ev = eventsOn(d), hoy = d === today(), n = nowMin(), libre = tasks.filter((x) => x.due === d && !x.time && !x.done).length + ev.filter((e) => !e.done).length;
+    let tk = ""; for (let i = 0; i < 48; i++) tk += `M${pt(i * 30, i % 12 ? (i % 2 ? 41 : 39.5) : 37)}L${pt(i * 30, 43)}`;
+    return `<svg viewBox="0 0 120 120" role="img" aria-label="${ev.length ? ev.map((e) => `${fromMin(e.s)} ${esc(e.title)}`).join(", ") : "Día sin horas ocupadas"}"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="5"/><path d="${arc(1320, 1800, 52)}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="5"/><path d="${tk}" stroke="rgba(255,255,255,.42)" stroke-width="1"/>${ev.map((e) => `<path d="${arc(e.s, Math.max(e.e, e.s + 12), 52)}" fill="none" stroke="#f6c14b" stroke-opacity="${e.done || (hoy && e.e <= n) ? ".45" : "1"}" stroke-width="5"/>`).join("")}${hoy ? `<path d="M${pt(n, 34)}L${pt(n, 59)}" stroke="#fff" stroke-width="1.4"/><circle cx="${pt(n, 52).replace(" ", '" cy="')}" r="3" fill="#fff"/>` : ""}<text class="th" x="60" y="33">0</text><text class="th" x="60" y="94">12</text><text x="60" y="61" style="font-size:21px">${libre}</text><text class="th" x="60" y="73">${libre === 1 ? "pendiente" : "pendientes"}</text></svg>`;
+  }
   function viewAgenda() {
     if (agView === "mes") return viewMes();
     if (agView === "semana") {
@@ -2226,7 +2241,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     const DI = diasOn(calSel);
     return `<div class="view agenda tlv">${agToolbar()}
       ${DI.map((x) => `<button type="button" class="dia-banner" data-dia="${esc(x.id)}">${KIND[x.kind] ? KIND[x.kind][0] : "⭐"} <b>${esc(x.title)}</b>${x.yearly && (x.kind === "cumple" || x.kind === "aniv") && x.date.slice(0, 4) < calSel.slice(0, 4) ? ` · ${+calSel.slice(0, 4) - +x.date.slice(0, 4)} años` : ""}</button>`).join("")}
-      <div class="ag-stats"><span><b>${B.busy ? durTxt(B.busy) : "0 h"}</b> ocupado</span><span><b>${durTxt(B.free)}</b> libre</span>${nextGap ? `<span>Libre: <b>${fromMin(Math.max(nextGap[0], calSel === today() ? Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 15) * 15 : 0))}–${fromMin(nextGap[1])}</b></span>` : ""}</div>
+      <div class="ag-hero">${reloj(calSel)}<div class="ag-stats"><span><b>${B.busy ? durTxt(B.busy) : "0 h"}</b> ocupado</span><span><b>${durTxt(B.free)}</b> libre</span>${nextGap ? `<span class="gx">Próximo rato libre <b>${fromMin(Math.max(nextGap[0], calSel === today() ? Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 15) * 15 : 0))}–${fromMin(nextGap[1])}</b></span>` : ""}</div></div>
       ${untimed.length ? `<section class="tasks"><h3>Sin hora<span class="n">${untimed.length}</span></h3>${untimed.map((x) => taskRow(x, true)).join("")}</section>` : ""}
       ${!eventsOn(calSel).length ? `<div class="card empty" style="padding:14px">No hay nada con hora este día.<br>Toca una hora abajo para agregar algo, o arma tu <button class="lnk" type="button" data-horario="1" style="margin:0">horario fijo →</button></div>` : ""}
       ${timeline([calSel])}
@@ -2630,7 +2645,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     if (L.lvl !== prev) ls.set("foco-lvl", String(L.lvl));
     if (!ready || !prev) return;
     if (L.lvl > prev) setTimeout(() => party("lvl", L), 650);
-    else if (fresh.length) { const b = badges().find((x) => x[1] === fresh[0]); setTimeout(() => toast(`🏅 Logro desbloqueado: ${b[0]} ${b[1]}`), 900); }
+    else if (fresh.length) { const b = badges().find((x) => x[1] === fresh[0]); setTimeout(() => toast(`Logro: ${b[1]}`), 900); }
   }
   function dayCheck(before) { const S = todayStats(); if (before < 100 && S.pct === 100 && S.total > 1) setTimeout(() => party("day"), 350); }
   function party(kind, L) {
@@ -2862,7 +2877,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     const days = Array.from({ length: N }, (_, i) => addDays(new Date(), i - (N - 1)));
     const rows = days.map((d) => {
       const s = ymd(d);
-      const done = tasks.filter((x) => x.done && (x.doneAt || "").slice(0, 10) === s).length;
+      const done = tasks.filter((x) => x.done && diaH(x.doneAt) === s).length;
       const hs = habits.filter((h) => isScheduled(h, s) && (!h.created || h.created <= s));
       const hd = hs.filter((h) => doneOn(h, s)).length;
       return { d, s, done, focus: focusLog[s] || 0, hp: hs.length ? Math.round((hd / hs.length) * 100) : null };
@@ -2877,11 +2892,11 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     const dueIn = tasks.filter((x) => x.due && x.due >= from && x.due <= today()), doneIn = dueIn.filter((x) => x.done).length;
     const cPct = dueIn.length ? Math.round((doneIn / dueIn.length) * 100) : null;
     const pendNow = tasks.filter((x) => !x.done).length, lateNow = tasks.filter((x) => !x.done && x.due && x.due < today()).length;
-    const byList = {}; for (const x of tasks) if (x.done && (x.doneAt || "").slice(0, 10) >= from) { const L = listOf(x.list), k = L ? `${L.emoji} ${L.name}` : x.monto ? "💰 Pagos" : "Sin lista"; byList[k] = byList[k] || { n: 0, c: L ? L.color : x.monto ? "var(--amber)" : "var(--line-2)" }; byList[k].n++; }
+    const byList = {}; for (const x of tasks) if (x.done && diaH(x.doneAt) >= from) { const L = listOf(x.list), k = L ? `${L.emoji} ${L.name}` : x.monto ? "💰 Pagos" : "Sin lista"; byList[k] = byList[k] || { n: 0, c: L ? L.color : x.monto ? "var(--amber)" : "var(--line-2)" }; byList[k].n++; }
     const listRows = Object.entries(byList).sort((a, b) => b[1].n - a[1].n).slice(0, 6), lmx = listRows.length ? listRows[0][1].n : 1;
     // the last 5 weeks of activity (tasks done + habits done), Monday first
     const heat = (() => { const end = parseYmd(today()), start = addDays(end, -((end.getDay() + 6) % 7) - 28), cells = [];
-      for (let d = start; d <= end; d = addDays(d, 1)) { const k = ymd(d), v = tasks.filter((x) => x.done && (x.doneAt || "").slice(0, 10) === k).length + habits.filter((h) => doneOn(h, k)).length; cells.push([k, v]); }
+      for (let d = start; d <= end; d = addDays(d, 1)) { const k = ymd(d), v = tasks.filter((x) => x.done && diaH(x.doneAt) === k).length + habits.filter((h) => doneOn(h, k)).length; cells.push([k, v]); }
       const mx = Math.max(1, ...cells.map((c) => c[1])); return `<div class="heat">${["L", "M", "X", "J", "V", "S", "D"].map((x) => `<small>${x}</small>`).join("")}${cells.map(([k, v]) => `<i class="lv${v ? Math.min(4, Math.ceil((v / mx) * 4)) : 0}${k === today() ? " today" : ""}" title="${k}: ${v}"></i>`).join("")}</div>`; })();
     const habRows = habits.map((h) => { const sch = rows.filter((r) => isScheduled(h, r.s) && (!h.created || h.created <= r.s)), dn = sch.filter((r) => doneOn(h, r.s)).length; return [h, sch.length ? Math.round((dn / sch.length) * 100) : null, streak(h)]; }).filter((x) => x[1] != null);
     openSheet("Estadísticas", `${segBtns("range", [["semana", "Últimos 7 días"], ["mes", "Últimos 30 días"]], range)}
@@ -3440,6 +3455,8 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   { const s = $("sheet"), ve = () => NIDO.tapa(!s.hidden); new MutationObserver(ve).observe(s, { attributes: true, attributeFilter: ["hidden"] }); }
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-reto]"); if (b) window.parent.NIDO.reto(b.dataset.reto); });
   window.APP = {
+    copia: () => ({ app: "FOCO", version: 1, docs: allDocs() }), repone: async (j) => { await store.replaceAll(j.docs); render(true); },
+    habEl: (d) => { const L = habits.filter((h) => isScheduled(h, d) && (!h.created || ymd(new Date(h.created)) <= d || doneOn(h, d))); return !!habits.length && L.every((h) => doneOn(h, d)); },
     habHoy: () => { const S = todayStats(); return { n: S.hs.length, ok: S.hDone, hay: habits.length }; },
     lista: () => !!store, vista: (v) => { if (view === v && !openList) { $("main").scrollTop = 0; return render(true); } go(v); }, saluda: () => $("hello").textContent, sync: () => [$("sync").textContent, $("sync").className], elegido: () => calSel, mas: () => $("moreBtn").click(), busca: () => $("findBtn").click(),
     estado: () => { const t = today(), m = nowMin(), E = eventsOn(t).filter((e) => !e.done && (e.e > m || e.s > m)), c = E.filter((e) => e.s <= m).pop(), e = c || E.find((x) => x.s > m), x = e && e.kind === "t" ? tasks.find((y) => y.id === e.id) : null;

@@ -8247,7 +8247,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const NIDO = window.parent.NIDO;
   { const s = $("sheet"), ve = () => NIDO.tapa(!s.hidden); new MutationObserver(ve).observe(s, { attributes: true, attributeFilter: ["hidden"] }); }
   window.APP = {
-    lista: () => !!store, comparte: takeShared, vista: setVista, accion: runAction, ojo: () => $("eye").click(), oculto: () => document.body.classList.contains("privacy") || !!document.querySelector(".privacy"),
+    lista: () => !!store, comparte: takeShared,
+    async copia() { const { blob } = await makeBackup(); return JSON.parse(await blob.text()); },
+    async repone(j) { await store.replaceAll(j.docs); if (j.fotos) await restoreFotos(j.fotos).catch(() => 0); render(); }, vista: setVista, accion: runAction, ojo: () => $("eye").click(), oculto: () => document.body.classList.contains("privacy") || !!document.querySelector(".privacy"),
     estado: () => { const b = balances(); return { cuentas: cuentas.map((c) => ({ id: c.id, nombre: c.nombre, moneda: accCur(c.id), saldo: b[c.id] || 0, color: accColor(c.id) })), total: totalEn(), plan: cuentas.length ? planHoy() : null,
       fijos: fijoFechas(1).filter((x) => x.f.tipo === "out").map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, mon: f.cur || accCur(f.cuenta) })), ult: movs.reduce((a, m) => (!a || m.ts > a.ts ? m : a), null) }; },
     futuro: (n) => ({ ritmo: ritmoDia(), fijos: cuentas.length ? fijoFechas(n).map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, pen: toPEN(f.monto, f.cur || accCur(f.cuenta)), mon: f.cur || accCur(f.cuenta), tipo: f.tipo })) : [] }),

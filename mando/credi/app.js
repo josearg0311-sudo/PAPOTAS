@@ -1710,6 +1710,10 @@ if (false) { try {
     cobrale: (id) => abreMensaje('Mensaje para cobrar', 'Cámbialo a tu manera. En WhatsApp eliges a quién se lo mandas.', mensajeCobro(E.cobros.find((x) => x.id === id))),
     nueva: { deuda: () => abreDeuda(), cuenta: () => abreCuenta(), cobro: () => document.querySelector('[data-a=cobro]').click(), pago: () => abrePago() },
     agenda: () => (E.ejemplo ? [] : avisosLista().slice(0, 60).map((x) => ['credi', Math.round(new Date(x.f + 'T09:00:00').getTime() / 1000), x.f, x.t, x.c])),
+    copia: () => JSON.parse(JSON.stringify(E)),
+    /* Dividir una cuenta: cada quien queda anotado como que te debe su parte. */
+    reparte: (L, nota) => { const h = hoyT(), N = L.map((x, i) => ({ id: 'div' + Date.now().toString(36) + i, nombre: x.n, saldo: x.m, base: x.m, forma: 'libre', fecha: '', desde: h, alta: h, conf: 'seguro', nota })); cambiar({ ...E, cobros: [...E.cobros, ...N] }); $('toast').hidden = true; return N.map((x) => x.id); },
+    noReparte: (ids) => { cambiar({ ...E, cobros: E.cobros.filter((x) => !ids.includes(x.id)) }); $('toast').hidden = true; },
     entra: (c, k) => Nube.entrar(c, k), pone: (t) => { E = limpiar(JSON.parse(t)); guardar(); pinta(); },
   };
   document.addEventListener('click', (e) => { if (e.target.closest('[data-a=deshacer]')) { const A = JSON.parse(JSON.stringify(E)); setTimeout(() => fueron(A), 0); } }, true);
