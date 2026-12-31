@@ -7,10 +7,10 @@ A=Path(__file__).parent
 tr=lambda x:' '.join(str(int(x[i:i+2],16)) for i in(1,3,5))
 # s: tono y fuerza del fondo · a: tono y fuerza de la letra de color · se: acento de letra
 E={
-'papel':dict(s=(44, 0.05),a=(85,.35),btn='#f6c14b',on='#241700',hero='#a63f14',se='#ffd787',nav='#331812'),
-'cielo':dict(s=(216, 0.046),a=(85,.35),btn='#f6c14b',on='#241700',hero='#036877',se='#ffd787',nav='#0b2c36'),
-'cobalto':dict(s=(265, 0.085),a=(85,.35),btn='#f6c14b',on='#241700',hero='#2652bd',se='#ffd787',nav='#141f4d'),
-'vino':dict(s=(16, 0.065),a=(85,.35),btn='#f6c14b',on='#241700',hero='#952a37',se='#ffd787',nav='#38121b'),
+'papel':dict(s=(250, 0.062),a=(85,.35),btn='#f6c14b',on='#241700',hero='#196aa9',se='#ffd787',nav='#11274a',d='#8fd3ff'),
+'cielo':dict(s=(224, 0.05),a=(85,.35),btn='#f6c14b',on='#241700',hero='#127589',se='#ffd787',nav='#0a2b40',d='#7fe9f0'),
+'cobalto':dict(s=(265, 0.088),a=(85,.35),btn='#f6c14b',on='#241700',hero='#2452c4',se='#ffd787',nav='#141f4d',d='#a5c4ff'),
+'vino':dict(s=(272, 0.045),a=(85,.35),btn='#f6c14b',on='#241700',hero='#384475',se='#ffd787',nav='#191f3c',d='#b7c8ff'),
 }
 F=('nido.css','estilo.css','foco.css','caja.css','credi.css','partes.css','credi/estilo.css','foco/index.html','caja/index.html','credi/index.html')
 X=sorted(set(re.findall(r'--[tf]([0-9a-f]{6})\b',''.join((A/f).read_text('utf8') for f in F))))
@@ -22,5 +22,5 @@ def tono(x,z):
     return rgb(min(.99,L+.115*max(0,min(1,(.93-L)/.25))),C*z['a'][1],z['a'][0])
 o='/* Lo escribe oscuro.py: no editar a mano. */\n:root,[data-paleta]{--cs:dark;--so:1;'+''.join(f'--{r}{x}:'+(f'var(--h{x})' if x in H else tr('#'+x))+';' for x in X for r in 'tf')+'}\n'
 for k,z in E.items():
-    o+=f'[data-paleta={k}]'+'{'+''.join(f'--h{x}:{tono(x,z)};' for x in H)+f"--hero:{z['hero']};--btn:{z['btn']};--on:{z['on']};--l1:#0000;--l2:#0000;--nav-f:{z['nav']};--ac:{z['se']}"+'}\n'
+    o+=f'[data-paleta={k}]'+'{'+''.join(f'--h{x}:{tono(x,z)};' for x in H)+f"--hero:{z['hero']};--btn:{z['btn']};--on:{z['on']};--l1:#0000;--l2:#0000;--nav-f:{z['nav']};--ac:{z['se']};--d2:{z['d']}"+'}\n'
 (A/'pantallas.css').write_text(o,'utf8');print(len(X),len(H))

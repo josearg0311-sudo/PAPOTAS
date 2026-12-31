@@ -6506,7 +6506,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
 
   // ---------- pro: monthly stats ----------
-  const CAT_COL = { Comida: "#ffa27f", Transporte: "#8ccfff", Mercado: "#7fe0b0", Servicios: "#ffc24a", Suscripciones: "#c9b4ff", Salidas: "#ff8fb1", Compras: "#f2d29b", Casa: "#9be15d", Salud: "#5fd4e6", Viajes: "#ffb86b", Gaming: "#b4a0ff", "Educación": "#7fc8a9", Deudas: "#ff7a86", Familia: "#f7a8d8", Otros: "#a89a8a" };
+  const CAT_COL = { Comida: "#f6c14b", Transporte: "#7fb2ff", Mercado: "#6fe0c2", Servicios: "#d9c38a", Suscripciones: "#b9c6ff", Salidas: "#5f8dff", Compras: "#ffe3a3", Casa: "#9aa8ff", Salud: "#9fe8f2", Viajes: "#43cfe0", Gaming: "#7d86f0", "Educación": "#5fb8e8", Deudas: "#c7d4ea", Familia: "#fff0c9", Otros: "#8fa5c4" };
   function monthData(id, y, m, uptoDay) {
     const from = new Date(y, m, 1).getTime(), to = uptoDay ? new Date(y, m, uptoDay, 23, 59, 59, 999).getTime() : new Date(y, m + 1, 1).getTime() - 1;
     const out = {}, list = []; let gas = 0, ing = 0;

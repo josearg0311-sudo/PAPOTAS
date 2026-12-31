@@ -2,7 +2,7 @@
 :is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) #nav{background:var(--nav-f)}
 :is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto]) .cua i{background:#ffffff2e;color:#fff;box-shadow:none}
 .seg [aria-pressed=true]{background:var(--btn);color:var(--on)}
-.pal i[data-paleta=pantallas]{background:linear-gradient(90deg,#a63f14 25%,#036877 25% 50%,#2652bd 50% 75%,#952a37 75%)}.pal [aria-pressed=true] i[data-paleta=pantallas] svg{transform:none}.pal{grid-template-columns:repeat(3,1fr);gap:14px 8px}.pal button{color:inherit}.pal [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.pal i[data-paleta=pantallas]{background:linear-gradient(90deg,#196aa9 25%,#127589 25% 50%,#2452c4 50% 75%,#384475 75%)}.pal [aria-pressed=true] i[data-paleta=pantallas] svg{transform:none}.pal{grid-template-columns:repeat(3,1fr);gap:14px 8px}.pal button{color:inherit}.pal [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .hero{border-radius:22px}
 /* anotar: la hoja toma el color de lo que haces */
 #hoja[data-tipo]{padding-top:0}#hoja[data-tipo] .hh{margin:0 -18px;padding:12px 18px 0;background:var(--ho);color:var(--hi)}#hoja[data-tipo] .gm{margin:0 -18px;max-width:none;padding:0 18px 4px;background:var(--ho);color:var(--hi)}
@@ -48,7 +48,7 @@ body[data-sec=deudas] :is(.p,.p.oro){border-radius:4px}
 /* ===== RELIEVE: placa (b3), tecla (k3 color, s3 neutra) y ranura (w3) ===== */
 :root{--b3:inset 0 0 0 1px color-mix(in srgb,var(--btn) 34%,#0000),inset 0 2px 0 #ffffff38,inset 0 -4px 0 #00000057,0 12px 20px -12px #000000b3;--k3:inset 0 2px 0 #ffffff80,inset 0 -3px 0 #00000040,0 3px 0 color-mix(in oklab,var(--btn) 48%,#000),0 10px 14px -7px #0009;--s3:inset 0 0 0 1px color-mix(in srgb,var(--btn) 30%,#0000),inset 0 2px 0 #ffffff42,inset 0 -3px 0 #00000059,0 6px 10px -6px #000a;--w3:inset 0 2px 5px #00000080,inset 0 -1.5px 0 #ffffff24}
 .cj,.rac,.al,.cons,.cae,.pal i{box-shadow:var(--b3)!important}
-#nav .mas,.p.oro,#frase button[type=submit],.pr,.rac .ok i{box-shadow:var(--k3)!important}
+#nav .mas,.p.oro,#frase button[type=submit],.rac .ok i{box-shadow:var(--k3)!important}
 .cua i,.p:not(.oro),#top>button,.r3 button,.tq,#tec button,.tec button{box-shadow:var(--s3)!important}
 #frase,.cm input,.cm select,.rac span:not(.ok) i,.vd i:not(.on){box-shadow:var(--w3)!important}
 .rac .hy:not(.ok) i{box-shadow:var(--w3),inset 0 0 0 2px var(--btn)!important}
@@ -67,3 +67,15 @@ body[data-sec=deudas] :is(.p,.p.oro){border-radius:4px}
 @media(max-width:350px){:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) .col .hero:is(.din,.deu){padding-inline:13px}.hero .cua{gap:5px}.hero .cua button{font-size:12.5px;letter-spacing:-.02em}}
 :is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) .hb.hb i.ok{background:var(--btn)!important;color:var(--on)!important}
 :is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) .sm.sm.sm u{background:var(--btn)!important}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) .bdg.bdg.bdg{background:#fff!important;color:#0b1a3a!important}
+
+/* ===== ORO solo para actuar; el segundo tono (d2) para iconos y detalles; placas con luz ===== */
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) :is(#nav .mas,.p.oro,#frase button[type=submit],#frase #bEnv,.rac .ok i,.hb i.ok,#nav [aria-current]>i){background:linear-gradient(170deg,#ffe29a,#f6c14b 46%,#e2a32c)!important;color:var(--on)!important}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) :is(.cj,.rac,.al,.hero .cua button){background-image:linear-gradient(165deg,#ffffff14,#ffffff06 38%,#0000 60%)!important}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) .cae{background-image:repeating-linear-gradient(-45deg,var(--btn) 0 9px,#0000 9px 18px),linear-gradient(165deg,#ffffff14,#ffffff06 38%,#0000 60%)!important;background-size:100% 5px,100% 100%!important;background-repeat:no-repeat!important}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) .hero:is(.din,.deu){background:radial-gradient(90% 60% at 100% 0,color-mix(in srgb,var(--d2) 30%,#0000),#0000 70%),#00000038!important}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) .hero .cua i svg{color:var(--d2)}:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) .tq.tq.ca_.ca_{--c2:color-mix(in oklab,var(--c) 55%,var(--d2))}:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) .tq:not(.ca_){background:color-mix(in srgb,var(--d2) 17%,#0000)!important;color:var(--d2)!important}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) section h2::before{content:"";display:block!important;width:4px;height:17px;border-radius:3px;background:linear-gradient(170deg,#ffe29a,#f6c14b 46%,#e2a32c);flex:none}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) .hero .nu{text-shadow:0 2px 0 #0000004d,0 10px 22px #0006}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) .ani .on{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--btn) 60%,#0000))}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) .vd .on,:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) .sm.sm.sm u{background:linear-gradient(170deg,#ffe29a,#f6c14b 46%,#e2a32c)!important}
