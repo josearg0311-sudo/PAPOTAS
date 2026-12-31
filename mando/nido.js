@@ -364,8 +364,8 @@ function pintaDeudas() {
 /* ---------- Paletas ---------- */
 let estilo = 'pantallas'; const PALS = { pantallas: 'Por pantalla', marino: 'Marino', titanio: 'Titanio', oro: 'Oro', petroleo: 'Petróleo', burdeos: 'Burdeos' };
 function colorea(k) {
-  if (!PALS[k]) k = 'pantallas'; estilo = k; const uno = (s) => k !== 'pantallas' ? k : { agenda: 'cielo', dinero: 'cobalto', caja: 'cobalto', analisis: 'cobalto', deudas: 'vino', credi: 'vino' }[s] || 'papel', claro = (x) => ['papel', 'cielo', 'cobalto'].includes(x), pn = (e, x) => { if (e && e.dataset.paleta !== x) e.dataset.paleta = x; };
-  pn(document.documentElement, uno(sec)); PARTES.forEach((x) => { const y = uno(x === 'foco' && sec === 'agenda' ? 'agenda' : x); try { pn(F[x].contentDocument.documentElement, y); F[x].style.colorScheme = claro(y) ? 'light' : 'dark'; } catch (e) {} });
+  if (!PALS[k]) k = 'pantallas'; estilo = k; const uno = (s) => k !== 'pantallas' ? k : { agenda: 'cielo', dinero: 'cobalto', caja: 'cobalto', analisis: 'cobalto', deudas: 'vino', credi: 'vino' }[s] || 'papel', pn = (e, x) => { if (e && e.dataset.paleta !== x) e.dataset.paleta = x; };
+  pn(document.documentElement, uno(sec)); PARTES.forEach((x) => { const y = uno(x === 'foco' && sec === 'agenda' ? 'agenda' : x); try { pn(F[x].contentDocument.documentElement, y); F[x].style.colorScheme = 'dark'; } catch (e) {} });
   const he = getComputedStyle(document.documentElement).getPropertyValue('--hero').trim(); document.querySelector('meta[name=theme-color]').content = k === 'pantallas' && /^#/.test(he) && innerWidth < 960 ? he : getComputedStyle(document.body).getPropertyValue('--h070a16').trim().replace(/^(\S+) (\S+) (\S+)$/, 'rgb($1,$2,$3)') || '#070a16'; return k;
 }
 const paletas = () => { const y = estilo; return bloque('Colores', `<div class="pal">${Object.entries(PALS).map(([k, n]) => `<button type="button" data-pal="${k}" aria-pressed="${k === y}"><i data-paleta="${k}">${ic('ok')}</i>${n}</button>`).join('')}</div>`); };

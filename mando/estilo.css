@@ -1,10 +1,9 @@
 /* Un estilo por pantalla: lo que no es solo color. */
-:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto]) #nav{background:var(--nav-f)}
-:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto]) .fi:nth-child(n)>.tq.ca_.ca_,:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto]) :is(.tq.ca_.ca_,.r3 button:nth-child(n) i[style]){background:color-mix(in srgb,var(--c) 26%,#fff);color:color-mix(in srgb,var(--c) 46%,#000);box-shadow:none}
+:is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto],[data-paleta=vino]) #nav{background:var(--nav-f)}
 :is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto]) .cua i{background:#ffffff2e;color:#fff;box-shadow:none}
 .seg [aria-pressed=true]{background:var(--btn);color:var(--on)}
-.pal i[data-paleta=pantallas]{background:linear-gradient(90deg,#15140f 25%,#8dbbe6 25% 50%,#1140d6 50% 75%,#6b1429 75%)}.pal [aria-pressed=true] i[data-paleta=pantallas] svg{transform:none}.pal{grid-template-columns:repeat(3,1fr);gap:14px 8px}.pal button{color:inherit}.pal [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
-.hero{border-radius:22px}[data-paleta=papel] .ata button{background:var(--pan2)}
+.pal i[data-paleta=pantallas]{background:linear-gradient(90deg,#0f4d5a 25%,#17518c 25% 50%,#1746e0 50% 75%,#8a1c37 75%)}.pal [aria-pressed=true] i[data-paleta=pantallas] svg{transform:none}.pal{grid-template-columns:repeat(3,1fr);gap:14px 8px}.pal button{color:inherit}.pal [aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.hero{border-radius:22px}
 /* anotar: la hoja toma el color de lo que haces */
 #hoja[data-tipo]{padding-top:0}#hoja[data-tipo] .hh{margin:0 -18px;padding:12px 18px 0;background:var(--ho);color:var(--hi)}#hoja[data-tipo] .gm{margin:0 -18px;max-width:none;padding:0 18px 4px;background:var(--ho);color:var(--hi)}
 #hoja[data-tipo] .ata{margin-bottom:0;padding-block:4px 8px;background:var(--ho)}#hoja[data-tipo] .ata button{background:#fff;color:#14130f}#hoja[data-tipo] .ata b{color:#8a3400}

@@ -4,7 +4,7 @@
 :is([data-paleta=papel],[data-paleta=cielo]):is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .tira .hoy b{color:var(--ac)!important}
 :is([data-paleta=papel],[data-paleta=cielo]):is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .dayhead :is(.ahs,.ribbon){background:#ffffff17!important}
 [data-paleta=cobalto]:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mv-sum b{color:var(--ink)!important}
-[data-paleta=cobalto]:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #app{--mal2:#b3150c!important;--in2:#0a7a55!important;--r1:#ff7a29!important;--r2:#1140d6!important;--r3:#0a7a55!important;--r4:#8b1e3f!important;--r5:#ffbe3d!important;--r6:#5b6b82!important}
+[data-paleta=cobalto]:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #app{--mal2:#ff9b8c!important;--in2:#5fe0b0!important;--r1:#ff7a29!important;--r2:#86a8ff!important;--r3:#4fd1a5!important;--r4:#ff8fa8!important;--r5:#ffbe3d!important;--r6:#a9b4c6!important}
 [data-paleta=cobalto]:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) i.in{background:#12a071!important}
 [data-paleta=cobalto]:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .ana-s button:disabled{opacity:.85!important}
 [data-paleta=cobalto]:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(#form .send,.opt.primary){background:var(--btn)!important;color:var(--on)!important}
