@@ -1,0 +1,90 @@
+"""Arma NIDO con copias de CAJA, FOCO y CrediCero. No cambia las originales.
+   Uso: python3 arma.py /ruta/caja /ruta/foco /ruta/consejero"""
+import re,sys,shutil,colorsys
+from pathlib import Path
+A=Path(__file__).parent;C,F_,K=map(Path,sys.argv[1:4])
+class F:
+    def __init__(s,p):s.s=p.read_text('utf8')
+    def r(s,a,b,n=1):
+        assert s.s.count(a)==n,(s.s.count(a),a[:90]);s.s=s.s.replace(a,b)
+def copia(o,d):
+    shutil.rmtree(d,ignore_errors=True)
+    shutil.copytree(o,d,ignore=lambda _,L:[x for x in L if x in('.git','.github','.nojekyll','sw.js','manifest.webmanifest','README.md','LEEME-INSTALAR.txt','_headers','_redirects') or re.search(r'-n\d+\.(png|svg)$',x) and not x.startswith('icon-192-n6') or x.startswith(('screenshot','icon-512','icon-maskable','apple-touch','icon-apple','icon.svg'))])
+def verde(css):
+    """Los azules y turquesas pasan al verde de CAJA; claridad y dorados se quedan."""
+    def t(r,g,b):
+        h,l,s=colorsys.rgb_to_hls(r/255,g/255,b/255)
+        if not(165<=h*360<=240) or s<.06:return None
+        k=.72 if l>.5 else .82
+        r,g,b=colorsys.hls_to_rgb(150/360,l*(.86 if l<.3 else .97),s*k);return round(r*255),round(g*255),round(b*255)
+    def hx(m):
+        x=m[1];y=x if len(x)>4 else ''.join(c*2 for c in x);v=t(*(int(y[i:i+2],16) for i in(0,2,4)));return m[0] if v is None else '#%02x%02x%02x'%v+y[6:]
+    def rg(m):
+        v=t(*map(int,(m[2],m[3],m[4])));return m[0] if v is None else f'{m[1]}({v[0]}{m[5]}{v[1]}{m[5]}{v[2]}'
+    css=re.sub(r'#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])',hx,css)
+    return re.sub(r'(rgba?)\((\d+)(?=([ ,]+)(\d+)([ ,]+)(\d+))',lambda m:m[0],re.sub(r'(rgba?)\((\d+)[ ,]+(\d+)[ ,]+(\d+)()',lambda m:(lambda v:m[0] if v is None else f'{m[1]}({v[0]}'+(', ' if ',' in m[0] else ' ')+str(v[1])+(', ' if ',' in m[0] else ' ')+str(v[2]))(t(int(m[2]),int(m[3]),int(m[4]))),css))
+def cabeza(f,parte):
+    f.s=re.sub(r'<html\b',f'<html data-parte="{parte}"',f.s,count=1)
+    f.s=re.sub(r'<link rel="manifest"[^>]*>','',f.s)
+    f.s=re.sub(r'<head[^>]*>',lambda m:m[0]+'<script src="../aparte.js"></script>',f.s,count=1)
+    i=f.s.rindex('</head>') if '</head>' in f.s else f.s.index('</style>',f.s.index('<body') if '<body' in f.s else 0)
+    f.s=f.s[:i]+f'<link rel="stylesheet" href="../{parte}.css">'+f.s[i:] if '</head>' in f.s else f.s.replace('<div class="app"',f'<link rel="stylesheet" href="../{parte}.css"><div class="app"',1)
+def sin_sw(f):f.s=re.sub(r'if \("serviceWorker" in navigator && \(location\.protocol','if (false && (location.protocol',f.s)
+TAPA='''  { const s = $("sheet"), ve = () => NIDO.tapa(!s.hidden); new MutationObserver(ve).observe(s, { attributes: true, attributeFilter: ["hidden"] }); }
+'''
+# ---------- Dinero
+copia(C,A/'caja');f=F(C/'index.html');cabeza(f,'caja');sin_sw(f)
+f.r('  const AVP = ','''  const NIDO = window.parent.NIDO;
+'''+TAPA+'''  window.APP = {
+    lista: () => !!store, vista: setVista, accion: runAction, ojo: () => $("eye").click(), oculto: () => document.body.classList.contains("privacy") || !!document.querySelector(".privacy"),
+    estado: () => { const b = balances(); return { cuentas: cuentas.map((c) => ({ id: c.id, nombre: c.nombre, moneda: accCur(c.id), saldo: b[c.id] || 0, color: accColor(c.id) })), total: totalEn(), plan: cuentas.length ? planHoy() : null,
+      fijos: fijoFechas(1).filter((x) => x.f.tipo === "out").map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, mon: f.cur || accCur(f.cuenta) })), ult: movs.reduce((a, m) => (!a || m.ts > a.ts ? m : a), null) }; },
+    fmt: (v, c = "PEN") => fmt(v, c), pagaFijo: (id) => fijoDone(id, true),
+    async anota({ tipo, m, t, cat, cuenta, texto, f }) { const h = puDia(), ts = f && f < h ? new Date(f + "T12:00").getTime() : Date.now(); return store.add({ ts, tipo, monto: Math.round(m * 100) / 100, desc: t, cat: cat || catOf(t, tipo), texto: texto || t, cuenta }); },
+    quita: async (id) => { if (movs.some((x) => x.id === id)) await store.remove(id); },
+    lee: (t) => { try { return interpret(t); } catch (e) { return null; } }, chat: (t) => { setVista("chat", true); return handle(t); },
+    agenda: () => pushAgenda().map((x) => ["caja", ...x]), entra: (j) => sbJoin(j, () => {}), token: sbToken, sesion: getSb, sale: () => setSb(null), pinta: render,
+  };
+  const AVP = ''')
+f.r('else fi += v; }\n    const tot = totalEn()','else fi += v; }\n    fo += window.parent.NIDO.cuotasMes(fijos.map((f) => f.nombre));   // las cuotas de tus deudas también se apartan\n    const tot = totalEn()')
+f.r('async remove(id) { movs = ','async remove(id) { window.parent.NIDO.movQuitado(id); movs = ')
+f.r('async remove(id) { await col.doc(id).delete(); },','async remove(id) { window.parent.NIDO.movQuitado(id); await col.doc(id).delete(); },')
+f.r('      case "avisos": return avisosSheet();','      case "avisos": return window.parent.NIDO.avisos();')
+f.r('      case "apariencia": return temaSheet();','      case "sincronizar": return window.parent.NIDO.cuenta();')
+f.r('["Ajustes", ["avisos", "apariencia",','["Ajustes", ["avisos",')
+(A/'caja/index.html').write_text(f.s,'utf8')
+# ---------- Agenda
+copia(F_,A/'foco');f=F(F_/'index.html')
+f.s=re.sub(r'<style>.*?</style>',lambda m:verde(m[0]),f.s,flags=re.S)
+f.s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../caja/letra/geist.woff2)',f.s)
+cabeza(f,'foco');sin_sw(f)
+f.r('  // ---------- reminders (tasks with a time) ----------\n','''  const NIDO = window.parent.NIDO;
+'''+TAPA+'''  window.APP = {
+    lista: () => !!store, vista: go, mas: () => $("moreBtn").click(), busca: () => $("findBtn").click(),
+    estado: () => { const t = today(), m = nowMin(), E = eventsOn(t).filter((e) => !e.done && (e.e > m || e.s > m)), c = E.filter((e) => e.s <= m).pop(), e = c || E.find((x) => x.s > m), x = e && e.kind === "t" ? tasks.find((y) => y.id === e.id) : null;
+      return { ahora: e ? { id: x ? x.id : "", tarea: !!(x && isTodo(x)), t: e.title, ya: !!c, txt: c ? (e.open ? `Ahora, desde las ${fromMin(e.s)}` : `Ahora, te quedan ${durTxt(e.e - m)}`) : `A las ${fromMin(e.s)}, en ${durTxt(e.s - m)}` } : null,
+        hoy: tasks.filter((y) => isTodo(y) && !y.done && y.due && y.due <= t).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : (a.time || "99") < (b.time || "99") ? -1 : 1)).map((y) => ({ id: y.id, t: y.title, tarde: y.due < t, h: y.time || "" })), hechas: tasks.filter((y) => y.done && y.due === t).length,
+        min: m, linea: eventsOn(t).map((e) => { const y = e.kind === "t" ? tasks.find((z) => z.id === e.id) : null; return { id: e.id || "", t: e.title, s: e.s, e: e.e, open: !!e.open, done: !!(e.done || (y && y.done)), tarea: !!(y && (isTodo(y) || y.done)) }; }),
+        habitos: habits.map((h) => ({ id: h.id, n: h.name, e: h.emoji || "✓", ok: !!(h.log || {})[t] })), dia: t }; },
+    hecha: async (id) => { await toggleTask(id); document.querySelectorAll(".toast").forEach((t) => t.remove()); }, habito: (id) => toggleHabit(id, today()), foco: (id) => { if (!timer.running) { timer.task = id || null; saveTimer(); } focusSheet(); }, abre: (id) => { const b = document.createElement("button"); b.dataset.edit = id; b.hidden = true; $("main").append(b); b.click(); b.remove(); },
+    lee: (t) => parseQuick(t, null), anota: async (t) => { const v = view; view = "hoy"; try { await quickAdd(t); } finally { view = v; render(true); } },
+    nueva: { tarea: () => { $("qaIn").focus(); }, recordatorio: () => avisoSheet(), evento: () => eventSheet({ due: today() }), lista: () => listSheet(null), habito: () => habitSheet(null), fecha: () => diaSheet(null) },
+    agenda: () => pushAgenda().map((x) => ["foco", ...x]), sesion: getSb, sale: () => setSb(null),
+    async entra(j) {
+      sbKeep(j); let ok = false;
+      for (let i = 0; i < 5 && !ok; i++) { const r = await sbLatest(), { next, added } = addLocal(r.docs); if (!r.none && !added) { ok = true; break; } ok = await sbPut(r, { app: SB_APP, w: rid(), docs: r.none ? { ...allDocs(), ...next } : next }); }
+      if (!ok) { setSb(null); throw new Error("ocupado"); } localStorage.removeItem("foco-sync-cache");
+    },
+  };
+  // ---------- reminders (tasks with a time) ----------
+''')
+f.r('  async function setReminders(on) {\n','  async function setReminders(on) {\n    return window.parent.NIDO.avisos();\n')
+(A/'foco/index.html').write_text(f.s,'utf8')
+# ---------- Deudas
+copia(K,A/'credi');f=F(K/'index.html')
+f.s=re.sub(r'<style>.*?</style>',lambda m:verde(m[0]),f.s,flags=re.S);cabeza(f,'credi')
+(A/'credi/index.html').write_text(f.s,'utf8')
+s=verde((K/'estilo.css').read_text('utf8'));s=re.sub(r'url\((["\']?)letra/[\w-]+\.woff2\1\)','url(../caja/letra/geist.woff2)',s);(A/'credi/estilo.css').write_text(s,'utf8')
+s=(K/'app.js').read_text('utf8');a="if ('serviceWorker' in navigator && location.protocol.startsWith('http'))";assert s.count(a)==1;assert s.rstrip().endswith('}');s=s.rstrip()[:-1]+(A/'credi.js').read_text('utf8')+'}\n'
+(A/'credi/app.js').write_text(re.sub(r'elige: \(m, o\) => new Promise\(','elige: () => Promise.resolve("juntar"), elige0: (m, o) => new Promise(',s.replace(a,'if (false)')),'utf8')
+print('NIDO armado')

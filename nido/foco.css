@@ -1,0 +1,12 @@
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .top,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .tabs{display:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) body{background:#04140c!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .app{padding-top:8px!important}
+@media(min-width:960px){:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .app{display:flex!important;flex-direction:column!important;max-width:1180px!important}}
+
+/* mismo aspecto que el resto de NIDO */
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html){--bg:#04140c!important;--surface:#0b2417!important;--raise:#123322!important;--raise-2:#183d2a!important;--line:#1f4431!important;--line-2:#2a5740!important;--ink:#f1f5ee!important;--muted:#a5bbad!important;--accent:#e6c78c!important;--accent-hi:#f3dcae!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.btn.primary,.qa-send,.dock-plus){background:linear-gradient(145deg,#ecd3a0,#c79d50)!important;color:#221503!important;box-shadow:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.btn.primary,.qa-send,.dock-plus) svg{color:#221503!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #qaForm button[type=submit],:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #qaForm button:last-of-type{background:linear-gradient(145deg,#ecd3a0,#c79d50)!important;color:#221503!important;box-shadow:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .dayhead{background:#0b2417!important;border:1px solid #1f4431!important;box-shadow:none!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .dayhead::before,:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .dayhead::after{display:none!important}
