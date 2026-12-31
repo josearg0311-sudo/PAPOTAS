@@ -1816,7 +1816,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     return `<div class="view"><div class="hoy-a">
       <div class="dayhead orbit" style="--sol:${Math.max(6, Math.min(94, (d.getHours() + d.getMinutes() / 60 - 6) / 18 * 100)).toFixed(0)}%" data-tod="${new Date().getHours() < 6 || new Date().getHours() >= 19 ? "night" : new Date().getHours() < 12 ? "morning" : "afternoon"}"><div class="ring" title="Avance de hoy">${ringSvg(S.pct)}<div class="pct"><span><span class="pn">${S.pct}</span>%</span><small>de hoy</small></div></div>
         <div class="dayinfo"><span class="date">${cap1(DAYS[d.getDay()])} ${d.getDate()} de ${MONTHS[d.getMonth()]}</span><b class="or-clock" id="orClock">${clockTxt()}</b><span class="msg">${esc(msg)}</span>
-        <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div></div>${ruta(S.pct)}${ahoraS()}${ribbon(t)}</div>
+        <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div></div>${ribbon(t)}${ahoraS()}</div>
       ${plazos()}<div id="retos">${window.parent.NIDO.retosH()}</div>
       ${misAvisos()}
       ${misListas()}
@@ -1892,7 +1892,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     const marks = []; for (let h = Math.ceil(A / 180) * 3; h * 60 <= B; h += 3) if (h < 24) marks.push(h);
     const gaps = freeGaps(dstr, ev), L = dayLoad(ev);
     return `<div class="rib-wrap"><div class="rib-h"><b>Tu día en una línea</b><span class="load l${Math.min(3, Math.floor(L.pct / 25))}"><i style="width:${Math.min(100, L.pct)}%"></i></span><em>${L.label}</em></div>
-      <div class="ribbon">${marks.map((h) => `<span class="rb-m" style="left:${X(h * 60)}%"><i>${h}h</i></span>`).join("")}
+      <div class="ribbon" data-franja="${A}|${span}|${dstr}">${marks.map((h) => `<span class="rb-m" style="left:${X(h * 60)}%"><i>${h}h</i></span>`).join("")}
       ${ev.map((e) => `<button type="button" class="rb-ev${((e.e - e.s) / span) * ((Math.min(innerWidth, 1240) - (innerWidth >= 960 ? 420 : 80))) < 46 ? " tiny" : ""}${e.done ? " done" : ""}${e.e <= nowM && dstr === today() ? " past" : ""}" style="left:${X(e.s)}%;width:${Math.max(1.4, (((e.e - e.s) / span) * 100)).toFixed(2)}%;--ec:${e.color};top:${e.cols > 1 ? 6 + (e.col * 30) / e.cols : 6}px;height:${e.cols > 1 ? 30 / e.cols - 2 : 30}px" ${e.kind === "b" ? `data-blk="${esc(e.id)}"` : `data-ev="${esc(e.id)}"`} title="${fromMin(e.s)}–${fromMin(e.e)} ${esc(e.title)}"><span>${esc(e.title)}</span></button>`).join("")}
       ${dstr === today() && nowM >= A && nowM <= B ? `<span class="rb-now" style="left:${X(nowM)}%"></span>` : ""}</div><div class="rb-h">${marks.map((h) => `<i style="left:${X(h * 60)}%">${h}h</i>`).join("")}</div>
       ${gaps.length ? `<div class="gaps"><small>Huecos libres</small>${gaps.slice(0, 4).map(([a, b]) => `<button type="button" class="gap" data-gap="${fromMin(a)}|${fromMin(Math.min(b, a + 60))}|${dstr}">${fromMin(a)}–${fromMin(b)} <em>${durTxt(b - a)}</em></button>`).join("")}</div>` : ""}</div>`;
@@ -2220,19 +2220,13 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     if (!L.length) return "";
     return `<div class="plz">${[["Vencidas", n((x) => x.due < t), "v"], ["Hoy", n((x) => x.due === t), "h"], ["En 3 días", n((x) => x.due > t && x.due <= z), ""], ["Después", n((x) => x.due > z), ""]].map(([k, c, s]) => `<button type="button" data-reto="v" class="${c ? s : "o"}" aria-label="${k}: ${c}. Ver recordatorios"><b>${c}</b><span>${k}</span></button>`).join("")}</div>`;
   }
-  /* La subida: mientras más cierras del día, más cerca de la bandera. */
-  function ruta(pct) {
-    const P = [[190, 96.0], [193, 95.4], [195, 93.0], [198, 93.3], [200, 92.1], [203, 91.7], [206, 90.9], [208, 88.5], [211, 86.5], [214, 84.0], [216, 83.0], [219, 80.5], [222, 79.8], [224, 81.1], [227, 80.7], [229, 78.8], [232, 78.0], [234, 76.2], [237, 73.6], [239, 71.3], [242, 70.0], [244, 69.6], [246, 68.0], [249, 68.7], [251, 69.1], [253, 67.9], [256, 67.4], [258, 65.5], [260, 64.8], [263, 64.5], [265, 63.4], [268, 60.9], [270, 60.0], [272, 56.9], [274, 54.8], [276, 53.2], [278, 51.4], [279, 50.8], [281, 48.8], [283, 49.2], [285, 49.2], [287, 46.3], [289, 44.2], [291, 43.1], [292, 40.4], [294, 39.6], [296, 39.9], [298, 37.0], [300, 36.0], [302, 33.6], [304, 32.2], [306, 29.2], [308, 26.4], [309, 23.4], [311, 22.1], [313, 20.7], [315, 20.6], [317, 18.2], [319, 16.3], [321, 15.2], [322, 13.9], [324, 12.4], [326, 12.4], [328, 12.9], [330, 14.0]], D = P.slice(1).map((q, i) => Math.hypot(q[0] - P[i][0], q[1] - P[i][1])), T = D.reduce((a, b) => a + b, 0);
-    let r = T * Math.min(100, pct) / 100, i = 0; while (i < D.length - 1 && r > D[i]) { r -= D[i]; i++; } const k = Math.min(1, r / D[i]), x = P[i][0] + (P[i + 1][0] - P[i][0]) * k, y = P[i][1] + (P[i + 1][1] - P[i][1]) * k, ln = (L) => "M" + L.map((q) => q.map((v) => v.toFixed(1)).join(" ")).join("L");
-    return `<div class="ruta" role="img" aria-label="${pct >= 100 ? "Llegaste a la cumbre" : `Vas al ${pct}% de la subida`}"><svg viewBox="0 0 600 150" preserveAspectRatio="xMidYMax slice"><path class="hecho" d="${ln([...P.slice(0, i + 1), [x, y]])}" fill="none" stroke="#f3c65f" stroke-width="1.8" stroke-linejoin="round"/><path d="M${P[P.length - 1].join(" ")}v-16" stroke="${pct >= 100 ? "#f3c65f" : "#fff"}" stroke-width="1.2"/><circle cx="${P[P.length - 1][0]}" cy="${P[P.length - 1][1] - 18}" r="2" fill="${pct >= 100 ? "#f3c65f" : "#fff"}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#f3c65f" fill-opacity=".22"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#f3c65f"/></svg></div>`;
-  }
-  /* Reloj del día: 24 horas en un aro, con lo que ya tienes puesto. */
-  function reloj(d) {
-    const pt = (m, r) => { const a = (m / 1440) * 2 * Math.PI - Math.PI / 2; return `${(60 + r * Math.cos(a)).toFixed(1)} ${(60 + r * Math.sin(a)).toFixed(1)}`; };
-    const arc = (s, e, r) => { const z = Math.min(e, s + 1439); return `M${pt(s, r)}A${r} ${r} 0 ${z - s > 720 ? 1 : 0} 1 ${pt(z, r)}`; };
-    const ev = eventsOn(d), hoy = d === today(), n = nowMin(), libre = tasks.filter((x) => x.due === d && !x.time && !x.done).length + ev.filter((e) => !e.done).length;
-    let tk = ""; for (let i = 0; i < 48; i++) tk += `M${pt(i * 30, i % 12 ? (i % 2 ? 41 : 39.5) : 37)}L${pt(i * 30, 43)}`;
-    return `<svg viewBox="0 0 120 120" role="img" aria-label="${ev.length ? ev.map((e) => `${fromMin(e.s)} ${esc(e.title)}`).join(", ") : "Día sin horas ocupadas"}"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="5"/><path d="${arc(1320, 1800, 52)}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="5"/><path d="${tk}" stroke="rgba(255,255,255,.42)" stroke-width="1"/>${ev.map((e) => `<path d="${arc(e.s, Math.max(e.e, e.s + 12), 52)}" fill="none" stroke="#f6c14b" stroke-opacity="${e.done || (hoy && e.e <= n) ? ".45" : "1"}" stroke-width="5"/>`).join("")}${hoy ? `<path d="M${pt(n, 34)}L${pt(n, 59)}" stroke="#fff" stroke-width="1.4"/><circle cx="${pt(n, 52).replace(" ", '" cy="')}" r="3" fill="#fff"/>` : ""}<text class="th" x="60" y="33">0</text><text class="th" x="60" y="94">12</text><text x="60" y="61" style="font-size:21px">${libre}</text><text class="th" x="60" y="73">${libre === 1 ? "pendiente" : "pendientes"}</text></svg>`;
+  /* Tu día en orden: lo que tienes y los ratos libres, que se tocan para agendar. */
+  function itinerario(B) {
+    const hoy = calSel === today(), n = hoy ? nowMin() : -1, c = Math.ceil(n / 15) * 15, ev = eventsOn(calSel), T = B.busy + B.free || 1;
+    const L = [...ev.map((e) => [e.s, e]), ...B.gaps.map(([a, b]) => [Math.max(a, c), b]).filter(([a, b]) => b - a >= 30).map(([a, b]) => [a, null, b])].sort((a, b) => a[0] - b[0]);
+    const q = hoy ? L.reduce((a, x) => a + (x[1] ? 0 : x[2] - x[0]), 0) : B.free;
+    return `<section class="iti"><p class="it-s"><b>${B.busy ? `${durTxt(B.busy)} ocupado` : ev.length ? `${ev.length} ${ev.length === 1 ? "evento" : "eventos"}` : "Día despejado"}</b>${q > 0 ? `<span>${hoy ? "Te quedan " : ""}${durTxt(q)} libre${hoy ? "s" : ""}</span>` : ""}</p><div class="it-b" aria-hidden="true"><i style="width:${Math.round(B.busy / T * 100)}%"></i></div>
+      ${L.map(([a, e, b]) => e ? `<button type="button" class="it${e.done || (hoy && e.e <= n) ? " ya" : ""}${hoy && e.s <= n && e.e > n ? " aho" : ""}" ${e.kind === "b" ? `data-blk="${esc(e.id)}"` : `data-ev="${esc(e.id)}"`} style="--ec:${e.color}"><time>${fromMin(e.s)}</time><i></i><span><b>${esc(e.title)}</b><small>${hoy && e.s <= n && e.e > n ? `Ahora, termina ${fromMin(e.e)}` : hoy && e.s > n && e.s - n < 720 ? `En ${durTxt(e.s - n)}` : e.done ? "Hecho" : e.open ? "Sin hora de fin" : `Hasta ${e.endTxt || fromMin(e.e)}`}${e.place ? `, ${esc(e.place)}` : ""}</small></span></button>` : `<button type="button" class="it li" data-gap="${fromMin(a)}|${fromMin(Math.min(b, a + 60))}|${calSel}"><time>${fromMin(a)}</time><i></i><span>${durTxt(b - a)} libre<em>+ Agendar</em></span></button>`).join("") || `<p class="it-0">${hoy ? "Ya no te queda nada por hoy." : "Nada con hora este día."}</p>`}</section>`;
   }
   function viewAgenda() {
     if (agView === "mes") return viewMes();
@@ -2243,11 +2237,10 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
         ${timeline(days)}</div>`;
     }
     const untimed = tasks.filter((x) => x.due === calSel && !x.time).sort(sortTasks), B = busyInfo(calSel);
-    const nextGap = calSel === today() ? B.gaps.find((g) => g[1] > new Date().getHours() * 60 + new Date().getMinutes()) : B.gaps[0];
     const DI = diasOn(calSel);
     return `<div class="view agenda tlv">${agToolbar()}
       ${DI.map((x) => `<button type="button" class="dia-banner" data-dia="${esc(x.id)}">${KIND[x.kind] ? KIND[x.kind][0] : "⭐"} <b>${esc(x.title)}</b>${x.yearly && (x.kind === "cumple" || x.kind === "aniv") && x.date.slice(0, 4) < calSel.slice(0, 4) ? ` · ${+calSel.slice(0, 4) - +x.date.slice(0, 4)} años` : ""}</button>`).join("")}
-      <div class="ag-hero">${reloj(calSel)}<div class="ag-stats"><span><b>${B.busy ? durTxt(B.busy) : "0 h"}</b> ocupado</span><span><b>${durTxt(B.free)}</b> libre</span>${nextGap ? `<span class="gx">Próximo rato libre <b>${fromMin(Math.max(nextGap[0], calSel === today() ? Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 15) * 15 : 0))}–${fromMin(nextGap[1])}</b></span>` : ""}</div></div>
+      ${itinerario(B)}
       ${untimed.length ? `<section class="tasks"><h3>Sin hora<span class="n">${untimed.length}</span></h3>${untimed.map((x) => taskRow(x, true)).join("")}</section>` : ""}
       ${!eventsOn(calSel).length ? `<div class="card empty" style="padding:14px">No hay nada con hora este día.<br>Toca una hora abajo para agregar algo, o arma tu <button class="lnk" type="button" data-horario="1" style="margin:0">horario fijo →</button></div>` : ""}
       ${timeline([calSel])}
@@ -3846,6 +3839,8 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   $("main").addEventListener("pointermove", (e) => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 9) { clearTimeout(lp.t); lp = null; } });
   const lpEnd = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
   $("main").addEventListener("pointerup", lpEnd); $("main").addEventListener("pointercancel", lpEnd);
+  /* Tocar una hora vacía de la franja abre un evento a esa hora. */
+  $("main").addEventListener("click", (e) => { const r = e.target.closest(".ribbon[data-franja]"); if (!r || e.target.closest("button")) return; const [A, s, d] = r.dataset.franja.split("|"), b = r.getBoundingClientRect(), m = Math.max(0, Math.min(1410, Math.round((+A + (e.clientX - b.left) / b.width * s) / 30) * 30)); eventSheet({ due: d, time: fromMin(m) }); });
   $("main").addEventListener("contextmenu", (e) => { const el = e.target.closest(".task"); if (!el) return; e.preventDefault(); if (lpFired || ctxEl) return; openCtx(el.dataset.task, e.clientX, e.clientY); });
   $("main").addEventListener("click", (e) => { if (lpFired) { lpFired = false; e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener("pointerdown", (e) => { if (ctxEl && !ctxEl.contains(e.target)) { closeCtx(); ctxSwallow = true; } }, true);
