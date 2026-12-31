@@ -737,11 +737,12 @@ function llego() {
     : n >= 5 && E.fondo ? `<p class="baj">Tu dinero lo anotaste hace ${n} días. Confirma la cifra para que el plan sea exacto.</p>` : '';
 }
 /* Paga una cuenta: baja el efectivo, queda en el historial y, si es mensual, pasa al mes siguiente. */
-function pagaCuenta(id) {
+function pagaCuenta(id, deCaja) {
   const c = E.cuentas.find((x) => x.id === id); if (!c || !c.monto) return;
   const sig = c.repite === 'mes' ? M.vence(M.masMes(c.fecha.slice(0, 7), 1), c.dia) : '';
+  const pid = uid(); if (!deCaja) cuentaCaja(c.nombre || 'Cuenta', c.monto, hoyT(), [pid]);
   cambiar({ ...E, fondo: Math.max(0, E.fondo - c.monto), cuentas: sig ? E.cuentas.map((x) => x === c ? { ...x, fecha: sig } : x) : E.cuentas.filter((x) => x !== c),
-    pagos: E.pagos.concat({ id: uid(), deuda: c.id, nombre: c.nombre, fecha: hoyT(), monto: c.monto, cuota: 0, mes: '', cuenta: true, cerrado: true, interes: null, capital: null }) }, `Pagaste «${c.nombre || 'la cuenta'}». Te quedan ${din(Math.max(0, E.fondo - c.monto))} en mano.`);
+    pagos: E.pagos.concat({ id: pid, deuda: c.id, nombre: c.nombre, fecha: hoyT(), monto: c.monto, cuota: 0, mes: '', cuenta: true, cerrado: true, interes: null, capital: null }) }, `Pagaste «${c.nombre || 'la cuenta'}». Te quedan ${din(Math.max(0, E.fondo - c.monto))} en mano.`);
 }
 /* --- Metas --- */
 function vMetas() {
@@ -820,7 +821,7 @@ function quitaPagos(f, texto) {
   const L = E.pagos.filter(f), v = L.reduce((a, p) => a + (p.resta || 0), 0);
   cambiar({ ...E, fondo: E.fondo + v, pagos: E.pagos.filter((p) => !f(p)) }, `${texto} ${L.every((p) => p.cerrado) ? 'Tu saldo no cambia.' : 'Tu saldo vuelve a subir.'}${v ? ` ${din(v)} vuelven a tu dinero.` : ''}`);
 }
-function anotar(id, monto, fecha, tipo, resta = true, mes = '') {
+function anotar(id, monto, fecha, tipo, resta = true, mes = '', deCaja = false) {
   const d = E.deudas.find((x) => x.id === id), viejo = fecha < d.desde, nuevos = [];
   const base = { deuda: id, nombre: d.nombre, fecha, cuota: M.porVez(d) };
   if (viejo) nuevos.push({ ...base, id: uid(), monto, mes: '', cerrado: true, interes: null, capital: null });
@@ -831,6 +832,7 @@ function anotar(id, monto, fecha, tipo, resta = true, mes = '') {
   if (resta) { let hay = E.fondo; nuevos.forEach((p) => { p.resta = Math.min(hay, p.monto); hay -= p.resta; }); }
   recien = nuevos[nuevos.length - 1].id;
   cambiar({ ...E, fondo: resta ? Math.max(0, E.fondo - monto) : E.fondo, pagos: E.pagos.concat(nuevos) }, '');
+  if (resta && !viejo && !deCaja) cuentaCaja(d.nombre || 'Deuda', monto, fecha, nuevos.map((p) => p.id));
   const y = E.deudas.find((x) => x.id === id), t = detalles(), s = (k) => nuevos.reduce((a, p) => a + (t[p.id][k] || 0), 0);
   const otra = objetivo();
   avisa(viejo ? 'Guardado en el historial. No resta del saldo, porque es anterior a la cifra que anotaste.'
@@ -993,6 +995,30 @@ function mensajeCobro0(c) {
   return p.dias > -8 ? `Hola${n ? ' ' + n : ''}, ¿cómo estás? El ${diaLargo(p.fecha)} quedamos en que me pagabas ${m} y todavía no me llega. ¿Me lo puedes enviar hoy? Si se te complicó, dime qué día exacto.` : `Hola${n ? ' ' + n : ''}. Me debes ${m} desde el ${diaLargo(p.fecha)} y necesito ese dinero para mis propios pagos. Dime hoy qué día me pagas. Si no puedes todo, empieza con una parte esta semana y el resto con fecha fija.`;
 }
 function abreMensaje(tit, tip, txt) { $('mj-tit').textContent = tit; $('mj-tip').textContent = tip; $('mj-txt').value = txt; $('dlg-msj').showModal(); }
+
+/* --- Puente con CAJA y FOCO --- */
+const monPuente = () => ['S/', 'US$'].includes(E.moneda);
+/* Le ofrece a CAJA anotar este pago. Si lo deshaces aquí, allá desaparece. */
+function cuentaCaja(t, m, f, p) { if (!E.ejemplo && monPuente() && m > 0 && window.crypto && crypto.randomUUID) Nube.sale({ id: crypto.randomUUID(), t: Date.now(), p, datos: { t: String(t).slice(0, 80), m: Math.round(m * 100) / 100, mon: E.moneda, f } }); }
+const puente = {
+  lista: () => { if (E.ejemplo) return null; const h = hoyT(), max = new Date(Date.parse(h + 'T00:00:00Z') + 45 * 864e5).toISOString().slice(0, 10), L = [];
+    if (monPuente()) {
+      E.deudas.filter((d) => d.saldo > 0).forEach((d) => (d.forma === 'cuotas' ? M.cronograma(d, E.pagos, h, 60).lista : M.pendientes(d, E.pagos, h)).filter((x) => x.fecha <= max && x.falta > 0).slice(0, 6).forEach((x) => L.push({ id: `${d.id}-${x.mes || 'u'}`, d: d.id, mes: x.mes || '', f: x.fecha, t: d.nombre || 'Deuda', m: Math.round(x.falta * 100) / 100, mon: E.moneda })));
+      E.cuentas.filter((c) => c.monto > 0 && c.fecha && c.fecha <= max).forEach((c) => L.push({ id: c.id, d: c.id, k: 'cuenta', f: c.fecha, t: c.nombre || 'Cuenta', m: Math.round(c.monto * 100) / 100, mon: E.moneda }));
+    }
+    return L.sort((a, b) => a.f < b.f ? -1 : 1).slice(0, 80); },
+  vive: (p) => E.pagos.some((x) => p.includes(x.id)),
+  /* Un pago hecho en CAJA. Si aquí ya estaba pagado, no se repite. */
+  recibe: (o) => enBase(() => {
+    const n = String(o.t || 'un pago'), no = () => avisa(`CAJA anotó «${n}», pero aquí ya no estaba pendiente. No cambié nada.`);
+    if (E.ejemplo) return;
+    if (o.k === 'cuenta') { const c = E.cuentas.find((x) => x.id === o.d); if (!c || c.fecha !== o.v) return no(); pagaCuenta(c.id, true); return avisa(`Pagaste «${n}» en CAJA. Ya quedó anotado aquí.`, true); }
+    const d = E.deudas.find((x) => x.id === o.d), m = +o.m; if (!d || !(d.saldo > 0) || !(m > 0)) return no();
+    const q = (d.forma === 'cuotas' ? M.cronograma(d, E.pagos, hoyT(), 60).lista : M.pendientes(d, E.pagos, hoyT())).find((x) => (x.mes || '') === (o.mes || '')); if (!q) return no();
+    anotar(d.id, Math.round(Math.min(m, d.saldo) * 100) / 100, hoyT(), 'cuota', true, q.mes || '', true);
+    avisa(`Pagaste «${n}» en CAJA. Ya bajó tu deuda aquí.`, true);
+  })
+};
 
 /* --- Avisos al celular --- */
 const avisosLista = (...a) => enBase(() => avisosLista0(...a)); // en tu moneda, no en la que estés mirando
@@ -1565,7 +1591,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && di
 addEventListener('hashchange', () => ver(true));
 
 listas(); ver(); traeCambio(); Nube.inicia({
-  lee: () => E, limpia: limpiar, avisos: () => E.avisos.on && !E.ejemplo ? { lista: avisosLista(), hora: E.avisos.hora } : null, vacio: () => vacio(E), estado: vCta,
+  lee: () => E, puente, limpia: limpiar, avisos: () => E.avisos.on && !E.ejemplo ? { lista: avisosLista(), hora: E.avisos.hora } : null, vacio: () => vacio(E), estado: vCta,
   ocupado: () => !!document.querySelector('dialog[open]:not(#dlg-cta)') || document.activeElement.matches('main select, main textarea, main input:not([type=radio],[type=checkbox],[type=range],[type=file])'),
   pon: (o) => { previo = null; $('toast').hidden = true; E = o; extra = 0; guardar(); listas(); ver(); },
   nuevo: () => { previo = null; E = limpiar(EJEMPLO()); extra = 0; guardar(); listas(); ver(); },
