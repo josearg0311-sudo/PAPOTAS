@@ -2,7 +2,7 @@
 :is([data-paleta=papel],[data-paleta=cielo],[data-paleta=cobalto]):is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) :is(.lnk,.gr-p,.pie,.streak:not(.zero),.hab-bub small){color:var(--ac)!important}
 :is([data-paleta=papel],[data-paleta=cielo]):is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .ag-views button[aria-selected=true]{background:var(--hero)!important;color:#fff!important;box-shadow:none!important}
 :is([data-paleta=papel],[data-paleta=cielo]):is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .tira .hoy b{color:var(--ac)!important}
-:is([data-paleta=papel],[data-paleta=cielo]):is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .dayhead :is(.ahs,.ribbon){background:#ffffff17!important}
+:is([data-paleta=papel],[data-paleta=cielo]):is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .dayhead :is(.ahs,.ribbon){background:#00000042!important}
 [data-paleta=cobalto]:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .mv-sum b{color:var(--ink)!important}
 [data-paleta=cobalto]:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) #app{--mal2:#ff9b8c!important;--in2:#5fe0b0!important;--r1:#ff7a29!important;--r2:#86a8ff!important;--r3:#4fd1a5!important;--r4:#ff8fa8!important;--r5:#ffbe3d!important;--r6:#a9b4c6!important}
 [data-paleta=cobalto]:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) i.in{background:#12a071!important}
@@ -11,3 +11,5 @@
 [data-paleta=cobalto]:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .tc_ .n{color:#fff!important}
 @media(max-width:959px){[data-paleta=papel]:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .dayhead{margin:-6px -16px 4px!important;width:auto!important;border-radius:0 0 30px 30px!important;box-shadow:none!important;padding:8px 20px 20px!important}}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .focus-card .go{padding:9px 14px!important;border-radius:10px!important;white-space:nowrap!important}
+[data-paleta=papel]:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .dayhead :is(.rb-now,.rb-now::before){background:#fff!important;box-shadow:none!important}
+[data-paleta=papel]:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html) .dayhead .rb-now::before{background:#fff!important}
