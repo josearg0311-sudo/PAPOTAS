@@ -122,7 +122,7 @@ f.r('  // ---------- reminders (tasks with a time) ----------\n','''  const NIDO
 f.r('    renderTabs(); preview();\n','    renderTabs(); preview(); window.parent.NIDO.vistaFoco(view);\n')
 f.r('const R = porRecordar(), t = today();','const t = today(), R = porRecordar().filter((x) => !x.monto || x.due <= t);   /* lo que cuesta plata sale en Hoy recién ese día */')
 f.r('url(letra/manrope.woff2)','url(../letra/space-grotesk.woff2)');f.r('url(letra/space-grotesk.woff2)','url(../letra/space-grotesk.woff2)')
-for a,b in {'#e3ad4f':'#ffc04d','#7eaee0':'#6cb8ff','#a6b5d0':'#bccbe6','#04101d':'#030c18','#0f2138':'#0e2342','#162d4a':'#17355f','#1d395c':'#22457a','#0a1728':'#0a1b33','#102138':'#122c50','#6f80a2':'#93a6c9','#eef3fb':'#ffffff','#abd0f3':'#a9d6ff','227 173 79':'255 192 77','126 174 224':'108 184 255'}.items():f.s=f.s.replace(a,b)
+for a,b in {'#e3ad4f':'#ffc04d','#7eaee0':'#86adff','#a6b5d0':'#c6cfec','#04101d':'#070a16','#0f2138':'#141b38','#162d4a':'#1f2a55','#1d395c':'#2a3770','#0a1728':'#10162e','#102138':'#1a2347','#6f80a2':'#a3aed6','#eef3fb':'#ffffff','#abd0f3':'#b9ceff','227 173 79':'255 192 77','126 174 224':'134 173 255'}.items():f.s=f.s.replace(a,b)
 f.r('<span>FOCO</span>','<span>NIDO</span>')
 for x in ('Deja que FOCO','Instalar FOCO','dentro de FOCO','con FOCO abierta'):f.s=f.s.replace(x,x.replace('FOCO','NIDO'))
 f.s=re.sub(r'\bFOCO (esté cerrada|abierta|esté abierta|cerrada)',r'NIDO \1',f.s)
