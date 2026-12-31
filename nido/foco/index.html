@@ -3424,6 +3424,16 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
         hoy: tasks.filter((y) => isTodo(y) && !y.done && y.due && y.due <= t).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : (a.time || "99") < (b.time || "99") ? -1 : 1)).map((y) => ({ id: y.id, t: y.title, tarde: y.due < t, h: y.time || "" })), hechas: tasks.filter((y) => y.done && y.due === t).length,
         min: m, linea: eventsOn(t).map((e) => { const y = e.kind === "t" ? tasks.find((z) => z.id === e.id) : null; return { id: e.id || "", t: e.title, s: e.s, e: e.e, open: !!e.open, done: !!(e.done || (y && y.done)), tarea: !!(y && (isTodo(y) || y.done)) }; }),
         habitos: habits.map((h) => ({ id: h.id, n: h.name, e: h.emoji || "✓", ok: !!(h.log || {})[t] })), dia: t }; },
+    dia(d) {
+      const t = today(), cae = (x) => { if (x.done || !x.rep || !x.due || x.due >= d || d < t) return false; let y = x.due, g = 0; while (y && y < d && g++ < 400) y = nextDue(y, x.rep, x.rday); return y === d; };
+      const rp = tasks.filter(cae), L = eventsOn(d).map((e) => { const y = e.kind === "t" ? tasks.find((z) => z.id === e.id) : null; return { id: e.id || "", t: e.title, s: e.s, e: e.e, open: !!e.open, done: !!(e.done || (y && y.done)), tarea: !!(y && (isTodo(y) || y.done)), m: y ? y.monto || 0 : 0, mon: y ? y.moneda : "" }; });
+      const ot = (x, r) => ({ id: x.id, t: x.title, h: x.time || "", done: x.done, rep: r, m: x.monto || 0, mon: x.moneda || "PEN" });
+      return { linea: L, tareas: [...tasks.filter((x) => x.due === d && !x.time).map((x) => ot(x, false)), ...rp.map((x) => ot(x, true))], fechas: typeof diasOn === "function" ? diasOn(d).map((x) => x.title) : [] };
+    },
+    conMonto: () => tasks.filter((x) => x.monto && !x.done && x.due).map((x) => ({ id: x.id, t: x.title, f: x.due, m: x.monto, mon: x.moneda || "PEN" })),
+    resumen: () => ({ pend: tasks.filter((x) => !x.done).length, listas: lists.length, habs: habits.length, fechas: dias.length }), abiertas: () => new Set(tasks.filter((x) => !x.done).map((x) => x.id)),
+    busca: (q) => tasks.filter((x) => q.every((w) => NIDO.norma(x.title).includes(w))).sort((a, b) => a.done - b.done).slice(0, 12).map((x) => ({ id: x.id, t: x.title, done: x.done, f: x.due || "" })),
+    aparta: async (title, monto, due) => { const id = uid("t"); await store.setTask({ id, title: cap1(title), kind: "pago", list: null, monto, moneda: "PEN", due, time: null, end: null, place: "", remind: 1440, prio: false, rep: "", notes: "", sub: [], done: false, created: Date.now() }); return id; },
     hecha: async (id) => { await toggleTask(id); document.querySelectorAll(".toast").forEach((t) => t.remove()); }, habito: (id) => toggleHabit(id, today()), foco: (id) => { if (!timer.running) { timer.task = id || null; saveTimer(); } focusSheet(); }, abre: (id) => { const b = document.createElement("button"); b.dataset.edit = id; b.hidden = true; $("main").append(b); b.click(); b.remove(); },
     lee: (t) => parseQuick(t, null), anota: async (t) => { const v = view; view = "hoy"; try { await quickAdd(t); } finally { view = v; render(true); } },
     nueva: { tarea: () => { $("qaIn").focus(); }, recordatorio: () => avisoSheet(), evento: () => eventSheet({ due: today() }), lista: () => listSheet(null), habito: () => habitSheet(null), fecha: () => diaSheet(null) },
@@ -3434,6 +3444,8 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
       if (!ok) { setSb(null); throw new Error("ocupado"); } localStorage.removeItem("foco-sync-cache");
     },
   };
+  /* Una tarea con precio, al hacerse, también sale de tu cuenta. */
+  { const de = toggleTask; toggleTask = async (id, el) => { const a = tasks.find((x) => x.id === id), era = a && a.done; await de(id, el); const x = tasks.find((y) => y.id === id); if (a && a.monto && !era && x && x.done) NIDO.tareaPagada({ id, t: a.title, m: a.monto, mon: a.moneda || "PEN" }); }; }
   // ---------- reminders (tasks with a time) ----------
   let notifOn = ls.get("foco-notif", "0") === "1";
   const notifPerm = () => (!("Notification" in window) ? "none" : Notification.permission);

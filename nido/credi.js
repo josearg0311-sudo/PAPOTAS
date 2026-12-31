@@ -26,6 +26,8 @@
     lista: () => true, vista: (v) => { if (actual() === v) { scrollTo(0, 0); ver(); } else location.hash = v; }, donde: actual,
     estado: () => ({ ejemplo: E.ejemplo, mon: MON[E.moneda] || '', debo: E.ejemplo ? 0 : E.deudas.reduce((a, d) => a + d.saldo, 0) + E.cuentas.reduce((a, c) => a + (c.monto || 0), 0), meDeben: E.ejemplo ? 0 : E.cobros.reduce((a, c) => a + c.saldo, 0), prox: proximas(10), n: E.deudas.length,
       fin: !E.ejemplo && conDinero() && E.deudas.some((d) => d.saldo > 0) ? ((p) => p.fin > 0 && p.fechaFin ? mesLargo(p.fechaFin) : '')(plan().p) : '' }),
+    futuro: (n) => proximas(n), abiertas: () => E.deudas.filter((d) => d.saldo > 0).map((d) => ({ t: nomD(d), m: d.saldo })),
+    entradas: () => (E.ejemplo || E.moneda !== 'S/' ? [] : E.ingresos.filter((x) => x.monto > 0 && x.dia).map((x) => ({ t: x.nombre || 'Ingreso', m: x.monto, dia: x.dia }))),
     hastaFinDeMes: () => { const f = new Date(hoyT() + 'T12:00'), u = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate(); return proximas(u - f.getDate()); },
     paga: (x) => { if (x.k === 'cuenta') pagaCuenta(x.id); else { const d = E.deudas.find((y) => y.id === x.id); if (d && d.saldo > 0) anotar(d.id, Math.round(Math.min(x.m, d.saldo) * 100) / 100, hoyT(), 'cuota', true, x.mes); } $('toast').hidden = true; },
     /* Deshacer: si nada más cambió, vuelve todo como estaba; si no, se quita solo ese pago. */

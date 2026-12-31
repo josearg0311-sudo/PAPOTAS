@@ -8213,6 +8213,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     lista: () => !!store, vista: setVista, accion: runAction, ojo: () => $("eye").click(), oculto: () => document.body.classList.contains("privacy") || !!document.querySelector(".privacy"),
     estado: () => { const b = balances(); return { cuentas: cuentas.map((c) => ({ id: c.id, nombre: c.nombre, moneda: accCur(c.id), saldo: b[c.id] || 0, color: accColor(c.id) })), total: totalEn(), plan: cuentas.length ? planHoy() : null,
       fijos: fijoFechas(1).filter((x) => x.f.tipo === "out").map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, mon: f.cur || accCur(f.cuenta) })), ult: movs.reduce((a, m) => (!a || m.ts > a.ts ? m : a), null) }; },
+    futuro: (n) => ({ ritmo: ritmoDia(), fijos: cuentas.length ? fijoFechas(n).map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, pen: toPEN(f.monto, f.cur || accCur(f.cuenta)), mon: f.cur || accCur(f.cuenta), tipo: f.tipo })) : [] }),
+    dia: (d) => { const l = movs.filter((m) => puDia(0, new Date(m.ts)) === d && acc(m.cuenta)).sort((a, b) => a.ts - b.ts), s = (t) => l.filter((m) => m.tipo === t).reduce((a, m) => a + toPEN(m.monto, accCur(m.cuenta)), 0); return { l: l.map((m) => ({ id: m.id, t: m.desc, tipo: m.tipo, m: m.monto, mon: accCur(m.cuenta), c: (acc(m.cuenta) || {}).nombre || "", min: new Date(m.ts).getHours() * 60 + new Date(m.ts).getMinutes() })), g: s("out"), i: s("in") }; },
+    resumen: () => ({ mes: gastoMes(), fotos: movs.filter((m) => m.foto).length, n: movs.length }), aPEN: (v, c) => toPEN(v, c),
+    busca: (q) => movs.filter((m) => !q || q.every((w) => window.parent.NIDO.norma([m.desc, m.cat, m.monto, (acc(m.cuenta) || {}).nombre].join(" ")).includes(w))).sort((a, b) => b.ts - a.ts).slice(0, 12).map((m) => ({ t: m.desc, m: m.monto, mon: accCur(m.cuenta), tipo: m.tipo, f: puDia(0, new Date(m.ts)), c: (acc(m.cuenta) || {}).nombre || "" })),
     fmt: (v, c = "PEN") => fmt(v, c), pagaFijo: (id) => fijoDone(id, true),
     async anota({ tipo, m, t, cat, cuenta, texto, f }) { const h = puDia(), ts = f && f < h ? new Date(f + "T12:00").getTime() : Date.now(); return store.add({ ts, tipo, monto: Math.round(m * 100) / 100, desc: t, cat: cat || catOf(t, tipo), texto: texto || t, cuenta }); },
     quita: async (id) => { if (movs.some((x) => x.id === id)) await store.remove(id); },
@@ -8319,7 +8323,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     return `<div class="h-card wide h-protect"><span class="hp-i">🛡️</span><span class="hp-t"><b>Protege tus datos</b><small>${last ? `Tu último respaldo fue ${esc(hace(last))}.` : "Aún no tienes respaldo."} Si se borra el navegador o cambias de página, se pierden.</small></span><div class="hp-b"><button class="opt primary" type="button" data-action="sincronizar">Guardar en la nube</button><button class="opt" type="button" data-bkquick="1">${canShareFile() ? "Guardar en Drive" : "Descargar respaldo"}</button></div></div>`;
   }
   // ---- v82: cuánto puedes gastar hoy y cómo vas a cerrar el mes ----
-  const esFijo = (m) => /\(pago fijo\)$/.test(m.texto || "");
+  const esFijo = (m) => m.cat === "Deudas" || m.cat === "Pagos" || /\(pago fijo\)$/.test(m.texto || "");
   const diaIni = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
   function totalEn(ts) { const b = balances(ts); let t = 0; for (const c of cuentas) t += toPEN(b[c.id] || 0, accCur(c.id)); return t; }
   // gasto normal de un día: últimos 60 días, sin pagos fijos y sin dejar que un gasto enorme lo infle
@@ -8337,7 +8341,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     fo += window.parent.NIDO.cuotasMes(fijos.map((f) => f.nombre));   // las cuotas de tus deudas también se apartan
     const tot = totalEn(), queda = tot + hoyG - fo, conP = presupuesto > 0, quedaP = conP ? presupuesto - gastoMes() + hoyG - fo : Infinity;
     const dia = Math.max(0, Math.min(queda, quedaP)) / dl, r = ritmoDia();
-    return { tot, hoyG, fo, fi, dl, dia, libre: dia - hoyG, r, cierre: tot + fi - fo - r * (dl - 1), porP: conP && quedaP <= queda, sin: Math.min(queda, quedaP) <= 0 };
+    return { tot, hoyG, fo, fi, dl, dia, libre: window.parent.NIDO.tope(dia - hoyG), r, cierre: tot + fi - fo - r * (dl - 1), porP: conP && quedaP <= queda, sin: Math.min(queda, quedaP) <= 0 };
   }
   function caminoHtml(P) {
     const n = new Date(), y = n.getFullYear(), mo = n.getMonth(), N = new Date(y, mo + 1, 0).getDate(), d0 = n.getDate(), v = [totalEn(new Date(y, mo, 1).getTime() - 1)];

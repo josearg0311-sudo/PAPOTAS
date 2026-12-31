@@ -39,6 +39,10 @@ f.r('  const AVP = ','''  const NIDO = window.parent.NIDO;
     lista: () => !!store, vista: setVista, accion: runAction, ojo: () => $("eye").click(), oculto: () => document.body.classList.contains("privacy") || !!document.querySelector(".privacy"),
     estado: () => { const b = balances(); return { cuentas: cuentas.map((c) => ({ id: c.id, nombre: c.nombre, moneda: accCur(c.id), saldo: b[c.id] || 0, color: accColor(c.id) })), total: totalEn(), plan: cuentas.length ? planHoy() : null,
       fijos: fijoFechas(1).filter((x) => x.f.tipo === "out").map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, mon: f.cur || accCur(f.cuenta) })), ult: movs.reduce((a, m) => (!a || m.ts > a.ts ? m : a), null) }; },
+    futuro: (n) => ({ ritmo: ritmoDia(), fijos: cuentas.length ? fijoFechas(n).map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, pen: toPEN(f.monto, f.cur || accCur(f.cuenta)), mon: f.cur || accCur(f.cuenta), tipo: f.tipo })) : [] }),
+    dia: (d) => { const l = movs.filter((m) => puDia(0, new Date(m.ts)) === d && acc(m.cuenta)).sort((a, b) => a.ts - b.ts), s = (t) => l.filter((m) => m.tipo === t).reduce((a, m) => a + toPEN(m.monto, accCur(m.cuenta)), 0); return { l: l.map((m) => ({ id: m.id, t: m.desc, tipo: m.tipo, m: m.monto, mon: accCur(m.cuenta), c: (acc(m.cuenta) || {}).nombre || "", min: new Date(m.ts).getHours() * 60 + new Date(m.ts).getMinutes() })), g: s("out"), i: s("in") }; },
+    resumen: () => ({ mes: gastoMes(), fotos: movs.filter((m) => m.foto).length, n: movs.length }), aPEN: (v, c) => toPEN(v, c),
+    busca: (q) => movs.filter((m) => !q || q.every((w) => window.parent.NIDO.norma([m.desc, m.cat, m.monto, (acc(m.cuenta) || {}).nombre].join(" ")).includes(w))).sort((a, b) => b.ts - a.ts).slice(0, 12).map((m) => ({ t: m.desc, m: m.monto, mon: accCur(m.cuenta), tipo: m.tipo, f: puDia(0, new Date(m.ts)), c: (acc(m.cuenta) || {}).nombre || "" })),
     fmt: (v, c = "PEN") => fmt(v, c), pagaFijo: (id) => fijoDone(id, true),
     async anota({ tipo, m, t, cat, cuenta, texto, f }) { const h = puDia(), ts = f && f < h ? new Date(f + "T12:00").getTime() : Date.now(); return store.add({ ts, tipo, monto: Math.round(m * 100) / 100, desc: t, cat: cat || catOf(t, tipo), texto: texto || t, cuenta }); },
     quita: async (id) => { if (movs.some((x) => x.id === id)) await store.remove(id); },
@@ -47,6 +51,8 @@ f.r('  const AVP = ','''  const NIDO = window.parent.NIDO;
   };
   const AVP = ''')
 f.r('else fi += v; }\n    const tot = totalEn()','else fi += v; }\n    fo += window.parent.NIDO.cuotasMes(fijos.map((f) => f.nombre));   // las cuotas de tus deudas también se apartan\n    const tot = totalEn()')
+f.r('const esFijo = (m) => ','const esFijo = (m) => m.cat === "Deudas" || m.cat === "Pagos" || ')
+f.r('dia, libre: dia - hoyG,','dia, libre: window.parent.NIDO.tope(dia - hoyG),')
 f.r('async remove(id) { movs = ','async remove(id) { window.parent.NIDO.movQuitado(id); movs = ')
 f.r('async remove(id) { await col.doc(id).delete(); },','async remove(id) { window.parent.NIDO.movQuitado(id); await col.doc(id).delete(); },')
 f.r('      case "avisos": return avisosSheet();','      case "avisos": return window.parent.NIDO.avisos();')
@@ -66,6 +72,16 @@ f.r('  // ---------- reminders (tasks with a time) ----------\n','''  const NIDO
         hoy: tasks.filter((y) => isTodo(y) && !y.done && y.due && y.due <= t).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : (a.time || "99") < (b.time || "99") ? -1 : 1)).map((y) => ({ id: y.id, t: y.title, tarde: y.due < t, h: y.time || "" })), hechas: tasks.filter((y) => y.done && y.due === t).length,
         min: m, linea: eventsOn(t).map((e) => { const y = e.kind === "t" ? tasks.find((z) => z.id === e.id) : null; return { id: e.id || "", t: e.title, s: e.s, e: e.e, open: !!e.open, done: !!(e.done || (y && y.done)), tarea: !!(y && (isTodo(y) || y.done)) }; }),
         habitos: habits.map((h) => ({ id: h.id, n: h.name, e: h.emoji || "✓", ok: !!(h.log || {})[t] })), dia: t }; },
+    dia(d) {
+      const t = today(), cae = (x) => { if (x.done || !x.rep || !x.due || x.due >= d || d < t) return false; let y = x.due, g = 0; while (y && y < d && g++ < 400) y = nextDue(y, x.rep, x.rday); return y === d; };
+      const rp = tasks.filter(cae), L = eventsOn(d).map((e) => { const y = e.kind === "t" ? tasks.find((z) => z.id === e.id) : null; return { id: e.id || "", t: e.title, s: e.s, e: e.e, open: !!e.open, done: !!(e.done || (y && y.done)), tarea: !!(y && (isTodo(y) || y.done)), m: y ? y.monto || 0 : 0, mon: y ? y.moneda : "" }; });
+      const ot = (x, r) => ({ id: x.id, t: x.title, h: x.time || "", done: x.done, rep: r, m: x.monto || 0, mon: x.moneda || "PEN" });
+      return { linea: L, tareas: [...tasks.filter((x) => x.due === d && !x.time).map((x) => ot(x, false)), ...rp.map((x) => ot(x, true))], fechas: typeof diasOn === "function" ? diasOn(d).map((x) => x.title) : [] };
+    },
+    conMonto: () => tasks.filter((x) => x.monto && !x.done && x.due).map((x) => ({ id: x.id, t: x.title, f: x.due, m: x.monto, mon: x.moneda || "PEN" })),
+    resumen: () => ({ pend: tasks.filter((x) => !x.done).length, listas: lists.length, habs: habits.length, fechas: dias.length }), abiertas: () => new Set(tasks.filter((x) => !x.done).map((x) => x.id)),
+    busca: (q) => tasks.filter((x) => q.every((w) => NIDO.norma(x.title).includes(w))).sort((a, b) => a.done - b.done).slice(0, 12).map((x) => ({ id: x.id, t: x.title, done: x.done, f: x.due || "" })),
+    aparta: async (title, monto, due) => { const id = uid("t"); await store.setTask({ id, title: cap1(title), kind: "pago", list: null, monto, moneda: "PEN", due, time: null, end: null, place: "", remind: 1440, prio: false, rep: "", notes: "", sub: [], done: false, created: Date.now() }); return id; },
     hecha: async (id) => { await toggleTask(id); document.querySelectorAll(".toast").forEach((t) => t.remove()); }, habito: (id) => toggleHabit(id, today()), foco: (id) => { if (!timer.running) { timer.task = id || null; saveTimer(); } focusSheet(); }, abre: (id) => { const b = document.createElement("button"); b.dataset.edit = id; b.hidden = true; $("main").append(b); b.click(); b.remove(); },
     lee: (t) => parseQuick(t, null), anota: async (t) => { const v = view; view = "hoy"; try { await quickAdd(t); } finally { view = v; render(true); } },
     nueva: { tarea: () => { $("qaIn").focus(); }, recordatorio: () => avisoSheet(), evento: () => eventSheet({ due: today() }), lista: () => listSheet(null), habito: () => habitSheet(null), fecha: () => diaSheet(null) },
@@ -76,6 +92,8 @@ f.r('  // ---------- reminders (tasks with a time) ----------\n','''  const NIDO
       if (!ok) { setSb(null); throw new Error("ocupado"); } localStorage.removeItem("foco-sync-cache");
     },
   };
+  /* Una tarea con precio, al hacerse, también sale de tu cuenta. */
+  { const de = toggleTask; toggleTask = async (id, el) => { const a = tasks.find((x) => x.id === id), era = a && a.done; await de(id, el); const x = tasks.find((y) => y.id === id); if (a && a.monto && !era && x && x.done) NIDO.tareaPagada({ id, t: a.title, m: a.monto, mon: a.moneda || "PEN" }); }; }
   // ---------- reminders (tasks with a time) ----------
 ''')
 f.r('  async function setReminders(on) {\n','  async function setReminders(on) {\n    return window.parent.NIDO.avisos();\n')
