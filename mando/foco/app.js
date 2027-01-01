@@ -2236,7 +2236,7 @@
       ${segBtns("amb", [["", "🔇 Silencio"], ["lluvia", "🌧 Lluvia"], ["olas", "🌊 Olas"], ["marron", "🍃 Ruido suave"]], timer.sound)}
       <p class="focus-on" id="tOn">${timer.task ? `Enfocado en: <b>${esc((tasks.find((t) => t.id === timer.task) || {}).title || "")}</b>` : "Elige en qué te vas a enfocar (opcional):"}</p>
       ${opts.length && !timer.running ? segBtns("ftask", [["", "Nada en especial"], ...opts.map((t) => [t.id, esc(t.title.length > 26 ? t.title.slice(0, 25) + "…" : t.title)])], timer.task || "") : ""}
-      <p class="muted" style="font-size:13px;margin:0;text-align:center">Hoy: ${focusLog[today()] || 0} min · Esta semana: ${weekDays(today()).reduce((a, d) => a + (focusLog[d] || 0), 0)} min${navigator.wakeLock ? " · la pantalla no se apagará" : ""}</p>
+      <p class="muted" style="font-size:13px;margin:0;text-align:center">Hoy ${focusLog[today()] || 0}, semana ${weekDays(today()).reduce((a, d) => a + (focusLog[d] || 0), 0)} min${navigator.wakeLock ? ". La pantalla no se apaga." : ""}</p>
       <div class="actions" style="width:100%"><button class="btn" type="button" id="tReset">Reiniciar</button><button class="btn primary" type="button" id="tGo">${timer.running ? "Pausar" : "Empezar"}</button></div></div>`, () => {
       const root = $("sheetBody");
       bindSeg(root, "mins", false, (v) => { if (timer.running) return; timer.mins = +v; timer.left = timer.mins * 60; if ($("tMinIn")) $("tMinIn").value = ""; saveTimer(); paint(); });
