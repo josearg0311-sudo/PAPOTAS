@@ -635,7 +635,7 @@
     const x = id ? dias.find((d) => d.id === id) : { title: "", date: calSel || today(), yearly: true, kind: "cumple" };
     if (!x) return;
     openSheet(id ? "Editar fecha" : "Nueva fecha", `
-      <div class="field"><label for="diT">Qué es</label><input class="in" id="diT" value="${esc(x.title)}" placeholder="Ej: Cumpleaños de mamá, Entrega de tesis"></div>
+      <div class="field"><label for="diT">Qué es</label><input class="in" id="diT" value="${esc(x.title)}" placeholder="Ej: Cumpleaños de mamá"></div>
       <div class="field"><span class="lbl">Tipo</span>${segBtns("dik", Object.entries(KIND).map(([k, [e, n]]) => [k, `${e} ${n}`]), x.kind)}</div>
       <div class="field"><label for="diD">Fecha</label><input class="in" type="date" id="diD" value="${esc(x.date)}"></div>
       <details class="more-opts"><summary>Más opciones <small>si se repite cada año</small></summary>
@@ -888,7 +888,7 @@
     const time = o.time || fromMin(due === today() ? Math.min(nowR, 23 * 60) : 9 * 60), end = o.end || fromMin((toMin(time) + 60) % 1440);
     const wd = parseYmd(due).getDay();
     openSheet("Nuevo evento", `
-      <div class="field"><label for="evT">Qué</label><input class="in" id="evT" placeholder="Ej: Reunión con Ana, Examen, Cumpleaños"></div>
+      <div class="field"><label for="evT">Qué</label><input class="in" id="evT" placeholder="Ej: Reunión con Ana"></div>
       <div class="field"><span class="lbl">Cuándo</span><div class="when-row four"><button type="button" class="wq" data-wq="">Sin fecha</button><button type="button" class="wq" data-wq="${today()}">Hoy</button><button type="button" class="wq" data-wq="${ymd(addDays(new Date(), 1))}">Mañana</button><input class="in" type="date" id="evD" value="${due}" aria-label="Fecha"></div>
         <div class="row2" style="margin-top:6px"><input class="in" type="time" id="evS" value="${time}" aria-label="Desde"><input class="in" type="time" id="evE" value="${end}" aria-label="Hasta"></div>
         <div class="seg durs" style="margin-top:6px">${[[30, "30 min"], [60, "1 h"], [90, "1 h 30"], [120, "2 h"], [180, "3 h"]].map(([m, l]) => `<button type="button" data-dur="${m}">${l}</button>`).join("")}</div>
@@ -1341,6 +1341,7 @@
     $("sheet").classList.remove("open"); $("scrim").classList.remove("open");
     sheetT = setTimeout(() => { $("sheet").hidden = true; $("scrim").hidden = true; $("sheetBody").innerHTML = ""; }, 240);
   }
+  $("sheetX").onclick = () => $("scrim").click();
   const segBtns = (name, opts, cur) => `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join("")}</div>`;
   function bindSeg(root, name, multi, onChange) {
     root.querySelectorAll(`[data-seg="${name}"] button`).forEach((b) => b.addEventListener("click", () => {
@@ -1404,8 +1405,8 @@
       <div class="field"><label for="lsName">Nombre</label><input class="in" id="lsName" value="${esc(L.name)}" placeholder="Ej: Universidad"></div>
       <div class="field"><span class="lbl">Ícono</span><div class="emojis" id="lsEmo">${EMOJIS.map((e) => `<button type="button" data-e="${e}" aria-pressed="${e === emoji}">${e}</button>`).join("")}</div></div>
       <div class="field"><span class="lbl">Color</span><div class="colors" id="lsCol">${COLORS.map((c) => `<button type="button" data-c="${c}" style="--c:${c}" aria-pressed="${c === color}" aria-label="Color"></button>`).join("")}</div></div>
-      <div class="actions">${id ? `<button class="btn danger" type="button" id="lsDel">Borrar lista</button>` : `<button class="btn" type="button" id="lsCancel">Cancelar</button>`}<button class="btn primary" type="button" id="lsSave">${id ? "Guardar" : "Crear lista"}</button></div>
-      <p class="muted" id="lsMsg" style="font-size:13px;margin:10px 0 0"></p>`, () => {
+      <p class="muted" id="lsMsg" style="font-size:13px;margin:10px 0 0"></p>
+      <div class="actions">${id ? `<button class="btn danger" type="button" id="lsDel">Borrar lista</button>` : `<button class="btn" type="button" id="lsCancel">Cancelar</button>`}<button class="btn primary" type="button" id="lsSave">${id ? "Guardar" : "Crear lista"}</button></div>`, () => {
       $("lsEmo").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; emoji = b.dataset.e; $("lsEmo").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); };
       $("lsCol").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; color = b.dataset.c; $("lsCol").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); };
       if (!id) setTimeout(() => $("lsName").focus(), 300);
@@ -2207,8 +2208,8 @@
       ${segBtns("amb", [["", "🔇 Silencio"], ["lluvia", "🌧 Lluvia"], ["olas", "🌊 Olas"], ["marron", "🍃 Ruido suave"]], timer.sound)}
       <p class="focus-on" id="tOn">${timer.task ? `Enfocado en: <b>${esc((tasks.find((t) => t.id === timer.task) || {}).title || "")}</b>` : "Elige en qué te vas a enfocar (opcional):"}</p>
       ${opts.length && !timer.running ? segBtns("ftask", [["", "Nada en especial"], ...opts.map((t) => [t.id, esc(t.title.length > 26 ? t.title.slice(0, 25) + "…" : t.title)])], timer.task || "") : ""}
-      <div class="actions" style="width:100%"><button class="btn" type="button" id="tReset">Reiniciar</button><button class="btn primary" type="button" id="tGo">${timer.running ? "Pausar" : "Empezar"}</button></div>
-      <p class="muted" style="font-size:13px;margin:0;text-align:center">Hoy: ${focusLog[today()] || 0} min · Esta semana: ${weekDays(today()).reduce((a, d) => a + (focusLog[d] || 0), 0)} min${navigator.wakeLock ? " · la pantalla no se apagará" : ""}</p></div>`, () => {
+      <p class="muted" style="font-size:13px;margin:0;text-align:center">Hoy: ${focusLog[today()] || 0} min · Esta semana: ${weekDays(today()).reduce((a, d) => a + (focusLog[d] || 0), 0)} min${navigator.wakeLock ? " · la pantalla no se apagará" : ""}</p>
+      <div class="actions" style="width:100%"><button class="btn" type="button" id="tReset">Reiniciar</button><button class="btn primary" type="button" id="tGo">${timer.running ? "Pausar" : "Empezar"}</button></div></div>`, () => {
       const root = $("sheetBody");
       bindSeg(root, "mins", false, (v) => { if (timer.running) return; timer.mins = +v; timer.left = timer.mins * 60; if ($("tMinIn")) $("tMinIn").value = ""; saveTimer(); paint(); });
       if ($("tMinIn")) $("tMinIn").addEventListener("change", () => { const v = Math.round(+$("tMinIn").value); if (timer.running || !(v >= 1 && v <= 240)) { $("tMinIn").value = ""; return; } timer.mins = v; timer.left = v * 60; root.querySelectorAll('[data-seg="mins"] button').forEach((b) => b.setAttribute("aria-pressed", "false")); saveTimer(); paint(); });

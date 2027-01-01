@@ -2717,10 +2717,10 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
           <label>N° de operación<input class="ed-in" id="vOp" inputmode="numeric" maxlength="30" placeholder="Opcional"></label></div>
         <label>Fecha y hora<input class="ed-in" id="vFecha" type="datetime-local" max="${toLocalInput(Date.now())}" value="${toLocalInput(Date.now())}"></label>
       </details>
+      <button type="button" class="linkish v-chat" id="vChat">No es un voucher: enviarla al chat como foto</button>
       <p class="sheet-note" id="vMsg"></p>
       <div class="v-foot">${canShareImg() ? `<label class="v-wa"><input type="checkbox" id="vWa" ${waFwd() ? "checked" : ""}><span class="v-wa-i">${svgI("wa", 2)}</span><span><b>Enviar también por WhatsApp</b><small>Al registrar se abre Compartir con esta foto: eliges el chat y listo.</small></span></label>` : ""}
-      <div class="opts row v-btns"><button class="opt" type="button" id="vSkip">${vQueue.length ? "Omitir este" : "Cancelar"}</button><button class="opt primary" type="button" id="vSave">Registrar</button></div></div>
-      <button type="button" class="linkish v-chat" id="vChat">No es un voucher: enviarla al chat como foto</button></div>`;
+      <div class="opts row v-btns"><button class="opt" type="button" id="vSkip">${vQueue.length ? "Omitir este" : "Cancelar"}</button><button class="opt primary" type="button" id="vSave">Registrar</button></div></div></div>`;
     $("sheet").hidden = false; $("scrim").hidden = false;
     requestAnimationFrame(() => { $("sheet").classList.add("open"); $("scrim").classList.add("open"); });
     const tipo = () => $("vTipo").querySelector('[aria-pressed="true"]').dataset.v;
@@ -2737,7 +2737,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
       else {
         const v = cur === ac ? m : convert(m, cur, ac);
         if (v == null) line = `Saldo actual <b>${esc(fmt(now, ac))}</b> · <span class="warn">para pasar ${cur === "USD" ? "dólares a soles" : "soles a dólares"} pon el tipo de cambio (escribe “tc 3.75”).</span>`;
-        else { const after = now + (tipo() === "in" ? v : -v); line = `Saldo actual <b>${esc(fmt(now, ac))}</b> <span class="v-arrow">→</span> ${tipo() === "in" ? "Quedará" : "Te queda"} <b class="${after < 0 || (tipo() === "out" && minOf(id) > 0 && after < minOf(id)) ? "neg" : ""}">${esc(fmt(after, ac))}</b>${tipo() === "out" && minOf(id) > 0 && after < minOf(id) ? `<small class="warn">Queda bajo tu mínimo de ${esc(fmt(minOf(id), ac))}</small>` : ""}${cur !== ac ? `<small>${esc(fmt(m, cur))} = ${esc(fmt(v, ac))} · TC ${esc(rate().toFixed(3))}</small>` : ""}`; }
+        else { const after = now + (tipo() === "in" ? v : -v); line = `<span class="vb_"><small>Tienes</small><b>${esc(fmt(now, ac))}</b></span><span class="v-arrow">→</span><span class="vb_"><small>${tipo() === "in" ? "Tendrás" : "Te queda"}</small><b class="${after < 0 || (tipo() === "out" && minOf(id) > 0 && after < minOf(id)) ? "neg" : ""}">${esc(fmt(after, ac))}</b></span>${tipo() === "out" && minOf(id) > 0 && after < minOf(id) ? `<small class="warn">Queda bajo tu mínimo de ${esc(fmt(minOf(id), ac))}</small>` : ""}${cur !== ac ? `<small>${esc(fmt(m, cur))} = ${esc(fmt(v, ac))} · TC ${esc(rate().toFixed(3))}</small>` : ""}`; }
       }
       $("vBal").innerHTML = (a && m > 0 ? `<span class="v-eff ${tipo()}">${tipo() === "in" ? "Suma a" : "Resta de"} ${esc(accName(id))}</span>` : "") + line;
       try { const fd = $("vFecha").value ? new Date($("vFecha").value) : null; $("vMoreS").textContent = [$("vCat").value, fd && fd.getTime() > 0 ? fd.toLocaleDateString("es-PE", { day: "numeric", month: "short" }) : "", $("vOp").value.trim() ? "Op. " + $("vOp").value.trim() : ""].filter(Boolean).join(" · "); } catch (e) {}
@@ -3863,11 +3863,11 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     $("sheetBody").innerHTML = `<div class="ed-form">
       ${isTr ? `<p class="sheet-note" style="color:var(--ink)">${esc(accName(m.desde))} → ${esc(accName(m.hacia))}</p>` : `<label>Tipo<div class="ed-seg" id="edTipo"><button type="button" data-v="out" aria-pressed="${m.tipo === "out"}">Gasto</button><button type="button" data-v="in" aria-pressed="${m.tipo === "in"}">Ingreso</button></div></label>
       <label>Descripción<input class="ed-in" id="edDesc" value="${esc(m.desc || "")}" maxlength="60"></label>`}
-      <label>Monto (${esc(SYM[accCur(isTr ? m.desde : m.cuenta)])})<input class="ed-in" id="edMonto" type="number" inputmode="decimal" step="0.01" min="0.01" value="${m.monto}"></label>
-      ${isTr ? "" : `<label>Categoría<select class="ed-in" id="edCat">${["Ingreso", ...catList.filter((c) => c !== "Ingreso")].map((c) => `<option${c === m.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
-      <label>Cuenta<select class="ed-in" id="edCuenta">${cuentas.map((c) => `<option value="${esc(c.id)}"${c.id === m.cuenta ? " selected" : ""}>${esc(c.nombre)} (${c.moneda === "USD" ? "US$" : "S/"})</option>`).join("")}</select></label>`}
-      <label>Fecha<input class="ed-in" id="edFecha" type="date" value="${ymdv}" max="${today()}"></label>
-      <label>N° de operación<input class="ed-in" id="edOp" inputmode="numeric" maxlength="30" value="${esc(m.op || "")}" placeholder="Opcional"></label>
+      <label>Monto (${esc(SYM[accCur(isTr ? m.desde : m.cuenta)])})<input class="ed-in" id="edMonto" type="number" inputmode="decimal" step="0.01" min="0.01" value="${(+m.monto).toFixed(2)}"></label>
+      ${isTr ? "" : `<div class="v-row2"><label>Categoría<select class="ed-in" id="edCat">${["Ingreso", ...catList.filter((c) => c !== "Ingreso")].map((c) => `<option${c === m.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+      <label>Cuenta<select class="ed-in" id="edCuenta">${cuentas.map((c) => `<option value="${esc(c.id)}"${c.id === m.cuenta ? " selected" : ""}>${esc(c.nombre)} (${c.moneda === "USD" ? "US$" : "S/"})</option>`).join("")}</select></label></div>`}
+      <div class="v-row2"><label>Fecha<input class="ed-in" id="edFecha" type="date" value="${ymdv}" max="${today()}"></label>
+      <label>N° de operación<input class="ed-in" id="edOp" inputmode="numeric" maxlength="30" value="${esc(m.op || "")}" placeholder="Opcional"></label></div>
       ${m.foto ? `<p class="sheet-note">🧾 La foto del voucher se mantiene.</p>` : ""}
       <p class="sheet-note" id="edMsg"></p>
       <div class="opts row"><button class="opt" type="button" id="edCancel">Cancelar</button><button class="opt primary" type="button" id="edSave">Guardar cambios</button></div></div>`;
@@ -5283,7 +5283,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     fmt: (v, c = "PEN") => fmt(v, c), pagaFijo: (id) => fijoDone(id, true),
     async anota({ tipo, m, t, cat, cuenta, texto, f }) { const h = puDia(), ts = f && f < h ? new Date(f + "T12:00").getTime() : Date.now(); return store.add({ ts, tipo, monto: Math.round(m * 100) / 100, desc: t, cat: cat || catOf(t, tipo), texto: texto || t, cuenta }); },
     fijosN: () => fijos.map((f) => f.nombre),
-    async ponFijo({ t, m, dia, cuenta, ya }) { const id = newId("f"); await store.save({ fijos: [...fijos, { id, nombre: cap(t), monto: m, cur: null, dia, cuenta, tipo: "out", cat: catOf(t, "out"), last: ya ? ymKey() : "" }] }); render(); return id; },
+    async ponFijo({ t, m, dia, cuenta, ya, tipo = "out" }) { const id = newId("f"); await store.save({ fijos: [...fijos, { id, nombre: cap(t), monto: m, cur: null, dia, cuenta, tipo, cat: tipo === "in" ? "Ingreso" : catOf(t, "out"), last: ya ? ymKey() : "" }] }); render(); return id; },
     async quitaFijo(id) { await store.save({ fijos: fijos.filter((f) => f.id !== id) }); render(); },
     quita: async (id) => { if (movs.some((x) => x.id === id)) await store.remove(id); },
     lee: (t) => { try { return interpret(t); } catch (e) { return null; } }, chat: (t) => { setVista("chat", true); return handle(t); },

@@ -1155,9 +1155,9 @@ function abreDeuda(id) {
     for (const [i, v] of [['nombre', d.nombre], ['saldo', d.saldo], ['cuota', M.porVez(d)], ['n', d.forma === 'cuotas' && cuotasDe(d).acaba ? cuotasDe(d).lista.length + hechas(d) : ''], ['ya', d.forma === 'cuotas' ? hechas(d) : ''], ['cada', d.cada], ['dia', d.dia], ['atr', pen.filter((p) => p.dias < 0).length], ['prox', prox], ['fecha', d.fecha], ['tasa', +d.tasa.toFixed(2)], ['nota2', d.nota]]) $('nd-' + i).value = v || '';
     marca('ndforma', d.forma); marca('ndint', d.tasa ? 'tasa' : 'no'); $('nd-clase').value = d.clase; tasaPuesta = $('nd-tasa').value; poneCada('nd', d.cada);
   } else { marca('ndint', 'no'); porTipo(); }
-  notaDeuda(); $('dlg-deuda').showModal(); $('dlg-deuda').scrollTop = 0; if (!d) $('nd-nombre').blur();
+  $('nd-mas').open = !!(d && (d.tasa || d.nota)) || cual('ndint') === 'tasa'; notaDeuda(); $('dlg-deuda').showModal(); $('dlg-deuda').scrollTop = 0; if (!d) $('nd-nombre').blur();
 }
-function porTipo() { if (editando) return; const t = TIPOS.find((x) => x[0] === $('nd-tipo').value); marca('ndforma', t[3]); $('nd-clase').value = t[4]; if (t[0] === 'prestamista') { marca('ndint', 'tasa'); $('nd-per').value = 'mes'; } }
+function porTipo() { if (editando) return; const t = TIPOS.find((x) => x[0] === $('nd-tipo').value); marca('ndforma', t[3]); $('nd-clase').value = t[4]; if (t[0] === 'prestamista') { marca('ndint', 'tasa'); $('nd-per').value = 'mes'; $('nd-mas').open = true; } }
 function leeDeuda() {
   const f = cual('ndforma'), cu = f === 'cuotas', q0 = cual('ndint'), num = (i, t) => M.leerNumero($(i).value, t), h = hoyT(), x = E.deudas.find((y) => y.id === editando);
   const xd = cu && $('nd-cada').value === 'x', cada = !cu ? 'mes' : xd ? cadaDe(num('nd-cad')) : $('nd-cada').value, tot = cu ? Math.min(2000, Math.round(num('nd-n'))) : 0, ya = cu ? Math.min(2000, Math.round(num('nd-ya'))) : 0, n = Math.max(0, tot - ya), t = num('nd-tasa', true), atr = cu ? Math.min(400, Math.round(num('nd-atr'))) : 0;
@@ -1704,11 +1704,11 @@ if (false) { try {
     fondo: (v) => { v = Math.max(0, Math.round(v * 100) / 100); if (E.ejemplo || E.moneda !== 'S/' || Math.abs(E.fondo - v) < .005 && E.fondoAl === hoyT()) return; E.fondo = v; E.fondoAl = hoyT(); guardar(); if (!document.activeElement.matches('input,select,textarea')) pinta(); },
     frase: (t) => { document.querySelector('[data-v=debo] [data-a=frase]').click(); const i = document.querySelector('dialog[open] textarea,dialog[open] input'); if (i) { i.value = t; i.dispatchEvent(new Event('input', { bubbles: true })); } },
     empieza: () => { if (E.ejemplo) { callado = true; E = limpiar(VACIO()); previo = null; guardar(); pinta(); callado = false; } },
-    edita: (k, id) => ({ deuda: abreDeuda, cuenta: abreCuenta, cobro: abreCobro })[k](id),
+    edita: (k, id) => { ({ deuda: abreDeuda, cuenta: abreCuenta, cobro: abreCobro })[k](id); fechas(); },
     todas: () => { const cuo = (d) => { if (d.forma !== 'cuotas' || !(d.cuota > 0)) return {}; const n = d.n || Math.round(Math.max(d.base || 0, d.saldo) / d.cuota); return { n, ya: Math.max(0, Math.min(n, n - Math.ceil(d.saldo / d.cuota - .01))) }; }; if (E.ejemplo) return { debo: [], cobros: [] }; const P = proximas(400), pr = (id, k) => { const x = P.find((y) => y.id === id && (y.k || '') === k); return x ? { f: x.f, m: x.m, mes: x.mes } : null; };
       return { debo: [...E.deudas.filter((d) => d.saldo > 0).map((d) => ({ id: d.id, k: '', t: nomD(d), saldo: d.saldo, base: Math.max(d.base || 0, d.saldo), c: tinte(d.id), prox: pr(d.id, ''), ...cuo(d) })), ...E.cuentas.filter((x) => x.monto > 0).map((x) => ({ id: x.id, k: 'cuenta', t: x.nombre || 'Cuenta', saldo: x.monto, base: 0, c: tinte(x.id), prox: x.fecha ? { f: x.fecha, m: x.monto } : null }))].sort((a, b) => ((a.prox || {}).f || '9') < ((b.prox || {}).f || '9') ? -1 : 1), cobros: E.cobros.filter((x) => x.saldo > 0).map((x) => ({ id: x.id, t: x.nombre || 'Sin nombre', saldo: x.saldo })) }; },
     cobrale: (id) => abreMensaje('Mensaje para cobrar', 'Cámbialo a tu manera. En WhatsApp eliges a quién se lo mandas.', mensajeCobro(E.cobros.find((x) => x.id === id))),
-    nueva: { deuda: () => abreDeuda(), cuenta: () => abreCuenta(), cobro: () => document.querySelector('[data-a=cobro]').click(), pago: () => abrePago() },
+    nueva: { deuda: () => { abreDeuda(); fechas(); }, cuenta: () => { abreCuenta(); fechas(); }, cobro: () => document.querySelector('[data-a=cobro]').click(), pago: () => { abrePago(); fechas(); } },
     agenda: () => (E.ejemplo ? [] : avisosLista().slice(0, 60).map((x) => ['credi', Math.round(new Date(x.f + 'T09:00:00').getTime() / 1000), x.f, x.t, x.c])),
     copia: () => JSON.parse(JSON.stringify(E)),
     /* Dividir una cuenta: cada quien queda anotado como que te debe su parte. */

@@ -247,7 +247,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   <div class="op fin"><button class="bt p">Guardar</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div></form></dialog>
 <dialog id="dlg-cuenta" data-c="cobre"><form id="f-cuenta"><h2 id="cu-tit"></h2>
   <div class="op" id="cu-rap"></div>
-  <label class="campo" style="margin-top:16px">Qué es<input class="in" id="cu-nombre" maxlength="60" autocomplete="off" required></label>
+  <label class="campo" style="margin-top:16px">Qué es<input class="in" id="cu-nombre" maxlength="60" autocomplete="off" placeholder="Ej. Luz" required></label>
   <div class="campos"><label class="campo">Cuánto<input class="in der" id="cu-monto" inputmode="decimal" autocomplete="off" required></label><label class="campo">Cuándo vence<input class="in" id="cu-fecha" type="date" required></label></div>
   <div class="op" role="radiogroup" aria-label="Se repite"><label><input type="radio" name="curep" value="no"><span>Una sola vez</span></label><label><input type="radio" name="curep" value="mes"><span>Todos los meses</span></label></div>
   <label class="campo" style="margin-top:16px">Si no pago…<select class="in" id="cu-clase"></select></label>
@@ -270,7 +270,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
 <dialog id="dlg-deuda" data-c="oro"><form id="f-deuda">
   <h2 id="nd-tit">Agregar una deuda</h2>
   <label class="campo">¿Qué clase de deuda es?<select class="in" id="nd-tipo"></select></label>
-  <label class="campo">Nombre o a quién le debes<input class="in" id="nd-nombre" maxlength="60" autocomplete="off" required></label>
+  <label class="campo">Nombre o a quién le debes<input class="in" id="nd-nombre" maxlength="60" autocomplete="off" placeholder="Ej. Préstamo del banco, Ana" required></label>
   <p class="campo">¿Cómo la pagas?</p>
   <div class="op" role="radiogroup" aria-label="Cómo la pagas"><label><input type="radio" name="ndforma" value="cuotas"><span>En cuotas</span></label><label><input type="radio" name="ndforma" value="fecha"><span>Todo en una fecha</span></label><label><input type="radio" name="ndforma" value="libre"><span>Sin fecha fija</span></label></div>
   <div class="campos" id="nd-cq"><label class="campo">¿Cuántas cuotas son?<input class="in der" id="nd-n" inputmode="numeric" autocomplete="off"></label><label class="campo">¿Cuántas ya pagaste?<input class="in der" id="nd-ya" inputmode="numeric" autocomplete="off" placeholder="0"></label><label class="campo">Monto de cada una<input class="in der" id="nd-cuota" inputmode="decimal" autocomplete="off"></label></div>
@@ -280,16 +280,17 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
     <label class="campo" hidden>Próximo pago<input class="in" id="nd-prox" type="date"></label>
     <label class="campo" id="nd-atrc">Cuotas atrasadas<input class="in der" id="nd-atr" inputmode="numeric" autocomplete="off" placeholder="0"></label></div>
   <div class="campos" id="nd-cf" hidden><label class="campo">Fecha acordada<input class="in" id="nd-fecha" type="date"></label></div>
+  <details class="masop" id="nd-mas"><summary>Más opciones<small>interés, qué pasa si no pago, acuerdo</small></summary>
   <p class="campo">¿Te cobra interés?</p>
   <div class="op" role="radiogroup" aria-label="Interés"><label><input type="radio" name="ndint" value="no"><span>No, o no sé</span></label><label><input type="radio" name="ndint" value="tasa"><span>Sí, sé cuánto</span></label></div>
   <div class="campos" id="nd-c1"><label class="campo">Interés (%)<input class="in der" id="nd-tasa" inputmode="decimal" autocomplete="off"></label><label class="campo">Es<select class="in" id="nd-per"><option value="ano">Al año (TEA)</option><option value="mes">Al mes</option></select></label></div>
   <label class="campo" style="margin-top:14px">Si no pago…<select class="in" id="nd-clase"></select></label>
-  <label class="campo">Qué acordaron (opcional)<input class="in" id="nd-nota2" maxlength="160" autocomplete="off" placeholder="Sin papel, garantía, quién fue testigo…"></label>
+  <label class="campo">Qué acordaron (opcional)<input class="in" id="nd-nota2" maxlength="160" autocomplete="off" placeholder="Ej. Sin papel, testigo Ana"></label></details>
   <p class="soft" id="nd-nota" aria-live="polite" style="margin-top:14px;min-height:52px"></p>
   <div class="op fin"><button class="bt p">Guardar deuda</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div>
 </form></dialog>
 <dialog id="dlg-cobro" data-c="mar"><form id="f-cobro"><h2 id="co-tit"></h2>
-  <label class="campo">Quién te debe<input class="in" id="co-nombre" maxlength="60" autocomplete="off" required></label>
+  <label class="campo">Quién te debe<input class="in" id="co-nombre" maxlength="60" autocomplete="off" placeholder="Ej. Ana" required></label>
   <p class="campo">¿Cómo te paga?</p>
   <div class="op" role="radiogroup" aria-label="Cómo te paga"><label><input type="radio" name="coforma" value="fecha"><span>Todo en una fecha</span></label><label><input type="radio" name="coforma" value="cuotas"><span>En cuotas</span></label><label><input type="radio" name="coforma" value="libre"><span>Sin fecha fija</span></label></div>
   <div class="campos" id="co-cc" hidden><label class="campo">¿Cuántas cuotas son?<input class="in der" id="co-n" inputmode="numeric" autocomplete="off"></label><label class="campo">¿Cuántas ya te pagó?<input class="in der" id="co-ya" inputmode="numeric" autocomplete="off" placeholder="0"></label><label class="campo">Monto de cada una<input class="in der" id="co-cuota" inputmode="decimal" autocomplete="off"></label></div>
@@ -297,7 +298,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   <div class="campos"><label class="campo">Te paga<select class="in" id="co-cada"><option value="mes">Cada mes</option><option value="quincena">Cada quincena</option><option value="semana">Cada semana</option><option value="dia">Cada día</option><option value="x">Cada X días</option></select></label><label class="campo" hidden>¿Cada cuántos días?<input class="in der" id="co-cad" inputmode="numeric" autocomplete="off" placeholder="Ej. 10"></label><label class="campo"><span id="co-fet">Fecha acordada</span><input class="in" id="co-fecha" type="date"></label><label class="campo">Interés al mes, si le cobras (%)<input class="in der" id="co-tasa" inputmode="decimal" autocomplete="off" placeholder="0"></label></div>
   <p class="campo">¿Es seguro que te paga?</p>
   <div class="op" role="radiogroup" aria-label="Es seguro"><label><input type="radio" name="coconf" value="seguro"><span>Sí, es seguro</span></label><label><input type="radio" name="coconf" value="probable"><span>No estoy seguro</span></label></div>
-  <label class="campo" style="margin-top:14px">Qué acordaron (opcional)<input class="in" id="co-nota" maxlength="160" autocomplete="off" placeholder="Por qué te debe, con quién lo hablaron…"></label>
+  <label class="campo" style="margin-top:14px">Qué acordaron (opcional)<input class="in" id="co-nota" maxlength="160" autocomplete="off" placeholder="Ej. Le presté para su viaje"></label>
   <label class="check" style="margin-top:10px"><input type="checkbox" id="co-sale"> Se lo presto hoy: restarlo de mi dinero</label>
   <p class="soft" id="co-nota2" aria-live="polite" style="margin-top:14px;min-height:52px"></p>
   <div class="op fin"><button class="bt p">Guardar</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div></form></dialog>
