@@ -89,7 +89,7 @@
   const EMOJIS = ["📝", "🏠", "💼", "🛒", "🎓", "💪", "💧", "📖", "🧘", "🏃", "🍎", "😴", "💰", "🎯", "🎵", "✈️", "🧹", "💊", "📵", "🌱", "☕", "🐶", "❤️", "⭐"];
 
   // ---------- state ----------
-  let lists = [], tasks = [], habits = [], focusLog = {}, moodLog = {}, blocks = [], dias = [];
+  let lists = [], tasks = [], habits = [], focusLog = {}, moodLog = {}, blocks = [], dias = [], plants = [];
   let agView = (() => { try { return localStorage.getItem("foco-agview") || "dia"; } catch (e) { return "dia"; } })(), agSlot = null;
   let ready = false, readyT = null, lastPct = 0, lastLv = 0;
   let view = "hoy", openList = null, calMonth = new Date(), calSel = today(), showDone = {};
@@ -266,6 +266,7 @@
       x.dur && !x.time ? `<span>⏱ ${esc(durTxt(x.dur))}</span>` : "",
       x.fmin ? `<span>🎯 ${esc(durTxt(x.fmin))} de foco</span>` : "",
       x.notes ? `<span>📝</span>` : "",
+      x.foto ? `<span>📷 Foto</span>` : "",
       x.monto ? `<span class="money${x.done ? " paid" : ""}">💰 ${esc(money(x.monto, x.moneda))}${x.done ? " · pagado" : ""}</span>` : "",
     ].filter(Boolean).join("");
     return `<div class="task${x.done ? " done" : ""}${x.prio ? " prio" : ""}${x.urg && !x.done ? " urg" : ""}${late ? " late" : ""}" data-task="${esc(x.id)}"${view === "agenda" && !x.done ? ' draggable="true"' : ""} style="--lc:${L ? L.color : "var(--mint)"}">
@@ -411,6 +412,7 @@
       <div class="dayhead orbit" style="--sol:${Math.max(6, Math.min(94, (d.getHours() + d.getMinutes() / 60 - 6) / 18 * 100)).toFixed(0)}%" data-tod="${new Date().getHours() < 6 || new Date().getHours() >= 19 ? "night" : new Date().getHours() < 12 ? "morning" : "afternoon"}"><div class="ring" title="Avance de hoy">${ringSvg(S.pct)}<div class="pct"><span><span class="pn">${S.pct}</span>%</span><small>de hoy</small></div></div>
         <div class="dayinfo"><span class="date">${cap1(DAYS[d.getDay()])} ${d.getDate()} de ${MONTHS[d.getMonth()]}</span><b class="or-clock" id="orClock">${clockTxt()}</b><span class="msg">${esc(msg)}</span>
         <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div></div>${a4([["", "task", "check", "Tarea"], ["data-newev", "1", "agenda", "Evento"], ["data-newhab", "1", "habitos", "Hábito"], ["data-focus", "1", "timer", "Foco"]])}<section class="ava"><p><span>Avance de hoy</span><b>${S.pct}<small>%</small></b></p><i style="--p:${S.pct}%"></i>${ribbon(t)}</section>${ahoraS()}</div>
+      ${window.parent.NIDO.domingo?.() || ""}
       ${plazos()}
       ${misAvisos()}
       <div id="retos">${window.parent.NIDO.retosH()}</div>
@@ -1360,9 +1362,13 @@
   const segVal = (root, name) => { const b = root.querySelector(`[data-seg="${name}"] button[aria-pressed="true"]`); return b ? b.dataset.v : null; };
   const segVals = (root, name) => [...root.querySelectorAll(`[data-seg="${name}"] button[aria-pressed="true"]`)].map((b) => b.dataset.v);
 
+  async function verFoto(k) {
+    const u = await window.parent.NIDO.partes("caja").fotoVer(k, "full").catch(() => null); if (!u) return toast("Esa foto aún no llega a este equipo");
+    const d = document.createElement("div"); d.className = "verf"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Foto"); d.innerHTML = `<button type="button" aria-label="Cerrar foto">✕</button><img alt="Foto de la tarea">`; d.querySelector("img").src = u; d.onclick = (e) => { e.stopPropagation(); d.remove(); }; document.body.append(d); d.querySelector("button").focus();
+  }
   function editTask(id) {
     const x = tasks.find((t) => t.id === id); if (!x) return;
-    let sub = JSON.parse(JSON.stringify(x.sub || []));
+    let sub = JSON.parse(JSON.stringify(x.sub || [])), foto = x.foto || ""; const PF = () => window.parent.NIDO.partes("caja");
     const subsHtml = () => sub.map((s, i) => `<div class="sub${s.d ? " done" : ""}"><button class="check" type="button" data-subt="${i}" aria-label="Completar paso">${svgI("check", 3)}</button><span>${esc(s.t)}</span><button class="x" type="button" data-subx="${i}" aria-label="Quitar paso">×</button></div>`).join("");
     openSheet("Editar tarea", `
       <div class="field"><label for="etTitle">Tarea</label><input class="in" id="etTitle" value="${esc(x.title)}"></div>
@@ -1371,6 +1377,7 @@
         <div class="row2 end-row" style="margin-top:6px"><label class="mini-l" for="etEnd">Hasta</label><input class="in" type="time" id="etEnd" value="${esc(x.end || "")}" aria-label="Hasta"><small class="muted et-nx" id="etNx"></small></div>
         <div class="seg durs" style="margin-top:6px">${[[30, "30 min"], [60, "1 h"], [90, "1 h 30"], [120, "2 h"], [180, "3 h"]].map(([m, l]) => `<button type="button" data-dur="${m}">${l}</button>`).join("")}</div></div>
       <div class="field"><span class="lbl">Pasos</span><div class="subs" id="etSubs">${subsHtml()}</div><div class="masp"><input class="in" id="etSubIn" aria-label="Agregar un paso" placeholder="Agregar un paso" maxlength="120" enterkeyhint="done"><button type="button" id="etSubOk" aria-label="Agregar paso">${svgI("plus", 2.4)}</button></div></div>
+      <div class="field"><span class="lbl">Foto</span><div class="etf" id="etFoto"></div></div>
       <details class="more-opts"${x.list || x.prio || x.rep || x.monto || x.place || x.notes || (x.remind ?? 10) !== 10 ? " open" : ""}><summary>Más opciones <small>lista · prioridad · repetir · pago · notas</small></summary>
       <div class="field"${isTodo(x) ? "" : ' style="display:none"'}><span class="lbl">Lista</span>${segBtns("list", [["", "Ninguna"], ...lists.map((L) => [L.id, `${L.emoji} ${esc(L.name)}`])], x.list || "")}</div>
       <div class="field"><span class="lbl">Prioridad</span>${segBtns("prio", [["0", "Normal"], ["1", "★ Importante"], ["2", "🔥 Urgente"]], x.urg ? "2" : x.prio ? "1" : "0")}</div>
@@ -1390,6 +1397,12 @@
       root.querySelector(".durs").addEventListener("click", (e) => { const b = e.target.closest("[data-dur]"); if (!b) return; if (!$("etTime").value) $("etTime").value = fromMin(Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 30) * 30); $("etEnd").value = fromMin((toMin($("etTime").value) + +b.dataset.dur) % 1440); buzz(6); etNx(); });
       const etNx = () => { const a = $("etTime").value, z = $("etEnd").value; $("etNx").textContent = a && z && z < a ? `🌙 termina al día siguiente (${z})` : a && z && z !== a ? durTxt(toMin(z) - toMin(a)) : ""; };
       ["etTime", "etEnd"].forEach((k) => $(k).addEventListener("input", etNx)); etNx();
+      const reFoto = async () => {
+        const z = $("etFoto"); if (!z) return;
+        if (!foto) { z.innerHTML = `<label class="btn etf-a">${svgI("plus", 2.2)}<span>Agregar foto</span><input type="file" accept="image/*" id="etFotoIn"></label><small class="muted" id="etFotoM"></small>`; $("etFotoIn").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; $("etFotoM").textContent = "Cargando…"; try { const k = await PF().fotoNueva(f); if (!$("etFoto")) return PF().fotoSuelta(k); foto = k; nuevas.push(k); reFoto(); } catch (er) { if ($("etFotoM")) $("etFotoM").textContent = "No pude abrir esa imagen."; } }; return; }
+        z.innerHTML = `<button type="button" class="etf-v" aria-label="Ver foto"></button><button type="button" class="btn" id="etFotoX">Quitar</button>`; $("etFotoX").onclick = () => { foto = ""; reFoto(); };
+        const k = foto, u = await PF().fotoVer(k, "thumb").catch(() => null), v = z.querySelector(".etf-v"); if (!v || foto !== k) return; if (!u) { v.textContent = "Aún no llega a este equipo"; return; } v.style.backgroundImage = `url("${u}")`; v.onclick = () => verFoto(k);
+      }, nuevas = []; reFoto();
       const reSub = () => { $("etSubs").innerHTML = subsHtml(); };
       $("etSubs").addEventListener("click", (e) => { const t = e.target.closest("button"); if (!t) return; if (t.dataset.subt) { sub[+t.dataset.subt].d = !sub[+t.dataset.subt].d; buzz(6); } if (t.dataset.subx) sub.splice(+t.dataset.subx, 1); reSub(); });
       $("etSubIn").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); masSub(); } });
@@ -1402,10 +1415,11 @@
         let end = time && $("etEnd").value ? $("etEnd").value : null;
         const rep = segVal(root, "rep") || ""; if (rep && !due) due = today();
         const isMoney = parseFloat($("etMonto").value) > 0;
-        await store.setTask({ ...x, kind: isMoney ? "pago" : x.kind === "pago" ? "" : x.kind, title, due, time, end, list: isMoney || !isTodo(x) ? null : segVal(root, "list") || null, prio: segVal(root, "prio") !== "0", urg: segVal(root, "prio") === "2", rep, rday: rep === "mensual" ? (x.rep === "mensual" && x.rday ? x.rday : due ? parseYmd(due).getDate() : null) : null, monto: parseFloat($("etMonto").value) > 0 ? Math.round(parseFloat($("etMonto").value) * 100) / 100 : null, moneda: $("etMon").value, place: $("etPlace").value.trim(), remind: +(segVal(root, "rem") ?? 10), notes: $("etNotes").value.trim(), sub });
+        await store.setTask({ ...x, kind: isMoney ? "pago" : x.kind === "pago" ? "" : x.kind, title, due, time, end, list: isMoney || !isTodo(x) ? null : segVal(root, "list") || null, prio: segVal(root, "prio") !== "0", urg: segVal(root, "prio") === "2", rep, rday: rep === "mensual" ? (x.rep === "mensual" && x.rday ? x.rday : due ? parseYmd(due).getDate() : null) : null, monto: parseFloat($("etMonto").value) > 0 ? Math.round(parseFloat($("etMonto").value) * 100) / 100 : null, moneda: $("etMon").value, place: $("etPlace").value.trim(), remind: +(segVal(root, "rem") ?? 10), notes: $("etNotes").value.trim(), sub, foto });
+        for (const k of [x.foto, ...nuevas]) if (k && k !== foto) PF().fotoSuelta(k);
         closeSheet(); toast("Guardado ✓");
       };
-      $("etDel").onclick = async () => { const copy = { ...x }; await store.delTask(x.id); closeSheet(); toast("Tarea eliminada", () => store.setTask(copy)); };
+      $("etDel").onclick = async () => { const copy = { ...x }; await store.delTask(x.id); closeSheet(); toast("Tarea eliminada", () => store.setTask(copy)); if (x.foto) setTimeout(() => PF() && PF().fotoSuelta(x.foto), 60000); };
     });
   }
   function listSheet(id) {
@@ -1570,19 +1584,20 @@
   }
   // every piece of data as the documents the synced stores keep
   function allDocs() {
-    const out = { lists: { items: lists }, focus: { log: focusLog }, mood: { log: moodLog }, blocks: { items: blocks }, dias: { items: dias } };
+    const out = { lists: { items: lists }, focus: { log: focusLog }, mood: { log: moodLog }, blocks: { items: blocks }, dias: { items: dias }, plantillas: { items: plants } };
     for (const x of tasks) { const { id, ...rest } = x; out[id.startsWith("t_") ? id : "t_" + id] = rest; }
     for (const h of habits) { const { id, ...rest } = h; out[id.startsWith("h_") ? id : "h_" + id] = rest; }
     return out;
   }
   function parseDocs(entries) {
-    const d = { lists: null, tasks: [], habits: [], focus: {}, mood: {}, blocks: [], dias: [] };
+    const d = { lists: null, tasks: [], habits: [], focus: {}, mood: {}, blocks: [], dias: [], plants: [] };
     for (const [id, v] of entries) {
       if (id === "lists") d.lists = readLists(v);
       else if (id === "focus") d.focus = (v && v.log) || {};
       else if (id === "mood") d.mood = (v && v.log) || {};
       else if (id === "blocks") d.blocks = readBlocks(v);
       else if (id === "dias") d.dias = readDias(v);
+      else if (id === "plantillas") d.plants = readPlants(v);
       else if (id.startsWith("t_")) { const t = readTask(id, v); if (t) d.tasks.push(t); }
       else if (id.startsWith("h_")) { const h = readHabit(id, v); if (h) d.habits.push(h); }
     }
@@ -1779,6 +1794,7 @@
     for (const [k, v] of Object.entries(local)) if (/^[th]_/.test(k) && !(k in next)) { next[k] = v; added++; }
     if (local.lists && local.lists.items) { const have = new Set(((next.lists || {}).items || []).map((l) => l.id)); const extra = local.lists.items.filter((l) => !have.has(l.id) && !String(l.id).startsWith("l-")); if (extra.length || !next.lists) { next.lists = { items: [...((next.lists || {}).items || []), ...extra] }; added += extra.length; } }
     if (local.blocks && local.blocks.items && local.blocks.items.length) { const have = new Set(((next.blocks || {}).items || []).map((b) => b.id)); const extra = local.blocks.items.filter((b) => !have.has(b.id)); if (extra.length) { next.blocks = { items: [...((next.blocks || {}).items || []), ...extra] }; added += extra.length; } }
+    { const A = ((local.plantillas || {}).items || []), B = ((next.plantillas || {}).items || []), have = new Set(B.map((b) => b.id)), extra = A.filter((b) => !have.has(b.id)); if (extra.length) { next.plantillas = { items: [...B, ...extra] }; added += extra.length; } }
     if (local.dias && local.dias.items && local.dias.items.length) { const have = new Set(((next.dias || {}).items || []).map((b) => b.id)); const extra = local.dias.items.filter((b) => !have.has(b.id)); if (extra.length) { next.dias = { items: [...((next.dias || {}).items || []), ...extra] }; added += extra.length; } }
     for (const k of ["focus", "mood"]) { const a = (local[k] || {}).log || {}, b = (next[k] || {}).log || {}; const m = { ...a, ...b }; for (const d of Object.keys(a)) if (k === "focus" && b[d] != null) m[d] = Math.max(a[d], b[d]); if (Object.keys(m).length !== Object.keys(b).length) { next[k] = { log: m }; added++; } }
     return { next, added };
@@ -1798,7 +1814,7 @@
       $("sbOut").onclick = async () => {
         if ($("sbOut").dataset.armed !== "1") { $("sbOut").dataset.armed = "1"; $("sbOut").textContent = "¿Seguro? Toca otra vez"; return; }
           await pushOff();
-        try { const old = localStorage.getItem("foco-v1"); if (old) localStorage.setItem("foco-v1-antes-desconectar", old); localStorage.setItem("foco-v1", JSON.stringify({ lists, tasks, habits, focus: focusLog, mood: moodLog, blocks, dias })); }
+        try { const old = localStorage.getItem("foco-v1"); if (old) localStorage.setItem("foco-v1-antes-desconectar", old); localStorage.setItem("foco-v1", JSON.stringify({ lists, tasks, habits, focus: focusLog, mood: moodLog, blocks, dias, plants })); }
         catch (e) { toast("No pude guardar una copia en este equipo. No cambié nada."); return; }
         sbAuth("logout", {}).catch(() => {});
         setSb(null); try { localStorage.removeItem("foco-sync-cache"); } catch (e) {} location.reload();
@@ -2072,7 +2088,9 @@
     conMonto: () => tasks.filter((x) => x.monto && !x.done && x.due).map((x) => ({ id: x.id, t: x.title, f: x.due, m: x.monto, mon: x.moneda || "PEN" })),
     resumen: () => ({ pend: tasks.filter((x) => !x.done).length, listas: lists.length, habs: habits.length, fechas: dias.length }), abiertas: () => new Set(tasks.filter((x) => !x.done).map((x) => x.id)),
     busca: (q) => tasks.filter((x) => q.every((w) => NIDO.norma(x.title).includes(w))).sort((a, b) => a.done - b.done).slice(0, 12).map((x) => ({ id: x.id, t: x.title, done: x.done, f: x.due || "" })),
-    aparta: async (title, monto, due, time, sub) => { const id = uid("t"); await store.setTask({ id, title: cap1(title), kind: monto ? "pago" : "", list: null, monto: monto || null, moneda: "PEN", due: due || null, time: (due && time) || null, end: null, place: "", remind: time ? 10 : monto ? 1440 : 0, prio: false, rep: "", notes: "", sub: (sub || []).map((t) => ({ t, d: false })), done: false, created: Date.now() }); return id; },
+    fotos: () => tasks.map((x) => x.foto).filter(Boolean), plantillas: () => plants, ponPlantillas: (L) => store.setPlants(L),
+    deDia: (d) => tasks.filter((x) => x.due === d && isTodo(x) && !isPago(x)).sort((a, b) => ((a.time || "99") < (b.time || "99") ? -1 : 1)).map((x) => ({ t: x.title, h: x.time || "" })),
+    aparta: async (title, monto, due, time, sub, foto) => { const id = uid("t"); await store.setTask({ id, title: cap1(title), kind: monto ? "pago" : "", list: null, monto: monto || null, moneda: "PEN", due: due || null, time: (due && time) || null, end: null, place: "", remind: time ? 10 : monto ? 1440 : 0, prio: false, rep: "", notes: "", sub: (sub || []).map((t) => ({ t, d: false })), foto: foto || "", done: false, created: Date.now() }); return id; },
     evento: async ({ t, f, h, e }) => { const id = uid("t"); await store.setTask({ id, title: cap1(t), kind: "evento", list: null, monto: null, moneda: "PEN", due: f, time: h, end: e, place: "", remind: 10, prio: false, rep: "", notes: "", sub: [], done: false, created: Date.now() }); return id; },
     borra: async (id) => { const x = tasks.find((y) => y.id === id || y.id === "t_" + id); if (x) await store.delTask(x.id); },
     hecha: async (id) => { await toggleTask(id); document.querySelectorAll(".toast").forEach((t) => t.remove()); }, habito: (id, d) => toggleHabit(id, d || today()),
@@ -2260,9 +2278,10 @@
   })();
 
   // ---------- storage (Claude account sync, or this device) ----------
-  function readTask(id, v) { return v && typeof v.title === "string" ? { id, title: v.title, list: v.list || null, due: v.due || null, time: v.time || null, end: /^\d\d:\d\d$/.test(v.end || "") && v.time && v.end !== v.time ? v.end : null, prio: !!v.prio || !!v.urg, urg: !!v.urg, rday: v.rday >= 1 && v.rday <= 31 ? +v.rday : null, dur: v.dur > 0 && v.dur < 1440 ? +v.dur : null, fmin: v.fmin > 0 ? +v.fmin : 0, series: typeof v.series === "string" ? v.series : "", kind: ["pago", "evento"].includes(v.kind) ? v.kind : "", rep: ["diaria", "laborables", "semanal", "mensual"].includes(v.rep) ? v.rep : "", next: v.next || null, done: !!v.done, doneAt: v.doneAt || null, created: v.created || 0, monto: typeof v.monto === "number" && v.monto > 0 ? v.monto : null, moneda: v.moneda === "USD" ? "USD" : "PEN", place: typeof v.place === "string" ? v.place : "", remind: [-1, 0, 10, 30, 60, 1440].includes(v.remind) ? v.remind : 10, status: v.status === "doing" ? "doing" : "", top: /^\d{4}-\d\d-\d\d$/.test(v.top || "") ? v.top : null, notes: v.notes || "", sub: Array.isArray(v.sub) ? v.sub.filter((s) => s && typeof s.t === "string").map((s) => ({ t: s.t, d: !!s.d })) : [] } : null; }
+  function readTask(id, v) { return v && typeof v.title === "string" ? { id, title: v.title, list: v.list || null, due: v.due || null, time: v.time || null, end: /^\d\d:\d\d$/.test(v.end || "") && v.time && v.end !== v.time ? v.end : null, prio: !!v.prio || !!v.urg, urg: !!v.urg, rday: v.rday >= 1 && v.rday <= 31 ? +v.rday : null, dur: v.dur > 0 && v.dur < 1440 ? +v.dur : null, fmin: v.fmin > 0 ? +v.fmin : 0, series: typeof v.series === "string" ? v.series : "", kind: ["pago", "evento"].includes(v.kind) ? v.kind : "", rep: ["diaria", "laborables", "semanal", "mensual"].includes(v.rep) ? v.rep : "", next: v.next || null, done: !!v.done, doneAt: v.doneAt || null, created: v.created || 0, monto: typeof v.monto === "number" && v.monto > 0 ? v.monto : null, moneda: v.moneda === "USD" ? "USD" : "PEN", place: typeof v.place === "string" ? v.place : "", remind: [-1, 0, 10, 30, 60, 1440].includes(v.remind) ? v.remind : 10, status: v.status === "doing" ? "doing" : "", top: /^\d{4}-\d\d-\d\d$/.test(v.top || "") ? v.top : null, notes: v.notes || "", foto: /^[\w-]{1,80}$/.test(v.foto || "") ? v.foto : "", sub: Array.isArray(v.sub) ? v.sub.filter((s) => s && typeof s.t === "string").map((s) => ({ t: s.t, d: !!s.d })) : [] } : null; }
   function readHabit(id, v) { return v && typeof v.name === "string" ? { id, name: v.name, emoji: v.emoji || "⭐", color: v.color || "#6fe3b5", days: Array.isArray(v.days) ? v.days.filter((d) => d >= 0 && d <= 6) : [0, 1, 2, 3, 4, 5, 6], log: v.log && typeof v.log === "object" ? v.log : {}, created: v.created || "", order: v.order || 0 } : null; }
   const readLists = (v) => (v && Array.isArray(v.items) ? v.items.filter((l) => l && l.id && l.name).map((l) => ({ id: String(l.id), name: String(l.name), emoji: String(l.emoji || "📝"), color: String(l.color || "#ff8a65") })) : null);
+  const readPlants = (v) => (v && Array.isArray(v.items) ? v.items.filter((x) => x && x.id && x.n && Array.isArray(x.L)).map((x) => ({ id: String(x.id), n: String(x.n).slice(0, 60), L: x.L.filter((y) => y && typeof y.t === "string").slice(0, 40).map((y) => ({ t: y.t, h: /^\d\d:\d\d$/.test(y.h || "") ? y.h : "" })) })) : []);
   const readDias = (v) => (v && Array.isArray(v.items) ? v.items.filter((x) => x && x.id && x.title && /^\d{4}-\d\d-\d\d$/.test(x.date)).map((x) => ({ id: String(x.id), title: String(x.title), date: x.date, yearly: x.yearly !== false, kind: String(x.kind || "otro") })) : []);
   const readBlocks = (v) => (v && Array.isArray(v.items) ? v.items.filter((b) => b && b.id && b.title && /^\d\d:\d\d$/.test(b.start) && /^\d\d:\d\d$/.test(b.end)).map((b) => ({ id: String(b.id), title: String(b.title), days: Array.isArray(b.days) ? b.days.map(Number).filter((d) => d >= 0 && d <= 6) : [], start: b.start, end: b.end, place: String(b.place || ""), color: String(b.color || "#8fd0ff"), skip: Array.isArray(b.skip) ? b.skip.filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)) : [], from: /^\d{4}-\d\d-\d\d$/.test(b.from || "") ? b.from : "", until: /^\d{4}-\d\d-\d\d$/.test(b.until || "") ? b.until : "" })) : []);
   const DEFAULT_LISTS = [{ id: "l-personal", name: "Personal", emoji: "🏠", color: "#ff8a65" }, { id: "l-trabajo", name: "Trabajo", emoji: "💼", color: "#8fd0ff" }, { id: "l-compras", name: "Compras", emoji: "🛒", color: "#6fe3b5" }];
@@ -2270,15 +2289,15 @@
   const SYNC_SHORT = [[/^Sincronizado/, "Al día"], [/^Solo este equipo · sinc/, "Sincronizar"], [/^Solo este equipo/, "Este equipo"], [/^Sin internet/, "Sin internet"], [/^Sin conexión/, "Sin conexión"], [/^Llave sin permiso/, "Revisa la llave"], [/^Guardando/, "Guardando…"]];
   function setSync(cls, txt) { const s = $("sync"); s.className = "sync " + cls; s.dataset.full = txt; s.title = txt; const m = SYNC_SHORT.find(([re]) => re.test(txt)); s.textContent = m ? m[1] : txt; }
   function applyAll(d) {
-    lists = d.lists || DEFAULT_LISTS; tasks = d.tasks; habits = d.habits.sort((a, b) => (a.order - b.order) || String(a.created).localeCompare(String(b.created))); focusLog = d.focus || {}; moodLog = d.mood || {}; blocks = d.blocks || []; dias = d.dias || [];
+    lists = d.lists || DEFAULT_LISTS; tasks = d.tasks; habits = d.habits.sort((a, b) => (a.order - b.order) || String(a.created).localeCompare(String(b.created))); focusLog = d.focus || {}; moodLog = d.mood || {}; blocks = d.blocks || []; dias = d.dias || []; plants = d.plants || [];
     if (!readyT) readyT = setTimeout(() => { ready = true; }, 1500);
     render(true);
   }
   function localStore() {
     const KEY = "foco-v1";
-    let d = { lists: null, tasks: [], habits: [], focus: {}, mood: {}, blocks: [], dias: [] };
-    try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) d = { lists: readLists({ items: s.lists }), tasks: (s.tasks || []).map((t) => readTask(t.id, t)).filter(Boolean), habits: (s.habits || []).map((h) => readHabit(h.id, h)).filter(Boolean), focus: s.focus || {}, mood: s.mood || {}, blocks: readBlocks({ items: s.blocks }), dias: readDias({ items: s.dias }) }; } catch (e) {}
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ lists, tasks, habits, focus: focusLog, mood: moodLog, blocks, dias })); } catch (e) {} };
+    let d = { lists: null, tasks: [], habits: [], focus: {}, mood: {}, blocks: [], dias: [], plants: [] };
+    try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) d = { lists: readLists({ items: s.lists }), tasks: (s.tasks || []).map((t) => readTask(t.id, t)).filter(Boolean), habits: (s.habits || []).map((h) => readHabit(h.id, h)).filter(Boolean), focus: s.focus || {}, mood: s.mood || {}, blocks: readBlocks({ items: s.blocks }), dias: readDias({ items: s.dias }), plants: readPlants({ items: s.plants }) }; } catch (e) {}
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ lists, tasks, habits, focus: focusLog, mood: moodLog, blocks, dias, plants })); } catch (e) {} };
     setSync("local", "Solo este equipo");
     applyAll(d);
     return {
@@ -2291,7 +2310,8 @@
       async setMood(m) { moodLog = m; save(); render(true); },
       async setBlocks(b) { blocks = b; save(); render(true); },
       async setDias(x) { dias = x; save(); render(true); },
-      async replaceAll(docs) { const d = parseDocs(Object.entries(docs)); lists = d.lists || DEFAULT_LISTS; tasks = d.tasks; habits = d.habits; focusLog = d.focus; moodLog = d.mood; blocks = d.blocks; dias = d.dias; save(); render(true); },
+      async setPlants(x) { plants = x; save(); },
+      async replaceAll(docs) { const d = parseDocs(Object.entries(docs)); lists = d.lists || DEFAULT_LISTS; tasks = d.tasks; habits = d.habits; focusLog = d.focus; moodLog = d.mood; blocks = d.blocks; dias = d.dias; plants = d.plants; save(); render(true); },
     };
   }
   async function connect() {
@@ -2307,7 +2327,7 @@
     const timerT = setTimeout(() => setSync("err", "Sin conexión"), 10000);
     col.onSnapshot((snap) => {
       clearTimeout(timerT);
-      const d = { lists: null, tasks: [], habits: [], focus: {}, mood: {}, blocks: [], dias: [] };
+      const d = { lists: null, tasks: [], habits: [], focus: {}, mood: {}, blocks: [], dias: [], plants: [] };
       for (const doc of snap.docs) {
         const v = doc.data() || {};
         if (doc.id === "lists") d.lists = readLists(v);
@@ -2315,6 +2335,7 @@
         else if (doc.id === "mood") d.mood = v.log || {};
         else if (doc.id === "blocks") d.blocks = readBlocks(v);
         else if (doc.id === "dias") d.dias = readDias(v);
+        else if (doc.id === "plantillas") d.plants = readPlants(v);
         else if (doc.id.startsWith("t_")) { const t = readTask(doc.id, v); if (t) d.tasks.push(t); }
         else if (doc.id.startsWith("h_")) { const h = readHabit(doc.id, v); if (h) d.habits.push(h); }
       }
@@ -2332,10 +2353,11 @@
       async setMood(m) { moodLog = m; render(true); await col.doc("mood").set({ log: m }); },
       async setBlocks(b) { blocks = b; render(true); await col.doc("blocks").set({ items: b }); },
       async setDias(x) { dias = x; render(true); await col.doc("dias").set({ items: x }); },
+      async setPlants(x) { plants = x; await col.doc("plantillas").set({ items: x }); },
       async replaceAll(docs) {
         const now = allDocs();
         for (const k of Object.keys(now)) if (!(k in docs)) await col.doc(k).delete();
-        for (const [k, v] of Object.entries(docs)) if (/^(lists|focus|mood|blocks|dias|[th]_[\w-]+)$/.test(k) && v && typeof v === "object") await col.doc(k).set(v);
+        for (const [k, v] of Object.entries(docs)) if (/^(lists|focus|mood|blocks|dias|plantillas|[th]_[\w-]+)$/.test(k) && v && typeof v === "object") await col.doc(k).set(v);
       },
     };
   }

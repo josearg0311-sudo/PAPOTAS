@@ -1947,7 +1947,8 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   function fotoForget(key) { for (const w of ["thumb", "full"]) { const u = fotoUrls.get(key + "|" + w); if (u && u.startsWith("blob:")) URL.revokeObjectURL(u); fotoUrls.delete(key + "|" + w); } }
   // the same key may be shared by two movements (a copy): only delete the photo when nobody uses it
-  const fotoUsers = (key) => Object.values({ ...data, [activo]: { movs, notas } }).reduce((n, d) => n + (d.movs || []).filter((m) => m.foto === key).length + (d.notas || []).filter((x) => x.fotos.includes(key)).length, 0);
+  const fotosT = () => { try { return window.parent.NIDO.fotosT(); } catch (e) { return []; } };
+  const fotoUsers = (key) => fotosT().filter((k) => k === key).length + Object.values({ ...data, [activo]: { movs, notas } }).reduce((n, d) => n + (d.movs || []).filter((m) => m.foto === key).length + (d.notas || []).filter((x) => x.fotos.includes(key)).length, 0);
   async function dropFoto(key) { if (!key || /^data:/.test(key) || fotoUsers(key) > 0) return; try { await fotoDel(key); } catch (e) {} fotoForget(key); fcDrop(key); }
   function hydrateFotos(root = document) {
     root.querySelectorAll("img[data-fimg]:not([src])").forEach(async (img) => {
@@ -2013,7 +2014,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     if (fcQ.size) { clearTimeout(fcT); fcT = setTimeout(fcPump, Math.min(300000, 10000 * Math.max(1, fcFails))); }
   }
   // every photo your movements and chat use, from every book
-  const fotoKeysInUse = () => { const ks = new Set(); for (const d of Object.values({ ...data, [activo]: { movs, notas } })) { for (const m of d.movs || []) if (m.foto) ks.add(m.foto); for (const n of d.notas || []) for (const k of n.fotos || []) ks.add(k); } return [...ks].filter((k) => typeof k === "string" && !/^data:/.test(k)); };
+  const fotoKeysInUse = () => { const ks = new Set(fotosT()); for (const d of Object.values({ ...data, [activo]: { movs, notas } })) { for (const m of d.movs || []) if (m.foto) ks.add(m.foto); for (const n of d.notas || []) for (const k of n.fotos || []) ks.add(k); } return [...ks].filter((k) => typeof k === "string" && !/^data:/.test(k)); };
   // photos this device has that aren't in the cloud yet (also the ones from before this version)
   async function fcScan() { if (!fcOn()) return; for (const k of fotoKeysInUse()) if (!fcHas(k) && await fotoGetRaw(k).catch(() => null)) fcQueue(k); }
   const fcState = { err: "" };
@@ -3685,7 +3686,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   const preRestore = () => { try { const j = JSON.parse(localStorage.getItem("caja-pre-restore") || "null"); return j && j.docs ? j : null; } catch (e) { return null; } };
   // every voucher/album photo the data points to, as data: URLs (full + thumb), so a backup brings the photos too
   async function backupFotos(docs) {
-    const keys = new Set();
+    const keys = new Set(fotosT());
     for (const v of Object.values(docs)) { if (v && typeof v.foto === "string" && v.foto && !/^data:/.test(v.foto)) keys.add(v.foto); if (v && Array.isArray(v.fotos)) v.fotos.forEach((k) => typeof k === "string" && keys.add(k)); }
     const out = {}; let size = 0;
     for (const k of keys) {
@@ -5260,6 +5261,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   { const s = $("sheet"), ve = () => NIDO.tapa(!s.hidden); new MutationObserver(ve).observe(s, { attributes: true, attributeFilter: ["hidden"] }); }
   window.APP = {
     lista: () => !!store, comparte: takeShared,
+    /* Fotos de tareas: usan el mismo lugar, la misma nube y la misma copia que los vouchers. */
+    async fotoNueva(file) { const ph = await preparePhoto(file), key = "ft" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); await fotoPut(key, { blob: ph.full, thumb: ph.thumb, w: ph.w, h: ph.h, ts: Date.now(), name: String(file.name || "").slice(0, 80) }); return key; },
+    fotoVer: (k, q) => fotoUrl(k, q), fotoSuelta: (k) => dropFoto(k),
     async copia() { const { blob } = await makeBackup(); return JSON.parse(await blob.text()); },
     async repone(j) { await store.replaceAll(j.docs); if (j.fotos) await restoreFotos(j.fotos).catch(() => 0); render(); }, vista: setVista, accion: runAction, ojo: () => $("eye").click(), oculto: () => document.body.classList.contains("privacy") || !!document.querySelector(".privacy"),
     estado: () => { const b = balances(); return { cuentas: cuentas.map((c) => ({ id: c.id, nombre: c.nombre, moneda: accCur(c.id), saldo: b[c.id] || 0, color: accColor(c.id) })), total: totalEn(), plan: cuentas.length ? planHoy() : null,
