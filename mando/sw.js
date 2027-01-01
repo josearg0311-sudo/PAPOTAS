@@ -1,5 +1,5 @@
 // MANDO: abre sin internet y muestra los avisos. Solo toca lo que está en su carpeta.
-const V = 'mando-18', LIB = 'mando-lib', B = {'index.html': '596cafc425e3', 'nido.css': '236d81991cca', 'color/inicio.css': '9740916f15a3', 'color/foco.css': '84a1e357aa08', 'color/caja.css': '70a5f7e2ce85', 'color/credi.css': '721985625daf', 'estilo.css': 'bc8bd61b2e6f', 'nido.js': '1e7f569e376d', 'aparte.js': '5543cfe990a1', 'caja.css': '927aa1acc2e7', 'foco.css': '172b04db3542', 'credi.css': 'b86c7a5977bb', 'partes.css': '1cd4eb85dab9', 'manifest.webmanifest': 'a7b6c743e940', 'logo-192.png': 'e883cd0eeae4', 'caja/index.html': '59b371209739', 'caja/app.js': 'e5c0f9328469', 'letra/space-grotesk.woff2': '0640890476fc', 'caja/textura/metal.webp': 'd97e0b3e7e5b', 'foco/index.html': 'e8f5ddc28722', 'foco/app.js': 'ee1822ed8951', 'credi/index.html': '361d700105a7', 'credi/app.js': '357f9c7f527f', 'credi/motor.js': '01f000470a0f', 'credi/nube.js': '8fda4c15fcf6', 'credi/estilo.css': '0345e7c794a5'};
+const V = 'mando-19', LIB = 'mando-lib', B = {'index.html': '596cafc425e3', 'nido.css': '236d81991cca', 'color/inicio.css': '9740916f15a3', 'color/foco.css': '84a1e357aa08', 'color/caja.css': '70a5f7e2ce85', 'color/credi.css': '721985625daf', 'estilo.css': 'bc8bd61b2e6f', 'nido.js': '93ee6be0baca', 'aparte.js': '5543cfe990a1', 'caja.css': '927aa1acc2e7', 'foco.css': '172b04db3542', 'credi.css': 'b86c7a5977bb', 'partes.css': '1cd4eb85dab9', 'manifest.webmanifest': 'a7b6c743e940', 'logo-192.png': 'e883cd0eeae4', 'caja/index.html': '59b371209739', 'caja/app.js': 'e5c0f9328469', 'letra/space-grotesk.woff2': '0640890476fc', 'caja/textura/metal.webp': 'd97e0b3e7e5b', 'foco/index.html': 'e8f5ddc28722', 'foco/app.js': 'ee1822ed8951', 'credi/index.html': '361d700105a7', 'credi/app.js': '357f9c7f527f', 'credi/motor.js': '01f000470a0f', 'credi/nube.js': '8fda4c15fcf6', 'credi/estilo.css': '0345e7c794a5'};
 const huella = async (r) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.arrayBuffer()))].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 12);
 /* Lo que no cambió se toma de lo ya guardado; lo nuevo se baja una sola vez y se comprueba. */
 async function guarda(c, viejos, u, h) {
@@ -16,9 +16,9 @@ self.addEventListener('install', (e) => e.waitUntil((async () => {
 self.addEventListener('message', (e) => { if (e.data === 'ya') self.skipWaiting(); });
 /* El lector de vouchers y los exportadores pesan: se bajan al usarlos y no se borran al actualizar. */
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
-  const L = await caches.open(LIB);
+  const L = await caches.open(LIB), antes = (await caches.keys()).some((x) => /^mando-\d+$/.test(x) && x !== V);
   for (const x of (await caches.keys()).filter((x) => /^mando-\d+$/.test(x) && x !== V)) { const o = await caches.open(x); for (const q of await o.keys()) if (q.url.includes('/lib/') && !(await L.match(q))) await L.put(q, await o.match(q)); await caches.delete(x); }
-  await self.clients.claim();
+  if (!antes) await self.clients.claim(); // al actualizar no hace falta, y cortaba la pantalla que estaba abriendo
 })()));
 /* Compartir desde Yape, Plin o la galería: deja la imagen en el cajón de Dinero y abre la app, que la lee. */
 const base = (v) => new Promise((ok, no) => { const r = v ? indexedDB.open('nido:caja-fotos', v) : indexedDB.open('nido:caja-fotos'); r.onupgradeneeded = () => { for (const s of ['fotos', 'share']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
@@ -29,11 +29,14 @@ async function comparte(q) {
   } catch (e) {}
   return Response.redirect(new URL('./?share=1', self.registration.scope).href, 303);
 }
+let caja;
 self.addEventListener('fetch', (e) => {
   if (e.request.method === 'POST' && e.request.url === self.registration.scope + 'share') return e.respondWith(comparte(e.request));
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || !u.href.startsWith(self.registration.scope)) return;
   e.respondWith((async () => {
-    const lib = u.pathname.includes('/lib/'), c = await caches.open(lib ? LIB : V), g = await c.match(u.pathname.endsWith('/') ? new URL('index.html', u).href : e.request, { ignoreSearch: true }); if (g) return g;
+    const lib = u.pathname.includes('/lib/'), c = await (lib ? caches.open(LIB) : (caja ||= caches.open(V))), n = u.href.split(/[?#]/)[0].slice(self.registration.scope.length), k = !n || n.endsWith('/') ? n + 'index.html' : n,
+      /* Se pide por su nombre exacto: buscar ignorando la versión obliga a revisar todo lo guardado en cada archivo. */
+      g = (!lib && B[k] && await c.match(new Request(`${k}?h=${B[k]}`))) || await c.match(u.pathname.endsWith('/') ? new URL('index.html', u).href : e.request, { ignoreSearch: true }); if (g) return g;
     const r = await fetch(e.request); if (r.ok && r.status === 200) e.waitUntil(c.put(e.request, r.clone())); return r;
   })());
 });

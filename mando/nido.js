@@ -814,8 +814,9 @@ $('bAtr').innerHTML = ic('atras'); $('bBus').innerHTML = ic('busca'); $('bMas').
 estilo = PALS[lee('nido-estilo', '')] ? lee('nido-estilo', '') : 'pantallas'; colorea(estilo);
 PARTES.forEach((k) => { const f = document.createElement('iframe'); f.title = NOM[k]; f.allow = 'camera; microphone; clipboard-write; web-share'; f.addEventListener('load', () => colorea(estilo)); f.addEventListener('load', () => lista(k).then(() => { if (mEst === k) { marcos(); app(k).vista(vistaDe(sec)); } junta(); if (k === 'credi') app('caja')?.pinta(); }).catch(() => {})); F[k] = f; $('partes').append(f); });
 const h0 = location.hash.slice(1), q0 = new URLSearchParams(location.search), a0 = q0.get('a'), abreP = (k) => { if (!F[k].getAttribute('src')) { F[k].src = k + '/index.html'; vigila(k, 1); } };
+const reciente = (() => { try { const x = sessionStorage.getItem('mando-nueva'); sessionStorage.removeItem('mando-nueva'); return !!x; } catch (e) { return false; } })();
 /* Si la versión nueva entra justo cuando una parte está abriendo, el navegador la deja en blanco: se vuelve a abrir sola. */
-function vigila(k, n) { setTimeout(() => { let u = ''; try { u = F[k].contentWindow.location.href; } catch (e) {} if (u !== 'about:blank') return; F[k].src = k + '/index.html?r=' + n; if (n < 4) vigila(k, n + 1); }, (navigator.serviceWorker?.controller ? 1500 : 6000) * n); }
+function vigila(k, n) { setTimeout(() => { let u = ''; try { u = F[k].contentWindow.location.href; } catch (e) {} if (u !== 'about:blank') return; F[k].src = k + '/index.html?r=' + n; if (n < 4) vigila(k, n + 1); }, (reciente ? 1500 : navigator.serviceWorker?.controller ? 3000 : 9000) * n); }
 if (a0 || q0.has('share')) try { history.replaceState(null, '', location.pathname); } catch (e) {}
 va(['agenda', 'dinero'].includes(h0) ? h0 : 'hoy');
 if (sec === 'hoy' && !a0 && !q0.has('share') && lee('mando-lleno', 0)) { let ya = 0; const resto = () => { if (!ya) { ya = 1; abreP('caja'); setTimeout(() => abreP('credi'), 60); } }; abreP('foco'); lista('foco').then(() => requestAnimationFrame(() => setTimeout(resto, 0)), resto); setTimeout(resto, 1500); document.addEventListener('pointerdown', resto, { once: true, capture: true }); } else PARTES.forEach(abreP);
@@ -823,15 +824,14 @@ if (sec === 'hoy' && !a0 && !q0.has('share') && lee('mando-lleno', 0)) { let ya 
 if (q0.has('share')) lista('caja').then(() => { va('caja', 'chat'); return app('caja').comparte(); }).catch(() => {});
 else if (['gasto', 'ingreso', 'voucher', 'tarea'].includes(a0)) Promise.all(PARTES.map(lista)).then(() => a0 === 'tarea' ? 0 : espera(() => app('caja').estado().cuentas.length, 6000).catch(() => 0)).then(() => { if (!vacia()) haz(a0); }).catch(() => {});
 setInterval(() => { if (!document.hidden && !flo && sec === 'hoy') { pintaHoy(); pintaTop(); } }, 30000); document.addEventListener('visibilitychange', () => { if (document.hidden) { subeAv().catch(() => {}); if (lee('nido-clave', null)) cierraDeudas(); } else junta(); });
-/* Versión nueva: se baja callada y entra al abrir, al salir de la app o cuando tú lo pides. Nunca corta lo que estás haciendo. */
+/* Versión nueva: se baja callada y entra al salir de la app, nunca mientras abre, o cuando tú lo pides. Nunca corta lo que estás haciendo. */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const S = navigator.serviceWorker, habia = S.controller; let pedido = false; const libre = () => !flo && $('hoja').hidden && !$('fIn').value, pide = (w) => { if (w) { pedido = true; w.postMessage('ya'); } };
-  S.addEventListener('controllerchange', () => { if (habia) { if (pedido || document.hidden && libre()) location.reload(); else ofrece(() => location.reload()); } });
+  S.addEventListener('controllerchange', () => { if (habia) { const va_ = () => { try { sessionStorage.setItem('mando-nueva', '1'); } catch (e) {} location.reload(); }; if (pedido || document.hidden && libre()) va_(); else ofrece(va_); } });
   const ofrece = (f) => { avisa('Hay una versión nueva.', async () => f()); $('pan').querySelector('button').textContent = 'Actualizar'; };
   Promise.race([Promise.all(PARTES.map(lista)), ratito(9000)]).catch(() => {}).then(() => ratito(600)).then(() => S.register('sw.js', { updateViaCache: 'none' }).then((r) => {
-    if (r.waiting && habia) return pide(r.waiting);
     r.addEventListener('updatefound', () => { const w = r.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed' && S.controller && r.waiting) ofrece(() => pide(r.waiting)); }); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (r.waiting && libre()) pide(r.waiting); } else r.update().catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) setTimeout(() => { if (document.hidden && r.waiting && libre()) pide(r.waiting); }, 1500); /* con espera: al cerrar o recargar también se «oculta», y cambiar ahí se cruza con la apertura siguiente */ else r.update().catch(() => {}); });
   }).catch(() => {}));
 }
 })();
