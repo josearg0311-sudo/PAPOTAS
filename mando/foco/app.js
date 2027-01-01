@@ -265,14 +265,18 @@
       x.rep ? `<span>🔁 ${esc(REP_LABEL[x.rep])}${x.rep === "mensual" && x.rday ? " · día " + x.rday : ""}</span>` : "",
       x.dur && !x.time ? `<span>⏱ ${esc(durTxt(x.dur))}</span>` : "",
       x.fmin ? `<span>🎯 ${esc(durTxt(x.fmin))} de foco</span>` : "",
-      (x.sub || []).length ? `<span>${subsDone} de ${x.sub.length} pasos</span>` : "",
       x.notes ? `<span>📝</span>` : "",
       x.monto ? `<span class="money${x.done ? " paid" : ""}">💰 ${esc(money(x.monto, x.moneda))}${x.done ? " · pagado" : ""}</span>` : "",
     ].filter(Boolean).join("");
     return `<div class="task${x.done ? " done" : ""}${x.prio ? " prio" : ""}${x.urg && !x.done ? " urg" : ""}${late ? " late" : ""}" data-task="${esc(x.id)}"${view === "agenda" && !x.done ? ' draggable="true"' : ""} style="--lc:${L ? L.color : "var(--mint)"}">
       <button class="check" type="button" data-toggle="${esc(x.id)}" aria-label="${x.done ? "Marcar como pendiente" : "Completar"}: ${esc(x.title)}">${svgI("check", 3)}</button>
       <button class="t-body" type="button" data-edit="${esc(x.id)}"><span class="t-title">${esc(x.title)}</span>${meta ? `<span class="t-meta">${meta}</span>` : ""}</button>${x.time ? `<span class="t-hr">${esc(x.time)}${x.end ? `<small>${esc(x.end)}</small>` : ""}</span>` : ""}
-      <button class="star" type="button" data-prio="${esc(x.id)}" aria-label="Prioridad">${svgI("star", 1.8)}</button></div>`;
+      <button class="star" type="button" data-prio="${esc(x.id)}" aria-label="Prioridad">${svgI("star", 1.8)}</button>${(x.sub || []).length && !x.done ? pasosH(x, subsDone) : ""}</div>`;
+  }
+  /* Los pasos de una tarea grande: cuánto llevas y el que sigue, que se marca desde ahí mismo. */
+  function pasosH(x, n) {
+    const i = x.sub.findIndex((s) => !s.d), N = x.sub.length;
+    return `<div class="pasos"><p><i role="img" aria-label="${n} de ${N} pasos"><u style="width:${Math.round(n / N * 100)}%"></u></i><small>${n} de ${N} pasos</small></p>${i >= 0 ? `<button type="button" data-sp="${esc(x.id)}" data-i="${i}" aria-label="Marcar paso: ${esc(x.sub[i].t)}"><i></i><span>${esc(x.sub[i].t)}</span></button>` : `<button type="button" class="fin_" data-toggle="${esc(x.id)}"><i>${svgI("check", 3)}</i><span>Pasos listos. Marcar tarea hecha</span></button>`}</div>`;
   }
   function taskBlock(title, arr, cls = "", key = "") {
     if (!arr.length) return "";
@@ -383,6 +387,10 @@
     });
   }
   $("main").addEventListener("click", (e) => { if (e.target.closest("[data-newrec]")) avisoSheet(); });
+  $("main").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-sp]"); if (!b) return; const x = tasks.find((y) => y.id === b.dataset.sp), i = +b.dataset.i; if (!x || !x.sub[i] || x.sub[i].d) return;
+    buzz(8); const pon = async (d) => { const y = tasks.find((z) => z.id === x.id); if (y) await store.setTask({ ...y, sub: y.sub.map((s, k) => (k === i ? { ...s, d } : s)) }); }; await pon(true); toast(`Paso listo: ${x.sub[i].t}`, () => pon(false));
+  });
 
   const atrasadas = () => tasks.filter((x) => isTodo(x) && !x.done && x.due && x.due < today());
   // en la tarjeta del reloj: lo de ahora o lo que sigue, con su botón
@@ -1362,11 +1370,11 @@
         <div class="row2" style="margin-top:6px"><input class="in" type="date" id="etDate" value="${esc(x.due || "")}" aria-label="Fecha"><input class="in" type="time" id="etTime" value="${esc(x.time || "")}" aria-label="Desde"></div>
         <div class="row2 end-row" style="margin-top:6px"><label class="mini-l" for="etEnd">Hasta</label><input class="in" type="time" id="etEnd" value="${esc(x.end || "")}" aria-label="Hasta"><small class="muted et-nx" id="etNx"></small></div>
         <div class="seg durs" style="margin-top:6px">${[[30, "30 min"], [60, "1 h"], [90, "1 h 30"], [120, "2 h"], [180, "3 h"]].map(([m, l]) => `<button type="button" data-dur="${m}">${l}</button>`).join("")}</div></div>
-      <details class="more-opts"${x.list || x.prio || x.rep || (x.sub || []).length || x.monto || x.place || x.notes || (x.remind ?? 10) !== 10 ? " open" : ""}><summary>Más opciones <small>lista · prioridad · repetir · pasos · pago · notas</small></summary>
+      <div class="field"><span class="lbl">Pasos</span><div class="subs" id="etSubs">${subsHtml()}</div><div class="masp"><input class="in" id="etSubIn" aria-label="Agregar un paso" placeholder="Agregar un paso" maxlength="120" enterkeyhint="done"><button type="button" id="etSubOk" aria-label="Agregar paso">${svgI("plus", 2.4)}</button></div></div>
+      <details class="more-opts"${x.list || x.prio || x.rep || x.monto || x.place || x.notes || (x.remind ?? 10) !== 10 ? " open" : ""}><summary>Más opciones <small>lista · prioridad · repetir · pago · notas</small></summary>
       <div class="field"${isTodo(x) ? "" : ' style="display:none"'}><span class="lbl">Lista</span>${segBtns("list", [["", "Ninguna"], ...lists.map((L) => [L.id, `${L.emoji} ${esc(L.name)}`])], x.list || "")}</div>
       <div class="field"><span class="lbl">Prioridad</span>${segBtns("prio", [["0", "Normal"], ["1", "★ Importante"], ["2", "🔥 Urgente"]], x.urg ? "2" : x.prio ? "1" : "0")}</div>
       <div class="field"><span class="lbl">Repetir</span>${segBtns("rep", [["", "No"], ["diaria", "Cada día"], ["laborables", "Lun a vie"], ["semanal", "Cada semana"], ["mensual", "Cada mes"]], x.rep || "")}</div>
-      <div class="field"><span class="lbl">Pasos</span><div class="subs" id="etSubs">${subsHtml()}</div><input class="in" id="etSubIn" aria-label="Agregar un paso" placeholder="Agregar un paso y Enter"></div>
       <div class="field"><span class="lbl">Monto (si es un pago)</span><div class="row2"><input class="in" id="etMonto" aria-label="Monto" type="number" inputmode="decimal" step="0.01" min="0" value="${x.monto || ""}" placeholder="Ej: 120"><select class="in" id="etMon"><option value="PEN"${x.moneda !== "USD" ? " selected" : ""}>S/ soles</option><option value="USD"${x.moneda === "USD" ? " selected" : ""}>US$ dólares</option></select></div></div>
       <div class="field"><label for="etPlace">Lugar</label><input class="in" id="etPlace" value="${esc(x.place || "")}" placeholder="Opcional"></div>
       <div class="field"><span class="lbl">Avisarme</span>${segBtns("rem", REMIND, String(x.remind ?? 10))}</div>
@@ -1384,9 +1392,11 @@
       ["etTime", "etEnd"].forEach((k) => $(k).addEventListener("input", etNx)); etNx();
       const reSub = () => { $("etSubs").innerHTML = subsHtml(); };
       $("etSubs").addEventListener("click", (e) => { const t = e.target.closest("button"); if (!t) return; if (t.dataset.subt) { sub[+t.dataset.subt].d = !sub[+t.dataset.subt].d; buzz(6); } if (t.dataset.subx) sub.splice(+t.dataset.subx, 1); reSub(); });
-      $("etSubIn").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.value.trim()) { e.preventDefault(); sub.push({ t: e.target.value.trim(), d: false }); e.target.value = ""; reSub(); } });
+      $("etSubIn").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); masSub(); } });
+      const masSub = () => { const v = $("etSubIn").value.trim(); if (!v) return; sub.push({ t: v, d: false }); $("etSubIn").value = ""; reSub(); };
+      $("etSubOk").onclick = () => { masSub(); $("etSubIn").focus(); };
       $("etSave").onclick = async () => {
-        const title = $("etTitle").value.trim(); if (!title) { $("etTitle").focus(); return; }
+        masSub(); const title = $("etTitle").value.trim(); if (!title) { $("etTitle").focus(); return; }
         const time = $("etTime").value || null; let due = $("etDate").value || null; if (time && !due) due = today();
         if (time && $("etEnd").value && $("etEnd").value === time) { $("etEnd").focus(); toast("La hora de fin no puede ser igual a la de inicio"); return; }
         let end = time && $("etEnd").value ? $("etEnd").value : null;
@@ -2062,7 +2072,7 @@
     conMonto: () => tasks.filter((x) => x.monto && !x.done && x.due).map((x) => ({ id: x.id, t: x.title, f: x.due, m: x.monto, mon: x.moneda || "PEN" })),
     resumen: () => ({ pend: tasks.filter((x) => !x.done).length, listas: lists.length, habs: habits.length, fechas: dias.length }), abiertas: () => new Set(tasks.filter((x) => !x.done).map((x) => x.id)),
     busca: (q) => tasks.filter((x) => q.every((w) => NIDO.norma(x.title).includes(w))).sort((a, b) => a.done - b.done).slice(0, 12).map((x) => ({ id: x.id, t: x.title, done: x.done, f: x.due || "" })),
-    aparta: async (title, monto, due, time) => { const id = uid("t"); await store.setTask({ id, title: cap1(title), kind: monto ? "pago" : "", list: null, monto: monto || null, moneda: "PEN", due: due || null, time: (due && time) || null, end: null, place: "", remind: time ? 10 : monto ? 1440 : 0, prio: false, rep: "", notes: "", sub: [], done: false, created: Date.now() }); return id; },
+    aparta: async (title, monto, due, time, sub) => { const id = uid("t"); await store.setTask({ id, title: cap1(title), kind: monto ? "pago" : "", list: null, monto: monto || null, moneda: "PEN", due: due || null, time: (due && time) || null, end: null, place: "", remind: time ? 10 : monto ? 1440 : 0, prio: false, rep: "", notes: "", sub: (sub || []).map((t) => ({ t, d: false })), done: false, created: Date.now() }); return id; },
     evento: async ({ t, f, h, e }) => { const id = uid("t"); await store.setTask({ id, title: cap1(t), kind: "evento", list: null, monto: null, moneda: "PEN", due: f, time: h, end: e, place: "", remind: 10, prio: false, rep: "", notes: "", sub: [], done: false, created: Date.now() }); return id; },
     borra: async (id) => { const x = tasks.find((y) => y.id === id || y.id === "t_" + id); if (x) await store.delTask(x.id); },
     hecha: async (id) => { await toggleTask(id); document.querySelectorAll(".toast").forEach((t) => t.remove()); }, habito: (id, d) => toggleHabit(id, d || today()),
