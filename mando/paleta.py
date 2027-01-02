@@ -5,11 +5,11 @@ from pathlib import Path
 A=Path(__file__).parent
 # s: tono y fuerza de fondos y tablas · a: acento claro · z: enlaces · h: tarjeta grande · b: botón · on: letra del botón · l: luces del fondo
 P={
-'marino':dict(n='Marino',s=(262, 0.85),a=(252, 0.6),z=(72,1.25),h='linear-gradient(112deg,#0000 34%,#ffffff17 47%,#ffffff05 56%,#0000 66%),linear-gradient(155deg,#1d4f9e,#123469 48%,#0a1a36)',b='linear-gradient(180deg,#ffb84a,#ee9420)',on='#1c1204',l=('#2a67d82e', '#1232661f')),
-'titanio':dict(n='Titanio',s=(258, 0.22),a=(255, 0.16),z=(250,1.1),h='linear-gradient(112deg,#0000 34%,#ffffff17 47%,#ffffff05 56%,#0000 66%),linear-gradient(155deg,#505966,#2d333c 50%,#15181d)',b='linear-gradient(180deg,#2f6fdd,#1f53b6)',on='#fff',l=('#8b97a826', '#5b667514')),
-'oro':dict(n='Oro',s=(262,.42),a=(248,.6),z=(82,1.15),h='linear-gradient(112deg,#0000 34%,#ffffff17 47%,#ffffff05 56%,#0000 66%),linear-gradient(155deg,#5a4517,#23242b 55%,#10131b)',b='linear-gradient(180deg,#e9c266,#bf9132)',on='#1a1204',l=('#bf913224', '#6b521f14')),
-'petroleo':dict(n='Petróleo',s=(218, 0.55),a=(205, 0.5),z=(52,1.15),h='linear-gradient(112deg,#0000 34%,#ffffff17 47%,#ffffff05 56%,#0000 66%),linear-gradient(155deg,#116072,#0c3f4d 50%,#07212a)',b='linear-gradient(180deg,#f59a5e,#d97436)',on='#1d0f05',l=('#147f942b', '#0c3f4d1f')),
-'burdeos':dict(n='Burdeos',s=(12, 0.32),a=(25, 0.4),z=(82,1.0),h='linear-gradient(112deg,#0000 34%,#ffffff17 47%,#ffffff05 56%,#0000 66%),linear-gradient(155deg,#7c2233,#4b1722 50%,#1e0d12)',b='linear-gradient(180deg,#ecc987,#cda052)',on='#1d1305',l=('#b030452b', '#4b17221f')),
+'marino':dict(n='Marino',s=(262, 0.85),a=(252, 0.6),z=(82,.8),h='linear-gradient(112deg,#0000 34%,#ffffff17 47%,#ffffff05 56%,#0000 66%),linear-gradient(155deg,#1d4f9e,#123469 48%,#0a1a36)',b='linear-gradient(180deg,#ffb84a,#ee9420)',on='#1c1204',l=('#2a67d82e', '#1232661f')),
+'titanio':dict(n='Titanio',s=(258, 0.22),a=(255, 0.16),z=(250,.8),h='linear-gradient(112deg,#0000 34%,#ffffff17 47%,#ffffff05 56%,#0000 66%),linear-gradient(155deg,#505966,#2d333c 50%,#15181d)',b='linear-gradient(180deg,#2f6fdd,#1f53b6)',on='#fff',l=('#8b97a826', '#5b667514')),
+'oro':dict(n='Oro',s=(262,.42),a=(248,.6),z=(85,.8),h='linear-gradient(112deg,#0000 34%,#ffffff17 47%,#ffffff05 56%,#0000 66%),linear-gradient(155deg,#5a4517,#23242b 55%,#10131b)',b='linear-gradient(180deg,#e9c266,#bf9132)',on='#1a1204',l=('#bf913224', '#6b521f14')),
+'petroleo':dict(n='Petróleo',s=(218, 0.55),a=(205, 0.5),z=(185,.8),h='linear-gradient(112deg,#0000 34%,#ffffff17 47%,#ffffff05 56%,#0000 66%),linear-gradient(155deg,#116072,#0c3f4d 50%,#07212a)',b='linear-gradient(180deg,#f59a5e,#d97436)',on='#1d0f05',l=('#147f942b', '#0c3f4d1f')),
+'burdeos':dict(n='Burdeos',s=(12, 0.32),a=(25, 0.4),z=(82,.8),h='linear-gradient(112deg,#0000 34%,#ffffff17 47%,#ffffff05 56%,#0000 66%),linear-gradient(155deg,#7c2233,#4b1722 50%,#1e0d12)',b='linear-gradient(180deg,#ecc987,#cda052)',on='#1d1305',l=('#b030452b', '#4b17221f')),
 }
 def lin(v):v/=255;return v/12.92 if v<=.04045 else((v+.055)/1.055)**2.4
 def lch(x):

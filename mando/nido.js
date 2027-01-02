@@ -431,13 +431,15 @@ function pintaDeudas() {
 }
 
 /* ---------- Paletas ---------- */
-let estilo = 'pantallas'; const JG = { pantallas: '', joyas: 'd', neon: 'b', noche: 'c' }, PALS = { pantallas: 'Originales', joyas: 'Joyas', neon: 'Neón', noche: 'Medianoche', marino: 'Marino', titanio: 'Titanio', oro: 'Oro', petroleo: 'Petróleo', burdeos: 'Burdeos' };
+let estilo = 'pantallas'; const JG = { pantallas: '', joyas: 'd', neon: 'b', noche: 'c' }, PALS = { pantallas: 'Equilibrio', joyas: 'Ejecutivo', neon: 'Glaciar', noche: 'Medianoche', marino: 'Marino', titanio: 'Titanio', oro: 'Oro', petroleo: 'Petróleo', burdeos: 'Burdeos' };
 function colorea(k) {
   if (!PALS[k]) k = 'pantallas'; estilo = k; const jg = JG[k] || '', uno = (s) => !(k in JG) ? k : { agenda: 'cielo', dinero: 'cobalto', caja: 'cobalto', analisis: 'cobalto', deudas: 'vino', credi: 'vino' }[s] || 'papel', pn = (e, x) => { if (!e) return; if ((e.dataset.juego || '') !== jg) e.dataset.juego = jg; if (e.dataset.paleta !== x) e.dataset.paleta = x; }; { const H = new Date().getHours(); document.documentElement.dataset.tod = H < 6 || H >= 19 ? 'night' : H < 12 ? 'morning' : 'afternoon'; }
   pn(document.documentElement, uno(sec)); PARTES.forEach((x) => { const y = uno(x === 'foco' && sec === 'agenda' ? 'agenda' : x); try { pn(F[x].contentDocument.documentElement, y); F[x].style.colorScheme = 'dark'; } catch (e) {} });
   const he = getComputedStyle(document.documentElement).getPropertyValue('--hero').trim(); document.querySelector('meta[name=theme-color]').content = k in JG && /^#/.test(he) && innerWidth < 960 ? he : getComputedStyle(document.body).getPropertyValue('--h070a16').trim().replace(/^(\S+) (\S+) (\S+)$/, 'rgb($1,$2,$3)') || '#070a16'; return k;
 }
-const paletas = () => { const y = estilo; return bloque('Colores', `<div class="pal">${Object.entries(PALS).map(([k, n]) => `<button type="button" data-pal="${k}" aria-pressed="${k === y}"><i data-paleta="${k}">${ic('ok')}</i>${n}</button>`).join('')}</div>`); };
+const MUESTRA = {'pantallas':['#e8c37c','Noche, azul, verde y petróleo',['#292d44','#070915'],['#1f3044','#040b14'],['#1a3629','#020d07'],['#103539','#000d0f']],'joyas':['#e6cda0','Azules y vino con champán',['#232f45','#050a15'],['#1b3144','#020b14'],['#123440','#000c12'],['#42252a','#130608']],'neon':['#9ccdf0','Azules fríos con celeste',['#1f3046','#040a15'],['#173244','#010b14'],['#0d353d','#000d11'],['#2a2d46','#080915']],'noche':['#d8c296','Casi negro, el más sobrio',['#2b2f38','#080a0f'],['#293038','#070a0f'],['#27322d','#060c09'],['#253233','#050b0c']],'marino':['#e8c37c','Azul marino con dorado',['#1d2f4b','#030a18']],'titanio':['#9ccdf0','Acero con celeste',['#2a3036','#080a0e']],'oro':['#e8c37c','Negro con oro',['#2e2f32','#090a0c']],'petroleo':['#e8c37c','Petróleo con dorado',['#103539','#000d0f']],'burdeos':['#e6cda0','Vino con champán',['#44242a','#140508']]};
+const estH = (L) => `<div class="ests">${L.map((k) => { const [a, d, ...S] = MUESTRA[k]; return `<button type="button" data-pal="${k}" aria-pressed="${k === estilo}"><span class="pv" style="--a:${a}" aria-hidden="true">${S.map(([x, y]) => `<u style="--x:${x};--y:${y}"></u>`).join('')}</span><b>${PALS[k]}</b><small>${d}</small>${ic('ok')}</button>`; }).join('')}</div>`;
+const paletas = () => bloque('Estilo', `<p class="esg">Cada pantalla con su color</p>${estH(Object.keys(JG))}<p class="esg">Un solo color en toda la app</p>${estH(Object.keys(PALS).filter((k) => !(k in JG)))}`);
 
 /* ---------- Más ---------- */
 function pintaMas() {
