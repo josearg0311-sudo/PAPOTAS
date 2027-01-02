@@ -85,7 +85,7 @@
     more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   };
   const svgI = (k, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
-  const COLORS = ["#ff8a65", "#6fe3b5", "#8fd0ff", "#ffc93c", "#c3b2ff", "#ff7b9c", "#9be15d", "#5fd4e6"];
+  const CHISPA = ["#f6d795", "#e6b85b", "#fff", "#8fb4ff", "#cf9c40"], COLORS = ["#ff8a65", "#6fe3b5", "#8fd0ff", "#ffc93c", "#c3b2ff", "#ff7b9c", "#9be15d", "#5fd4e6"];
   const EMOJIS = ["📝", "🏠", "💼", "🛒", "🎓", "💪", "💧", "📖", "🧘", "🏃", "🍎", "😴", "💰", "🎯", "🎵", "✈️", "🧹", "💊", "📵", "🌱", "☕", "🐶", "❤️", "⭐"];
 
   // ---------- state ----------
@@ -402,16 +402,21 @@
   }
   /* Cuatro acciones redondas, como en Dinero. */
   const a4 = (L) => `<div class="a4">${L.map(([k, v, i, n]) => `<button type="button" ${k ? `${k}="${v}"` : `data-haz="tarea"`}><i>${svgI(i, 1.9)}</i>${n}</button>`).join("")}</div>`;
-  function viewHoy() {
-    const S = todayStats(), t = today(), d = new Date();
+  /* La tarjeta del día: el reloj es la primera cara; las otras las pone MANDO. */
+  function cabezaH() {
+    const S = todayStats(), d = new Date();
     const pending = S.due.filter((x) => !x.done).length, hPending = S.hs.length - S.hDone;
     const msg = !S.total ? "Día libre. Agrega una tarea o un hábito para empezar."
       : S.pct === 100 ? "¡Todo listo por hoy! Gran trabajo. 🎉"
       : `Te ${pending + hPending === 1 ? "queda" : "quedan"} ${pending ? `${pending} tarea${pending === 1 ? "" : "s"}` : ""}${pending && hPending ? " y " : ""}${hPending ? `${hPending} hábito${hPending === 1 ? "" : "s"}` : ""}.`;
+    const reloj = `<span class="date">${cap1(DAYS[d.getDay()])} ${d.getDate()} de ${MONTHS[d.getMonth()]}</span><b class="or-clock" id="orClock">${clockTxt()}</b><span class="msg">${esc(msg)}</span>
+        <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div>`; return window.parent.NIDO.caraHoy ? window.parent.NIDO.caraHoy(reloj) : reloj;
+  }
+  function viewHoy() {
+    const S = todayStats(), t = today(), d = new Date();
     return `<div class="view"><div class="hoy-a">
       <div class="dayhead orbit" style="--sol:${Math.max(6, Math.min(94, (d.getHours() + d.getMinutes() / 60 - 6) / 18 * 100)).toFixed(0)}%" data-tod="${new Date().getHours() < 6 || new Date().getHours() >= 19 ? "night" : new Date().getHours() < 12 ? "morning" : "afternoon"}"><div class="ring" title="Avance de hoy">${ringSvg(S.pct)}<div class="pct"><span><span class="pn">${S.pct}</span>%</span><small>de hoy</small></div></div>
-        <div class="dayinfo"><span class="date">${cap1(DAYS[d.getDay()])} ${d.getDate()} de ${MONTHS[d.getMonth()]}</span><b class="or-clock" id="orClock">${clockTxt()}</b><span class="msg">${esc(msg)}</span>
-        <div class="pills"><span class="pill t">✓ ${S.tDone}/${S.due.length} tareas</span><span class="pill h">● ${S.hDone}/${S.hs.length} hábitos</span>${S.focus ? `<span class="pill f">⏱ ${S.focus} min foco</span>` : ""}</div></div>${a4([["", "task", "check", "Tarea"], ["data-newev", "1", "agenda", "Evento"], ["data-newhab", "1", "habitos", "Hábito"], ["data-focus", "1", "timer", "Foco"]])}<section class="ava"><p><span>Avance de hoy</span><b>${S.pct}<small>%</small></b></p><i style="--p:${S.pct}%"></i>${ribbon(t)}</section>${ahoraS()}</div>
+        <div class="dayinfo" data-gira="1">${cabezaH()}</div>${a4([["", "task", "check", "Tarea"], ["data-newev", "1", "agenda", "Evento"], ["data-newhab", "1", "habitos", "Hábito"], ["data-focus", "1", "timer", "Foco"]])}<section class="ava"><p><span>Avance de hoy</span><b>${S.pct}<small>%</small></b></p><i style="--p:${S.pct}%"></i>${ribbon(t)}</section>${ahoraS()}</div>
       ${window.parent.NIDO.domingo?.() || ""}
       ${plazos()}
       ${misAvisos()}
@@ -1188,7 +1193,7 @@
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const layer = document.createElement("div"); layer.className = "confetti"; layer.style.left = x + "px"; layer.style.top = y + "px";
     for (let i = 0; i < n; i++) { const b = document.createElement("i"); const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 60;
-      b.style.setProperty("--x", Math.cos(a) * d + "px"); b.style.setProperty("--y", Math.sin(a) * d + 20 + "px"); b.style.setProperty("--r", Math.random() * 540 + "deg"); b.style.background = COLORS[i % COLORS.length]; layer.append(b); }
+      b.style.setProperty("--x", Math.cos(a) * d + "px"); b.style.setProperty("--y", Math.sin(a) * d + 20 + "px"); b.style.setProperty("--r", Math.random() * 540 + "deg"); b.style.background = CHISPA[i % 5]; layer.append(b); }
     document.body.append(layer); setTimeout(() => layer.remove(), 1100);
   }
 
@@ -2069,7 +2074,9 @@
   const NIDO = window.parent.NIDO;
   { const s = $("sheet"), ve = () => NIDO.tapa(!s.hidden); new MutationObserver(ve).observe(s, { attributes: true, attributeFilter: ["hidden"] }); }
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-reto]"); if (b) window.parent.NIDO.reto(b.dataset.reto); });
+  $("main").addEventListener("click", (e) => { if (e.target.closest(".dayinfo[data-gira]")) { e.stopPropagation(); window.parent.NIDO.giraHoy?.(); } });
   window.APP = {
+    cabeza: () => cabezaH(),
     copia: () => ({ app: "FOCO", version: 1, docs: allDocs() }), repone: async (j) => { await store.replaceAll(j.docs); render(true); },
     habEl: (d) => { const L = habits.filter((h) => isScheduled(h, d) && (!h.created || ymd(new Date(h.created)) <= d || doneOn(h, d))); return !!habits.length && L.every((h) => doneOn(h, d)); },
     habHoy: () => { const S = todayStats(); return { n: S.hs.length, ok: S.hDone, hay: habits.length }; },
