@@ -75,7 +75,7 @@ function limpiar(o) {
   return sync({ ejemplo: o.ejemplo === true, moneda: MONEDAS.includes(o.moneda) ? o.moneda : 'S/', variable: o.variable === true, fondo: n(o.fondo),
     piso: n(o.piso), probable: o.probable === true, fondoAl: fecha(o.fondoAl, h0) > h0 ? h0 : fecha(o.fondoAl, h0),
     ingresos: l('ingresos', (x) => ({ monto: n(x.monto), dia: dia(x.dia) })),
-    cuentas: l('cuentas', (x) => { const f = fecha(x.fecha, ''); return { monto: n(x.monto), fecha: f, dia: dia(x.dia) || +f.slice(8), clase: clase(x.clase, 'mora'), repite: x.repite === 'mes' ? 'mes' : 'no' }; }),
+    cuentas: l('cuentas', (x) => { const f = fecha(x.fecha, ''); return { monto: n(x.monto), fecha: f, dia: dia(x.dia) || +f.slice(8), clase: clase(x.clase, 'mora'), repite: x.repite === 'mes' ? 'mes' : 'no', ...(n(x.lleno) > n(x.monto) ? { lleno: n(x.lleno) } : {}) }; }),
     posibles: l('posibles', (x) => ({ monto: n(x.monto), fecha: fecha(x.fecha, ''), tipo: ['seguro', 'prestado'].includes(x.tipo) ? x.tipo : 'probable' })),
     gastos: l('gastos', (x) => ({ monto: n(x.monto), tipo: x.tipo === 'gusto' ? 'gusto' : 'necesario' })),
     orden: o.orden === 'bola' ? 'bola' : 'cara',
@@ -799,7 +799,7 @@ function llego() {
 function pagaCuenta(id) {
   const c = E.cuentas.find((x) => x.id === id); if (!c || !c.monto) return;
   const sig = c.repite === 'mes' ? M.vence(M.masMes(c.fecha.slice(0, 7), 1), c.dia) : '';
-  cambiar({ ...E, fondo: Math.max(0, E.fondo - c.monto), cuentas: sig ? E.cuentas.map((x) => x === c ? { ...x, fecha: sig } : x) : E.cuentas.filter((x) => x !== c),
+  cambiar({ ...E, fondo: Math.max(0, E.fondo - c.monto), cuentas: sig ? E.cuentas.map((x) => x === c ? { ...x, monto: x.lleno || x.monto, lleno: 0, fecha: sig } : x) : E.cuentas.filter((x) => x !== c),
     pagos: E.pagos.concat({ id: uid(), deuda: c.id, nombre: c.nombre, fecha: hoyT(), monto: c.monto, cuota: 0, mes: '', cuenta: true, cerrado: true, interes: null, capital: null }) }, `Pagaste «${c.nombre || 'la cuenta'}». Te quedan ${din(Math.max(0, E.fondo - c.monto))} en mano.`);
 }
 /* --- Metas --- */
@@ -1697,6 +1697,16 @@ if (false) { try {
     entradas: () => (E.ejemplo || E.moneda !== 'S/' ? [] : E.ingresos.filter((x) => x.monto > 0 && x.dia).map((x) => ({ t: x.nombre || 'Ingreso', m: x.monto, dia: x.dia }))),
     hastaFinDeMes: () => { const f = new Date(hoyT() + 'T12:00'), u = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate(); return proximas(u - f.getDate()); },
     paga: (x) => { if (x.k === 'cuenta') pagaCuenta(x.id); else { const d = E.deudas.find((y) => y.id === x.id); if (d && d.saldo > 0) anotar(d.id, Math.round(Math.min(x.m, d.saldo) * 100) / 100, hoyT(), 'cuota', true, x.mes); } $('toast').hidden = true; },
+    /* Un pago que no cubre todo: baja solo esa parte y lo demás sigue pendiente. */
+    abona: (k, id, m, f) => { const h = hoyT(); m = Math.round(m * 100) / 100; f = f && f <= h ? f : h;
+      if (k !== 'cuenta') { const d = E.deudas.find((x) => x.id === id); if (!d || !(m > 0)) return; anotar(id, Math.min(m, d.saldo), f < d.desde ? d.desde : f, d.forma === 'cuotas' ? 'cuota' : 'extra', true); }
+      else { const c = E.cuentas.find((x) => x.id === id); if (!c || !(m > 0)) return; if (m >= c.monto - .005) pagaCuenta(id); else { const q = Math.round((c.monto - m) * 100) / 100;
+        cambiar({ ...E, fondo: Math.max(0, E.fondo - m), cuentas: E.cuentas.map((x) => x !== c ? x : { ...c, monto: q, ...(c.repite === 'mes' ? { lleno: c.lleno || c.monto } : {}) }),
+          pagos: E.pagos.concat({ id: uid(), deuda: c.id, nombre: c.nombre, fecha: f, monto: m, cuota: 0, mes: '', cuenta: true, cerrado: true, interes: null, capital: null }) }, ''); } }
+      $('toast').hidden = true; },
+    /* Me pagaron, todo o una parte. */
+    meAbonan: (id, m, f) => { const c = E.cobros.find((x) => x.id === id), h = hoyT(); m = Math.round(m * 100) / 100; if (!c || !(m > 0)) return; f = f && f <= h ? f : h; cobrar(id, Math.min(m, c.saldo), f < c.desde ? c.desde : f, true); $('toast').hidden = true; },
+    quitaCobro: (id) => { const c = E.cobros.find((x) => x.id === id); if (!c || c.saldo > 0) return; const a = JSON.stringify(E); cambiar({ ...E, cobros: E.cobros.filter((x) => x !== c) }, ''); $('toast').hidden = true; return () => { E = limpiar(JSON.parse(a)); previo = null; guardar(); pinta(); }; },
     /* Deshacer: si nada más cambió, vuelve todo como estaba; si no, se quita solo ese pago. */
     deshaz: (ids, antes) => { callado = true; try { const A = antes && JSON.parse(antes), hay = vivos(E); if (A && [...hay].filter((i) => !ids.includes(i)).length === vivos(A).size) { E = limpiar(A); previo = null; guardar(); pinta(); }
       else { if (E.pagos.some((p) => ids.includes(p.id))) quitaPagos((p) => ids.includes(p.id), 'Pago quitado.'); if (E.recibos.some((p) => ids.includes(p.id))) quitaRecibos((p) => ids.includes(p.id), 'Cobro quitado.'); if (E.movs.some((p) => ids.includes(p.id))) cambiar({ ...E, movs: E.movs.filter((p) => !ids.includes(p.id)) }, ''); } } finally { callado = false; } $('toast').hidden = true; },
@@ -1705,8 +1715,8 @@ if (false) { try {
     frase: (t) => { document.querySelector('[data-v=debo] [data-a=frase]').click(); const i = document.querySelector('dialog[open] textarea,dialog[open] input'); if (i) { i.value = t; i.dispatchEvent(new Event('input', { bubbles: true })); } },
     empieza: () => { if (E.ejemplo) { callado = true; E = limpiar(VACIO()); previo = null; guardar(); pinta(); callado = false; } },
     edita: (k, id) => { ({ deuda: abreDeuda, cuenta: abreCuenta, cobro: abreCobro })[k](id); fechas(); },
-    todas: () => { const cuo = (d) => { if (d.forma !== 'cuotas' || !(d.cuota > 0)) return {}; const n = d.n || Math.round(Math.max(d.base || 0, d.saldo) / d.cuota); return { n, ya: Math.max(0, Math.min(n, n - Math.ceil(d.saldo / d.cuota - .01))) }; }; if (E.ejemplo) return { debo: [], cobros: [] }; const P = proximas(400), pr = (id, k) => { const x = P.find((y) => y.id === id && (y.k || '') === k); return x ? { f: x.f, m: x.m, mes: x.mes } : null; };
-      return { debo: [...E.deudas.filter((d) => d.saldo > 0).map((d) => ({ id: d.id, k: '', t: nomD(d), saldo: d.saldo, base: Math.max(d.base || 0, d.saldo), c: tinte(d.id), prox: pr(d.id, ''), ...cuo(d) })), ...E.cuentas.filter((x) => x.monto > 0).map((x) => ({ id: x.id, k: 'cuenta', t: x.nombre || 'Cuenta', saldo: x.monto, base: 0, c: tinte(x.id), prox: x.fecha ? { f: x.fecha, m: x.monto } : null }))].sort((a, b) => ((a.prox || {}).f || '9') < ((b.prox || {}).f || '9') ? -1 : 1), cobros: E.cobros.filter((x) => x.saldo > 0).map((x) => ({ id: x.id, t: x.nombre || 'Sin nombre', saldo: x.saldo })) }; },
+    todas: () => { const pag = (id) => Math.round(E.pagos.reduce((a, p) => a + (p.deuda === id ? p.monto : 0), 0) * 100) / 100, cuo = (d) => { if (d.forma !== 'cuotas' || !(d.cuota > 0)) return {}; const n = d.n || Math.round(Math.max(d.base || 0, d.saldo) / d.cuota); return { n, ya: Math.max(0, Math.min(n, n - Math.ceil(d.saldo / d.cuota - .01))) }; }; if (E.ejemplo) return { debo: [], cobros: [], listos: [] }; const P = proximas(400), pr = (id, k) => { const x = P.find((y) => y.id === id && (y.k || '') === k); return x ? { f: x.f, m: x.m, mes: x.mes } : null; };
+      return { debo: [...E.deudas.filter((d) => d.saldo > 0).map((d) => ({ id: d.id, k: '', t: nomD(d), saldo: d.saldo, base: Math.max(d.base || 0, d.saldo), pag: pag(d.id), tasa: d.tasa || 0, desde: d.desde, c: tinte(d.id), prox: pr(d.id, ''), ...cuo(d) })), ...E.cuentas.filter((x) => x.monto > 0).map((x) => ({ id: x.id, k: 'cuenta', t: x.nombre || 'Cuenta', saldo: x.monto, base: x.repite === 'mes' ? x.lleno || 0 : pag(x.id) + x.monto, pag: x.repite === 'mes' ? Math.max(0, (x.lleno || x.monto) - x.monto) : pag(x.id), tasa: 0, c: tinte(x.id), prox: x.fecha ? { f: x.fecha, m: x.monto } : null }))].sort((a, b) => ((a.prox || {}).f || '9') < ((b.prox || {}).f || '9') ? -1 : 1), ...((rec) => ({ cobros: E.cobros.filter((x) => x.saldo > 0).map((x) => { const p = tocaC(x)[0]; return { id: x.id, t: x.nombre || 'Sin nombre', saldo: x.saldo, tasa: x.tasa || 0, desde: x.desde, ...cuo(x), ...rec(x.id), prox: p ? { f: p.fecha, m: p.falta } : null }; }).sort((a, b) => ((a.prox || {}).f || '9') < ((b.prox || {}).f || '9') ? -1 : 1), listos: E.cobros.filter((x) => !(x.saldo > 0)).map((x) => ({ id: x.id, t: x.nombre || 'Sin nombre', ...rec(x.id) })) }))((id) => { const L = E.recibos.filter((p) => p.deuda === id); return { pag: Math.round(L.reduce((a, p) => a + p.monto, 0) * 100) / 100, ult: L.reduce((a, p) => p.fecha > a ? p.fecha : a, '') }; }) }; },
     pagadoEntre: (a, b) => (E.ejemplo ? 0 : E.pagos.reduce((s, p) => s + (p.fecha >= a && p.fecha <= b ? +p.monto || 0 : 0), 0)),
     cobrosF: () => (E.ejemplo ? [] : E.cobros.filter((x) => x.saldo > 0 && x.fecha).map((x) => ({ id: x.id, t: x.nombre || 'Sin nombre', f: x.fecha, m: x.forma === 'cuotas' && x.cuota > 0 ? Math.min(x.cuota, x.saldo) : x.saldo, mon: MON[E.moneda] || 'PEN' }))),
     cobrale: (id) => abreMensaje('Mensaje para cobrar', 'Cámbialo a tu manera. En WhatsApp eliges a quién se lo mandas.', mensajeCobro(E.cobros.find((x) => x.id === id))),

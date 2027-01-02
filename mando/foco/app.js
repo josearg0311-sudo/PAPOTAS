@@ -1069,7 +1069,7 @@
       `<button class="tab t-more${["avisos", "habitos", "fechas"].includes(view) ? " on" : ""}" type="button" data-sections="1">${svgI("grid", 1.9)}<span class="tl">Más</span></button>` + (store ? sideCard() : "");
   }
   function render(keep) {
-    const main = $("main"), top = main.scrollTop;
+    const main = $("main"), top = keep ? main.scrollTop : 0;
     if (!keep) { lastPct = 0; lastLv = 0; }
     document.getElementById("app").dataset.sec = view;
     main.innerHTML = view === "hoy" ? viewHoy() : view === "listas" ? viewListas() : view === "habitos" ? viewHabitos() : view === "fechas" ? viewFechas() : view === "avisos" ? viewAvisos() : viewAgenda();
