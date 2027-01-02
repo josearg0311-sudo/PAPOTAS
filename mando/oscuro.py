@@ -8,7 +8,7 @@ tr=lambda x:' '.join(str(int(x[i:i+2],16)) for i in(1,3,5))
 # s: tono y fuerza del fondo · a: tono y fuerza de la letra de color · se: acento de letra
 # juego '' = Originales, d = Ejecutivo, b = Glaciar, c = Medianoche · w: fondo (3), panel, panel alto, letra suave, elegido (2)
 E={
-('papel',''):dict(s=(270,0.051),a=(84,.16),btn='#e7be6e',on='#1f1503',hero='#202b56',se='#f9ddaa',nav='#04081d',d='#e7be6e',w={'w1': '#243267', 'w2': '#0b1233', 'w3': '#04081d', 'wp': '#202b56', 'wq': '#34437a', 'wt': '#cfd7ed', 'wa': '#e7be6e', 'wb': '#3e4f86'}),
+('papel',''):dict(s=(262,0.046),a=(84,.16),btn='#e7be6e',on='#1f1503',hero='#1b2e52',se='#f9ddaa',nav='#03091b',d='#e7be6e',w={'w1': '#1d3562', 'w2': '#071430', 'w3': '#03091b', 'wp': '#1b2e52', 'wq': '#2e4775', 'wt': '#ced8eb', 'wa': '#e7be6e', 'wb': '#385281'}),
 ('cielo',''):dict(s=(226,0.041),a=(236,.16),btn='#64b0e5',on='#03192a',hero='#003545',se='#badaf2',nav='#000d14',d='#64b0e5',w={'w1': '#003d50', 'w2': '#001924', 'w3': '#000d14', 'wp': '#003545', 'wq': '#014f67', 'wt': '#c7dbe4', 'wa': '#64b0e5', 'wb': '#155b72'}),
 ('cobalto',''):dict(s=(162,0.038),a=(162,.16),btn='#54c493',on='#04231a',hero='#0b3826',se='#abe5c7',nav='#000e06',d='#54c493',w={'w1': '#03422b', 'w2': '#001c0f', 'w3': '#000e06', 'wp': '#0b3826', 'wq': '#1c533c', 'wt': '#cbddd3', 'wa': '#54c493', 'wb': '#285f46'}),
 ('vino',''):dict(s=(303,0.053),a=(303,.16),btn='#b998eb',on='#1d0b36',hero='#382350',se='#dbcff2',nav='#0e051a',d='#b998eb',w={'w1': '#412760', 'w2': '#1d0b2f', 'w3': '#0e051a', 'wp': '#382350', 'wq': '#533873', 'wt': '#dcd3ea', 'wa': '#b998eb', 'wb': '#5e437f'}),
