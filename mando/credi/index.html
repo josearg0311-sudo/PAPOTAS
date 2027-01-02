@@ -119,7 +119,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
 
 <div data-v="plan" hidden>
   <div class="azul portada llana"><div class="w"><p class="sobre" id="s-sobre"></p><h1 id="s-tit"></h1><p class="baj" id="s-baj"></p>
-    <div class="campos" id="s-din"><label class="campo">Dinero que tengo hoy<input class="in der" id="s-fondo" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+    <div class="campos" id="s-din"><label class="campo">Tengo para mis deudas<input class="in der" id="s-fondo" inputmode="decimal" autocomplete="off" placeholder="0"></label>
       <label class="campo">Guardar siempre<input class="in der" id="s-piso" inputmode="decimal" autocomplete="off" placeholder="0"></label>
       <label class="campo">¿Y si consigo esto más?<input class="in der" id="s-mas" inputmode="decimal" autocomplete="off" placeholder="0"></label></div></div></div>
   <section id="s-planes"><div class="w"><h2>Elige tu estrategia</h2><p id="s-por" style="margin-top:8px"></p>
@@ -163,7 +163,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
 </div>
 
 <div data-v="tengo" hidden>
-  <div class="azul portada llana"><div class="w tiene"><label class="campo">Dinero que tengo hoy<input class="in der grande" id="fondo" inputmode="decimal" autocomplete="off"></label>
+  <div class="azul portada llana"><div class="w tiene"><label class="campo">Tengo para mis deudas<input class="in der grande" id="fondo" inputmode="decimal" autocomplete="off"></label>
       <p class="baj">Efectivo y cuentas que puedas usar esta semana. No incluyas lo que ya apartaste para una meta.</p></div></div>
   <section><div class="w"><div class="dos">
     <div>      <details class="bloque"><summary><h3>Lo que entra cada mes</h3><b class="num" id="t-ing"></b></summary><div><div id="l-ingresos" data-c="verde"></div><button class="bt mas" data-a="mas" data-l="ingresos">Agregar ingreso</button>
@@ -263,7 +263,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   <div class="campos"><label class="campo">Cuánto<input class="in der" id="pg-monto" inputmode="decimal" autocomplete="off" required></label>
     <label class="campo">Cuándo<input class="in" id="pg-fecha" type="date" required></label></div>
   <label class="check" id="pg-cuc" hidden><input type="checkbox" id="pg-cu" checked> Cuenta para mi cuota</label>
-  <label class="check" style="margin-top:10px"><input type="checkbox" id="pg-resta"> Restarlo del dinero que tengo hoy</label>
+  <label class="check" style="margin-top:10px"><input type="checkbox" id="pg-resta"> Restarlo de lo que tengo para mis deudas</label>
   <p class="soft" id="pg-nota" aria-live="polite" style="margin-top:14px;min-height:52px"></p>
   <div class="op fin"><button class="bt p">Guardar pago</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div>
 </form></dialog>
@@ -304,7 +304,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   <div class="op fin"><button class="bt p">Guardar</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div></form></dialog>
 <dialog id="dlg-recibo" data-c="verde"><form id="f-recibo"><h2 id="re-tit"></h2>
   <div class="campos"><label class="campo">Cuánto<input class="in der" id="re-monto" inputmode="decimal" autocomplete="off" required></label><label class="campo">Cuándo<input class="in" id="re-fecha" type="date" required></label></div>
-  <label class="check"><input type="checkbox" id="re-suma"> Sumarlo al dinero que tengo hoy</label>
+  <label class="check"><input type="checkbox" id="re-suma"> Sumarlo a lo que tengo para mis deudas</label>
   <p class="soft" id="re-nota" aria-live="polite" style="margin-top:14px;min-height:26px"></p>
   <div class="op fin"><button class="bt p">Guardar</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div></form></dialog>
 <dialog id="dlg-avisos" data-c="mar"><h2>Avisos al celular</h2><p id="av-est" style="margin-bottom:14px"></p>

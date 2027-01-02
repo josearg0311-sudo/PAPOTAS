@@ -34,7 +34,8 @@ window.NIDO = {
   tapa: (si) => { if (!flo && mEst === 'foco') { alto(si); if (si) $('pan').hidden = true; else junta(); return; } if (flo) { clearTimeout(floT); if (si) flo.ab = true; else if (flo.ab) floT = setTimeout(finFlo, 380); return; } document.body.classList.toggle('tapa', si); if (si) $('pan').hidden = true; },
   accion: (a) => { const n = { gasto: 'gasto', ingreso: 'ingreso', transferir: 'transferir', nuevacuenta: 'cuentanueva', nuevofijo: 'fijonuevo' }[a]; if (n) { finFlo(); setTimeout(() => haz(n), 0); } return !!n; },
   enVista: (k, v) => { if (!flo || flo.k !== k) return; finFlo(); ve[k] = v; if (sec !== k) setTimeout(() => va(k, v), 0); }, movCambia: (a, b) => { const x = enlaces.find((y) => y.mov === a); if (x) { x.mov = b; guardaE(); } },
-  cuotasMes: (fijos) => { const c = app('credi'), hoy = new Date(), fin = ymd(new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0)); let ta = 0; try { ta = app('foco').conMonto().filter((x) => x.mon === 'PEN' && x.f <= fin).reduce((a, x) => a + x.m, 0); } catch (e) {} if (!c) return ta; const n = new Set(fijos.map(norma)); try { return c.hastaFinDeMes().filter((x) => x.mon === 'PEN' && !n.has(norma(x.t))).reduce((a, x) => a + x.m, ta); } catch (e) { return ta; } },
+  /* Lo apartado en tareas con precio. Las deudas van aparte: no tocan Dinero. */
+  cuotasMes: () => { const hoy = new Date(), fin = ymd(new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0)); try { return app('foco').conMonto().filter((x) => x.mon === 'PEN' && x.f <= fin).reduce((a, x) => a + x.m, 0); } catch (e) { return 0; } },
   caraHoy, giraHoy: () => giraCara('hoy'), sorteo: () => hojaSorteo(),
   retosH, reto: tocaReto, norma, async tareaPagada(o) { const x = await alGasto({ tipo: 'out', t: o.t, m: o.m, mon: o.mon, cat: 'Pagos' }); if (x) { enlaces.push({ mov: x.mov, ids: [], tarea: o.id }); guardaE(); avisa(`${o.t}: hecho, y salió de ${x.n}.`, async () => { enlaces = enlaces.filter((y) => y.mov !== x.mov); guardaE(); await app('caja').quita(x.mov); await app('foco').hecha(o.id); junta(); }); } junta(); },
   movio, quitados(ids) { const q = enlaces.filter((x) => x.ids.length && x.ids.every((i) => ids.includes(i))); if (!q.length) return; enlaces = enlaces.filter((x) => !q.includes(x)); guardaE(); q.forEach((x) => app('caja')?.quita(x.mov)); },
@@ -42,18 +43,21 @@ window.NIDO = {
   hueco: hojaHueco, haz: (a) => haz(a), dinero: (a) => hojaMovNuevo(a === 'ingreso' ? 'in' : 'out'), avisos: hojaAvisos, cuenta: hojaCuenta, donde: (k, v) => { if (SUB[k].some((x) => x[0] === v)) { ve[k] = v; if (sec === k) pintaTop(); } },
 };
 async function alGasto(o) { const c = app('caja'), L = c.estado().cuentas.filter((x) => x.moneda === o.mon); if (!L.length) return null; const id = L.length === 1 ? L[0].id : await cualCuenta(o, L); if (!id) return null; return { mov: await c.anota({ ...o, cuenta: id }), n: L.find((x) => x.id === id).nombre }; }
-/* Un movimiento de Deudas pasa a tu cuenta. Si tienes varias, se pregunta de cuál. */
-async function movio(o) {
-  const c = app('caja'); if (!c) return; const L = c.estado().cuentas.filter((x) => x.moneda === o.mon); if (!L.length) return junta();
-  let id = cuentaYa; cuentaYa = null; if (id !== '' && !L.some((x) => x.id === id)) id = L.length === 1 ? L[0].id : await cualCuenta(o, L); if (!id) { junta(); return avisa(o.tipo === 'out' ? 'Anotado en Deudas. No salió de ninguna cuenta.' : 'Anotado en Deudas. No entró a ninguna cuenta.'); }
-  const mov = await c.anota({ ...o, ...(!verDeudas() && o.cat === 'Deudas' ? { t: 'Pago', cat: 'Pagos' } : {}), cuenta: id }); enlaces.push({ mov, ids: o.ids }); guardaE(); junta();
-  const n = L.find((x) => x.id === id).nombre; avisa(o.cat === 'Deudas' ? `Pagaste ${o.t}. Bajó tu deuda y salió de ${n}.` : `${o.t}: ${o.tipo === 'out' ? 'salió de' : 'entró a'} ${n}.`, async () => { enlaces = enlaces.filter((x) => x.mov !== mov); guardaE(); await c.quita(mov); app('credi').deshaz(o.ids, o.antes); junta(); });
+/* Deudas lleva su propia cuenta: un pago o un cobro ahí no mueve nada en Dinero. */
+function movio(o) {
+  junta(); avisa(o.cat === 'Deudas' ? `Pagaste ${o.t}. Bajó tu deuda.` : o.tipo === 'in' ? `${o.t}: anotado como cobrado.` : `${o.t}: anotado en Deudas.`, () => { app('credi').deshaz(o.ids, o.antes); junta(); });
 }
 function cualCuenta(o, L) {
   const c = app('caja'); return new Promise((ok) => { elige = ok; hoja(o.tipo === 'out' ? '¿De qué cuenta salió?' : '¿A qué cuenta entró?', `<p>${esc(o.t)}, ${esc(c.fmt(o.m, o.mon))}</p>${L.map((x) => `<button type="button" class="op" data-cta="${esc(x.id)}" style="--k:${esc(x.color)}"><i></i><span>${esc(x.nombre)}<small>Tienes ${esc(c.fmt(x.saldo, x.moneda))}</small></span></button>`).join('')}<button type="button" class="lnk an" data-cta="">De ninguna</button>`); });
 }
+/* Antes Deudas copiaba tu total de Dinero. Una sola vez por equipo vuelve la cifra que pusiste en CrediCero. */
+let fondoP = false;
+async function fondoSuyo() {
+  if (fondoP || lee('mando-fondo', 0)) return; const c = app('caja'), d = app('credi'); if (!c || !d) return; if (!c.sesion()) { if (!vacia()) { d.fondo(0); pon('mando-fondo', 1); } return; }
+  fondoP = true; try { const [r] = await nube('GET', '/rest/v1/libretas?select=fondo:datos->fondo,al:datos->fondoAl', undefined, await c.token()); d.fondo(+(r && r.fondo) || 0, r && r.al); pon('mando-fondo', 1); if (sec === 'deudas') pintaHoy(); } catch (e) { setTimeout(() => { fondoP = false; }, 6e4); }
+}
 function junta() {
-  const c = app('caja'), d = app('credi'); if (c && d) { const e = c.estado(); if (e.cuentas.length) d.fondo(e.total); }
+  const c = app('caja'); fondoSuyo();
   const f = app('foco'); if (c && f && enlaces.some((x) => x.tarea)) { const ab = f.abiertas(), q = enlaces.filter((x) => x.tarea && ab.has(x.tarea)); if (q.length) { enlaces = enlaces.filter((x) => !q.includes(x)); guardaE(); q.forEach((x) => c.quita(x.mov)); } }
   if (!flo) pintaHoy(); pintaRetos(); luegoAv();
 }
@@ -94,10 +98,15 @@ function pulso() {
   c.lista_(1e5).forEach((x) => { const v = c.aPEN(x.m, x.mon) || 0, d = x.tipo === 'out' && D.find((y) => y.f === x.f); if (d) d.v += v; if (x.f.slice(0, 7) === h.slice(0, 7)) { if (x.tipo === 'in') e += v; else if (x.tipo === 'out') s += v; } });
   const mx = Math.max(1, ...D.map((x) => x.v)); return `<button type="button" class="pul" data-ir="semana"><span class="pt"><span>Entró este mes<b>${R0(e)}</b></span><span>Salió este mes<b>${R0(s)}</b></span></span><span class="pb">${D.map((x) => `<span class="${x.f === h ? 'hy' : ''}"><em>${x.v ? oc() ? '•' : x.v >= 1e4 ? `${+(x.v / 1000).toFixed(x.v < 1e5 ? 1 : 0)}k` : Math.round(x.v).toLocaleString('en') : '0'}</em><u><i style="--a:${x.v ? Math.max(9, x.v / mx * 100).toFixed(0) : 0}%"></i></u>${x.f === h ? 'Hoy' : 'DLMXJVS'[new Date(x.f + 'T12:00').getDay()]}</span>`).join('')}</span></button>`;
 }
-/* Los tres datos de CrediCero: lo que vence esta semana, lo que tienes y lo que te deben. */
+/* Los tres datos de Deudas: lo que vence esta semana, lo que falta este mes y lo que te deben. */
 function trio(L, m) {
-  const c = app('caja'), mon = app('credi').estado().mon, V = app('credi').futuro(7), v = V.reduce((a, x) => a + x.m, 0), pv = V.reduce((a, x) => a + (c.aPEN(x.m, x.mon || mon) || 0), 0), C = c.estado(), d = L.cobros.reduce((a, x) => a + x.saldo, 0), n = L.cobros.length;
-  return `<div class="tri"><p><small>Vence en 7 días</small><b>${m(v)}</b><span>${V.length ? `${V.length} ${V.length === 1 ? 'pago' : 'pagos'}` : 'Semana libre'}</span></p><p><small>Tienes hoy</small><b>${R0(C.total)}</b><span class="${C.total < pv ? 'no' : ''}">${!V.length ? 'En tus cuentas' : C.total >= pv ? 'Te alcanza' : `Te faltan ${R0(pv - C.total)}`}</span></p><p><small>Te deben</small><b>${m(d)}</b><span>${n ? `${n} ${n === 1 ? 'persona' : 'personas'}` : 'Nadie'}</span></p></div>`;
+  const s = (V) => V.reduce((a, x) => a + x.m, 0), cu = (V, z) => V.length ? `${V.length} ${V.length === 1 ? 'pago' : 'pagos'}` : z, A = app('credi').futuro(7), B = app('credi').hastaFinDeMes(), d = L.cobros.reduce((a, x) => a + x.saldo, 0), n = L.cobros.length;
+  return `<div class="tri"><p><small>Vence en 7 días</small><b>${m(s(A))}</b><span>${cu(A, 'Semana libre')}</span></p><p><small>Falta este mes</small><b>${m(s(B))}</b><span>${cu(B, 'Mes al día')}</span></p><p><small>Te deben</small><b>${m(d)}</b><span>${n ? `${n} ${n === 1 ? 'persona' : 'personas'}` : 'Nadie'}</span></p></div>`;
+}
+/* Calendario de pagos de Deudas: aparte del de Dinero. */
+function hojaVence() {
+  const V = app('credi').futuro(92), D = app('credi').estado(), m = (v) => M(v, D.mon || 'PEN'); let q = '';
+  hoja('Calendario de pagos', V.length ? V.slice(0, 40).map((x, j) => { const i = P_.push({ ...x, de: 'credi', tipo: 'out' }) - 1, k = x.f.slice(0, 7), t = k !== q ? `<h3 class="vm_">${esc(mayus(fTxt(x.f, { month: 'long' })))}<b>${m(V.filter((y) => y.f.slice(0, 7) === k).reduce((a, y) => a + y.m, 0))}</b></h3>` : ''; q = k; return `${t}<div class="fi ${dif(x.f) < 0 ? 'ro' : ''}">${ficha(x.f)}<span class="t"><b>${esc(x.t)}</b><small>${dif(x.f) < 0 ? 'Venció' : 'Vence'} ${esc(corta(x.f).toLowerCase())}</small></span><span class="m">${m(x.m)}</span>${V.findIndex((y) => y.id === x.id) === j ? `<button type="button" class="p oro" data-pagar="${i}" aria-label="Pagar ${esc(x.t)}">Pagar</button>` : ''}</div>`; }).join('') : '<p>No tienes pagos con fecha en los próximos 3 meses.</p>');
 }
 function caeH(L, m) {
   const x = L.debo.slice().sort((a, b) => a.saldo - b.saldo)[0]; if (!x) return ''; const b = Math.max(x.base || x.saldo, x.saldo), p = Math.round((1 - x.saldo / b) * 100), q = L.debo.length - 1, i = x.prox ? P_.push({ ...x.prox, id: x.id, k: x.k, t: x.t, mon: app('credi').estado().mon, de: 'credi', tipo: 'out' }) - 1 : -1;
@@ -227,11 +236,9 @@ const nomDia = (f, corto) => { const n = dif(f); if (!corto && n >= -1 && n <= 1
 const NDIAS = 31; let sel = hoyF(), fd = hoyF(), P_ = [], nMov = 5;
 /* Cada día, de hoy a un mes: lo que entra, lo que sale y con cuánto te quedas. */
 function futuro(S = null) {
-  const c = app('caja'), d = app('credi'), a = app('foco'), C = c.estado(), h = hoyF(), fu = c.futuro(2), D = [...Array(NDIAS)].map((_, i) => ({ f: mas_(h, i), L: [], sale: 0, entra: 0 })), pone = (f, x) => { const i = f < h ? 0 : dif(f); if (i < 0 || i >= NDIAS) return; const z = D[i]; z.L.push({ ...x, f }); if (x.tipo === 'in') z.entra += f < h ? 0 : x.pen; else z.sale += x.pen; };
-  const pen = (v, k) => c.aPEN(v, k || 'PEN'), deu = d.futuro(NDIAS), nd = new Set(deu.map((x) => norma(x.t)));
-  fu.fijos.forEach((x) => { if (x.tipo === 'in' || !nd.has(norma(x.t))) pone(x.f, { ...x, de: 'caja', tipo: x.tipo === 'in' ? 'in' : 'out' }); });
-  deu.forEach((x) => pone(x.f, { ...x, de: 'credi', tipo: 'out', pen: pen(x.m, x.mon) })); a.conMonto().forEach((x) => pone(x.f, { ...x, de: 'foco', tipo: 'out', pen: pen(x.m, x.mon) }));
-  if (!fu.fijos.some((x) => x.tipo === 'in')) d.entradas().forEach((x) => D.slice(1).forEach((z) => { const y = new Date(z.f + 'T12:00'), u = new Date(y.getFullYear(), y.getMonth() + 1, 0).getDate(); if (y.getDate() === Math.min(x.dia, u)) pone(z.f, { t: x.t, m: x.m, pen: x.m, mon: 'PEN', de: 'credi', tipo: 'in', quiza: 1 }); }));
+  const c = app('caja'), a = app('foco'), C = c.estado(), h = hoyF(), fu = c.futuro(2), D = [...Array(NDIAS)].map((_, i) => ({ f: mas_(h, i), L: [], sale: 0, entra: 0 })), pone = (f, x) => { const i = f < h ? 0 : dif(f); if (i < 0 || i >= NDIAS) return; const z = D[i]; z.L.push({ ...x, f }); if (x.tipo === 'in') z.entra += f < h ? 0 : x.pen; else z.sale += x.pen; };
+  const pen = (v, k) => c.aPEN(v, k || 'PEN');
+  fu.fijos.forEach((x) => pone(x.f, { ...x, de: 'caja', tipo: x.tipo === 'in' ? 'in' : 'out' })); a.conMonto().forEach((x) => pone(x.f, { ...x, de: 'foco', tipo: 'out', pen: pen(x.m, x.mon) }));
   let v = C.total; D.forEach((z, i) => { v += z.entra - z.sale - (i ? fu.ritmo : Math.max(0, fu.ritmo - (C.plan ? C.plan.hoyG : 0))) - (S && S.m && z.f === S.f ? S.m : 0); z.v = v; }); return { D, ritmo: fu.ritmo, hay: C.cuentas.length > 0, total: C.total };
 }
 const oc = () => !!lee('nido-ojo', 0), FM = (v, k) => oc() ? (k === 'USD' ? 'US$ ' : 'S/ ') + '••••' : app('caja').fmt(v, k), M = (v, k) => esc(FM(v, k)).replace(/ /g, '\u00a0'), R0 = (v) => M(Math.round(v)).replace(/\.00$/, ''), visible = (x) => x.de !== 'credi' || x.tipo === 'in' || verDeudas();
@@ -423,7 +430,7 @@ async function cargaPlant(id) {
 const domK = () => { const d = new Date(), k = d.getDay(); return mas_(hoyF(), k === 1 ? -1 : -k); };
 const domingoH = () => { const k = new Date().getDay(); return k > 1 || lee('mando-semana', '') === domK() ? '' : `<button type="button" class="dom_" data-haz="semana"><i>${ic('gra')}</i><span><b>Tu resumen de la semana</b><small>Lo que lograste y lo que viene</small></span>${ic('sig')}</button>`; };
 function vieneH() {
-  const f = app('foco'), h = hoyF(), D = [...Array(7)].map((_, i) => mas_(h, i + 1)), V = { ...mesPlata(h.slice(0, 7)).V, ...(D[6].slice(0, 7) !== h.slice(0, 7) ? mesPlata(D[6].slice(0, 7)).V : {}) };
+  const f = app('foco'), h = hoyF(), D = [...Array(7)].map((_, i) => mas_(h, i + 1)), V = { ...mesPlata(h.slice(0, 7), 1).V, ...(D[6].slice(0, 7) !== h.slice(0, 7) ? mesPlata(D[6].slice(0, 7), 1).V : {}) };
   return bloque('Lo que viene', D.map((d) => { const x = f.dia(d), E = x.linea.filter((y) => !y.done && !y.m), T = x.tareas.filter((y) => !y.done && !y.m), P = V[d] || [], t = [...x.fechas, ...E.map((y) => `${hm(y.s)} ${y.t}`), ...T.map((y) => y.t)]; return t.length || P.length ? `<div class="fi vn_">${ficha(d)}<span class="t"><b>${esc(mayus(nomDia(d)))}</b>${t.length ? `<small>${esc(t.slice(0, 4).join(', '))}${t.length > 4 ? ` y ${t.length - 4} más` : ''}</small>` : ''}${P.map((y) => `<small class="${y.tipo === 'in' ? 'en_' : 'pg_'}">${y.tipo === 'in' ? 'Entra' : 'Pagas'} ${esc(y.t)}, ${M(y.m, y.mon || 'PEN')}</small>`).join('')}</span></div>` : ''; }).join('') || '<p class="vac">Semana libre por ahora.</p>');
 }
 
@@ -497,7 +504,7 @@ function pintaDeudas() {
   };
   pinta('dm_', `<h2 class="dh2">Tus deudas${L.debo.length ? `<em>${L.debo.length}</em>` : ''}<button type="button" data-act="deuda">+ Nueva</button></h2>${L.debo.map(f).join('') || '<p class="vac">Nada por aquí.</p>'}`); pinta('dn', chica && chica.id !== sd && L.debo.length > 2 ? caeH(L, m) : '');
   const h = (a, i, t, d = '') => fila(a, t, d, ic('sig'), tq(i));
-  pinta('de', `${bloque('Te deben', L.cobros.map((x) => fila(`data-flo="cobro:${esc(x.id)}"`, x.t, '', `<span class="m">${m(x.saldo)}</span><button type="button" class="p wa" data-cobra="${esc(x.id)}" aria-label="Cobrar a ${esc(x.t)} por WhatsApp">Cobrar</button>`)).join('') || '<p class="vac">Nadie te debe.</p>', '<button type="button" data-act="cobro">+ Nuevo</button>')}${bloque('También aquí', h('data-act="porpagar"', 'mas', 'Agregar una cuenta por pagar') + h('data-act="calen"', 'agenda', 'Calendario de pagos') + h('data-ir="credi/plan"', 'estrella', 'Plan para salir de deudas') + h('data-ir="credi/pagos"', 'vou', 'Historial de pagos') + h('data-ir="credi/tengo"', 'dinero', 'Mis ingresos y gastos') + h('data-act="priv"', 'candado', 'Privacidad y clave'))}`);
+  pinta('de', `${bloque('Te deben', L.cobros.map((x) => fila(`data-flo="cobro:${esc(x.id)}"`, x.t, '', `<span class="m">${m(x.saldo)}</span><button type="button" class="p wa" data-cobra="${esc(x.id)}" aria-label="Cobrar a ${esc(x.t)} por WhatsApp">Cobrar</button>`)).join('') || '<p class="vac">Nadie te debe.</p>', '<button type="button" data-act="cobro">+ Nuevo</button>')}${bloque('También aquí', h('data-act="porpagar"', 'mas', 'Agregar una cuenta por pagar') + h('data-act="vence"', 'agenda', 'Calendario de pagos') + h('data-ir="credi/plan"', 'estrella', 'Plan para salir de deudas') + h('data-ir="credi/pagos"', 'vou', 'Historial de pagos') + h('data-ir="credi/tengo"', 'dinero', 'Mis ingresos y gastos') + h('data-act="priv"', 'candado', 'Privacidad y clave'))}`);
 }
 
 /* ---------- Paletas ---------- */
@@ -587,26 +594,23 @@ async function guardaDivide() {
 
 /* ---------- Tu mes en un calendario: cuánto salió cada día y qué se paga ---------- */
 let calM = 0, calD = '';
-/* Lo que falta pagar o entrar en un mes: pagos fijos, deudas, cobros y tareas con precio, cada cosa en su día. */
-function mesPlata(pf) {
-  const c = app('caja'), d = app('credi'), h = hoyF(), V = {}, ve_ = verDeudas(); let sale = 0, entra = 0, priv = false;
-  const pone = (x) => { if (!x.f || !x.f.startsWith(pf)) return; if (!visible(x) || x.cob && !ve_) { priv = true; return; } (V[x.f] = V[x.f] || []).push(x); const v = c.aPEN(x.m, x.mon || 'PEN') || 0; if (x.tipo === 'in') entra += v; else sale += v; };
-  const deu = d.futuro(400), nd = new Set(deu.map((x) => norma(x.t))), fi = c.futuro(13).fijos;
-  fi.forEach((x) => { if (x.tipo === 'in' || !nd.has(norma(x.t))) pone({ ...x, de: 'caja', tipo: x.tipo === 'in' ? 'in' : 'out' }); });
-  deu.forEach((x) => pone({ ...x, de: 'credi', tipo: 'out' })); app('foco').conMonto().forEach((x) => pone({ ...x, de: 'foco', tipo: 'out' }));
-  (d.cobrosF?.() || []).forEach((x) => pone({ ...x, de: 'credi', tipo: 'in', cob: 1 }));
-  if (!fi.some((x) => x.tipo === 'in')) d.entradas().forEach((x) => { const u = new Date(+pf.slice(0, 4), +pf.slice(5), 0).getDate(), f = `${pf}-${String(Math.min(x.dia, u)).padStart(2, '0')}`; if (f > h) pone({ t: x.t, m: x.m, mon: 'PEN', f, de: 'credi', tipo: 'in', quiza: 1 }); });
-  return { V, sale, entra, priv };
+/* Lo que falta pagar o entrar en un mes: pagos fijos y tareas con precio. Las deudas solo van en «Tu semana», si dejas verlas. */
+function mesPlata(pf, con) {
+  const c = app('caja'), V = {}; let sale = 0, entra = 0;
+  const pone = (x) => { if (!x.f || !x.f.startsWith(pf)) return; (V[x.f] = V[x.f] || []).push(x); const v = c.aPEN(x.m, x.mon || 'PEN') || 0; if (x.tipo === 'in') entra += v; else sale += v; };
+  c.futuro(13).fijos.forEach((x) => pone({ ...x, de: 'caja', tipo: x.tipo === 'in' ? 'in' : 'out' })); app('foco').conMonto().forEach((x) => pone({ ...x, de: 'foco', tipo: 'out' }));
+  if (con && verDeudas()) app('credi').futuro(14).forEach((x) => pone({ ...x, de: 'credi', tipo: 'out' }));
+  return { V, sale, entra };
 }
 const tpl = (x) => x.tipo === 'in' ? 'in' : x.de === 'credi' ? 'de' : 'ga';
 function calendario() {
-  const c = app('caja'), h = hoyF(), b = new Date(h + 'T12:00'), a = new Date(b.getFullYear(), b.getMonth() + calM, 1, 12), pf = `${a.getFullYear()}-${String(a.getMonth() + 1).padStart(2, '0')}`, n = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate(), va_ = (a.getDay() + 6) % 7, G = {}, { V, sale, entra, priv } = mesPlata(pf); let tot = 0;
+  const c = app('caja'), h = hoyF(), b = new Date(h + 'T12:00'), a = new Date(b.getFullYear(), b.getMonth() + calM, 1, 12), pf = `${a.getFullYear()}-${String(a.getMonth() + 1).padStart(2, '0')}`, n = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate(), va_ = (a.getDay() + 6) % 7, G = {}, { V, sale, entra } = mesPlata(pf); let tot = 0;
   c.lista_(1e5).forEach((x) => { if (x.f.startsWith(pf)) { (G[x.f] = G[x.f] || { s: 0, L: [] }).L.push(x); if (x.tipo === 'out') { const v = c.aPEN(x.m, x.mon) || 0; G[x.f].s += v; tot += v; } } });
   if (!calD.startsWith(pf)) calD = h.startsWith(pf) ? h : Object.keys(V).sort()[0] || ''; const mx = Math.max(1, ...Object.values(G).map((x) => x.s)), g = calD && G[calD], w = calD && V[calD];
   const dia = (i) => { const f = `${pf}-${String(i).padStart(2, '0')}`, s = G[f]?.s || 0, k = s ? Math.max(1, Math.ceil(Math.sqrt(s / mx) * 4)) : 0, P = [...new Set((V[f] || []).map(tpl))]; return `<button type="button" data-cal="${f}" class="k${k} ${f === h ? 'hy' : ''} ${f > h ? 'fu' : ''}" aria-pressed="${f === calD}" aria-label="${esc(fTxt(f, { weekday: 'long', day: 'numeric', month: 'long' }))}${s ? `, salió ${FM(s)}` : ''}${V[f] ? `, ${V[f].length} por venir` : ''}">${i}${P.length ? `<span class="pts">${P.map((t) => `<i class="p_${t}"></i>`).join('')}</span>` : ''}</button>`; };
   const pend = (x) => { const k = dif(x.f), en = x.tipo === 'in', i = x.de === 'caja' && x.f.slice(0, 7) > h.slice(0, 7) || x.de === 'foco' || x.cob || x.quiza || en && k > 0 ? -1 : P_.push(x) - 1, bo = x.de === 'foco' ? `<button type="button" class="p oro" data-hecha="${esc(x.id)}" data-precio="1" aria-label="Pagar ${esc(x.t)}">Pagar</button>` : x.cob ? `<button type="button" class="p" data-flo="cobro:${esc(x.id)}" aria-label="Ver lo que te debe ${esc(x.t)}">Ver</button>` : i >= 0 ? `<button type="button" class="p oro" data-pagar="${i}" aria-label="${en ? 'Ya entró' : 'Pagar'} ${esc(x.t)}">${en ? 'Entró' : 'Pagar'}</button>` : ''; return `<div class="pv"><i class="p_${tpl(x)}"></i><span><b>${esc(x.t)}</b><small>${en ? x.cob ? 'Te debe' : k < 0 ? 'Debía entrar' : 'Entra' : k < 0 ? 'Venció' : x.de === 'credi' ? 'Deuda por pagar' : x.de === 'foco' ? 'Tarea con pago' : 'Pago fijo'}</small></span><b class="m">${M(x.m, x.mon || 'PEN')}</b>${bo}</div>`; };
   const t3 = [tot ? ['Ya salió', tot, ''] : 0, sale ? ['Por pagar', sale, 'ga'] : 0, entra ? ['Por entrar', entra, 'in'] : 0].filter(Boolean);
-  return `<section id="calen"><h2>${mayus(fTxt(pf + '-01', { month: 'long' }))}${calM > 0 && a.getFullYear() !== b.getFullYear() || calM < 0 && a.getFullYear() !== b.getFullYear() ? ` ${a.getFullYear()}` : ''}<span class="cn">${calM ? '<button type="button" class="hoy_" data-cm="0">Hoy</button>' : ''}<button type="button" data-cm="-1" aria-label="Mes anterior">${ic('sig')}</button><button type="button" data-cm="1" aria-label="Mes siguiente" ${calM >= 12 ? 'disabled' : ''}>${ic('sig')}</button></span></h2><div class="cj cal">${t3.length ? `<div class="t3_">${t3.map(([t, v, k]) => `<p class="${k}"><small>${t}</small><b>${R0(v)}</b></p>`).join('')}</div>` : ''}<div class="cg">${'LMXJVSD'.split('').map((x) => `<small>${x}</small>`).join('')}${'<span></span>'.repeat(va_)}${[...Array(n)].map((_, i) => dia(i + 1)).join('')}</div><p class="ley"><span><i class="p_ga"></i>Pago</span>${verDeudas() ? '<span><i class="p_de"></i>Deuda</span>' : ''}<span><i class="p_in"></i>Entra</span></p>${calD ? `<div class="cd"><p><b>${esc(mayus(fTxt(calD, { weekday: 'long', day: 'numeric' })))}</b><span>${g?.s ? `Salió ${M(g.s)}` : w ? '' : calD > h ? 'Sin pagos' : 'Sin gastos'}</span></p>${(w || []).map(pend).join('')}${(g?.L || []).slice(0, 8).map((x) => `<button type="button" data-mov="${esc(x.id)}"><span>${esc(x.t || 'Transferencia')}</span><b>${x.tipo === 'in' ? '+' : x.tipo === 'out' ? '−' : ''}${M(x.m, x.mon)}</b></button>`).join('')}</div>` : ''}${priv ? `<button type="button" class="prv" data-ir="deudas">${ic('candado')}Hay pagos privados</button>` : ''}</div></section>`;
+  return `<section id="calen"><h2>${mayus(fTxt(pf + '-01', { month: 'long' }))}${calM > 0 && a.getFullYear() !== b.getFullYear() || calM < 0 && a.getFullYear() !== b.getFullYear() ? ` ${a.getFullYear()}` : ''}<span class="cn">${calM ? '<button type="button" class="hoy_" data-cm="0">Hoy</button>' : ''}<button type="button" data-cm="-1" aria-label="Mes anterior">${ic('sig')}</button><button type="button" data-cm="1" aria-label="Mes siguiente" ${calM >= 12 ? 'disabled' : ''}>${ic('sig')}</button></span></h2><div class="cj cal">${t3.length ? `<div class="t3_">${t3.map(([t, v, k]) => `<p class="${k}"><small>${t}</small><b>${R0(v)}</b></p>`).join('')}</div>` : ''}<div class="cg">${'LMXJVSD'.split('').map((x) => `<small>${x}</small>`).join('')}${'<span></span>'.repeat(va_)}${[...Array(n)].map((_, i) => dia(i + 1)).join('')}</div><p class="ley"><span><i class="p_ga"></i>Pago</span><span><i class="p_in"></i>Entra</span></p>${calD ? `<div class="cd"><p><b>${esc(mayus(fTxt(calD, { weekday: 'long', day: 'numeric' })))}</b><span>${g?.s ? `Salió ${M(g.s)}` : w ? '' : calD > h ? 'Sin pagos' : 'Sin gastos'}</span></p>${(w || []).map(pend).join('')}${(g?.L || []).slice(0, 8).map((x) => `<button type="button" data-mov="${esc(x.id)}"><span>${esc(x.t || 'Transferencia')}</span><b>${x.tipo === 'in' ? '+' : x.tipo === 'out' ? '−' : ''}${M(x.m, x.mon)}</b></button>`).join('')}</div>` : ''}</div></section>`;
 }
 function irCalen() { calM = 0; calD = ''; if (sec !== 'dinero') va('dinero'); setTimeout(() => $('calen')?.scrollIntoView({ behavior: ANIM.matches ? 'auto' : 'smooth', block: 'start' }), 260); }
 
@@ -833,7 +837,7 @@ async function entra(correo, k) {
   const di = (t) => { if ($('msg')) $('msg').textContent = t; };
   di('Entrando…'); const j = await clave(correo, k); di('Copiando tus datos…'); await copiaLocal(true); await nube('POST', '/rest/v1/rpc/nido_traer', {}, j.access_token);
   di('Preparando Dinero…'); await app('caja').entra(j); di('Preparando Agenda…'); await app('foco').entra(await clave(correo, k)); di('Preparando Deudas…'); await app('credi').entra(correo, k);
-  pon('nido-ya', 1); await Promise.all(['caja', 'foco'].map(recarga)); app('credi').empieza(); app('caja').pinta(); cierra(); va('hoy'); avisa('Listo, aquí está todo.'); luegoAv();
+  pon('mando-fondo', 1); pon('nido-ya', 1); await Promise.all(['caja', 'foco'].map(recarga)); app('credi').empieza(); app('caja').pinta(); cierra(); va('hoy'); avisa('Listo, aquí está todo.'); luegoAv();
 }
 async function sale() {
   await avOff(); try { await app('credi').sale?.(); } catch (e) {}
@@ -889,7 +893,7 @@ const CAJA_A = ['gasto', 'ingreso', 'voucher', 'transferir'];
 async function haz(a, b) {
   if (a === 'cara') return giraCara(b.dataset.k); if (a === 'sorteo') return hojaSorteo(); if (a === 'otrapru') { const t = pruE(); pon('mando-prueba', { ...t, i: t.i + 1, r: null }); return pinta('dj_', pruebaH()); }
   if (a === 'meta') return hojaMeta(); if (a === 'presu') return hojaPresu(); if (a === 'metaquita') { if (!b.dataset.si) { b.dataset.si = 1; b.textContent = 'Toca otra vez para eliminarla'; return; } const c = app('caja'), x = c.metas().find((y) => y.id === b.dataset.id); cierra(); await c.quitaMeta(x.id); junta(); return avisa('Meta eliminada.', async () => { await c.ponMeta(x); junta(); }); }
-  if (a === 'plantillas') return app('foco').plantillas ? hojaPlants() : avisa('Cierra y abre MANDO para terminar de actualizar.'); if (a === 'plnueva') return hojaPlantEd(''); if (a === 'pldia') return hojaPlantEd('', { n: '', L: app('foco').deDia(diaAg()) }); if (a === 'pleje') return hojaPlantEd('', PLEJ[+b.dataset.n]); if (a === 'pledita') return hojaPlantEd(b.dataset.id); if (a === 'plusa') return hojaPlantUsa(b.dataset.id); if (a === 'plquita') return quitaPlant(b); if (a === 'semana') { semA = new Date().getDay() === 1 ? 1 : 0; pon('mando-semana', domK()); return va('semana'); } if (a === 'calen') { cierra(); return irCalen(); } if (a === 'fijonuevo') return hojaFijo(); if (a === 'hueco') return hojaHueco(); if (a === 'preg') return hojaPreg(); if (a === 'imagen') return hojaImagen(); if (a === 'imabaja') return sacaImagen(); if (a === 'imaenvia') return sacaImagen(1);
+  if (a === 'plantillas') return app('foco').plantillas ? hojaPlants() : avisa('Cierra y abre MANDO para terminar de actualizar.'); if (a === 'plnueva') return hojaPlantEd(''); if (a === 'pldia') return hojaPlantEd('', { n: '', L: app('foco').deDia(diaAg()) }); if (a === 'pleje') return hojaPlantEd('', PLEJ[+b.dataset.n]); if (a === 'pledita') return hojaPlantEd(b.dataset.id); if (a === 'plusa') return hojaPlantUsa(b.dataset.id); if (a === 'plquita') return quitaPlant(b); if (a === 'semana') { semA = new Date().getDay() === 1 ? 1 : 0; pon('mando-semana', domK()); return va('semana'); } if (a === 'calen') { cierra(); return irCalen(); } if (a === 'vence') return hojaVence(); if (a === 'fijonuevo') return hojaFijo(); if (a === 'hueco') return hojaHueco(); if (a === 'preg') return hojaPreg(); if (a === 'imagen') return hojaImagen(); if (a === 'imabaja') return sacaImagen(); if (a === 'imaenvia') return sacaImagen(1);
   if (a === 'repite') { const c = app('caja'), x = c.crudo(b.dataset.id); cierra(); if (!x) return; const id = await c.anota(x); junta(); return avisa(`${x.t}, ${c.fmt(x.m, x.mon)}. Anotado hoy.`, async () => { await c.quita(id); junta(); }); }
   if (a === 'arma') return hojaArma(); if (a === 'cierre') return hojaCierre(); if (a === 'comparte') return comparte(); if (a === 'dicta') return dicta(); if (a === 'entro') { nMov = 5; return va('dinero'); } if (a === 'listanueva') return flota('foco', (c) => c.nueva.lista()); if (a === 'fecha') { cierra(); return flota('foco', (c) => c.nueva.fecha()); }; if (a === 'hueco') return hojaTarea(b.dataset.h);
   if (a === 'enfoque') { const A = app('foco').estado(), x = cosas(hoyF()).find((y) => y.tarea && !y.done && y.s <= A.min && y.e > A.min); return flota('foco', (c) => c.foco(x ? x.id : '')); } if (a === 'ojo') { pon('nido-ojo', oc() ? 0 : 1); return pintaHoy(); }
@@ -913,10 +917,9 @@ async function haz(a, b) {
   if (a === 'avOn') { di('Activando…'); const m = await avActiva(); if (m) return di(m); hojaAvisos('Activados.'); return di(await avPrueba()); } if (a === 'avPrueba') { di('Enviando…'); return di(await avPrueba()); } if (a === 'avOff') { di('Apagando…'); await avOff(); return hojaAvisos('Apagados en este equipo.'); }
 }
 async function pagar(i) {
-  const x = P_[i], c = app('caja'); if (!x) return; const L = c.estado().cuentas.filter((y) => y.moneda === x.mon);
+  const x = P_[i], c = app('caja'); if (!x) return;
   if (x.de === 'caja') { await c.pagaFijo(x.id); junta(); return avisa(`${x.t}: ${x.tipo === 'in' ? 'ya entró' : 'pagado'}.`); }
-  if (L.length) { const id = L.length === 1 ? L[0].id : await cualCuenta({ tipo: 'out', t: x.t, m: x.m, mon: x.mon }, L); if (id === null) return; cuentaYa = id; }
-  app('credi').paga(x); cuentaYa = null; junta();
+  if (!$('hoja').hidden) cierra(); app('credi').paga(x); junta();
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) { if (e.target === $('velo')) cierra(null); return; } const d = b.dataset;

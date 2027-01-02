@@ -1700,8 +1700,8 @@ if (false) { try {
     /* Deshacer: si nada más cambió, vuelve todo como estaba; si no, se quita solo ese pago. */
     deshaz: (ids, antes) => { callado = true; try { const A = antes && JSON.parse(antes), hay = vivos(E); if (A && [...hay].filter((i) => !ids.includes(i)).length === vivos(A).size) { E = limpiar(A); previo = null; guardar(); pinta(); }
       else { if (E.pagos.some((p) => ids.includes(p.id))) quitaPagos((p) => ids.includes(p.id), 'Pago quitado.'); if (E.recibos.some((p) => ids.includes(p.id))) quitaRecibos((p) => ids.includes(p.id), 'Cobro quitado.'); if (E.movs.some((p) => ids.includes(p.id))) cambiar({ ...E, movs: E.movs.filter((p) => !ids.includes(p.id)) }, ''); } } finally { callado = false; } $('toast').hidden = true; },
-    /* Lo que tienes sale de tus cuentas en Dinero. */
-    fondo: (v) => { v = Math.max(0, Math.round(v * 100) / 100); if (E.ejemplo || E.moneda !== 'S/' || Math.abs(E.fondo - v) < .005 && E.fondoAl === hoyT()) return; E.fondo = v; E.fondoAl = hoyT(); guardar(); if (!document.activeElement.matches('input,select,textarea')) pinta(); },
+    /* Cuánto tienes para pagar deudas: lo pones tú en Plan, no sale de Dinero. */
+    fondo: (v, al = '') => { v = Math.max(0, Math.round(v * 100) / 100); if (E.ejemplo || E.moneda !== 'S/' || Math.abs(E.fondo - v) < .005 && E.fondoAl === hoyT()) return; E.fondo = v; E.fondoAl = al && al <= hoyT() ? al : hoyT(); guardar(); if (!document.activeElement.matches('input,select,textarea')) pinta(); },
     frase: (t) => { document.querySelector('[data-v=debo] [data-a=frase]').click(); const i = document.querySelector('dialog[open] textarea,dialog[open] input'); if (i) { i.value = t; i.dispatchEvent(new Event('input', { bubbles: true })); } },
     empieza: () => { if (E.ejemplo) { callado = true; E = limpiar(VACIO()); previo = null; guardar(); pinta(); callado = false; } },
     edita: (k, id) => { ({ deuda: abreDeuda, cuenta: abreCuenta, cobro: abreCobro })[k](id); fechas(); },
@@ -1719,8 +1719,8 @@ if (false) { try {
     entra: (c, k) => Nube.entrar(c, k), pone: (t) => { E = limpiar(JSON.parse(t)); guardar(); pinta(); },
   };
   document.addEventListener('click', (e) => { if (e.target.closest('[data-a=deshacer]')) { const A = JSON.parse(JSON.stringify(E)); setTimeout(() => fueron(A), 0); } }, true);
-  document.addEventListener('click', (e) => { const b = e.target.closest('[data-a=mov],[data-a=avabre],[data-a=cuenta],[data-a=llego]'); if (!b) return;
-    if (b.dataset.a === 'llego') return; e.preventDefault(); e.stopImmediatePropagation(); if (b.dataset.a === 'mov') N.dinero(b.dataset.t === 'ingreso' ? 'ingreso' : 'gasto'); else if (b.dataset.a === 'avabre') N.avisos(); else N.cuenta(); }, true);
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-a=avabre],[data-a=cuenta],[data-a=llego]'); if (!b) return;
+    if (b.dataset.a === 'llego') return; e.preventDefault(); e.stopImmediatePropagation(); if (b.dataset.a === 'avabre') N.avisos(); else N.cuenta(); }, true);
   const tapa = () => N.tapa(!!document.querySelector('dialog[open]')); new MutationObserver(tapa).observe(document.body, { attributes: true, attributeFilter: ['open'], subtree: true });
   addEventListener('hashchange', () => N.donde('credi', actual()));
   if (E.ejemplo) window.APP.empieza();
