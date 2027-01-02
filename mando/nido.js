@@ -611,12 +611,30 @@ function calendario() {
 function irCalen() { calM = 0; calD = ''; if (sec !== 'dinero') va('dinero'); setTimeout(() => $('calen')?.scrollIntoView({ behavior: ANIM.matches ? 'auto' : 'smooth', block: 'start' }), 260); }
 
 /* ---------- Copia de todo: un solo archivo con dinero, vouchers, agenda y deudas ---------- */
-const haceDias = () => { const f = lee('mando-copia', ''); if (!f) return 'Un solo archivo con todo. Aún no tienes'; const n = -dif(f); return `La última fue ${n <= 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${n} días`}`; };
+const haceDias = () => { const f = lee('mando-copia', ''); if (app('caja')?.sesion()) return 'Se guarda sola cada domingo'; if (!f) return 'Un solo archivo con todo. Aún no tienes'; const n = -dif(f); return `La última fue ${n <= 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${n} días`}`; };
 let copiaP = null;
 const armaCopia = async () => ({ app: 'MANDO', version: 1, fecha: new Date().toISOString(), caja: await app('caja').copia(), foco: app('foco').copia(), credi: app('credi').copia() });
 function hojaCopia() {
-  hoja('Copia de todo', `<p>Guarda dinero, vouchers, agenda, hábitos y deudas en un solo archivo. Si algo se pierde, lo recuperas desde aquí.</p><div class="dosc"><button type="button" class="p o" data-act="copiabaja">Descargar</button><button type="button" class="p" data-act="copiaenvia">Enviar</button></div><p id="msg" role="status">Cualquiera con el archivo puede ver tus datos. Guárdalo en un lugar tuyo.</p><label class="ca re">Recuperar desde un archivo<input type="file" id="copF" accept=".json,.txt,application/json,text/plain"></label><div id="copR"></div>`);
-  copiaP = armaCopia().then((x) => JSON.stringify(x)); copiaP.catch(() => {});
+  hoja('Copia de todo', `<section class="cpn" id="copN"></section><h3>En un archivo</h3><p>Guarda dinero, vouchers, agenda, hábitos y deudas para tenerlo tú.</p><div class="dosc"><button type="button" class="p o" data-act="copiabaja">Descargar</button><button type="button" class="p" data-act="copiaenvia">Enviar</button></div><p id="msg" role="status">Cualquiera con el archivo puede ver tus datos. Guárdalo en un lugar tuyo.</p><label class="ca re">Recuperar desde un archivo<input type="file" id="copF" accept=".json,.txt,application/json,text/plain"></label><div id="copR"></div>`);
+  copiaP = armaCopia().then((x) => JSON.stringify(x)); copiaP.catch(() => {}); copiasNube();
+}
+/* Copias en la nube: el servidor guarda una cada domingo, aunque MANDO esté cerrada. */
+const copD = (f) => mayus(new Date(f).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' }));
+async function copiasNube(ya) {
+  const e = () => $('copN'), t0 = '<h3>En tu nube</h3>'; if (!e()) return;
+  if (!app('caja').sesion()) return void (e().innerHTML = `${t0}<p>Entra con tu cuenta y se guarda una copia sola cada domingo.</p><button type="button" class="p an" data-act="cuenta">Entrar</button>`);
+  if (!ya) e().innerHTML = `${t0}<p>Buscando tus copias…</p>`; let L;
+  try { L = await nube('GET', '/rest/v1/mando_copias?select=id,creado,visto,auto,movs,tareas&order=creado.desc', undefined, await app('caja').token()); } catch (x) { if (e()) e().innerHTML = `${t0}<p>${x.s === 0 ? 'No hay internet. Tus copias siguen guardadas.' : 'No pude ver tus copias. Prueba en un rato.'}</p>`; return; }
+  if (!e()) return; const cu = (k, a, b) => `${k} ${k === 1 ? a : b}`;
+  e().innerHTML = `${t0}<p>Se guarda sola cada domingo, aunque no abras MANDO. Si no cambió nada, se queda la anterior.</p>${L.map((x, i) => `<div class="cpf"><p><b>${esc(copD(x.creado))}</b><small>${cu(x.movs, 'movimiento', 'movimientos')}, ${cu(x.tareas, 'tarea', 'tareas')}${i === 0 && x.visto.slice(0, 10) !== x.creado.slice(0, 10) ? `. Sin cambios hasta el ${new Date(x.visto).toLocaleDateString('es', { day: 'numeric', month: 'long' })}` : ''}</small></p><button type="button" class="p" data-copid="${x.id}" aria-label="Recuperar la copia del ${esc(copD(x.creado))}">Recuperar</button></div>`).join('') || '<p>Todavía no hay ninguna.</p>'}<button type="button" class="p an" data-act="copiaya">Guardar una ahora</button>`;
+}
+async function copiaYa(b) {
+  b.disabled = true; b.textContent = 'Guardando…';
+  try { await nube('POST', '/rest/v1/rpc/mando_copiar', {}, await app('caja').token()); await copiasNube(1); $('msg').textContent = 'Listo, tu copia está en la nube.'; } catch (x) { b.disabled = false; b.textContent = 'Guardar una ahora'; $('msg').textContent = x.s === 0 ? 'No hay internet. Prueba otra vez.' : 'No se pudo guardar. Prueba en un rato.'; }
+}
+async function copiaDeNube(id, b) {
+  b.disabled = true;
+  try { const [r] = await nube('GET', `/rest/v1/mando_copias?select=creado,caja,foco,credi&id=eq.${+id}`, undefined, await app('caja').token()); if (!r) throw 0; muestraCopia({ app: 'MANDO', fecha: r.creado, caja: r.caja, foco: r.foco, credi: r.credi || app('credi').copia() }); $('copR').scrollIntoView({ block: 'center' }); } catch (x) { $('msg').textContent = 'No pude traer esa copia. Revisa tu internet.'; } b.disabled = false;
 }
 async function sacaCopia(envia) {
   let t; try { t = await copiaP; } catch (e) { return void ($('msg').textContent = 'No pude armar la copia. Cierra y vuelve a intentar.'); } const n = `MANDO-copia-${hoyF()}`;
@@ -627,7 +645,10 @@ async function sacaCopia(envia) {
 let copiaJ = null; const esObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 async function leeCopia(f) {
   copiaJ = null; $('copR').innerHTML = ''; let j; try { j = JSON.parse((await f.text()).replace(/^\uFEFF/, '').trim()); } catch (e) {}
-  if (!esObj(j) || j.app !== 'MANDO' || !esObj(j.caja?.docs) || !esObj(j.foco?.docs) || !esObj(j.credi) || !Array.isArray(j.credi.deudas)) return void ($('msg').textContent = 'Ese archivo no es una copia de MANDO.');
+  muestraCopia(j);
+}
+function muestraCopia(j) {
+  copiaJ = null; if (!esObj(j) || j.app !== 'MANDO' || !esObj(j.caja?.docs) || !esObj(j.foco?.docs) || !esObj(j.credi) || !Array.isArray(j.credi.deudas)) return void ($('msg').textContent = 'Ese archivo no es una copia de MANDO.');
   copiaJ = j; const k = Object.keys(j.caja.docs).filter((x) => /^m/.test(x)).length, q = Object.keys(j.foco.docs).filter((x) => x.startsWith('t_')).length;
   $('msg').textContent = ''; $('copR').innerHTML = `<p>Copia del ${esc(new Date(j.fecha).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }))}: ${k} movimientos, ${q} tareas y ${j.credi.deudas.length} ${j.credi.deudas.length === 1 ? 'deuda' : 'deudas'}.</p><button type="button" class="p an" data-act="copiapone">Reemplazar lo de ahora con esta copia</button>`;
 }
@@ -882,7 +903,7 @@ async function haz(a, b) {
   if (a === 'ponclave') { pideP = null; return hojaClave('pone'); } if (a === 'quitaclave') { pon('nido-clave', 0); return hojaPriv(); }
   if (a === 'sinclave') { const f = pideP; pideP = null; pon('nido-clave', 0); cierra(); return f && f(); }
   if (a === 'olvide') { const s = app('caja')?.sesion(); return hoja('Olvidé mi clave', s ? `<p>Escribe la contraseña de tu cuenta (${esc(s.email)}) y eliges otra clave.</p><form id="fOlv"><label class="ca">Contraseña<input id="oK" type="password" autocomplete="current-password" required></label><p id="msg" role="status"></p><button class="p o an">Seguir</button></form>` : '<p>Sin cuenta no hay cómo comprobar que eres tú. Puedes vaciar MANDO en este equipo y empezar de nuevo. Se pierde lo anotado aquí.</p><p id="msg" role="status"></p><button type="button" class="p an" data-act="salir">Vaciar MANDO</button>'); }
-  if (a === 'cuadra') return hojaCuadra(); if (a === 'divide') return hojaDivide(); if (a === 'copia') return conDeudas(hojaCopia); if (a === 'copiabaja') return sacaCopia(); if (a === 'copiaenvia') return sacaCopia(true); if (a === 'copiapone') return recupera(b); if (a === 'singasto') { const h = hoyF(); pon('mando-cero', [...sinGasto().filter((x) => x !== h), h].slice(-400)); if (b) festeja(b); junta(); return avisa('Listo, hoy cuenta como día sin gastos.', async () => { pon('mando-cero', sinGasto().filter((x) => x !== h)); junta(); }); } if (a === 'cuentanueva') { pon('nido-ya', 1); return hojaCuentaNueva(); }
+  if (a === 'cuadra') return hojaCuadra(); if (a === 'divide') return hojaDivide(); if (a === 'copia') return conDeudas(hojaCopia); if (a === 'copiabaja') return sacaCopia(); if (a === 'copiaenvia') return sacaCopia(true); if (a === 'copiapone') return recupera(b); if (a === 'copiaya') return copiaYa(b); if (a === 'singasto') { const h = hoyF(); pon('mando-cero', [...sinGasto().filter((x) => x !== h), h].slice(-400)); if (b) festeja(b); junta(); return avisa('Listo, hoy cuenta como día sin gastos.', async () => { pon('mando-cero', sinGasto().filter((x) => x !== h)); junta(); }); } if (a === 'cuentanueva') { pon('nido-ya', 1); return hojaCuentaNueva(); }
   if (a === 'cuenta') return hojaCuenta(); if (a === 'avisos') return hojaAvisos(); if (a === 'mFoco') return flota('foco', (c) => c.mas());
   if (a === 'instalar') { cierra(); const i = instala; instala = null; return i ? i.prompt() : avisa('Ya está instalada, o instálala desde el menú de tu navegador.'); }
   if (a === 'cero') { pon('nido-ya', 1); return pintaHoy(); }
@@ -901,7 +922,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) { if (e.target === $('velo')) cierra(null); return; } const d = b.dataset;
   if (b.id === 'hX') return cierra(null); if (d.cta !== undefined) return cierra(d.cta || ''); if (d.sec) return va(d.sec, undefined, d.sec === 'hoy' && (sel = hoyF())); if (d.sub) return va(sec, d.sub); if (d.mas) { if (largo) return void (largo = 0); return hojaMas(); } if (d.act) return void haz(d.act, b);
   if (d.ir) { const [k, v] = d.ir.split('/'); return va(k, v); } if (d.pagar) return void pagar(+d.pagar); if (d.dest) { destino = d.dest; return verDest(); }
-  if (d.prueba) return prueba(+d.prueba, b);
+  if (d.prueba) return prueba(+d.prueba, b); if (d.copid) return copiaDeNube(d.copid, b);
   if (d.hecha) { if (!b.classList.contains('ok')) { b.classList.add('ok'); festeja(b); } const q = app('foco').estado().hoy.length; return void ratito(120).then(() => app('foco').hecha(d.hecha)).then(junta).then(() => { if (q === 1 && !app('foco').estado().hoy.length) chispas(innerWidth / 2, innerHeight * .35, 60, 240); }).then(() => d.precio || avisa('Tarea hecha.', async () => { await app('foco').hecha(d.hecha); junta(); })); } if (d.hab && b.getAttribute('aria-pressed') !== 'true') festeja(b); if (d.hab) return void app('foco').habito(d.hab, d.hd).then(junta).then(() => d.cie && hojaCierre()); if (d.flo) { const c = /^(deuda|cuenta|cobro):/.test(d.flo); return c ? conDeudas(() => abreFlo(d.flo)) : abreFlo(d.flo); } if (d.mov) return hojaMov(d.mov); if (d.fd) return ponFd(d.fd); if (d.ana) { anaM = d.ana; return pintaHoy(); } if (d.paso) { paso = +d.paso; return hojaArma(); } if (d.tec) return tecla(d.tec); 
   
   if (d.cal || d.cm) { if (d.cm) { calM = +d.cm ? Math.max(-24, Math.min(12, calM + +d.cm)) : 0; calD = ''; } else calD = d.cal; return pinta('dk', calendario()); }
