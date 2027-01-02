@@ -1,4 +1,4 @@
-try { const d = document.documentElement, e = JSON.parse(localStorage.getItem('nido-estilo')); d.dataset.paleta = !e || e === 'pantallas' ? { foco: 'papel', caja: 'cobalto', credi: 'vino' }[d.dataset.parte] : e; } catch (e) {}
+try { const d = document.documentElement, e = JSON.parse(localStorage.getItem('nido-estilo')); d.dataset.paleta = !e || e === 'pantallas' ? { foco: 'papel', caja: 'cobalto', credi: 'vino' }[d.dataset.parte] : e; d.setAttribute('p', ''); d.toggleAttribute('m', /^(papel|cielo|cobalto|vino)$/.test(d.dataset.paleta)); d.toggleAttribute('n', !/^(joyas|neon|noche)$/.test(e)); } catch (e) {}
 /* NIDO: corre antes que cada parte. Le da su propio cajón de datos y su propia nube,
    para que nada de aquí toque las apps CAJA, FOCO y CrediCero. */
 (() => {

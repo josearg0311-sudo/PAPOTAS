@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0c0e15"><meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MANDO">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo-192.png"><link rel="apple-touch-icon" href="logo-180.png">
-<script>try{var e=JSON.parse(localStorage.getItem("nido-estilo"));document.documentElement.dataset.paleta=!e||e=="pantallas"?"papel":e}catch(e){}</script>
+<script>try{var e=JSON.parse(localStorage.getItem("nido-estilo"));var d=document.documentElement;d.dataset.paleta=!e||e=="pantallas"?"papel":e;d.setAttribute("p","");d.toggleAttribute("m",d.dataset.paleta=="papel");d.toggleAttribute("n",!/^(joyas|neon|noche)$/.test(e))}catch(e){}</script>
 <link rel="preload" href="letra/space-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="color/inicio.css"><link rel="stylesheet" href="nido.css"><link rel="stylesheet" href="estilo.css">
 </head>
 <body>
