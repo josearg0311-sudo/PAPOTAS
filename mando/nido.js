@@ -678,10 +678,17 @@ async function anotaVarios(L) {
 }
 /* Cuadrar: pones lo que tienes de verdad y anoto la diferencia. */
 /* Buscar la versión nueva a mano, desde Más. */
-const VER = 'mando-56', act = { pedido: false };
+const VER = 'mando-57', act = { pedido: false };
+/* Pregunta al servidor qué versión hay, sin pasar por copias guardadas, y la trae por una dirección nueva: así no depende de los 10 minutos que GitHub puede seguir dando la anterior. */
+const miReg = async () => { const r = await navigator.serviceWorker.getRegistration(); return r && r.scope.endsWith('/mando/') ? r : null; };
+const remota = async () => { const r = await fetch(`sw.js?t=${Date.now()}`, { cache: 'no-store' }); return r.ok ? +(/const V = 'mando-(\d+)'/.exec(await r.text()) || [0, 0])[1] : 0; };
+async function trae() { const n = await remota(); if (!(n > +VER.slice(6))) return { n, w: null }; const r = await navigator.serviceWorker.register(`sw.js?v=${n}`, { updateViaCache: 'none' }), w = r.installing || r.waiting; if (r.waiting) r.waiting.postMessage('ya'); return { n, w, r }; }
 async function actualiza() {
-  const S = navigator.serviceWorker, n = VER.slice(6), ult = async () => Math.max(0, ...(await caches.keys()).map((x) => +(/^mando-(\d+)$/.exec(x) || [0, 0])[1])); if (!S) return location.reload(); avisa('Buscando la versión nueva…');
-  try { const r = await S.getRegistration(); if (!r) return location.reload(); act.pedido = true; await r.update(); const w = r.installing || r.waiting; if (!w) { act.pedido = false; if (S.controller && await ult() > +n) return location.reload(); return avisa(`Ya tienes la última versión: ${n}.`); } if (w.state === 'installed') w.postMessage('ya'); w.addEventListener('statechange', () => { if (w.state === 'redundant') { act.pedido = false; avisa('La versión nueva todavía está llegando. Prueba en unos minutos.'); } }); } catch (e) { act.pedido = false; avisa('No pude buscar. Revisa tu internet.'); }
+  const n = +VER.slice(6); if (!navigator.serviceWorker) return location.reload(); avisa('Buscando la versión nueva…');
+  try {
+    const o = await trae(); if (!o.n) throw new Error('red'); if (o.n <= n) return avisa(`Ya tienes la última versión: ${n}.`); act.pedido = true; avisa(`Bajando la versión ${o.n}…`); clearTimeout(tPan);
+    if (!o.w) return location.reload(); setTimeout(() => { if (act.pedido) location.href = 'actualiza.html'; }, 45000); o.w.addEventListener('statechange', () => { if (o.w.state === 'activated') setTimeout(() => location.reload(), 300); if (o.w.state === 'redundant') location.href = 'actualiza.html'; });
+  } catch (e) { act.pedido = false; avisa('No pude buscar. Revisa tu internet.'); }
 }
 /* El dólar en soles: con esto los pagos en la otra moneda se descuentan de la cuenta fijada. */
 function hojaTC() { const v = app('caja').estado().tc; hoja('Tipo de cambio', `<p>¿A cuántos soles está el dólar?</p><form id="fTC"><label class="ca">Un dólar vale<input id="tcM" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="3.45" value="${v || ''}" required></label><p id="msg" role="status"></p><button class="p o an">Guardar</button></form>`); $('tcM').focus(); }
@@ -1113,9 +1120,12 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const mira = () => { if (!lista_ || yendo) return; if (act.pedido || libre() && (document.hidden || quieto())) entra(); };
   S.addEventListener('controllerchange', () => { if (!habia && !act.pedido) return; lista_ = true; mira(); if (!yendo) { avisa('Hay una versión nueva.', async () => { entra(); return true; }, 'Actualizar'); clearTimeout(tPan); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) setTimeout(() => { if (document.hidden) mira(); }, 800); });
-  const revisa = (r) => { if (r.waiting) r.waiting.postMessage('ya'); r.update().catch(() => {}); };
-  Promise.race([Promise.all(PARTES.map(lista)), ratito(5000)]).catch(() => {}).then(() => S.register('sw.js', { updateViaCache: 'none' })).then((r) => {
-    revisa(r); document.addEventListener('visibilitychange', () => { if (!document.hidden) revisa(r); }); setInterval(() => { if (!document.hidden) revisa(r); }, 1200000);
+  /* Si estás en Hoy sin tocar nada un rato, entra sola. */
+  let toque = Date.now(); for (const k of ['pointerdown', 'keydown', 'scroll']) addEventListener(k, () => { toque = Date.now(); }, { capture: true, passive: true });
+  setInterval(() => { if (lista_ && !yendo && !document.hidden && sec === 'hoy' && libre() && Date.now() - toque > 12000) entra(); }, 3000);
+  let ultima = 0; const revisa = () => { if (lista_ || yendo || Date.now() - ultima < 4000) return; ultima = Date.now(); miReg().then((r) => { if (r?.waiting) r.waiting.postMessage('ya'); return trae(); }).catch(() => {}); };
+  Promise.race([Promise.all(PARTES.map(lista)), ratito(5000)]).catch(() => {}).then(async () => await miReg() || S.register('sw.js', { updateViaCache: 'none' })).then(() => {
+    if (habia) revisa(); document.addEventListener('visibilitychange', () => { if (!document.hidden) revisa(); }); addEventListener('online', revisa); setInterval(() => { if (!document.hidden) revisa(); }, 600000);
   }).catch(() => {});
 }
 })();

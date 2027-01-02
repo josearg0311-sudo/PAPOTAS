@@ -1,14 +1,15 @@
 // MANDO: abre sin internet y muestra los avisos. Solo toca lo que está en su carpeta.
-const V = 'mando-56', LIB = 'mando-lib', B = {'index.html': '7b4dee8061a6', 'nido.css': '236d81991cca', 'color/inicio.css': '1e6eccf8d520', 'color/foco.css': '071d5cddd6db', 'color/caja.css': 'b5e885379cba', 'color/credi.css': 'c7e59aa3b3a1', 'estilo.css': '0a829e17ccd1', 'orden.css': '07ee4e69433e', 'nido.js': 'ffa3b13edf57', 'aparte.js': '03c70c94d6e1', 'caja.css': 'd4d89bd004f5', 'foco.css': '8634d9ceb2ab', 'credi.css': '0b88a2d8a684', 'partes.css': 'f1923336a534', 'manifest.webmanifest': 'a7b6c743e940', 'logo-192.png': 'e883cd0eeae4', 'arte/manana.webp': '9ad828cc98d2', 'arte/tarde.webp': 'e6aecafd7d5b', 'arte/noche.webp': '76889ec5cd37', 'arte/manana-v.webp': 'd53d4080539d', 'arte/tarde-v.webp': '2b608b2133cc', 'arte/noche-v.webp': '4b4149ef60ce', 'arte/acero.webp': '9843f83788b0', 'arte/papel.webp': 'e070c9f110c2', 'arte/oro-v.webp': '12efb07c8a20', 'arte/oro.webp': '6a9e9b5c894e', 'arte/sube-v.webp': '09b88f5f3467', 'arte/sube.webp': 'df3a7aa788ea', 'caja/index.html': '59b371209739', 'caja/app.js': '5b036d07a363', 'letra/space-grotesk.woff2': '0640890476fc', 'caja/textura/metal.webp': 'd97e0b3e7e5b', 'foco/index.html': 'e8f5ddc28722', 'foco/app.js': 'd3790d02abc4', 'credi/index.html': '9e8efcd218f4', 'credi/app.js': '2a75067edb64', 'credi/motor.js': '01f000470a0f', 'credi/nube.js': '8fda4c15fcf6', 'credi/estilo.css': '0345e7c794a5'};
+const V = 'mando-57', LIB = 'mando-lib', B = {'index.html': '7b4dee8061a6', 'nido.css': '236d81991cca', 'color/inicio.css': '1e6eccf8d520', 'color/foco.css': '071d5cddd6db', 'color/caja.css': 'b5e885379cba', 'color/credi.css': 'c7e59aa3b3a1', 'estilo.css': '0a829e17ccd1', 'orden.css': '07ee4e69433e', 'nido.js': '28ee2a7be71b', 'aparte.js': '03c70c94d6e1', 'caja.css': 'd4d89bd004f5', 'foco.css': '8634d9ceb2ab', 'credi.css': '0b88a2d8a684', 'partes.css': 'f1923336a534', 'manifest.webmanifest': 'a7b6c743e940', 'logo-192.png': 'e883cd0eeae4', 'arte/manana.webp': '9ad828cc98d2', 'arte/tarde.webp': 'e6aecafd7d5b', 'arte/noche.webp': '76889ec5cd37', 'arte/manana-v.webp': 'd53d4080539d', 'arte/tarde-v.webp': '2b608b2133cc', 'arte/noche-v.webp': '4b4149ef60ce', 'arte/acero.webp': '9843f83788b0', 'arte/papel.webp': 'e070c9f110c2', 'arte/oro-v.webp': '12efb07c8a20', 'arte/oro.webp': '6a9e9b5c894e', 'arte/sube-v.webp': '09b88f5f3467', 'arte/sube.webp': 'df3a7aa788ea', 'caja/index.html': '59b371209739', 'caja/app.js': '5b036d07a363', 'letra/space-grotesk.woff2': '0640890476fc', 'caja/textura/metal.webp': 'd97e0b3e7e5b', 'foco/index.html': 'e8f5ddc28722', 'foco/app.js': 'd3790d02abc4', 'credi/index.html': '9e8efcd218f4', 'credi/app.js': '2a75067edb64', 'credi/motor.js': '01f000470a0f', 'credi/nube.js': '8fda4c15fcf6', 'credi/estilo.css': '0345e7c794a5'};
 const huella = async (r) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.arrayBuffer()))].map((x) => x.toString(16).padStart(2, '0')).join('').slice(0, 12);
 /* Lo que no cambió se toma de lo ya guardado; lo nuevo se baja una sola vez y se comprueba. */
 async function guarda(c, viejos, u, h) {
   const k = new Request(`${u}?h=${h}`); if (await c.match(k)) return;
   for (const v of viejos) { const g = await v.match(k); if (g) return c.put(k, g); }
-  for (const cache of ['default', 'no-cache', 'reload']) { const r = await fetch(new Request(u, { cache })); if (r.ok && await huella(r.clone()) === h) return c.put(k, r); }
+  for (const [x, cache] of [[`?h=${h}`, 'default'], ['', 'no-cache'], [`?h=${h}&t=${Date.now()}`, 'reload']]) { const r = await fetch(new Request(u + x, { cache })); if (r.ok && await huella(r.clone()) === h) return c.put(k, r); }
   throw new Error('aún no llega ' + u);
 }
 self.addEventListener('install', (e) => e.waitUntil((async () => {
+  if ((await caches.keys()).some((x) => /^mando-\d+$/.test(x) && +x.slice(6) > +V.slice(6))) throw new Error('ya hay una más nueva'); // una copia atrasada del servidor no hace retroceder
   const K = (await caches.keys()).filter((x) => /^mando-\d+$/.test(x) && x !== V), c = await caches.open(V), viejos = await Promise.all(K.map((x) => caches.open(x)));
   await Promise.all(Object.entries(B).map(([u, h]) => guarda(c, viejos, u, h)));
   self.skipWaiting(); // entra sin esperar a que se cierren todas las pestañas; la página decide cuándo recargarse
@@ -32,7 +33,7 @@ async function comparte(q) {
 let caja;
 self.addEventListener('fetch', (e) => {
   if (e.request.method === 'POST' && e.request.url === self.registration.scope + 'share') return e.respondWith(comparte(e.request));
-  const u = new URL(e.request.url); if (e.request.method !== 'GET' || !u.href.startsWith(self.registration.scope)) return;
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || !u.href.startsWith(self.registration.scope) || /\/(sw\.js|actualiza\.html)$/.test(u.pathname)) return;
   e.respondWith((async () => {
     const lib = u.pathname.includes('/lib/'), c = await (lib ? caches.open(LIB) : (caja ||= caches.open(V))), n = u.href.split(/[?#]/)[0].slice(self.registration.scope.length), k = !n || n.endsWith('/') ? n + 'index.html' : n,
       /* Se pide por su nombre exacto: buscar ignorando la versión obliga a revisar todo lo guardado en cada archivo. */

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0b1a33"><title>Actualizar MANDO</title>
+<style>@font-face{font-family:SG;src:url(letra/space-grotesk.woff2) format("woff2");font-weight:300 700}*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:linear-gradient(170deg,#14315f,#0a1428 70%);color:#fff;font:500 17px/1.45 SG,system-ui,sans-serif}main{width:100%;max-width:380px;text-align:center}img{width:84px;height:84px;border-radius:20px}h1{font-size:27px;margin:20px 0 6px;letter-spacing:-.02em}p{margin:0 0 18px;color:#ffffffd9}#b{height:10px;border-radius:6px;background:#ffffff26;overflow:hidden;margin:22px 0}#b i{display:block;height:100%;width:6%;background:#d8a02c;transition:width .4s}button{width:100%;min-height:54px;border:0;border-radius:12px;background:#d8a02c;color:#1c1403;font:650 17px SG,system-ui,sans-serif;margin-top:10px}#d{font-size:13.5px;color:#ffffffb3;margin-top:22px;overflow-wrap:anywhere}[hidden]{display:none}</style></head>
+<body><main><img src="logo-192.png" alt=""><h1 id="t" role="status">Actualizando MANDO…</h1><p id="p">Tus cuentas, tareas y deudas no se tocan.</p><div id="b"><i id="i"></i></div><button id="a" hidden>Abrir MANDO</button><button id="f" hidden>Probar de otra forma</button><div id="d"></div></main>
+<script>
+(async () => {
+  const $ = (x) => document.getElementById(x), S = navigator.serviceWorker, D = [], di = (x) => { D.push(x); $('d').textContent = D.join(' · '); }, va = (n) => { $('i').style.width = n + '%'; }, pausa = (n) => new Promise((r) => setTimeout(r, n));
+  const mias = async () => (await caches.keys()).filter((x) => /^mando-\d+$/.test(x)), abre = () => location.replace('./');
+  const mal = (t) => { $('t').textContent = 'No se pudo todavía'; $('p').textContent = t; $('f').hidden = false; };
+  $('a').onclick = abre;
+  /* Solo borra el programa guardado (se vuelve a bajar). Lo anotado vive aparte y sigue igual. */
+  $('f').onclick = async () => { $('f').disabled = true; try { const r = await fetch('index.html?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; } catch (e) { $('f').disabled = false; $('p').textContent = 'No hay internet. Conéctate y vuelve a tocar.'; return; } const r = await S.getRegistration('./'); if (r && r.scope.endsWith('/mando/')) await r.unregister(); for (const k of await mias()) await caches.delete(k); abre(); };
+  if (!S) { $('a').hidden = false; return; }
+  try {
+    for (const k of await mias()) { const c = await caches.open(k); await c.delete('sw.js', { ignoreSearch: true }); }
+    di('guardada: ' + ((await mias()).map((x) => x.slice(6)).join(', ') || 'ninguna')); va(15);
+    const q = await fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }), n = +(/const V = 'mando-(\d+)'/.exec(q.ok ? await q.text() : '') || [0, 0])[1]; if (!n) throw new Error('el servidor no respondió (' + q.status + ')');
+    di('nueva: ' + n); va(30); const url = 'sw.js?v=' + n; let fin = '';
+    for (let v = 0; v < 2 && fin !== 'activated'; v++) {
+      const r = await S.register(url + (v ? '&r=' + Date.now() : ''), { updateViaCache: 'none' }), w = r.installing || r.waiting || r.active; if (r.waiting) r.waiting.postMessage('ya');
+      const t0 = Date.now(); while (!['activated', 'redundant'].includes(w.state) && Date.now() - t0 < 60000) { va(Math.min(92, 35 + (Date.now() - t0) / 400)); await pausa(150); } fin = w.state;
+    }
+    di(fin); if (fin !== 'activated') throw new Error('no terminó de bajar');
+    va(100); $('t').textContent = 'Listo: versión ' + n; $('p').textContent = 'Abriendo MANDO…'; $('a').hidden = false; await pausa(900); abre();
+  } catch (e) { di(String(e && e.message || e)); mal(navigator.onLine === false ? 'Parece que no hay internet. Conéctate y abre este enlace otra vez.' : 'Toca el botón: baja todo de nuevo. Tus datos no se tocan.'); }
+})();
+</script></body></html>
