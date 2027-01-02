@@ -5291,6 +5291,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     fijosN: () => fijos.map((f) => f.nombre),
     async ponFijo({ t, m, dia, cuenta, ya, tipo = "out" }) { const id = newId("f"); await store.save({ fijos: [...fijos, { id, nombre: cap(t), monto: m, cur: null, dia, cuenta, tipo, cat: tipo === "in" ? "Ingreso" : catOf(t, "out"), last: ya ? ymKey() : "" }] }); render(); return id; },
     async quitaFijo(id) { await store.save({ fijos: fijos.filter((f) => f.id !== id) }); render(); },
+    entero: (id) => { const m = movs.find((x) => x.id === id); if (!m) return null; const { id: _, ...o } = m; return JSON.parse(JSON.stringify(o)); }, devuelve: (m) => store.add(m),
     quita: async (id) => { if (movs.some((x) => x.id === id)) await store.remove(id); },
     lee: (t) => { try { return interpret(t); } catch (e) { return null; } }, chat: (t) => { setVista("chat", true); return handle(t); },
     agenda: () => pushAgenda().map((x) => ["caja", ...x]), entra: (j) => sbJoin(j, () => {}), token: sbToken, sesion: getSb, sale: () => setSb(null), pinta: render,
