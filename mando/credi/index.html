@@ -286,6 +286,7 @@ addEventListener("DOMContentLoaded",()=>requestAnimationFrame(()=>{if(!v)sal(Mat
   <div class="campos" id="nd-c1"><label class="campo">Interés (%)<input class="in der" id="nd-tasa" inputmode="decimal" autocomplete="off"></label><label class="campo">Es<select class="in" id="nd-per"><option value="ano">Al año (TEA)</option><option value="mes">Al mes</option></select></label></div>
   <label class="campo" style="margin-top:14px">Si no pago…<select class="in" id="nd-clase"></select></label>
   <label class="campo">Qué acordaron (opcional)<input class="in" id="nd-nota2" maxlength="160" autocomplete="off" placeholder="Ej. Sin papel, testigo Ana"></label></details>
+  <p id="nd-late" role="status" hidden></p>
   <p class="soft" id="nd-nota" aria-live="polite" style="margin-top:14px;min-height:52px"></p>
   <div class="op fin"><button class="bt p">Guardar deuda</button><button class="bt" type="button" data-a="cerrar">Cancelar</button></div>
 </form></dialog>
