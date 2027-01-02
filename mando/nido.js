@@ -149,7 +149,7 @@ function hojaPriv() {
 
 /* ---------- barra, títulos y secciones ---------- */
 const HIJA = ['busca', 'analisis', 'mas', 'semana'], saludo = () => { const h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; };
-let cam = [], mEst = '', insig = -1; const TITS = { caja: { movs: 'Movimientos', vou: 'Vouchers', ana: 'Análisis de gastos', chat: 'Asistente', inicio: 'Cuentas' }, credi: { hoy: 'Resumen', plan: 'Plan', pagos: 'Historial de pagos', tengo: 'Ingresos y gastos', debo: 'Lo que debes', medeben: 'Te deben' }, foco: { listas: 'Listas', fechas: 'Fechas importantes', habitos: 'Hábitos', avisos: 'Recordatorios' } };
+let cam = [], mEst = '', insig = -1; const TITS = { caja: { movs: 'Movimientos', vou: 'Vouchers', ana: 'Análisis de gastos', chat: 'Asistente', inicio: 'Cuentas' }, credi: { hoy: 'Resumen', plan: 'Plan', pagos: 'Pagos hechos', tengo: 'Mis números', debo: 'Lo que debes', medeben: 'Te deben' }, foco: { listas: 'Listas', fechas: 'Fechas importantes', habitos: 'Hábitos', avisos: 'Recordatorios' } };
 const PISTA = { hoy: 'Ej: pagar luz mañana 6pm', dinero: 'Ej: gasté 18 en menú, 5 en taxi', deudas: 'Ej: le debo 200 a Ana' };
 const vacia = () => { const c = app('caja'), d = app('credi'), f = app('foco'); if (!c || !d || !f) return !(f && lee('mando-lleno', 0)); const v = !lee('nido-ya', 0) && !c.estado().cuentas.length && !d.estado().debo && !f.resumen().pend; if (!!lee('mando-lleno', 0) === v) pon('mando-lleno', v ? null : 1); return v; };
 /* Hoy y Agenda son FOCO de verdad; Dinero y Deudas se pintan aquí con su mismo estilo. */

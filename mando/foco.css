@@ -40,3 +40,4 @@
 
 /* apariciones juntas y cortas */:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .view:not(.still)>*,:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .view:not(.still) :is(.task,.lcard,.sch,.dia-row){animation:none!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .view:not(.still){animation-duration:.14s!important}:is(#_#_#_#_#_#_#_#_#_#_#_#_,html) .dayinfo::after{animation:none!important}
 :is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html)[m][n][data-paleta=papel] .hab-row{background:linear-gradient(165deg,#16356ecc,#0b1f47cc)!important;border-color:#ffffff33!important}
+:is(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_,html)[m][n] .caja>.task{background:0 0!important;box-shadow:none!important;border-color:transparent!important}
