@@ -125,11 +125,17 @@ MARCO=FU+r'''
 .ests [aria-pressed=true]{border-color:var(--d2);box-shadow:0 0 0 1px var(--d2)}.ests button>svg{display:none}.ests [aria-pressed=true]>svg{display:block;position:absolute;right:10px;bottom:13px;width:20px;height:20px;padding:3px;border-radius:50%;background:var(--d2);color:var(--on)}.ests [aria-pressed=true] small{padding-right:24px}@media(min-width:900px){.ests{grid-template-columns:repeat(3,1fr)}}
 /* --- armonía: un acento por pantalla y colores con significado --- */
 @G .a4 button:nth-child(n){--q:var(--btn)!important}@G .a4 button:nth-child(n){--q:var(--btn)!important}@G .a4 button:nth-child(n){--q:var(--btn)!important}
-@G body .ac4 button:nth-child(n){--q:var(--btn)!important}@G .gx:not(.mal)>i{background:linear-gradient(90deg,var(--btn) max(10px,var(--p)),#ffffff24 0)!important}@G .rue .tj:not(.nva){filter:saturate(.72) brightness(.92)}@G .dk{filter:saturate(.66) brightness(.92)}
+@G body .ac4 button:nth-child(n){--q:var(--btn)!important}@G .gx:not(.mal)>i{background:linear-gradient(90deg,var(--btn) max(10px,var(--p)),#ffffff24 0)!important}@G .rue .tj:not(.nva){filter:saturate(.5) brightness(.86)}@G .dk{filter:saturate(.66) brightness(.92)}
 @G .r3 button:nth-child(n) i[style]{--c:var(--btn)!important}@G .r3 button:is([data-act=ingreso],[data-act=cobro]) i[style]{--c:#6fd3a4!important}@G .r3 button:is([data-act=gasto],[data-act=deuda],[data-act=porpagar]) i[style]{--c:#f29aa8!important}@G .r3 button:is([data-act=evento],[data-act=hueco],[data-act=fecha]) i[style]{--c:#8fc1f7!important}
 html[data-paleta=papel][data-paleta][data-paleta][data-paleta][data-paleta]:is(html,IDS) body{background:linear-gradient(var(--mu1),var(--mu2) 38%,var(--mu3))!important}
 @G #nav#nav [aria-current]>i{background:var(--btn)!important;color:var(--on)!important;box-shadow:none!important}@G #nav#nav [aria-current]{color:#fff!important}@G #nav u,@G #nav .n_{background:var(--btn)!important;color:var(--on)!important}
 @G .dk.dk{filter:none!important;background:linear-gradient(90deg,color-mix(in srgb,var(--k) 62%,#fff) 5px,#0000 0),var(--muq)!important;border:1px solid #ffffff2e!important;box-shadow:none!important}@G .tri.tri{background:var(--muq)!important}@G #nav .bdg{background:var(--btn)!important;color:var(--on)!important}
+
+/* --- cálido --- */
+html[data-paleta][data-paleta][data-paleta][data-paleta][data-paleta]:is(html,IDS),html[data-paleta][data-paleta][data-paleta][data-paleta][data-paleta]:is(html,IDS) body{--fs:var(--mup)!important;--fi:var(--mu3)!important}
+@G #hoy :is(.cj,.cua2>button){background:var(--mup)!important}
+
+@0A body{background:radial-gradient(120% 320px at 50% -70px,color-mix(in srgb,var(--btn) 17%,#0000),#0000),linear-gradient(var(--mu1),var(--mu2) 42%,var(--mu3))!important}@0D body{background:radial-gradient(120% 320px at 50% -70px,color-mix(in srgb,var(--btn) 17%,#0000),#0000),linear-gradient(var(--mu1),var(--mu2) 42%,var(--mu3))!important}@0V body{background:radial-gradient(120% 320px at 50% -70px,color-mix(in srgb,var(--btn) 17%,#0000),#0000),linear-gradient(var(--mu1),var(--mu2) 42%,var(--mu3))!important}html[data-paleta=papel]:not([data-juego=b],[data-juego=c],[data-juego=d])[data-paleta][data-paleta][data-paleta][data-paleta][data-paleta]:is(html,IDS) body{background:radial-gradient(120% 320px at 50% -70px,color-mix(in srgb,var(--btn) 17%,#0000),#0000),linear-gradient(var(--mu1),var(--mu2) 42%,var(--mu3))!important}
 '''
 PARTE=FU.replace('url(letra','url(letra')+r'''
 /* ---- HOY: el cielo del día. El sol recorre tus horas y abajo tocas una para agendar ---- */
@@ -250,6 +256,11 @@ html[data-paleta=papel][data-paleta][data-paleta][data-paleta][data-paleta]:is(h
 @G .dayinfo .date{color:var(--ac)!important}@G .ribbon .rb-ev{background-color:var(--btn)!important;color:var(--on)!important}@G .ahs.ahs .ahs-t{background:none!important}@G .ahs.ahs button:not(.ahs-t),@G .ahs.ahs button:not(.ahs-t) *{background:var(--mu3)!important;color:var(--btn)!important}@G .ahs.ahs button:not(.ahs-t) svg{background:none!important}
 @G .ag-views button[aria-selected=true]{background:var(--btn)!important;color:var(--on)!important}@G .tira [aria-pressed=true] span i{background:#fff!important}@G .tira [aria-pressed=true]::before{background:#ffffff66!important}
 @G .tira [aria-pressed=true]{background:var(--mub)!important;color:#fff!important}@G .tira [aria-pressed=true] :is(b,small){color:#fff!important}
+
+/* --- cálido --- */
+html[data-paleta][data-paleta][data-paleta][data-paleta][data-paleta]:is(html,IDS),html[data-paleta][data-paleta][data-paleta][data-paleta][data-paleta]:is(html,IDS) body{--fs:var(--mup)!important;--fi:var(--mu3)!important}
+
+@0H .plz button:nth-child(1){--z:#ecb9a8}@0H .plz button:nth-child(2){--z:#efcb8c}@0H .plz button:nth-child(3){--z:#a9c8ec}@0H .plz button:nth-child(4){--z:#a5d2b2}
 '''
 def pon(f,t,ids):
     # cada regla con @X se reparte por selector
