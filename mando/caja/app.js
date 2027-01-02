@@ -4135,9 +4135,9 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // ---------- data shape (migrates earlier versions) ----------
   function readAjustes(v) {
     let cs = [];
-    if (Array.isArray(v.cuentas)) cs = v.cuentas.filter((c) => c && typeof c.id === "string").map((c) => ({ id: c.id, nombre: String(c.nombre || "Cuenta"), inicial: typeof c.inicial === "number" ? c.inicial : null, moneda: c.moneda === "USD" ? "USD" : "PEN" }));
+    if (Array.isArray(v.cuentas)) cs = v.cuentas.filter((c) => c && typeof c.id === "string").map((c) => ({ id: c.id, nombre: String(c.nombre || "Cuenta"), inicial: typeof c.inicial === "number" ? c.inicial : null, moneda: c.moneda === "USD" ? "USD" : "PEN", ...(c.fija === true ? { fija: true } : {}) }));
     else if (typeof v.inicial === "number") cs = [{ id: "general", nombre: "General", inicial: v.inicial, moneda: "PEN" }];
-    const ms = Array.isArray(v.metas) ? v.metas.filter((g) => g && typeof g.id === "string" && typeof g.objetivo === "number").map((g) => ({ id: g.id, nombre: String(g.nombre || "Meta"), objetivo: g.objetivo, ahorrado: typeof g.ahorrado === "number" ? g.ahorrado : 0 })) : [];
+    const ms = Array.isArray(v.metas) ? v.metas.filter((g) => g && typeof g.id === "string" && typeof g.objetivo === "number").map((g) => ({ id: g.id, nombre: String(g.nombre || "Meta"), objetivo: g.objetivo, ahorrado: typeof g.ahorrado === "number" ? g.ahorrado : 0, ...(typeof g.cuenta === "string" ? { cuenta: g.cuenta } : {}) })) : [];
     const ls = {};
     if (v.limites && typeof v.limites === "object") for (const [k, x] of Object.entries(v.limites)) if (typeof x === "number" && x > 0) ls[String(k)] = x;
     const fs = Array.isArray(v.fijos) ? v.fijos.filter((x) => x && typeof x.id === "string" && typeof x.monto === "number").map((x) => ({ id: x.id, nombre: String(x.nombre || "Pago fijo"), monto: x.monto, cur: x.cur === "USD" ? "USD" : x.cur === "PEN" ? "PEN" : null, dia: Math.min(31, Math.max(1, +x.dia || 1)), cuenta: typeof x.cuenta === "string" ? x.cuenta : null, tipo: x.tipo === "in" ? "in" : "out", cat: String(x.cat || ""), last: String(x.last || "") })) : [];
@@ -5266,21 +5266,23 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     fotoVer: (k, q) => fotoUrl(k, q), fotoSuelta: (k) => dropFoto(k),
     async copia() { const { blob } = await makeBackup(); return JSON.parse(await blob.text()); },
     async repone(j) { await store.replaceAll(j.docs); if (j.fotos) await restoreFotos(j.fotos).catch(() => 0); render(); }, vista: setVista, accion: runAction, ojo: () => $("eye").click(), oculto: () => document.body.classList.contains("privacy") || !!document.querySelector(".privacy"),
-    estado: () => { const b = balances(); return { cuentas: cuentas.map((c) => ({ id: c.id, nombre: c.nombre, moneda: accCur(c.id), saldo: b[c.id] || 0, color: accColor(c.id) })), total: totalEn(), plan: cuentas.length ? planHoy() : null,
+    estado: () => { const b = balances(); return { cuentas: cuentas.map((c) => ({ id: c.id, nombre: c.nombre, moneda: accCur(c.id), saldo: b[c.id] || 0, color: accColor(c.id) })), fija: (() => { const c = laFija(); return c && { id: c.id, nombre: c.nombre, moneda: accCur(c.id), marcada: !!c.fija }; })(), total: totalEn(), plan: cuentas.length ? planHoy() : null,
       fijos: fijoFechas(1).filter((x) => x.f.tipo === "out").map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, mon: f.cur || accCur(f.cuenta) })), ult: movs.reduce((a, m) => (!a || m.ts > a.ts ? m : a), null) }; },
-    futuro: (n) => ({ ritmo: ritmoDia(), fijos: cuentas.length ? fijoFechas(n).map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, pen: toPEN(f.monto, f.cur || accCur(f.cuenta)), mon: f.cur || accCur(f.cuenta), tipo: f.tipo })) : [] }),
-    dia: (d) => { const l = movs.filter((m) => puDia(0, new Date(m.ts)) === d && acc(m.cuenta)).sort((a, b) => a.ts - b.ts), s = (t) => l.filter((m) => m.tipo === t).reduce((a, m) => a + toPEN(m.monto, accCur(m.cuenta)), 0); return { l: l.map((m) => ({ id: m.id, t: m.desc, tipo: m.tipo, m: m.monto, mon: accCur(m.cuenta), c: (acc(m.cuenta) || {}).nombre || "", min: new Date(m.ts).getHours() * 60 + new Date(m.ts).getMinutes() })), g: s("out"), i: s("in") }; },
-    meses(n) { const h = new Date(), R = [...Array(n)].map((_, i) => { const d = new Date(h.getFullYear(), h.getMonth() - n + 1 + i, 1); return { m: puDia(0, d).slice(0, 7), g: 0, i: 0 }; }); movs.forEach((m) => { if (m.tipo === "tr" || !acc(m.cuenta)) return; const z = R.find((y) => y.m === puDia(0, new Date(m.ts)).slice(0, 7)); if (z) z[m.tipo === "out" ? "g" : "i"] += toPEN(m.monto, accCur(m.cuenta)); }); return R; },
-    grandes: (h) => movs.filter((m) => m.tipo === "out" && acc(m.cuenta) && puDia(0, new Date(m.ts)).slice(0, 7) === h).sort((a, b) => toPEN(b.monto, accCur(b.cuenta)) - toPEN(a.monto, accCur(a.cuenta))).slice(0, 5).map((m) => ({ id: m.id, t: m.desc, cat: m.cat, tipo: m.tipo, m: m.monto, mon: accCur(m.cuenta), f: puDia(0, new Date(m.ts)) })),
-    semana(h) { const S = Array(7).fill(0); movs.forEach((m) => { const d = new Date(m.ts); if (m.tipo === "out" && acc(m.cuenta) && puDia(0, d).slice(0, 7) === h) S[(d.getDay() + 6) % 7] += toPEN(m.monto, accCur(m.cuenta)); }); return S; },
-    porCat: (h = puDia().slice(0, 7)) => { const o = {}; movs.forEach((m) => { if (m.tipo === "out" && acc(m.cuenta) && puDia(0, new Date(m.ts)).slice(0, 7) === h) o[m.cat || "Otros"] = (o[m.cat || "Otros"] || 0) + toPEN(m.monto, accCur(m.cuenta)); }); return Object.entries(o).map(([c, v]) => ({ c, v })).sort((a, b) => b.v - a.v); },
+    async ponFija(id) { await store.save({ cuentas: cuentas.map(({ fija, ...c }) => (c.id === id ? { ...c, fija: true } : c)) }); render(); },
+    enFija: (v, c) => enFija(v, c), comparteMov: (id) => compartirMov(id),
+    futuro: (n) => ({ ritmo: ritmoDia(), fijos: cuentas.length ? fijoFechas(n).map(({ f, d }) => ({ id: f.id, f: d, t: f.nombre, m: f.monto, pen: enFija(f.monto, f.cur || accCur(f.cuenta)), sol: toPEN(f.monto, f.cur || accCur(f.cuenta)), cuenta: f.cuenta, mia: f.cuenta === laFija().id, mon: f.cur || accCur(f.cuenta), tipo: f.tipo })) : [] }),
+    dia: (d, cta) => { const l = movs.filter((m) => puDia(0, new Date(m.ts)) === d && acc(m.cuenta) && (!cta || m.cuenta === cta)).sort((a, b) => a.ts - b.ts), s = (t) => l.filter((m) => m.tipo === t).reduce((a, m) => a + (cta ? m.monto : toPEN(m.monto, accCur(m.cuenta))), 0); return { l: l.map((m) => ({ id: m.id, t: m.desc, tipo: m.tipo, m: m.monto, mon: accCur(m.cuenta), c: (acc(m.cuenta) || {}).nombre || "", min: new Date(m.ts).getHours() * 60 + new Date(m.ts).getMinutes() })), g: s("out"), i: s("in") }; },
+    meses(n, cta) { const h = new Date(), R = [...Array(n)].map((_, i) => { const d = new Date(h.getFullYear(), h.getMonth() - n + 1 + i, 1); return { m: puDia(0, d).slice(0, 7), g: 0, i: 0 }; }); movs.forEach((m) => { if (m.tipo === "tr" || !acc(m.cuenta) || (cta && m.cuenta !== cta)) return; const z = R.find((y) => y.m === puDia(0, new Date(m.ts)).slice(0, 7)); if (z) z[m.tipo === "out" ? "g" : "i"] += (cta ? m.monto : toPEN(m.monto, accCur(m.cuenta))); }); return R; },
+    grandes: (h, cta) => movs.filter((m) => m.tipo === "out" && acc(m.cuenta) && (!cta || m.cuenta === cta) && puDia(0, new Date(m.ts)).slice(0, 7) === h).sort((a, b) => toPEN(b.monto, accCur(b.cuenta)) - toPEN(a.monto, accCur(a.cuenta))).slice(0, 5).map((m) => ({ id: m.id, t: m.desc, cat: m.cat, tipo: m.tipo, m: m.monto, mon: accCur(m.cuenta), f: puDia(0, new Date(m.ts)) })),
+    semana(h, cta) { const S = Array(7).fill(0); movs.forEach((m) => { const d = new Date(m.ts); if (m.tipo === "out" && acc(m.cuenta) && (!cta || m.cuenta === cta) && puDia(0, d).slice(0, 7) === h) S[(d.getDay() + 6) % 7] += (cta ? m.monto : toPEN(m.monto, accCur(m.cuenta))); }); return S; },
+    porCat: (h = puDia().slice(0, 7), cta) => { const o = {}; movs.forEach((m) => { if (m.tipo === "out" && acc(m.cuenta) && (!cta || m.cuenta === cta) && puDia(0, new Date(m.ts)).slice(0, 7) === h) o[m.cat || "Otros"] = (o[m.cat || "Otros"] || 0) + (cta ? m.monto : toPEN(m.monto, accCur(m.cuenta))); }); return Object.entries(o).map(([c, v]) => ({ c, v })).sort((a, b) => b.v - a.v); },
     resumen: () => ({ mes: gastoMes(), fotos: movs.filter((m) => m.foto).length, n: movs.length }), aPEN: (v, c) => toPEN(v, c), edita: (id) => editMovSheet(id), cats: () => [...new Set([...CATS.map((c) => c.n), "Otros"])].filter((c) => c !== "Ingreso"),
-    lista_: (n) => movs.slice().sort((a, b) => b.ts - a.ts).slice(0, n).map((m) => ({ id: m.id, t: m.desc, cat: m.tipo === "tr" ? "" : m.cat, tipo: m.tipo, m: m.monto, mon: accCur(m.tipo === "tr" ? m.desde : m.cuenta), c: m.tipo === "tr" ? `${accName(m.desde)} a ${accName(m.hacia)}` : accName(m.cuenta), f: puDia(0, new Date(m.ts)) })),
+    lista_: (n) => movs.slice().sort((a, b) => b.ts - a.ts).slice(0, n).map((m) => ({ id: m.id, ci: m.tipo === "tr" ? "" : m.cuenta, de: m.desde, ha: m.hacia, md: m.montoDest ?? m.monto, t: m.desc, cat: m.tipo === "tr" ? "" : m.cat, tipo: m.tipo, m: m.monto, mon: accCur(m.tipo === "tr" ? m.desde : m.cuenta), c: m.tipo === "tr" ? `${accName(m.desde)} a ${accName(m.hacia)}` : accName(m.cuenta), f: puDia(0, new Date(m.ts)) })),
     uno: (id) => { const m = movs.find((x) => x.id === id), d = m && new Date(m.ts); return m ? { t: m.desc, cat: m.tipo === "tr" ? "" : m.cat, tipo: m.tipo, m: m.monto, mon: accCur(m.tipo === "tr" ? m.desde : m.cuenta), c: m.tipo === "tr" ? `${accName(m.desde)} a ${accName(m.hacia)}` : accName(m.cuenta), f: puDia(0, d), min: d.getHours() * 60 + d.getMinutes(), op: m.op || "", foto: !!m.foto } : null; },
     pasa: (m, desde, hacia) => store.add({ ts: Date.now(), tipo: "tr", monto: m, montoDest: null, orig: null, desc: "", cat: "Transferencia", texto: "", desde, hacia }),
     async creaCuenta(nombre, inicial, moneda) { if (cuentas.some((c) => window.parent.NIDO.norma(c.nombre) === window.parent.NIDO.norma(nombre))) return false; await store.save({ cuentas: [...cuentas, { id: newId(), nombre, inicial, moneda }] }); render(); return true; },
     busca: (q) => movs.filter((m) => !q || q.every((w) => window.parent.NIDO.norma([m.desc, m.cat, m.monto, (acc(m.cuenta) || {}).nombre].join(" ")).includes(w))).sort((a, b) => b.ts - a.ts).slice(0, 12).map((m) => ({ id: m.id, t: m.desc, m: m.monto, mon: accCur(m.cuenta), tipo: m.tipo, f: puDia(0, new Date(m.ts)), c: (acc(m.cuenta) || {}).nombre || "" })),
-    metas: () => metas.map((g) => ({ ...g })), async ponMeta(g) { await store.save({ metas: g.id && metas.some((x) => x.id === g.id) ? metas.map((x) => (x.id === g.id ? { ...x, ...g } : x)) : [...metas, { id: newId(), ...g }] }); render(); }, async quitaMeta(id) { await store.save({ metas: metas.filter((x) => x.id !== id) }); render(); },
+    metas: () => metas.map((g) => ({ ...g, cuenta: metaDe(g) })), async ponMeta(g) { await store.save({ metas: g.id && metas.some((x) => x.id === g.id) ? metas.map((x) => (x.id === g.id ? { ...x, ...g } : x)) : [...metas, { id: newId(), ...g }] }); render(); }, async quitaMeta(id) { await store.save({ metas: metas.filter((x) => x.id !== id) }); render(); },
     presupuesto: () => presupuesto, limites: () => ({ ...limites }), async ponTopes(p, l) { await store.save({ presupuesto: p, limites: l }); render(); },
     frecuentes() { const d = Date.now() - 6048e6, o = {}; movs.forEach((m) => { if (m.tipo !== "out" || m.ts < d || !acc(m.cuenta) || !m.desc || esFijo(m)) return; const k = window.parent.NIDO.norma(m.desc), x = o[k] || (o[k] = { n: 0, ts: 0 }); x.n++; if (m.ts > x.ts) Object.assign(x, { ts: m.ts, t: m.desc, m: m.monto, mon: accCur(m.cuenta), cuenta: m.cuenta, cat: m.cat }); }); return Object.values(o).sort((a, b) => b.n - a.n || b.ts - a.ts).slice(0, 6); },
     crudo: (id) => { const m = movs.find((x) => x.id === id); return m ? { tipo: m.tipo, m: m.monto, t: m.desc, cat: m.cat, cuenta: m.cuenta, mon: accCur(m.cuenta) } : null; },
@@ -5395,21 +5397,25 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   // ---- v82: cuánto puedes gastar hoy y cómo vas a cerrar el mes ----
   const esFijo = (m) => m.cat === "Deudas" || m.cat === "Pagos" || /\(pago fijo\)$/.test(m.texto || "");
   const diaIni = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
-  function totalEn(ts) { const b = balances(ts); let t = 0; for (const c of cuentas) t += toPEN(b[c.id] || 0, accCur(c.id)); return t; }
+  // Las cuentas no se suman: el saldo, el plan y el pronóstico salen solo de la cuenta fijada, en su moneda.
+  const laFija = () => cuentas.find((c) => c.fija) || cuentas[0] || null;
+  const enFija = (v, cur) => { const k = accCur((laFija() || {}).id); return (cur || "PEN") === k ? v : k === "PEN" ? toPEN(v, cur) : rate() ? v / rate() : 0; };
+  const metaDe = (g) => { if (g.cuenta && acc(g.cuenta)) return g.cuenta; const b = balances(); return cuentas.reduce((a, c) => (a === null || toPEN(b[c.id] || 0, accCur(c.id)) > toPEN(b[a] || 0, accCur(a)) ? c.id : a), null); };
+  function totalEn(ts) { const c = laFija(); return c ? balances(ts)[c.id] || 0 : 0; }
   // gasto normal de un día: últimos 60 días, sin pagos fijos y sin dejar que un gasto enorme lo infle
   function ritmoDia() {
     const h = diaIni(), por = new Map(); let ini = h;
-    for (const m of movs) { if (m.ts < h - 60 * 864e5 || m.ts >= h || !acc(m.cuenta)) continue; ini = Math.min(ini, m.ts); if (m.tipo !== "out" || esFijo(m) || m.cat === "Préstamo") continue; const k = diaIni(m.ts); por.set(k, (por.get(k) || 0) + toPEN(m.monto, accCur(m.cuenta))); }
+    for (const m of movs) { if (m.ts < h - 60 * 864e5 || m.ts >= h || !laFija() || m.cuenta !== laFija().id) continue; ini = Math.min(ini, m.ts); if (m.tipo !== "out" || esFijo(m) || m.cat === "Préstamo") continue; const k = diaIni(m.ts); por.set(k, (por.get(k) || 0) + m.monto); }
     const v = [...por.values()].sort((a, b) => a - b); if (!v.length) return 0;
     const tope = v[Math.floor(v.length / 2)] * 3;
     return v.reduce((a, x) => a + Math.min(x, tope), 0) / Math.max(7, Math.round((h - diaIni(ini)) / 864e5));
   }
   function planHoy() {
     const now = new Date(), ym = ymKey(now), h = diaIni(), dl = daysLeft(); let hoyG = 0;
-    for (const m of movs) if (m.tipo === "out" && m.ts >= h && acc(m.cuenta) && m.cat !== "Préstamo" && !esFijo(m)) hoyG += toPEN(m.monto, accCur(m.cuenta));
-    let fo = 0, fi = 0; for (const f of fijos) { if (!acc(f.cuenta) || f.last === ym || fijoPaid(f, ym)) continue; const v = toPEN(f.monto, f.cur || accCur(f.cuenta)); if (f.tipo === "out") fo += v; else fi += v; }
-    fo += window.parent.NIDO.cuotasMes(fijos.map((f) => f.nombre));   // las cuotas de tus deudas también se apartan
-    const tot = totalEn(), queda = tot + hoyG - fo - metas.reduce((a, g) => a + g.ahorrado, 0), conP = presupuesto > 0, quedaP = conP ? presupuesto - gastoMes() + hoyG - fo : Infinity;
+    for (const m of movs) if (m.tipo === "out" && m.ts >= h && m.cuenta === laFija().id && m.cat !== "Préstamo" && !esFijo(m)) hoyG += m.monto;
+    let fo = 0, fi = 0; for (const f of fijos) { if (f.cuenta !== laFija().id || f.last === ym || fijoPaid(f, ym)) continue; const v = enFija(f.monto, f.cur || accCur(f.cuenta)); if (f.tipo === "out") fo += v; else fi += v; }
+    fo += enFija(window.parent.NIDO.cuotasMes(fijos.map((f) => f.nombre)));   // las cuotas de tus deudas también se apartan
+    const tot = totalEn(), queda = tot + hoyG - fo - metas.reduce((a, g) => a + (metaDe(g) === laFija().id ? enFija(g.ahorrado) : 0), 0), conP = presupuesto > 0, quedaP = conP ? enFija(presupuesto - gastoMes()) + hoyG - fo : Infinity;
     const dia = Math.max(0, Math.min(queda, quedaP)) / dl, r = ritmoDia();
     return { tot, hoyG, fo, fi, dl, dia, libre: window.parent.NIDO.tope(dia - hoyG), r, cierre: tot + fi - fo - r * (dl - 1), porP: conP && quedaP <= queda, sin: Math.min(queda, quedaP) <= 0 };
   }
@@ -5511,7 +5517,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   function totLinea(donde) {
     let l = donde.querySelector(".tot-l"); if (cuentas.length < 2) { if (l) l.remove(); return; }
     if (!l) { l = document.createElement("div"); l.className = "tot-l"; } if (donde.firstChild !== l) donde.prepend(l);
-    const t = totalEn(), h = `<span>Tienes en total${hasUSD() ? ", en soles" : ""}</span><b class="${t < 0 ? "mal" : ""}">${esc(fmt(t))}</b>`; if (l._h !== h) { l._h = h; l.innerHTML = h; }
+    const t = totalEn(), h = `<span>Tienes en ${esc(laFija().nombre)}</span><b class="${t < 0 ? "mal" : ""}">${esc(fmt(t, accCur(laFija().id)))}</b>`; if (l._h !== h) { l._h = h; l.innerHTML = h; }
   }
   function mazo(donde) {
     if (mz.parentElement !== donde) donde.prepend(mz); const n = cuentas.length;
@@ -5828,7 +5834,7 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
     x.fillStyle = "#14281f"; f(500, 46); tit.forEach((l, i) => x.fillText(l, W / 2, yT - 60 + i * 60));
     x.strokeStyle = "#14281f33"; x.lineWidth = 3; x.setLineDash([12, 12]); x.beginPath(); x.moveTo(130, yF - 60); x.lineTo(W - 130, yF - 60); x.stroke(); x.setLineDash([]);
     filas.forEach(([k, v], i) => { const y = yF + 24 + i * 92; x.textAlign = "left"; x.fillStyle = "#6b776f"; f(400, 36); x.fillText(k, 130, y); x.textAlign = "right"; x.fillStyle = "#14281f"; f(500, 38); x.fillText(parte(v, 500, 1)[0], W - 130, y); });
-    x.textAlign = "center"; x.fillStyle = "#e8cf97"; f(600, 40); x.fillText("CAJA", W / 2, H + 100); x.fillStyle = "#ffffffa8"; f(400, 28); x.fillText("Registro personal. No reemplaza el voucher del banco.", W / 2, H + 145);
+    x.textAlign = "center"; x.fillStyle = "#e8cf97"; f(600, 40); x.fillText("MANDO", W / 2, H + 100); x.fillStyle = "#ffffffa8"; f(400, 28); x.fillText("Registro personal. No reemplaza el voucher del banco.", W / 2, H + 145);
     return new Promise((ok, no) => cv.toBlob((b) => (b ? ok(b) : no(new Error("imagen"))), "image/jpeg", .92));
   }
   async function voucherBlob(key) {

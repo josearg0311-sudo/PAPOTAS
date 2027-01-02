@@ -1371,7 +1371,10 @@
 
   async function verFoto(k) {
     const u = await window.parent.NIDO.partes("caja").fotoVer(k, "full").catch(() => null); if (!u) return toast("Esa foto aún no llega a este equipo");
-    const d = document.createElement("div"); d.className = "verf"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Foto"); d.innerHTML = `<button type="button" aria-label="Cerrar foto">✕</button><img alt="Foto de la tarea">`; d.querySelector("img").src = u; d.onclick = (e) => { e.stopPropagation(); d.remove(); }; document.body.append(d); d.querySelector("button").focus();
+    const d = document.createElement("div"); d.className = "verf"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Foto"); d.innerHTML = `<button type="button" aria-label="Cerrar foto">✕</button><img alt="Foto de la tarea"><button type="button" class="verf-c" disabled>Compartir foto</button>`; d.querySelector("img").src = u; d.onclick = (e) => { e.stopPropagation(); d.remove(); }; document.body.append(d); d.querySelector("button").focus();
+    const c = d.querySelector(".verf-c"); let F; try { const b = await (await fetch(u)).blob(); F = new File([b], `foto.${/png/.test(b.type) ? "png" : /webp/.test(b.type) ? "webp" : "jpg"}`, { type: b.type || "image/jpeg" }); } catch (e) { return c.remove(); }
+    const baja = () => { const a = document.createElement("a"), q = URL.createObjectURL(F); a.href = q; a.download = F.name; a.click(); setTimeout(() => URL.revokeObjectURL(q), 30000); toast("Foto descargada"); }, puede = !!navigator.canShare?.({ files: [F] });
+    c.disabled = false; if (!puede) c.textContent = "Descargar foto"; c.onclick = (e) => { e.stopPropagation(); if (!puede) return baja(); navigator.share({ files: [F] }).catch((x) => { if (x?.name !== "AbortError") baja(); }); };
   }
   function editTask(id) {
     const x = tasks.find((t) => t.id === id); if (!x) return;
