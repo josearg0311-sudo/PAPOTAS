@@ -2,6 +2,8 @@
   // ---------- helpers ----------
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  /* "1,200" y "1.200" son miles; "12,50" son céntimos. */
+  function montoDe(v) { let s = String(v); const c = s.lastIndexOf(","), q = s.lastIndexOf("."); if (c >= 0 && q >= 0) { const d = c > q ? "," : "."; s = s.split(d === "," ? "." : ",").join("").replace(d, "."); } else if (c >= 0 || q >= 0) { const P = s.split(c >= 0 ? "," : "."); s = P.length > 2 || (P[1].length === 3 && /^[1-9]/.test(P[0])) ? P.join("") : P.join("."); } return parseFloat(s) || 0; }
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const pad = (n) => String(n).padStart(2, "0");
@@ -132,8 +134,8 @@
       if (hit) out.list = hit.id; else out.listNew = m[1].replace(/^./, (c) => c.toUpperCase());
     });
     // money: "120 soles", "S/ 45.50", "$20", "15 dólares" → this task is a payment
-    take(/\s(?:s\/\.?\s*(\d+(?:[.,]\d{1,2})?)|(?:us)?\$\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1,2})?)\s*(soles|sol|lucas|d[oó]lares|usd))(?=\s)/i, (m) => {
-      const v = parseFloat((m[1] || m[2] || m[3]).replace(",", ".")); if (v > 0) { out.monto = v; out.moneda = m[2] || /d[oó]lar|usd/i.test(m[4] || "") ? "USD" : "PEN"; }
+    take(/\s(?:s\/\.?\s*(\d[\d.,]*\d|\d)|(?:us)?\$\s*(\d[\d.,]*\d|\d)|(\d[\d.,]*\d|\d)\s*(soles|sol|lucas|d[oó]lares|usd))(?=\s)/i, (m) => {
+      const v = montoDe(m[1] || m[2] || m[3]); if (v > 0) { out.monto = v; out.moneda = m[2] || /d[oó]lar|usd/i.test(m[4] || "") ? "USD" : "PEN"; }
     });
     // ranges: "de 9 a 11", "10am a 12pm", "8:30-10", "de 14 a 16h"
     { const re = /\s(de\s+|desde\s+las\s+|desde\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|h|hrs)?\s*(?:a|-|–|hasta)\s*(?:las\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|h|hrs)?(?=\s)/i, mm = t.match(re);

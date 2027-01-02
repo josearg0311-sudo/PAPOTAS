@@ -695,17 +695,17 @@ También puedes tocar: a mí para un consejo, el saldo para verlo en dólares, l
   }
   // ---------- v55: corrections in plain words ("eran 25 no 20", "cambia el último a 30", "el taxi era 12") ----------
   function fixIntent(low, t) {
-    const num = "(\\d+(?:[.,]\\d+)?)";
+    const num = "(\\d[\\d.,]*\\d|\\d)";
     let m = low.match(new RegExp("^no (?:eran|era|fue)\\s+(?:s\\/\\.?\\s*)?" + num + "[ ,]+(?:eran|era|fue|sino)\\s+(?:s\\/\\.?\\s*)?" + num));
-    if (m) return { cmd: "fix", monto: parseFloat(m[2].replace(",", ".")), old: parseFloat(m[1].replace(",", ".")) };
+    if (m) return { cmd: "fix", monto: parseAmount(m[2]), old: parseAmount(m[1]) };
     m = low.match(new RegExp("^(?:me equivoque|me confundi|error|perdon|no)[ ,.]+(?:eran|era|es|son|fue|fueron|en realidad (?:eran|era|fue))\\s+(?:s\\/\\.?\\s*)?" + num + "(?:\\s+(?:soles|lucas))?(?:[ ,]+no\\s+" + num + ")?"));
     if (!m) m = low.match(new RegExp("^(?:eran|era|son|fueron|fue)\\s+(?:s\\/\\.?\\s*)?" + num + "(?:\\s+(?:soles|lucas))?(?:[ ,]+no\\s+(?:s\\/\\.?\\s*)?" + num + ")?\\s*$"));
     if (!m) m = low.match(new RegExp("^no (?:eran|era|fue)\\s+" + num + "[ ,]+(?:eran|era|fue|sino)\\s+" + num)), m = m ? [m[0], m[2], m[1]] : null;
-    if (m) return { cmd: "fix", monto: parseFloat(m[1].replace(",", ".")), old: m[2] ? parseFloat(m[2].replace(",", ".")) : null };
+    if (m) return { cmd: "fix", monto: parseAmount(m[1]), old: m[2] ? parseAmount(m[2]) : null };
     m = low.match(new RegExp("^(?:cambia|cambiar|corrige|corregir|modifica|modificar|edita|editar|pon|ponle)\\s+(?:el\\s+|la\\s+)?(?:ultimo|ultima)(?:\\s+(?:gasto|ingreso|movimiento|compra|registro))?\\s+(?:a|por|en)\\s+(?:s\\/\\.?\\s*)?" + num));
-    if (m) return { cmd: "fix", monto: parseFloat(m[1].replace(",", ".")) };
+    if (m) return { cmd: "fix", monto: parseAmount(m[1]) };
     m = low.match(new RegExp("^(?:el|la|lo del|lo de la|lo de)\\s+([a-z0-9ñ ]{2,30}?)\\s+(?:era|eran|fue|costo|salio|valia|me costo)\\s+(?:s\\/\\.?\\s*)?" + num + "(?:\\s+(?:soles|lucas))?(?:[ ,]+no\\s+" + num + ")?\\s*$"));
-    if (m && !/^(ultimo|ultima)$/.test(m[1])) return { cmd: "fix", monto: parseFloat(m[2].replace(",", ".")), word: m[1].trim(), old: m[3] ? parseFloat(m[3].replace(",", ".")) : null };
+    if (m && !/^(ultimo|ultima)$/.test(m[1])) return { cmd: "fix", monto: parseAmount(m[2]), word: m[1].trim(), old: m[3] ? parseAmount(m[3]) : null };
     return null;
   }
   async function applyFix(r) {

@@ -92,7 +92,7 @@ function rachaPlata() {
 function pulso() {
   const c = app('caja'), h = hoyF(), D = [6, 5, 4, 3, 2, 1, 0].map((i) => ({ f: mas_(h, -i), v: 0 })); let e = 0, s = 0;
   c.lista_(1e5).forEach((x) => { const v = c.aPEN(x.m, x.mon) || 0, d = x.tipo === 'out' && D.find((y) => y.f === x.f); if (d) d.v += v; if (x.f.slice(0, 7) === h.slice(0, 7)) { if (x.tipo === 'in') e += v; else if (x.tipo === 'out') s += v; } });
-  const mx = Math.max(1, ...D.map((x) => x.v)); return `<button type="button" class="pul" data-ir="semana"><span class="pt"><span>Entró este mes<b>${R0(e)}</b></span><span>Salió este mes<b>${R0(s)}</b></span></span><span class="pb">${D.map((x) => `<span class="${x.f === h ? 'hy' : ''}"><em>${x.v ? oc() ? '•' : Math.round(x.v).toLocaleString('en') : '0'}</em><u><i style="--a:${x.v ? Math.max(9, x.v / mx * 100).toFixed(0) : 0}%"></i></u>${x.f === h ? 'Hoy' : 'DLMXJVS'[new Date(x.f + 'T12:00').getDay()]}</span>`).join('')}</span></button>`;
+  const mx = Math.max(1, ...D.map((x) => x.v)); return `<button type="button" class="pul" data-ir="semana"><span class="pt"><span>Entró este mes<b>${R0(e)}</b></span><span>Salió este mes<b>${R0(s)}</b></span></span><span class="pb">${D.map((x) => `<span class="${x.f === h ? 'hy' : ''}"><em>${x.v ? oc() ? '•' : x.v >= 1e4 ? `${+(x.v / 1000).toFixed(x.v < 1e5 ? 1 : 0)}k` : Math.round(x.v).toLocaleString('en') : '0'}</em><u><i style="--a:${x.v ? Math.max(9, x.v / mx * 100).toFixed(0) : 0}%"></i></u>${x.f === h ? 'Hoy' : 'DLMXJVS'[new Date(x.f + 'T12:00').getDay()]}</span>`).join('')}</span></button>`;
 }
 /* Los tres datos de CrediCero: lo que vence esta semana, lo que tienes y lo que te deben. */
 function trio(L, m) {
@@ -389,7 +389,7 @@ function hojaFijo() {
   s.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; s.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); $('jT').placeholder = b.dataset.ft === 'in' ? 'Sueldo' : 'Alquiler'; }; $('jC').onchange = mon; mon(); $('jT').focus();
 }
 async function guardaFijo() {
-  const t = $('jT').value.trim(), m = Math.round(+$('jM').value.trim().replace(',', '.') * 100) / 100, dia = +$('jD').value, c = app('caja'); if (!t) return void ($('msg').textContent = 'Escribe qué es.'); if (!(m > 0)) return void ($('msg').textContent = 'Escribe cuánto es.'); if (!(dia >= 1 && dia <= 31 && dia % 1 === 0)) return void ($('msg').textContent = 'El día va del 1 al 31.');
+  const t = $('jT').value.trim(), m = Math.round(aNum($('jM').value) * 100) / 100, dia = +$('jD').value, c = app('caja'); if (!t) return void ($('msg').textContent = 'Escribe qué es.'); if (!(m > 0)) return void ($('msg').textContent = 'Escribe cuánto es.'); if (!(dia >= 1 && dia <= 31 && dia % 1 === 0)) return void ($('msg').textContent = 'El día va del 1 al 31.');
   const o = { t, m, dia, cuenta: $('jC').value, ya: $('jY').checked, tipo: $('fFij').querySelector('[data-ft][aria-pressed=true]').dataset.ft }; cierra(); const id = await c.ponFijo(o); junta(); avisa(`${t} quedó fijo el día ${dia} de cada mes.`, async () => { await c.quitaFijo(id); junta(); });
 }
 function hojaCuentaNueva() { hoja('Nueva cuenta', '<form id="fNue"><label class="ca">Nombre<input id="nN" maxlength="30" placeholder="BCP, Yape, Efectivo" required></label><div class="dosc"><label class="ca">Tiene ahora<input id="nM" type="number" inputmode="decimal" step="0.01" placeholder="0.00"></label><label class="ca">Moneda<select id="nC"><option value="PEN">Soles</option><option value="USD">Dólares</option></select></label></div><p id="msg" role="status"></p><button class="p o an">Crear cuenta</button></form>'); $('nN').focus(); }
@@ -438,7 +438,9 @@ function presuH(c) {
   const f = (n, v, m, col) => { const p = v / m * 100, k = p > 100 ? '#ff7d73' : p >= 80 ? '#f6c14b' : col; return `<button type="button" class="pr" data-act="presu"><p><span>${esc(n)}</span><b>${R0(v)}</b><small>de ${R0(m)}</small></p><i><u style="width:${Math.min(100, p).toFixed(1)}%;--c:${k}"></u></i><small>${p > 100 ? `Te pasaste por ${R0(v - m)}` : n === 'Este mes' ? `Quedan ${R0(m - v)}${q > 1 ? `, ${R0((m - v) / q)} por día` : ' para hoy, último día del mes'}` : `Quedan ${R0(m - v)}`}</small></button>`; };
   return bloque('Presupuesto', t || K.length ? (t ? f('Este mes', g, t, 'rgb(var(--hb3b1ff))') : '') + K.map((k) => f(k, G[k] || 0, L[k], 'rgb(var(--hb3b1ff))')).join('') : fila('data-act="presu"', 'Ponle un tope a tu mes', 'Te digo cuánto te queda por día', ic('sig'), tq('gra')), t || K.length ? '<button type="button" data-act="presu">Editar</button>' : '');
 }
-const num_ = (id) => Math.round((+String($(id).value).replace(',', '.') || 0) * 100) / 100;
+/* Lee un monto escrito a mano: "1,200" y "1.200" son miles; "12,50" son céntimos. */
+const aNum = (v) => { let s = String(v ?? '').trim().replace(/^(?:s\/\.?|us\$|\$)\s*/i, '').replace(/\s/g, ''); if (!/^-?[\d.,]*\d[.,]?$/.test(s)) return NaN; const c = s.lastIndexOf(','), q = s.lastIndexOf('.'); if (c >= 0 && q >= 0) { const d = c > q ? ',' : '.'; s = s.split(d === ',' ? '.' : ',').join('').replace(d, '.'); } else if (c >= 0 || q >= 0) { const P = s.split(c >= 0 ? ',' : '.'); s = P.length > 2 || (P[1].length === 3 && /^-?[1-9]/.test(P[0])) ? P.join('') : P.join('.'); } return +s; };
+const num_ = (id) => Math.round((aNum($(id).value) || 0) * 100) / 100;
 function hojaMeta(id = '') {
   const x = app('caja').metas().find((y) => y.id === id); if (!x) { hoja('Nueva meta', '<form id="fMeta"><label class="ca">¿Para qué ahorras?<input id="eN" maxlength="40" autocomplete="off" placeholder="Viaje a Cusco" required></label><div class="dosc"><label class="ca">¿Cuánto cuesta?<input id="eO" type="number" inputmode="decimal" min="1" step="0.01" placeholder="0.00" required></label><label class="ca">Ya tienes<input id="eA" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label></div><p>Lo que apartas sigue en tu cuenta. Solo lo descuento de lo que puedes gastar cada día.</p><p id="msg" role="status"></p><button class="p o an">Crear meta</button></form>'); return $('eN').focus(); }
   const f = Math.max(0, x.objetivo - x.ahorrado), C = app('caja').estado(), pon_ = [10, 50, 100].filter((v) => v < f);
@@ -558,7 +560,7 @@ async function anotaVarios(L) {
 /* Cuadrar: pones lo que tienes de verdad y anoto la diferencia. */
 function hojaCuadra() { const C = app('caja').estado().cuentas; if (!C.length) return hojaCuentaNueva(); hoja('Cuadrar una cuenta', `<p>Mira cuánto tienes de verdad en tu banco o en el bolsillo y escríbelo.</p><form id="fCua"><label class="ca">Cuenta<select id="uC">${C.map((x) => `<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('')}</select></label><label class="ca">Tengo de verdad<input id="uM" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="0.00" required></label><p id="msg" role="status"></p><button class="p o an">Cuadrar</button></form>`); cuadra(); $('uM').focus(); }
 function cuadra() {
-  const c = app('caja'), x = c.estado().cuentas.find((y) => y.id === $('uC').value), t = ($('uM').parentNode.dataset.m = x.moneda === 'USD' ? 'US$' : 'S/', $('uM').value.trim().replace(',', '.')), v = t === '' ? NaN : +t, d = Math.round((v - x.saldo) * 100) / 100, m = $('msg');
+  const c = app('caja'), x = c.estado().cuentas.find((y) => y.id === $('uC').value), t = ($('uM').parentNode.dataset.m = x.moneda === 'USD' ? 'US$' : 'S/', $('uM').value.trim()), v = t === '' ? NaN : aNum(t), d = Math.round((v - x.saldo) * 100) / 100, m = $('msg');
   m.innerHTML = !isFinite(v) ? `Aquí figura ${esc(c.fmt(x.saldo, x.moneda))}.` : !d ? '<b>Cuadra exacto.</b> No falta anotar nada.' : d < 0 ? `Te faltó anotar <b>${esc(c.fmt(-d, x.moneda))}</b> de gastos.` : `Te faltó anotar <b>${esc(c.fmt(d, x.moneda))}</b> que entró.`; return { x, v, d };
 }
 async function guardaCuadra() {
@@ -568,13 +570,13 @@ async function guardaCuadra() {
 /* ---------- Dividir una cuenta: pagas todo y cada quien te debe su parte ---------- */
 const nombres = (t) => [...new Set(t.split(/\s*,\s*|\s+y\s+|\s+e\s+(?=I|Hi)/i).map((x) => x.trim()).filter((x) => x && !/^(yo|mi)$/i.test(x)).map((x) => mayus(x).slice(0, 40)))].slice(0, 12);
 /* «dividí 90 en pizza con Ana y Luis» */
-function parte(t) { const r = /^\s*(?:divid[a-záéíóú]*|repart[a-záéíóú]*|partimos|parte)\s+(?:s\/\.?\s*)?(\d+(?:[.,]\d{1,2})?)\s*(?:soles)?\s*(?:(?:en|de|por|para)\s+(.+?))?\s+(?:con|entre)\s+(.+)$/i.exec(t); return r && { m: +r[1].replace(',', '.'), t: mayus((r[2] || 'Cuenta dividida').trim()), P: nombres(r[3]).join(', ') }; }
+function parte(t) { const r = /^\s*(?:divid[a-záéíóú]*|repart[a-záéíóú]*|partimos|parte)\s+(?:s\/\.?\s*)?(\d[\d.,]*\d|\d)\s*(?:soles)?\s*(?:(?:en|de|por|para)\s+(.+?))?\s+(?:con|entre)\s+(.+)$/i.exec(t); return r && { m: aNum(r[1]), t: mayus((r[2] || 'Cuenta dividida').trim()), P: nombres(r[3]).join(', ') }; }
 function hojaDivide(v = {}) {
   const C = app('caja').estado().cuentas.filter((x) => x.moneda === 'PEN'); if (!C.length) return hojaCuentaNueva();
   hoja('Dividir una cuenta', `<p>Tú pagas todo y yo anoto cuánto te debe cada quien.</p><form id="fDiv"><div class="dosc"><label class="ca">Pagaste<input id="vM" inputmode="decimal" autocomplete="off" maxlength="10" placeholder="0.00" value="${v.m || ''}" required></label><label class="ca">¿En qué?<input id="vT" maxlength="50" autocomplete="off" placeholder="Pizza" value="${esc(v.t || '')}"></label></div><label class="ca">¿Con quiénes?<input id="vP" maxlength="200" autocomplete="off" placeholder="Ana, Luis" value="${esc(v.P || '')}" required></label><label class="ca">Salió de<select id="vC">${C.map((x) => `<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('')}</select></label><div id="vR"></div><p id="msg" role="status"></p><button class="p o an">Guardar</button></form>`); divide(); $(v.m ? 'vC' : 'vM').focus();
 }
 function divide() {
-  const m = Math.round(+$('vM').value.replace(',', '.') * 100) / 100, P = nombres($('vP').value), n = P.length + 1, u = Math.floor(m * 100 / n) / 100, yo = Math.round((m - u * P.length) * 100) / 100, ok = m > 0 && P.length > 0 && u > 0;
+  const m = Math.round(aNum($('vM').value) * 100) / 100, P = nombres($('vP').value), n = P.length + 1, u = Math.floor(m * 100 / n) / 100, yo = Math.round((m - u * P.length) * 100) / 100, ok = m > 0 && P.length > 0 && u > 0;
   $('vR').innerHTML = ok ? `<ul class="vr"><li><span>Tú</span><b>${M(yo)}</b></li>${P.map((x) => `<li><span>${esc(x)}</span><b>${M(u)}</b></li>`).join('')}</ul>` : ''; return { m, P, u, ok };
 }
 async function guardaDivide() {
@@ -639,17 +641,18 @@ async function recupera(b) {
 function adivina(t) {
   if (parte(t)) return 'caja';
   if (varios(t)) return 'caja';
+  { const x = /\d/.test(t) && app('caja')?.lee(t); if (x && x.cmd === 'fix' && x.monto > 0 && (!x.word || app('caja').lista_(1e5).some((y) => norma(y.t).includes(norma(x.word))))) return 'caja'; }
   if (DEBE.test(t) && /\d/.test(t)) return 'credi'; const r = /\d/.test(t) && app('caja')?.lee(t); if (r && r.cmd === 'mov' && r.monto > 0 && !r.future && (PLATA.test(t) || !app('foco')?.lee(t).due)) return 'caja'; return 'foco';
 }
 /* Lo que entendí de la frase, antes de guardar. */
-function resume(k, t) { try { if (k === 'caja') { const Q = parte(t); if (Q) return `Dividir ${M(Q.m)} con ${esc(Q.P)}`; const V = varios(t); if (V) return esc(totales(V)); const r = app('caja').lee(t); return r && r.monto > 0 ? `${r.tipo === 'in' ? 'Entra' : 'Sale'} ${M(r.monto, r.cur || 'PEN')}` : ''; } if (k === 'foco') { const r = app('foco').lee(t); return [r.due ? esc(corta(r.due)) : 'Sin fecha', esc(r.time || '')].filter(Boolean).join(', '); } } catch (e) {} return ''; }
+function resume(k, t) { try { if (k === 'caja') { const X = app('caja').lee(t); if (X && X.cmd === 'fix') return `Corregir a ${M(X.monto)}`; const Q = parte(t); if (Q) return `Dividir ${M(Q.m)} con ${esc(Q.P)}`; const V = varios(t); if (V) return esc(totales(V)); const r = app('caja').lee(t); return r && r.monto > 0 ? `${r.tipo === 'in' ? 'Entra' : 'Sale'} ${M(r.monto, r.cur || 'PEN')}` : ''; } if (k === 'foco') { const r = app('foco').lee(t); return [r.due ? esc(corta(r.due)) : 'Sin fecha', esc(r.time || '')].filter(Boolean).join(', '); } } catch (e) {} return ''; }
 function verDest() {
   const t = $('fIn').value.trim(), d = $('dest'); if (!t) { destino = ''; d.innerHTML = ''; return; } if (!destino && pregunta(t)) return void (d.innerHTML = `<b class="pq">${ic('busca')}Te respondo al enviar</b>`); const k = destino || adivina(t);
   d.innerHTML = [['caja', 'Movimiento'], ['foco', 'Tarea'], ['credi', 'Deuda']].map(([v, n]) => `<button type="button" data-dest="${v}" aria-pressed="${k === v}">${n}</button>`).join('') + `<span>${resume(k, t)}</span>`;
 }
 async function frase() {
   let t = $('fIn').value.trim(); if (!t) return; const Pq = !destino && pregunta(t); if (Pq) { $('fIn').value = ''; $('fIn').blur(); verDest(); return responde(Pq, t); } const k = destino || adivina(t), limpia = () => { destino = ''; $('fIn').value = ''; $('fIn').blur(); verDest(); cierra(); };
-  if (k === 'foco') { if (/^\s*(pagar|comprar|cobrar)\b/i.test(t) && !app('foco').lee(t).monto) t = t.replace(/(\s)(\d+(?:[.,]\d{1,2})?)(?=\s|$)(?!\s*(am|pm|h\b|de |:))/i, '$1$2 soles'); limpia(); await app('foco').anota(t); junta(); return avisa('Agregado a tu día.'); }
+  if (k === 'foco') { if (/^\s*(pagar|comprar|cobrar)\b/i.test(t) && !app('foco').lee(t).monto) t = t.replace(/(\s)(\d[\d.,]*\d|\d)(?=\s|$)(?!\s*(am|pm|h\b|de |:))/i, '$1$2 soles'); limpia(); await app('foco').anota(t); junta(); return avisa('Agregado a tu día.'); }
   if (k === 'credi') { limpia(); return conDeudas(() => flota('credi', (a) => a.frase(t))); }
   const Q = parte(t); if (Q) { limpia(); return hojaDivide(Q); } const V = varios(t); if (V) { limpia(); return anotaVarios(V); }
   const c = app('caja'), r = c.lee(t), L = c.estado().cuentas;
